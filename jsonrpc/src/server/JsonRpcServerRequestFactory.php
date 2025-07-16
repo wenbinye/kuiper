@@ -48,7 +48,8 @@ class JsonRpcServerRequestFactory implements RpcServerRequestFactoryInterface
             throw new JsonRpcRequestException(null, "Json RPC version {$version} is invalid", ErrorCode::ERROR_INVALID_REQUEST);
         }
         $id = $requestData[JsonRpcProtocol::ID] ?? null;
-        if (!is_int($id)) {
+        // Fix: JSON-RPC 2.0 allows string, number, or null for id, not just integers
+        if (!is_null($id) && !is_string($id) && !is_numeric($id)) {
             throw new JsonRpcRequestException(null, "Json RPC id '{$id}' is invalid", ErrorCode::ERROR_INVALID_REQUEST);
         }
         $method = $requestData[JsonRpcProtocol::METHOD] ?? null;
@@ -65,7 +66,7 @@ class JsonRpcServerRequestFactory implements RpcServerRequestFactoryInterface
     }
 
     /**
-     * @param int    $id
+     * @param mixed  $id
      * @param string $method
      * @param array  $params
      *
@@ -73,7 +74,7 @@ class JsonRpcServerRequestFactory implements RpcServerRequestFactoryInterface
      *
      * @throws JsonRpcRequestException
      */
-    private function resolveMethod(int $id, string $method, array $params): RpcMethodInterface
+    private function resolveMethod(mixed $id, string $method, array $params): RpcMethodInterface
     {
         $pos = strrpos($method, '.');
         if (false === $pos) {

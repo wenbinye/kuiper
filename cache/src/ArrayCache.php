@@ -48,6 +48,8 @@ class ArrayCache implements CacheInterface
     {
         $count = count($this->values);
         $now = $this->currentTime();
+        
+        // First, remove expired items
         foreach ($this->values as $itemKey => $item) {
             if ($now > $item[self::KEY_EXPIRE]) {
                 unset($this->values[$itemKey]);
@@ -55,8 +57,16 @@ class ArrayCache implements CacheInterface
             }
         }
 
+        // Fix: Use proper LRU eviction that preserves keys instead of array_slice
         if ($count > $this->capacity) {
-            $this->values = array_slice($this->values, -1 * (int) ($this->capacity * $this->fillRate));
+            $targetSize = (int) ($this->capacity * $this->fillRate);
+            $removeCount = $count - $targetSize;
+            
+            // Remove oldest items (preserve key-value associations)
+            $keysToRemove = array_slice(array_keys($this->values), 0, $removeCount, true);
+            foreach ($keysToRemove as $key) {
+                unset($this->values[$key]);
+            }
         }
     }
 
