@@ -24,7 +24,9 @@ class WorkerNumCollector extends AbstractCollector
 
     public function getValues(): array
     {
-        exec("ps wwaux | grep {$this->getServerName()} | grep -v grep | wc -l",
+        // Fix: Properly escape server name to prevent command injection
+        $serverName = escapeshellarg($this->getServerName());
+        exec("ps wwaux | grep {$serverName} | grep -v grep | wc -l",
             $swooleWorkerNum);
         if (isset($swooleWorkerNum[0])) {
             return [
