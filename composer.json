@@ -1,0 +1,48 @@
+{
+    "name": "kuiper/kuiper",
+    "type": "library",
+    "description": "The Kuiper PHP framework",
+    "keywords": [
+        "framework"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Ye Wenbin",
+            "email": "wenbinye@gmail.com"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "kuiper\\": "src/"
+        },
+        "files": [
+            "src/helper/functions.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "kuiper\\": "tests/"
+        }
+    },
+    "require": {
+        "php": ">=8.1",
+        "php-di/php-di": "^7.1",
+        "phpdocumentor/reflection-docblock": "^5.6",
+        "symfony/console": "^7.3",
+        "symfony/dotenv": "^7.3",
+        "symfony/runtime": "^7.3"
+    },
+    "config": {
+        "allow-plugins": {
+            "symfony/runtime": true,
+            "winwin/composer-phpcs-plugin": true
+        }
+    },
+    "require-dev": {
+        "winwin/composer-phpcs-plugin": "^0.4.3",
+        "phpunit/phpunit": "^11.0"
+    }
+}

@@ -1,0 +1,49 @@
+<?php
+
+/*
+ * This file is part of the Kuiper package.
+ *
+ * (c) Ye Wenbin <wenbinye@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace kuiper\di;
+
+use DI\Definition\Definition;
+use DI\Definition\Source\DefinitionSource;
+use DI\Definition\ValueDefinition;
+use kuiper\helper\Config;
+
+class ConfigDefinitionSource implements DefinitionSource
+{
+    public function __construct(
+        private readonly Config $config,
+        private readonly string $prefix = 'application.',
+    ) {
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getDefinition(string $name): ?Definition
+    {
+        $value = $this->config->get($name);
+        if (null !== $value || str_starts_with($name, $this->prefix)) {
+            return new ValueDefinition($value);
+        }
+
+        return null;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getDefinitions(): array
+    {
+        return [];
+    }
+}
