@@ -1,0 +1,392 @@
+<?php
+
+/*
+ * This file is part of the Kuiper package.
+ *
+ * (c) Ye Wenbin <wenbinye@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace kuiper\web;
+
+use DI\Attribute\Inject;
+
+use function DI\autowire;
+use function DI\factory;
+use function DI\get;
+
+use kuiper\di\attribute\Bean;
+use kuiper\di\ComponentCollection;
+use kuiper\di\DefinitionConfiguration;
+use kuiper\helper\ConfigAwareInterface;
+use kuiper\helper\ConfigAwareTrait;
+
+use function kuiper\helper\env;
+
+use kuiper\logger\LoggerConfiguration;
+use kuiper\logger\LoggerFactoryInterface;
+use kuiper\web\exception\RedirectException;
+use kuiper\web\exception\UnauthorizedException;
+use kuiper\web\handler\DefaultLoginUrlBuilder;
+use kuiper\web\handler\ErrorHandler;
+use kuiper\web\handler\HttpRedirectHandler;
+use kuiper\web\handler\IncludeStacktrace;
+use kuiper\web\handler\LogErrorRenderer;
+use kuiper\web\handler\LoginUrlBuilderInterface;
+use kuiper\web\handler\UnauthorizedErrorHandler;
+use kuiper\web\http\MediaType;
+use kuiper\web\logging\LogFormatterInterface;
+use kuiper\web\logging\TextFormatter;
+use kuiper\web\middleware\AccessLog;
+use kuiper\web\middleware\HealthyStatus;
+use kuiper\web\middleware\Session;
+use kuiper\web\security\Acl;
+use kuiper\web\security\AclInterface;
+use kuiper\web\session\CacheSessionHandler;
+use kuiper\web\session\CacheStoreSessionFactory;
+use kuiper\web\session\SessionFactoryInterface;
+use kuiper\web\view\PhpView;
+use kuiper\web\view\TwigView;
+use kuiper\web\view\ViewInterface;
+use Laminas\Diactoros\RequestFactory;
+use Laminas\Diactoros\ResponseFactory;
+use Laminas\Diactoros\ServerRequestFactory;
+use Laminas\Diactoros\StreamFactory;
+use Laminas\Diactoros\UploadedFileFactory;
+use Laminas\Diactoros\UriFactory;
+use Psr\Cache\CacheItemPoolInterface;
+use Psr\Container\ContainerInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Message\ServerRequestFactoryInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\UploadedFileFactoryInterface;
+use Psr\Http\Message\UriFactoryInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+use Slim\App;
+use Slim\Error\Renderers\HtmlErrorRenderer;
+use Slim\Error\Renderers\JsonErrorRenderer;
+use Slim\Error\Renderers\PlainTextErrorRenderer;
+use Slim\Error\Renderers\XmlErrorRenderer;
+use Slim\Exception\HttpUnauthorizedException;
+use Slim\Factory\AppFactory;
+use Slim\Interfaces\ErrorHandlerInterface;
+use Slim\Interfaces\ErrorRendererInterface;
+use Slim\Interfaces\RouteCollectorProxyInterface;
+use Slim\Middleware\BodyParsingMiddleware;
+use Slim\Middleware\ErrorMiddleware;
+use Twig\Environment as Twig;
+use Twig\Loader\FilesystemLoader;
+
+class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
+{
+    use ConfigAwareTrait;
+
+    public function getDefinitions(): array
+    {
+        $this->config->mergeWhenAbsent([
+            'application' => [
+                'web' => [
+                    'log_file' => env('WEB_LOG_FILE', '{application.logging.path}/access.log'),
+                    'log_post_body' => 'true' === env('WEB_LOG_POST_BODY'),
+                    'log_sample_rate' => (float) env('WEB_LOG_SAMPLE_RATE', '1.0'),
+                    'namespace' => env('WEB_NAMESPACE'),
+                    'context_url' => env('WEB_CONTEXT_URL', ''),
+                    'health_check_enabled' => 'true' === env('WEB_HEALTH_CHECK_ENABLED'),
+                    'access_log_enabled' => 'true' === env('WEB_ACCESS_LOG_ENABLED', 'true'),
+                    'error' => [
+                        'display' => 'true' === env('WEB_ERROR_DISPLAY'),
+                        'logging' => 'true' === env('WEB_ERROR_LOGGING', 'true'),
+                        'include_stacktrace' => env('WEB_ERROR_INCLUDE_STACKTRACE', 'on_trace_param'),
+                        'handlers' => [
+                            RedirectException::class => HttpRedirectHandler::class,
+                            UnauthorizedException::class => UnauthorizedErrorHandler::class,
+                            HttpUnauthorizedException::class => UnauthorizedErrorHandler::class,
+                        ],
+                    ],
+                    'view' => [
+                        'engine' => env('WEB_VIEW_ENGINE'),
+                        'path' => env('WEB_VIEW_PATH', '{application.base_path}/resources/views'),
+                    ],
+                    'session' => [
+                        'enabled' => 'true' === env('WEB_SESSION_ENABLED'),
+                        'prefix' => env('WEB_SESSION_PREFIX'),
+                        'cookie_name' => env('WEB_SESSION_COOKIE_NAME'),
+                        'cookie_lifetime' => (int) env('WEB_SESSION_COOKIE_LIFETIME', '1800'),
+                    ],
+                ],
+                'logging' => [
+                    'loggers' => [
+                        'AccessLogLogger' => LoggerConfiguration::createAccessLogger('{application.web.log_file}'),
+                    ],
+                    'logger' => [
+                        AccessLog::class => 'AccessLogLogger',
+                    ],
+                ],
+            ],
+        ]);
+        $this->addMiddleware();
+
+        $definitions = [
+            ErrorRendererInterface::class => autowire(LogErrorRenderer::class),
+            RouteCollectorProxyInterface::class => \DI\get(App::class),
+            AclInterface::class => autowire(Acl::class),
+            AttributeProcessorInterface::class => autowire(AttributeProcessor::class)
+                ->constructorParameter('contextUrl', get('application.web.context_url'))
+                ->constructorParameter('namespace', get('application.web.namespace')),
+        ];
+        if (class_exists(Twig::class) && 'twig' === $this->config->getString('application.web.view.engine', 'twig')) {
+            $definitions[ViewInterface::class] = factory([$this, 'twigView'])
+                ->parameter('options', get('application.web.view'));
+        } else {
+            $definitions[ViewInterface::class] = factory([$this, 'phpView'])
+                ->parameter('options', get('application.web.view'));
+        }
+        $definitions += $this->psr7Factory();
+
+        return $definitions;
+    }
+
+    #[Bean]
+    public function slimApp(ContainerInterface $container): App
+    {
+        $app = AppFactory::createFromContainer($container);
+        $app->getRouteCollector()->setDefaultInvocationStrategy(new ControllerInvocationStrategy());
+
+        return $app;
+    }
+
+    #[Bean]
+    public function requestHandler(ContainerInterface $container, App $app, AttributeProcessorInterface $annotationProcessor): RequestHandlerInterface
+    {
+        $annotationProcessor->process();
+        $middlewares = $container->get('application.web.middleware');
+        if (is_array($middlewares)) {
+            // 数组前面的先运行
+            ksort($middlewares);
+            $middlewares = array_reverse($middlewares);
+            foreach ($middlewares as $middleware) {
+                $app->add(is_string($middleware) ? $container->get($middleware) : $middleware);
+            }
+        }
+
+        return $app;
+    }
+
+    #[Bean]
+    public function accessLog(
+        LogFormatterInterface $logFormatter,
+        LoggerFactoryInterface $loggerFactory,
+        #[Inject('application.web.log_sample_rate')]
+        float $sampleRate,
+    ): AccessLog {
+        $log = new AccessLog($logFormatter, null, $sampleRate);
+        $log->setLogger($loggerFactory->create(AccessLog::class));
+
+        return $log;
+    }
+
+    #[Bean]
+    public function accessLogTextFormatter(#[Inject('application.web')] array $config): LogFormatterInterface
+    {
+        return new TextFormatter(extra: !empty($config['log_post_body']) ? ['query', 'body'] : ['query']);
+    }
+
+    #[Bean]
+    public function errorMiddleware(
+        ContainerInterface $container,
+        App $app,
+        LoggerFactoryInterface $loggerFactory,
+        ErrorHandlerInterface $defaultErrorHandler,
+        #[Inject('application.web.error')]
+        ?array $options,
+    ): ErrorMiddleware {
+        $errorMiddleware = new ErrorMiddleware(
+            $app->getCallableResolver(),
+            $app->getResponseFactory(),
+            (bool) ($options['display'] ?? $options['display_error'] ?? false),
+            (bool) ($options['logging'] ?? $options['log_error'] ?? true),
+            false,
+            $loggerFactory->create(ErrorMiddleware::class)
+        );
+        $errorHandlers = $options['handlers'] ?? [];
+        foreach ($errorHandlers as $type => $errorHandler) {
+            $errorMiddleware->setErrorHandler($type, $container->get($errorHandler));
+        }
+        foreach (ComponentCollection::getComponents(attribute\ErrorHandler::class) as $attribute) {
+            $errorHandler = $container->get($attribute->getComponentClass()->getName());
+            foreach ($attribute->getExceptions() as $type) {
+                $errorMiddleware->setErrorHandler($type, $errorHandler);
+            }
+        }
+        $errorMiddleware->setDefaultErrorHandler($defaultErrorHandler);
+
+        return $errorMiddleware;
+    }
+
+    #[Bean('webErrorRenderers')]
+    public function webErrorRenderers(ContainerInterface $container): array
+    {
+        return [
+            MediaType::APPLICATION_JSON => $container->get(JsonErrorRenderer::class),
+            MediaType::APPLICATION_XML => $container->get(XmlErrorRenderer::class),
+            MediaType::TEXT_XML => $container->get(XmlErrorRenderer::class),
+            MediaType::TEXT_HTML => $container->get(HtmlErrorRenderer::class),
+            MediaType::TEXT_PLAIN => $container->get(PlainTextErrorRenderer::class),
+        ];
+    }
+
+    #[Bean]
+    public function defaultErrorHandler(
+        ResponseFactoryInterface $responseFactory,
+        LoggerFactoryInterface $loggerFactory,
+        ErrorRendererInterface $logErrorRenderer,
+        #[Inject('webErrorRenderers')]
+        array $errorRenderers,
+        #[Inject('application.web.error.include_stacktrace')]
+        ?string $includeStacktrace,
+    ): ErrorHandlerInterface {
+        $logger = $loggerFactory->create(ErrorHandler::class);
+
+        return new ErrorHandler(
+            $responseFactory,
+            $errorRenderers,
+            $logErrorRenderer,
+            $logger,
+            includeStacktraceStrategy: $includeStacktrace ?? IncludeStacktrace::NEVER
+        );
+    }
+
+    #[Bean]
+    public function responseFactory(): ResponseFactoryInterface
+    {
+        return AppFactory::determineResponseFactory();
+    }
+
+    public function phpView(?array $options): ViewInterface
+    {
+        return new PhpView(rtrim($options['path'] ?? getcwd(), '/'), $options['extension'] ?? '.php');
+    }
+
+    public function twigView(?array $options): ViewInterface
+    {
+        $loader = new FilesystemLoader($options['path'] ?? getcwd());
+
+        if (!empty($options['alias'])) {
+            foreach ($options['alias'] as $alias => $path) {
+                $loader->addPath($path, $alias);
+            }
+        }
+
+        $twig = new Twig($loader, $options ?? []);
+        if (!empty($options['globals'])) {
+            foreach ($options['globals'] as $name => $value) {
+                $twig->addGlobal($name, $value);
+            }
+        }
+
+        return new TwigView($twig, $options['extension'] ?? null);
+    }
+
+    #[Bean]
+    public function sessionFactory(
+        CacheItemPoolInterface $cache,
+        #[Inject('application.web.session')]
+        ?array $sessionConfig,
+    ): SessionFactoryInterface {
+        $sessionConfig = ($sessionConfig ?? []) + [
+            'auto_start' => true,
+            'lifetime' => $sessionConfig['cookie_lifetime'] ?? null,
+        ];
+
+        return new CacheStoreSessionFactory(new CacheSessionHandler($cache, $sessionConfig), $sessionConfig);
+    }
+
+    #[Bean]
+    public function loginUrlBuilder(
+        #[Inject('application.web.login.url')]
+        ?string $loginUrl,
+        #[Inject('application.web.login.redirect_param')]
+        ?string $redirectParam,
+    ): LoginUrlBuilderInterface {
+        return new DefaultLoginUrlBuilder($loginUrl ?? '/login', $redirectParam ?? 'redirect');
+    }
+
+    private function addMiddleware(): void
+    {
+        $middlewares = $this->config->get('application.web.middleware', []);
+        if ($this->config->getBool('application.web.health_check_enabled')
+            && !in_array(HealthyStatus::class, $middlewares, true)) {
+            $middlewares[] = HealthyStatus::class;
+        }
+        if (!in_array(ErrorMiddleware::class, $middlewares, true)) {
+            $middlewares[] = ErrorMiddleware::class;
+        }
+        if (!in_array(AccessLog::class, $middlewares, true)
+            && $this->config->getBool('application.web.access_log_enabled')) {
+            if (in_array(HealthyStatus::class, $middlewares, true)) {
+                $pos = array_search(HealthyStatus::class, $middlewares, true);
+                array_splice($middlewares, $pos + 1, 0, AccessLog::class);
+            } else {
+                $pos = array_search(ErrorMiddleware::class, $middlewares, true);
+                array_splice($middlewares, $pos, 0, AccessLog::class);
+            }
+        }
+        if (!in_array(BodyParsingMiddleware::class, $middlewares, true)) {
+            $middlewares[] = BodyParsingMiddleware::class;
+        }
+        if ($this->config->getBool('application.web.session.enabled')
+            && !in_array(Session::class, $middlewares, true)) {
+            $middlewares[] = Session::class;
+        }
+        $this->config->set('application.web.middleware', $middlewares);
+    }
+
+    private function psr7Factory(): array
+    {
+        if (class_exists(\Slim\Psr7\Factory\ResponseFactory::class)
+            && 'slim' === $this->config->getString('application.web.http_factory', 'slim')) {
+            return [
+                RequestFactoryInterface::class => get(\Slim\Psr7\Factory\RequestFactory::class),
+                ResponseFactoryInterface::class => get(\Slim\Psr7\Factory\ResponseFactory::class),
+                StreamFactoryInterface::class => get(\Slim\Psr7\Factory\StreamFactory::class),
+                UriFactoryInterface::class => get(\Slim\Psr7\Factory\UriFactory::class),
+                UploadedFileFactoryInterface::class => get(\Slim\Psr7\Factory\UploadedFileFactory::class),
+                ServerRequestFactoryInterface::class => get(\Slim\Psr7\Factory\ServerRequestFactory::class),
+            ];
+        }
+        if (class_exists(\Nyholm\Psr7\Factory\Psr17Factory::class)
+            && 'nyholm' === $this->config->getString('application.web.http_factory', 'nyholm')) {
+            $def = get(\Nyholm\Psr7\Factory\Psr17Factory::class);
+
+            return [
+                RequestFactoryInterface::class => $def,
+                ResponseFactoryInterface::class => $def,
+                StreamFactoryInterface::class => $def,
+                UriFactoryInterface::class => $def,
+                UploadedFileFactoryInterface::class => $def,
+                ServerRequestFactoryInterface::class => $def,
+            ];
+        }
+        if (class_exists(ResponseFactory::class)
+            && 'laminas-diactoros' === $this->config->getString('application.web.http_factory', 'laminas-diactoros')) {
+            return [
+                RequestFactoryInterface::class => get(RequestFactory::class),
+                ResponseFactoryInterface::class => get(ResponseFactory::class),
+                StreamFactoryInterface::class => get(StreamFactory::class),
+                UriFactoryInterface::class => get(UriFactory::class),
+                UploadedFileFactoryInterface::class => get(UploadedFileFactory::class),
+                ServerRequestFactoryInterface::class => get(ServerRequestFactory::class),
+            ];
+        }
+        if (null === $this->config->getString('application.web.http_factory')) {
+            throw new \InvalidArgumentException('Could not detect any PSR-7 factory implementations. ');
+        }
+
+        return [];
+    }
+}

@@ -15,6 +15,7 @@ namespace kuiper\di;
 
 use Composer\Autoload\ClassLoader;
 use kuiper\reflection\ReflectionNamespace;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 class ComponentScanner
 {
@@ -22,6 +23,18 @@ class ComponentScanner
      * @var string[]
      */
     private array $excludeNamespaces = [];
+
+    private static array $COMPONENT_ATTRIBUTES = [
+        attribute\Component::class,
+        AsCommand::class,
+    ];
+
+    public static function register(string $componentClass): void
+    {
+        if (!in_array($componentClass, self::$COMPONENT_ATTRIBUTES, true)) {
+            self::$COMPONENT_ATTRIBUTES[] = $componentClass;
+        }
+    }
 
     public function __construct(
         private readonly ClassLoader $classLoader,
@@ -41,11 +54,12 @@ class ComponentScanner
             if ($this->shouldIgnore($className)) {
                 continue;
             }
-            foreach ($reflectionClass->getAttributes(Component::class, \ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
-                /** @var Component $attributeObj */
-                $attributeObj = $attribute->newInstance();
-                $attributeObj->setComponentClass($reflectionClass);
-                ComponentCollection::register($attributeObj);
+            foreach (self::$COMPONENT_ATTRIBUTES as $attributeClass) {
+                if (class_exists($attributeClass)) {
+                    foreach ($reflectionClass->getAttributes($attributeClass, \ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
+                        ComponentCollection::register(new Component($attribute->newInstance(), $reflectionClass));
+                    }
+                }
             }
         }
     }

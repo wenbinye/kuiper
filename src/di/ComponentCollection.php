@@ -29,20 +29,29 @@ final class ComponentCollection
         }
     }
 
-    public static function register(Component $attribute): void
+    public static function register(Component $component): void
     {
-        self::$COMPONENTS[get_class($attribute)][$attribute->getComponentClass()->getName()] = $attribute;
+        self::$COMPONENTS[get_class($component->getComponentAttribute())][$component->getComponentClass()->getName()] = $component;
     }
 
     /**
-     * @template T
-     *
-     * @param class-string<T> $componentClass
-     *
-     * @return T[] all annotation objects
+     * @return Component[] all annotation objects
      */
-    public static function getComponents(string $componentClass): array
+    public static function getComponents(string $componentClass, int $flags = 0): array
     {
+        if (($flags & \ReflectionAttribute::IS_INSTANCEOF) !== 0) {
+            $result = [];
+            foreach (self::$COMPONENTS as $components) {
+                foreach ($components as $component) {
+                    if ($component->getComponentAttribute() instanceof $componentClass) {
+                        $result[] = $component;
+                    }
+                }
+            }
+
+            return $result;
+        }
+
         return array_values(self::$COMPONENTS[$componentClass] ?? []);
     }
 }

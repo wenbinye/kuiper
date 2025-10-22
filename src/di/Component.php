@@ -4,9 +4,21 @@ declare(strict_types=1);
 
 namespace kuiper\di;
 
-interface Component
+class Component
 {
-    public function getComponentClass(): \ReflectionClass;
+    public function __construct(
+        private readonly object $componentAttribute,
+        private readonly \ReflectionClass $componentClass,
+    ) {
+    }
 
-    public function setComponentClass(\ReflectionClass $componentClass): void;
+    public function getComponentAttribute(): object
+    {
+        return $this->componentAttribute;
+    }
+
+    public function getComponentClass(): \ReflectionClass
+    {
+        return $this->componentClass;
+    }
 }

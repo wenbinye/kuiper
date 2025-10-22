@@ -22,10 +22,6 @@ use kuiper\di\attribute\Bean;
 
 class ConfigurationDefinitionLoader
 {
-    public function __construct(private readonly ContainerBuilderInterface $containerBuilder)
-    {
-    }
-
     public function getDefinitions(object $configuration): array
     {
         $definitions = [];

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace kuiper;
 
-use kuiper\di\ContainerFactoryInterface;
+use kuiper\di\ConfigDefinitionSource;
+use kuiper\di\ContainerBuilder;
 use kuiper\helper\ComposerJson;
 use kuiper\helper\Config;
 
@@ -18,15 +19,15 @@ class Application
     private Config $config;
 
     private function __construct(
-        private readonly ContainerFactoryInterface $containerFactory,
         private readonly string $basePath,
+        array $config = [],
     ) {
-        $this->initialize();
+        $this->initialize($config);
     }
 
-    public static function create(?ContainerFactoryInterface $containerFactory = null)
+    public static function create(array $config = []): self
     {
-        return new self($containerFactory, self::detectBasePath());
+        return new self(self::detectBasePath(), $config);
     }
 
     public function getBasePath(): string
@@ -39,19 +40,51 @@ class Application
         return $this->container;
     }
 
-    private function initialize(): void
+    private function initialize(array $config): void
     {
-        $this->loadConfig();
+        $this->loadConfig($config);
         $this->createContainer();
     }
 
-    private function loadConfig(): void
+    private function createContainer(): void
+    {
+        $classLoader = require $this->basePath.'/vendor/autoload.php';
+        $composerJson = ComposerJson::read($this->basePath.'/composer.json');
+        $configFile = $composerJson->getString(
+            'extra.kuiper.config-file',
+            $this->config->getString('application.container_config')
+        );
+        $builder = new ContainerBuilder($classLoader, $this->config);
+        if (file_exists($configFile)) {
+            $config = require $configFile;
+            if (!empty($config['configuration'])) {
+                foreach ($config['configuration'] as $configurationBean) {
+                    if (is_string($configurationBean)) {
+                        $configurationBean = new $configurationBean();
+                    }
+                    $builder->addConfiguration($configurationBean);
+                }
+            }
+            if (!empty($config['component_scan'])) {
+                $builder->componentScan($config['component_scan']);
+            }
+        }
+        $builder->addDefinitions(new ConfigDefinitionSource($this->config));
+
+        $this->container = $builder->build();
+        $this->config->replacePlaceholder(static function (string $key) {
+            return !str_starts_with($key, 'ENV.');
+        });
+    }
+
+    private function loadConfig(array $config): void
     {
         $this->config = Config::create([
             'application' => [
                 'env' => env('APP_ENV', 'dev'),
                 'name' => env('APP_NAME', 'app'),
-                'config_file' => env('APP_CONFIG_FILE', $this->getBasePath().'/src/config.php'),
+                'config_file' => env('APP_CONFIG_FILE', 'src/config.php'),
+                'container_config' => env('APP_CONTAINER_CONFIG', 'src/container.php'),
                 'base_path' => $this->getBasePath(),
                 'logging' => [
                     'path' => env('LOGGING_PATH', $this->getBasePath().'/logs'),
@@ -59,6 +92,7 @@ class Application
             ],
             'ENV' => array_merge($_ENV, $_SERVER),
         ]);
+        $this->config->merge($config);
         $configFile = $this->config->getString('application.config_file');
         if (file_exists($configFile)) {
             $this->config->merge(require $configFile);
@@ -68,11 +102,10 @@ class Application
     public static function detectBasePath(): string
     {
         $dotenvPath = env('SYMFONY_DOTENV_PATH');
-        if (isset($dotenvPath)) {
-            $basePath = dirname($dotenvPath);
-        } elseif (defined('APP_PATH')) {
-            /** @noinspection PhpUndefinedConstantInspection */
+        if (defined('APP_PATH')) {
             $basePath = APP_PATH;
+        } elseif (isset($dotenvPath)) {
+            $basePath = dirname($dotenvPath);
         } else {
             $pos = strrpos(__DIR__, '/vendor/');
             if (false !== $pos) {

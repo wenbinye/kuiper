@@ -15,6 +15,8 @@ use DI\Definition\Source\SourceChain;
 use DI\Proxy\NativeProxyFactory;
 use DI\Proxy\ProxyFactory;
 use kuiper\di\attribute\Configuration;
+use kuiper\helper\ConfigAwareInterface;
+use kuiper\helper\ConfigInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -79,8 +81,11 @@ class ContainerBuilder implements ContainerBuilderInterface
      *
      * @psalm-param class-string<ContainerClass> $containerClass
      */
-    public function __construct(private readonly ClassLoader $classLoader, string $containerClass = Container::class)
-    {
+    public function __construct(
+        private readonly ClassLoader $classLoader,
+        private readonly ConfigInterface $config,
+        string $containerClass = Container::class,
+    ) {
         $this->containerClass = $containerClass;
         $this->autowiring = new BeanAwareAutowiring();
     }
@@ -191,6 +196,9 @@ class ContainerBuilder implements ContainerBuilderInterface
         if ($configuration instanceof ContainerBuilderAwareInterface) {
             $configuration->setContainerBuilder($this);
         }
+        if ($configuration instanceof ConfigAwareInterface) {
+            $configuration->setConfig($this->config);
+        }
         $configurationClass = new \ReflectionClass($configuration);
         $configurationAttributes = $configurationClass->getAttributes(Configuration::class);
         if (!empty($configurationAttributes)) {
@@ -247,7 +255,7 @@ class ContainerBuilder implements ContainerBuilderInterface
             $this->addConfiguration($configuration->getComponentClass()->newInstance());
         }
         if (!empty($this->configurations)) {
-            $definitionLoader = new ConfigurationDefinitionLoader($this);
+            $definitionLoader = new ConfigurationDefinitionLoader();
             foreach ($this->configurations as $configuration) {
                 $this->addDefinitions($definitionLoader->getDefinitions($configuration));
             }

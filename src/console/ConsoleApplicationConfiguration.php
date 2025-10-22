@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace kuiper\console;
+
+use kuiper\di\attribute\Bean;
+use kuiper\di\ComponentCollection;
+use kuiper\di\DefinitionConfiguration;
+use kuiper\helper\ConfigAwareInterface;
+use kuiper\helper\ConfigAwareTrait;
+use Psr\Container\ContainerInterface;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\CommandLoader\FactoryCommandLoader;
+
+class ConsoleApplicationConfiguration implements DefinitionConfiguration, ConfigAwareInterface
+{
+    use ConfigAwareTrait;
+
+    public function getDefinitions(): array
+    {
+        return [];
+    }
+
+    #[Bean]
+    public function consoleApplication(ContainerInterface $container): Application
+    {
+        $console = new Application($this->config->get('application.name', 'app'));
+
+        $factory = static function ($id) use ($container): callable {
+            return static function () use ($container, $id) {
+                return $container->get($id);
+            };
+        };
+        $commandMap = [];
+        $commands = $this->config->get('application.commands');
+        if (null !== $commands) {
+            if (!is_array($commands)) {
+                throw new \InvalidArgumentException('application.commands should be an array');
+            }
+            foreach ($commands as $name => $id) {
+                $commandMap[$name] = $factory($id);
+            }
+        }
+        foreach (ComponentCollection::getComponents(AsCommand::class) as $component) {
+            $commandMap[$component->getComponentAttribute()->name] = $factory($component->getComponentClass()->getName());
+        }
+        $console->setCommandLoader(new FactoryCommandLoader($commandMap));
+        $defaultCommand = $this->config->getString('application.default_command');
+        if ('' !== $defaultCommand) {
+            $console->setDefaultCommand($defaultCommand);
+        }
+
+        return $console;
+    }
+}

@@ -11,14 +11,11 @@
 
 declare(strict_types=1);
 
-namespace kuiper\di;
+namespace kuiper\web\handler;
 
-use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
-interface ContainerFactoryInterface
+interface LoginUrlBuilderInterface
 {
-    /**
-     * Creates the container.
-     */
-    public function create(): ContainerInterface;
+    public function build(ServerRequestInterface $request): string;
 }

@@ -24,16 +24,20 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "kuiper\\": "tests/"
+            "kuiper\\": "tests/",
+            "kuiper\\demo\\": "demo/src/"
         }
     },
     "require": {
         "php": ">=8.1",
+        "monolog/monolog": "^3.9",
         "php-di/php-di": "^7.1",
         "phpdocumentor/reflection-docblock": "^5.6",
+        "psr/cache": "^3.0",
+        "psr/simple-cache": "^3.0",
+        "slim/slim": "^4.15",
         "symfony/console": "^7.3",
-        "symfony/dotenv": "^7.3",
-        "symfony/runtime": "^7.3"
+        "symfony/dotenv": "^7.3"
     },
     "config": {
         "allow-plugins": {
@@ -42,7 +46,13 @@
         }
     },
     "require-dev": {
-        "winwin/composer-phpcs-plugin": "^0.4.3",
-        "phpunit/phpunit": "^11.0"
+        "guzzlehttp/psr7": "^2.8",
+        "laminas/laminas-diactoros": "^3.8",
+        "phpunit/phpunit": "^11.0",
+        "runtime/psr-nyholm": "dev-main",
+        "runtime/swoole": "^0.4.0",
+        "slim/psr7": "^1.7",
+        "twig/twig": "^3.21",
+        "winwin/composer-phpcs-plugin": "^0.4.3"
     }
 }
