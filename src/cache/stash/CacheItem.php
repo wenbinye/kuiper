@@ -15,10 +15,8 @@ namespace kuiper\cache\stash;
 
 use Psr\Cache\CacheItemInterface;
 
-class CacheItem implements CacheItemInterface
+class CacheItem implements CacheItemInterface, CacheConstants
 {
-    public const DEFAULT_TTL = 300;
-
     private string $key;
 
     private mixed $value;

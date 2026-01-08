@@ -24,10 +24,13 @@ class ComponentDefinitionSource implements DefinitionSource
         if (empty($this->definitions)) {
             foreach (ComponentCollection::getComponents(attribute\Component::class, \ReflectionAttribute::IS_INSTANCEOF) as $service) {
                 $componentClass = $service->getComponentClass();
-                if (!$componentClass->isInstantiable()) {
-                    throw new InvalidAttribute(sprintf('Cannot put attribute %s on %s, because %2$s cannot be instantiable', get_class($service), $componentClass->getName()));
-                }
                 $className = $componentClass->getName();
+
+                if (!$componentClass->isInstantiable()) {
+                    $reason = $this->getNonInstantiableReason($componentClass);
+                    throw new InvalidAttribute(sprintf('Cannot use %s attribute on %s: %s Only concrete classes (non-abstract, non-interface) can be used as components. Ensure the class has a proper constructor and is not marked as abstract or interface.', get_class($service), $className, $reason));
+                }
+
                 if (!empty($service->value)) {
                     $names = [$service->value];
                 } else {
@@ -48,5 +51,34 @@ class ComponentDefinitionSource implements DefinitionSource
         }
 
         return $this->definitions;
+    }
+
+    /**
+     * Get a human-readable reason why a class is not instantiable.
+     *
+     * @param \ReflectionClass $class The class to check
+     *
+     * @return string A descriptive message
+     */
+    private function getNonInstantiableReason(\ReflectionClass $class): string
+    {
+        if ($class->isInterface()) {
+            return 'it is an interface. ';
+        }
+
+        if ($class->isAbstract()) {
+            return 'it is an abstract class. ';
+        }
+
+        if ($class->isTrait()) {
+            return 'it is a trait. ';
+        }
+
+        $constructor = $class->getConstructor();
+        if ($constructor && !$constructor->isPublic()) {
+            return 'the constructor is not public. ';
+        }
+
+        return 'it cannot be instantiated. ';
     }
 }

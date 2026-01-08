@@ -97,12 +97,33 @@ class RedisDriver extends AbstractDriver
     }
 
     /**
-     * 优化：对于一级 key 不做索引。如果需要使用级联删除，必须使用多级路径.
+     * 生成层级化的 Redis 键。
      *
-     * Turns a key array into a key string. This includes running the indexing functions used to manage the Redis
-     * hierarchical storage.
+     * 设计说明：
+     * 1. 层级化存储：使用 ::: 分隔层级（例如：cache:::name:::sub）
+     * 2. 索引机制：每个层级都有对应的索引键（:pathdb::cache:::name）
+     * 3. MD5 哈希：最终的键名使用 MD5 避免冲突和键名过长
+     * 4. 一级 key 优化：对于一级 key（无 / 分隔）直接 MD5，不创建索引
      *
-     * When requested the actual path, rather than a normalized value, is returned.
+     * 为什么一级 key 不做索引？
+     * - 一级 key 不需要支持级联删除（delete(key/sub)）
+     * - 减少内存占用（无需存储额外的索引键）
+     * - 提高性能（减少一次 Redis 查询）
+     *
+     * 级联删除机制：
+     * - 当删除 'path/to/key' 时，会递增 ':pathdb::cache:::path' 的索引值
+     * - 所有以 'path/' 开头的子键会自动失效（索引不匹配）
+     * - 这是一种轻量级的级联删除实现
+     *
+     * @param string $key  原始键名（例如：'path/to/key'）
+     * @param bool   $path 是否返回路径键（用于索引），默认返回数据键
+     *
+     * @return string 最终的 Redis 键
+     *
+     * 示例：
+     * - makeKeyString('simple') → md5('cache:::simple')
+     * - makeKeyString('path/to/key') → md5('cache:::path_1:::to_2:::key_3')
+     * - makeKeyString('path/to/key', true) → md5(':pathdb::cache:::path')
      */
     protected function makeKeyString(string $key, bool $path = false): string
     {

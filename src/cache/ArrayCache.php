@@ -26,9 +26,9 @@ class ArrayCache implements CacheInterface
     private array $values = [];
 
     /**
-     * @var callable
+     * @var callable|string
      */
-    private $timeFactory;
+    private readonly mixed $timeFactory;
 
     public function __construct(
         private readonly int $ttl = 60,
@@ -117,9 +117,27 @@ class ArrayCache implements CacheInterface
      */
     public function getMultiple($keys, $default = null): iterable
     {
+        // 批量获取优化：一次性检查所有键的过期时间，减少函数调用开销
+        $now = $this->currentTime();
         $values = [];
+
+        // 预先清理过期键（仅在需要时触发）
+        if (count($this->values) > $this->capacity) {
+            $this->purge();
+        }
+
         foreach ($keys as $key) {
-            $values[] = $this->get($key, $default);
+            if (!array_key_exists($key, $this->values)) {
+                $values[$key] = $default;
+                continue;
+            }
+
+            $result = $this->values[$key];
+            if ($now < $result[self::KEY_EXPIRE]) {
+                $values[$key] = $result[self::KEY_DATA];
+            } else {
+                $values[$key] = $default;
+            }
         }
 
         return $values;
@@ -130,8 +148,20 @@ class ArrayCache implements CacheInterface
      */
     public function setMultiple($values, $ttl = null): bool
     {
+        // 批量设置优化：计算一次过期时间，批量写入后统一清理
+        $expire = $this->currentTime() + ($ttl ?? $this->ttl);
+        $count = count($this->values);
+
         foreach ($values as $key => $value) {
-            $this->set($key, $value, $ttl);
+            $this->values[$key] = [
+                self::KEY_DATA => $value,
+                self::KEY_EXPIRE => $expire,
+            ];
+        }
+
+        // 批量写入后仅清理一次
+        if (count($this->values) > $this->capacity) {
+            $this->purge();
         }
 
         return true;
@@ -142,8 +172,9 @@ class ArrayCache implements CacheInterface
      */
     public function deleteMultiple($keys): bool
     {
+        // 批量删除优化：一次性删除多个键，减少函数调用开销
         foreach ($keys as $key) {
-            $this->delete($key);
+            unset($this->values[$key]);
         }
 
         return true;

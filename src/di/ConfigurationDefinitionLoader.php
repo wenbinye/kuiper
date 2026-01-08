@@ -61,26 +61,67 @@ class ConfigurationDefinitionLoader
         return new FactoryDefinition($name, [$configuration, $method->getName()], $this->resolveMethodParameters($method));
     }
 
+    /**
+     * Resolve method parameters by processing method-level and parameter-level Inject attributes.
+     *
+     * @param \ReflectionMethod $method The method to resolve parameters for
+     *
+     * @return array<string, mixed> Resolved parameters with DI references
+     */
     private function resolveMethodParameters(\ReflectionMethod $method): array
     {
         $parameters = [];
-        $attributes = $method->getAttributes(Inject::class);
-        if (!empty($attributes)) {
-            /** @var Inject $inject */
-            $inject = $attributes[0]->newInstance();
-            foreach ($inject->getParameters() as $key => $parameter) {
-                $parameters[$key] = get($parameter);
-            }
-        }
-        foreach ($method->getParameters() as $parameter) {
-            $attributes = $parameter->getAttributes(Inject::class);
-            if (!empty($attributes)) {
-                /** @var Inject $inject */
-                $inject = $attributes[0]->newInstance();
-                $parameters[$parameter->getName()] = get($inject->getName());
-            }
-        }
+
+        // Process method-level Inject attribute
+        $this->resolveMethodLevelInject($method, $parameters);
+
+        // Process parameter-level Inject attributes
+        $this->resolveParameterLevelInject($method, $parameters);
 
         return $parameters;
+    }
+
+    /**
+     * Resolve method-level Inject attribute.
+     *
+     * @param \ReflectionMethod    $method     The method to process
+     * @param array<string, mixed> $parameters Parameters array to populate (passed by reference)
+     *
+     * @return void
+     */
+    private function resolveMethodLevelInject(\ReflectionMethod $method, array &$parameters): void
+    {
+        $attributes = $method->getAttributes(Inject::class);
+        if (empty($attributes)) {
+            return;
+        }
+
+        /** @var Inject $inject */
+        $inject = $attributes[0]->newInstance();
+        foreach ($inject->getParameters() as $key => $parameterName) {
+            $parameters[$key] = get($parameterName);
+        }
+    }
+
+    /**
+     * Resolve parameter-level Inject attributes.
+     *
+     * @param \ReflectionMethod    $method     The method to process
+     * @param array<string, mixed> $parameters Parameters array to populate (passed by reference)
+     *
+     * @return void
+     */
+    private function resolveParameterLevelInject(\ReflectionMethod $method, array &$parameters): void
+    {
+        foreach ($method->getParameters() as $parameter) {
+            $attributes = $parameter->getAttributes(Inject::class);
+            if (empty($attributes)) {
+                continue;
+            }
+
+            /** @var Inject $inject */
+            $inject = $attributes[0]->newInstance();
+            $parameters[$parameter->getName()] = get($inject->getName());
+        }
     }
 }

@@ -54,12 +54,27 @@ class ComponentScanner
             if ($this->shouldIgnore($className)) {
                 continue;
             }
-            foreach (self::$COMPONENT_ATTRIBUTES as $attributeClass) {
-                if (class_exists($attributeClass)) {
-                    foreach ($reflectionClass->getAttributes($attributeClass, \ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
-                        ComponentCollection::register(new Component($attribute->newInstance(), $reflectionClass));
-                    }
+            $this->registerComponent($className, $reflectionClass);
+        }
+    }
+
+    /**
+     * @throws \RuntimeException if component registration fails
+     */
+    private function registerComponent(string $className, \ReflectionClass $reflectionClass): void
+    {
+        foreach (self::$COMPONENT_ATTRIBUTES as $attributeClass) {
+            if (!class_exists($attributeClass)) {
+                continue;
+            }
+
+            try {
+                foreach ($reflectionClass->getAttributes($attributeClass, \ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
+                    $component = new Component($attribute->newInstance(), $reflectionClass);
+                    ComponentCollection::register($component);
                 }
+            } catch (\Throwable $e) {
+                throw new \RuntimeException(sprintf('Failed to register component %s with attribute %s: %s', $className, $attributeClass, $e->getMessage()), 0, $e);
             }
         }
     }

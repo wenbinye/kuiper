@@ -77,6 +77,13 @@ class ContainerBuilder implements ContainerBuilderInterface
     private array $configurations = [];
 
     /**
+     * Stack to track currently configuring classes for circular dependency detection.
+     *
+     * @var array<string, true>
+     */
+    private array $configuringClasses = [];
+
+    /**
      * @param class-string<Container> $containerClass name of the container class, used to create the container
      *
      * @psalm-param class-string<ContainerClass> $containerClass
@@ -191,7 +198,41 @@ class ContainerBuilder implements ContainerBuilderInterface
         return $this;
     }
 
+    /**
+     * Add a configuration object to the container.
+     *
+     * @throws \RuntimeException         if circular dependency is detected
+     * @throws \InvalidArgumentException if a dependent configuration class is invalid
+     */
     public function addConfiguration(object $configuration): self
+    {
+        $configClass = get_class($configuration);
+
+        // Detect circular dependency
+        if (isset($this->configuringClasses[$configClass])) {
+            $chain = implode(' -> ', array_keys($this->configuringClasses));
+            throw new \RuntimeException(sprintf('Circular dependency detected in configuration classes: %s -> %s', $chain, $configClass));
+        }
+
+        // Mark current class as being configured
+        $this->configuringClasses[$configClass] = true;
+
+        try {
+            $this->attachConfigurationInterfaces($configuration);
+            $this->processConfigurationAttributes($configuration);
+            $this->registerConfiguration($configuration);
+        } finally {
+            // Always clear the mark
+            unset($this->configuringClasses[$configClass]);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Attach container builder and config to configuration if it implements aware interfaces.
+     */
+    private function attachConfigurationInterfaces(object $configuration): void
     {
         if ($configuration instanceof ContainerBuilderAwareInterface) {
             $configuration->setContainerBuilder($this);
@@ -199,22 +240,75 @@ class ContainerBuilder implements ContainerBuilderInterface
         if ($configuration instanceof ConfigAwareInterface) {
             $configuration->setConfig($this->config);
         }
+    }
+
+    /**
+     * Process Configuration attributes and handle dependencies.
+     *
+     * @throws \RuntimeException         if circular dependency is detected
+     * @throws \InvalidArgumentException if a dependent configuration class is invalid
+     */
+    private function processConfigurationAttributes(object $configuration): void
+    {
         $configurationClass = new \ReflectionClass($configuration);
         $configurationAttributes = $configurationClass->getAttributes(Configuration::class);
-        if (!empty($configurationAttributes)) {
-            foreach ($configurationAttributes as $reflectionAttribute) {
-                /** @var Configuration $attribute */
-                $attribute = $reflectionAttribute->newInstance();
-                if (count($attribute->getDependsOn()) > 0) {
-                    foreach ($attribute->getDependsOn() as $dependConfigurationClass) {
-                        $this->addConfiguration(new $dependConfigurationClass());
-                    }
-                }
-            }
-        }
-        $this->configurations[get_class($configuration)] = $configuration;
 
-        return $this;
+        if (empty($configurationAttributes)) {
+            return;
+        }
+
+        foreach ($configurationAttributes as $reflectionAttribute) {
+            /** @var Configuration $attribute */
+            $attribute = $reflectionAttribute->newInstance();
+            $this->processDependentConfigurations($attribute);
+        }
+    }
+
+    /**
+     * Process dependent configuration classes specified in Configuration attribute.
+     *
+     * @throws \RuntimeException         if circular dependency is detected
+     * @throws \InvalidArgumentException if a dependent configuration class is invalid
+     */
+    private function processDependentConfigurations(Configuration $attribute): void
+    {
+        if (empty($attribute->getDependsOn())) {
+            return;
+        }
+
+        foreach ($attribute->getDependsOn() as $dependConfigurationClass) {
+            $this->validateAndAddConfiguration($dependConfigurationClass);
+        }
+    }
+
+    /**
+     * Validate and add a configuration class.
+     *
+     * @throws \InvalidArgumentException if the class is invalid
+     * @throws \RuntimeException         if circular dependency is detected
+     */
+    private function validateAndAddConfiguration(string $className): void
+    {
+        // Validate class exists
+        if (!class_exists($className)) {
+            throw new \InvalidArgumentException(sprintf('Configuration class %s does not exist', $className));
+        }
+
+        // Validate class implements necessary interface
+        if (!is_subclass_of($className, DefinitionConfiguration::class)) {
+            throw new \InvalidArgumentException(sprintf('Configuration class %s must implement %s', $className, DefinitionConfiguration::class));
+        }
+
+        // Recursively add the configuration (circular dependency detection happens inside addConfiguration)
+        $this->addConfiguration(new $className());
+    }
+
+    /**
+     * Register the configuration in the configurations array.
+     */
+    private function registerConfiguration(object $configuration): void
+    {
+        $this->configurations[get_class($configuration)] = $configuration;
     }
 
     public function componentScan(array $namespaces): self

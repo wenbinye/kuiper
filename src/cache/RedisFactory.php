@@ -164,13 +164,14 @@ class RedisFactory
             }
 
             try {
-                @$redis->{$connect}($host, $port, $params['timeout'], (string) $params['persistent_id'], $params['retry_interval'], $params['read_timeout']);
+                $redis->{$connect}($host, $port, $params['timeout'], (string) $params['persistent_id'], $params['retry_interval'], $params['read_timeout']);
 
                 set_error_handler(function ($type, $msg) use (&$error) {
                     $error = $msg;
                 });
                 $isConnected = $redis->isConnected();
                 restore_error_handler();
+
                 if (!$isConnected) {
                     $error = preg_match('/^Redis::p?connect\(\): (.*)/', $error, $error) ? sprintf(' (%s)', $error[1]) : '';
                     throw new \InvalidArgumentException(sprintf('Redis connection "%s" failed: ', $dsn).$error.'.');
@@ -187,7 +188,7 @@ class RedisFactory
                     $redis->setOption(\Redis::OPT_TCP_KEEPALIVE, $params['tcp_keepalive']);
                 }
             } catch (\RedisException $e) {
-                throw new \InvalidArgumentException(sprintf('Redis connection "%s" failed: ', $dsn).$e->getMessage());
+                throw new \InvalidArgumentException(sprintf('Redis connection "%s" failed: ', $dsn).$e->getMessage(), 0, $e);
             }
         } elseif (is_a($class, \RedisArray::class, true)) {
             foreach ($hosts as $i => $host) {
