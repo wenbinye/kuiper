@@ -50,7 +50,7 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
             static function (ObjectDefinition $definition): array {
                 return [factory(function (LoggerFactoryInterface $loggerFactory) use ($definition) {
                     return $loggerFactory->create($definition->getClassName());
-                })];
+                })->getDefinition($definition->getClassName().'.logger')];
             }
         ));
 

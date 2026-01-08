@@ -8,7 +8,6 @@ use kuiper\helper\Arrays;
 use kuiper\helper\Text;
 use kuiper\swoole\Coroutine;
 use kuiper\web\middleware\RemoteAddress;
-use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 trait LogFormatterTrait
@@ -19,9 +18,14 @@ trait LogFormatterTrait
     private DateFormatterInterface $dateFormatter;
 
     /**
-     * @var string[]
+     * @var array<string, callable>
      */
     private array $extra = [];
+
+    /**
+     * @var array<string, callable>
+     */
+    private array $fields = [];
 
     private int $bodyMaxSize = 4096;
 
@@ -43,28 +47,52 @@ trait LogFormatterTrait
      */
     private function createLogRecord(LogContextInterface $context): array
     {
-        $request = $context->getRequest();
-
-        return [
-            'remote_addr' => $this->getRemoteAddress($request),
-            'remote_user' => $this->getRemoteUser($request),
-            'time_local' => $this->getTimeLocal($context),
-            'request_method' => $request->getMethod(),
-            'request_uri' => (string) $request->getUri(),
-            'request' => $this->getRequestString($request),
-            'status' => $this->getStatusCode($context),
-            'body_bytes_sent' => $this->getResponseSize($context),
-            'body_bytes_recv' => $request->getBody()->getSize(),
-            'http_referer' => $request->getHeaderLine('Referer'),
-            'http_user_agent' => $request->getHeaderLine('User-Agent'),
-            'http_x_forwarded_for' => $this->getHttpXForwardedFor($request),
-            'request_time' => $this->getRequestTime($context),
-            'extra' => $this->getExtra($context),
-        ];
+        return array_map(static function ($field) use ($context) {
+            return $field($context);
+        }, $this->fields);
     }
 
-    private function getRemoteAddress(RequestInterface $request): string
+    private function setFields(array $fields): void
     {
+        $this->fields = Arrays::select(
+            [
+                'remote_addr' => [$this, 'getRemoteAddress'],
+                'remote_user' => [$this, 'getRemoteUser'],
+                'time_local' => [$this, 'getTimeLocal'],
+                'request_method' => [$this, 'getRequestMethod'],
+                'request_uri' => [$this, 'getRequestUri'],
+                'request' => [$this, 'getRequestString'],
+                'status' => [$this, 'getStatusCode'],
+                'body_bytes_sent' => [$this, 'getResponseSize'],
+                'body_bytes_recv' => [$this, 'getRequestSize'],
+                'http_referer' => $this->getRequestHeaderLine('Referer'),
+                'http_user_agent' => $this->getRequestHeaderLine('User-Agent'),
+                'http_x_forwarded_for' => [$this, 'getHttpXForwardedFor'],
+                'request_time' => [$this, 'getRequestTime'],
+                'extra' => [$this, 'getExtra'],
+            ],
+            $fields
+        );
+    }
+
+    private function getRequestSize(LogContextInterface $context): int
+    {
+        return $context->getRequest()->getBody()->getSize();
+    }
+
+    private function getRequestUri(LogContextInterface $context): string
+    {
+        return (string) $context->getRequest()->getUri();
+    }
+
+    private function getRequestMethod(LogContextInterface $context): string
+    {
+        return $context->getRequest()->getMethod();
+    }
+
+    private function getRemoteAddress(LogContextInterface $context): string
+    {
+        $request = $context->getRequest();
         if ($request instanceof ServerRequestInterface) {
             return RemoteAddress::getAll($request)[0] ?? '-';
         } else {
@@ -72,9 +100,9 @@ trait LogFormatterTrait
         }
     }
 
-    private function getRemoteUser(RequestInterface $request): string
+    private function getRemoteUser(LogContextInterface $context): string
     {
-        return $request->getUri()->getUserInfo();
+        return $context->getRequest()->getUri()->getUserInfo();
     }
 
     private function getTimeLocal(LogContextInterface $context): string
@@ -82,8 +110,9 @@ trait LogFormatterTrait
         return $this->dateFormatter->format($context->getStartTime());
     }
 
-    private function getRequestString(RequestInterface $request): string
+    private function getRequestString(LogContextInterface $context): string
     {
+        $request = $context->getRequest();
         $method = strtoupper($request->getMethod());
         $host = $request->getUri()->getHost().($request->getUri()->getPort() > 0 ? ':'.$request->getUri()->getPort() : '');
         $path = $request->getUri()->getPath();
@@ -93,8 +122,9 @@ trait LogFormatterTrait
         return "$method $host$path $scheme/$protocolVersion";
     }
 
-    private function getHttpXForwardedFor(RequestInterface $request): string
+    private function getHttpXForwardedFor(LogContextInterface $context): string
     {
+        $request = $context->getRequest();
         if ($request instanceof ServerRequestInterface) {
             return RemoteAddress::getAll($request)[0] ?? '-';
         } else {
@@ -203,15 +233,12 @@ trait LogFormatterTrait
         return null;
     }
 
-    private function getPid(LogContextInterface $context): array
+    private function getPid(LogContextInterface $context): string
     {
         if (Coroutine::isEnabled()) {
-            return [
-                'pid' => getmygid(),
-                'cid' => Coroutine::getCoroutineId(),
-            ];
+            return getmygid().'-'.Coroutine::getCoroutineId();
         } else {
-            return ['process_id' => getmygid()];
+            return (string) getmygid();
         }
     }
 }

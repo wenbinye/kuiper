@@ -58,7 +58,12 @@ class Ephemeral extends AbstractDriver
         }
         $data = $this->store[$key];
         if ($this->serialized && isset($data['data'])) {
-            $data['data'] = unserialize($data['data'], ['allow_classes' => true]);
+            try {
+                $data['data'] = unserialize($data['data'], ['allowed_classes' => false]);
+            } catch (\Exception $e) {
+                // 反序列化失败，返回空数组
+                return [];
+            }
         }
         $now = $this->currentTime();
         if (isset($data['expiration']) && $data['expiration'] > $now) {
@@ -110,7 +115,7 @@ class Ephemeral extends AbstractDriver
         $count = count($this->store);
         $now = $this->currentTime();
         foreach ($this->store as $itemKey => $item) {
-            if ($item['expiration'] < $now) {
+            if ($item['expiration'] <= $now) {
                 unset($this->store[$itemKey]);
                 --$count;
             }

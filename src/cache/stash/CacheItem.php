@@ -101,12 +101,12 @@ class CacheItem implements CacheItemInterface
             return $this;
         }
         if ($time instanceof \DateInterval) {
-            $dateInterval = $time;
-        } else {
-            $dateInterval = new \DateInterval('PT'.abs($time).'S');
-            $dateInterval->invert = ($time > 0 ? 0 : 1);
+            return $this->expiresAt((new \DateTimeImmutable())->add($time));
+        }
+        if ($time < 0) {
+            throw new \InvalidArgumentException('TTL cannot be negative');
         }
 
-        return $this->expiresAt((new \DateTimeImmutable())->add($dateInterval));
+        return $this->expiresAt((new \DateTimeImmutable())->add(new \DateInterval('PT'.$time.'S')));
     }
 }

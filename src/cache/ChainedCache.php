@@ -35,9 +35,8 @@ class ChainedCache implements CacheInterface
     public function get(string $key, mixed $default = null): mixed
     {
         foreach ($this->cacheList as $cache) {
-            $value = $cache->get($key);
-            if (isset($value)) {
-                return $value;
+            if ($cache->has($key)) {
+                return $cache->get($key, $default);
             }
         }
 

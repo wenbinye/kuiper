@@ -42,24 +42,34 @@ class RedisDriver extends AbstractDriver
             return [];
         }
 
-        return unserialize($data, ['allowed_classes' => true]);
+        try {
+            return unserialize($data, ['allowed_classes' => false]);
+        } catch (\Exception $e) {
+            // 反序列化失败，返回空数组
+            return [];
+        }
     }
 
     public function storeData(string $key, mixed $data, int $expiration): bool
     {
-        $store = serialize(['data' => $data, 'expiration' => $expiration]);
-        if (is_null($expiration)) {
-            return $this->redis->set($this->makeKeyString($key), $store);
-        } else {
-            $ttl = $expiration - time();
+        try {
+            $store = serialize(['data' => $data, 'expiration' => $expiration]);
+            if (is_null($expiration)) {
+                return $this->redis->set($this->makeKeyString($key), $store);
+            } else {
+                $ttl = $expiration - time();
 
-            // Prevent us from even passing a negative ttl'd item to redis,
-            // since it will just round up to zero and cache forever.
-            if ($ttl < 1) {
-                return true;
+                // Prevent us from even passing a negative ttl'd item to redis,
+                // since it will just round up to zero and cache forever.
+                if ($ttl < 1) {
+                    return true;
+                }
+
+                return $this->redis->setex($this->makeKeyString($key), $ttl, $store);
             }
-
-            return $this->redis->setex($this->makeKeyString($key), $ttl, $store);
+        } catch (\Exception $e) {
+            // 序列化或 Redis 操作失败
+            return false;
         }
     }
 

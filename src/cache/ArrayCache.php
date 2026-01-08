@@ -65,8 +65,11 @@ class ArrayCache implements CacheInterface
      */
     public function get($key, $default = null): mixed
     {
-        $result = $this->values[$key] ?? null;
-        if (isset($result) && $this->currentTime() < $result[self::KEY_EXPIRE]) {
+        if (!array_key_exists($key, $this->values)) {
+            return $default;
+        }
+        $result = $this->values[$key];
+        if ($this->currentTime() < $result[self::KEY_EXPIRE]) {
             return $result[self::KEY_DATA];
         }
 
@@ -151,8 +154,11 @@ class ArrayCache implements CacheInterface
      */
     public function has($key): bool
     {
-        $result = $this->values[$key] ?? null;
+        if (!array_key_exists($key, $this->values)) {
+            return false;
+        }
+        $result = $this->values[$key];
 
-        return isset($result) && $this->currentTime() < $result[self::KEY_EXPIRE];
+        return $this->currentTime() < $result[self::KEY_EXPIRE];
     }
 }

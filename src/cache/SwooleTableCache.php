@@ -88,7 +88,7 @@ class SwooleTableCache implements CacheInterface
 
     protected function unserialize(string $data): mixed
     {
-        return \unserialize($data, ['allowed_classes' => true]);
+        return \unserialize($data, ['allowed_classes' => false]);
     }
 
     /**
