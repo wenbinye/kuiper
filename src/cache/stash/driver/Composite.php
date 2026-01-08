@@ -53,23 +53,25 @@ class Composite extends AbstractDriver
     public function getData(string $key): array
     {
         $failedDrivers = [];
-        $return = false;
         foreach ($this->drivers as $driver) {
-            if ($return = $driver->getData($key)) {
-                $failedDrivers = array_reverse($failedDrivers);
-                /* @var DriverInterface[] $failedDrivers */
-
-                foreach ($failedDrivers as $failedDriver) {
-                    $failedDriver->storeData($key, $return['data'], $return['expiration']);
+            $data = $driver->getData($key);
+            if (!empty($data)) {
+                // 同步到失败的驱动
+                foreach (array_reverse($failedDrivers) as $failedDriver) {
+                    try {
+                        $failedDriver->storeData($key, $data['data'], $data['expiration']);
+                    } catch (\Exception $e) {
+                        // 记录日志但不中断，允许部分同步失败
+                        // TODO: 添加日志记录
+                    }
                 }
 
-                break;
+                return $data;
             }
-
             $failedDrivers[] = $driver;
         }
 
-        return $return;
+        return [];
     }
 
     public function storeData(string $key, mixed $data, int $expiration): bool
