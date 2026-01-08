@@ -1,0 +1,26 @@
+<?php
+
+/*
+ * This file is part of the Kuiper package.
+ *
+ * (c) Ye Wenbin <wenbinye@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace kuiper\rpc\servicediscovery;
+
+use kuiper\rpc\message\ServiceLocatorInterface;
+
+interface ServiceResolverInterface
+{
+    /**
+     * @param ServiceLocatorInterface $serviceLocator
+     *
+     * @return ServiceEndpoint|null
+     */
+    public function resolve(ServiceLocatorInterface $serviceLocator): ?ServiceEndpoint;
+}
