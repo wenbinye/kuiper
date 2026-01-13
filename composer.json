@@ -48,6 +48,7 @@
         }
     },
     "require-dev": {
+        "ext-redis": "*",
         "guzzlehttp/psr7": "^2.8",
         "laminas/laminas-diactoros": "^3.8",
         "phpunit/phpunit": "^11.0",

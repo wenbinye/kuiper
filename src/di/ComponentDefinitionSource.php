@@ -9,6 +9,7 @@ use DI\Definition\Definition;
 use DI\Definition\Exception\InvalidAttribute;
 use DI\Definition\Reference;
 use DI\Definition\Source\DefinitionSource;
+use kuiper\di\attribute\Component as ComponentAttribute;
 
 class ComponentDefinitionSource implements DefinitionSource
 {
@@ -22,17 +23,18 @@ class ComponentDefinitionSource implements DefinitionSource
     public function getDefinitions(): array
     {
         if (empty($this->definitions)) {
-            foreach (ComponentCollection::getComponents(attribute\Component::class, \ReflectionAttribute::IS_INSTANCEOF) as $service) {
-                $componentClass = $service->getComponentClass();
+            foreach (ComponentCollection::getComponents(ComponentAttribute::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
+                $componentClass = $component->getComponentClass();
                 $className = $componentClass->getName();
 
                 if (!$componentClass->isInstantiable()) {
                     $reason = $this->getNonInstantiableReason($componentClass);
-                    throw new InvalidAttribute(sprintf('Cannot use %s attribute on %s: %s Only concrete classes (non-abstract, non-interface) can be used as components. Ensure the class has a proper constructor and is not marked as abstract or interface.', get_class($service), $className, $reason));
+                    throw new InvalidAttribute(sprintf('Cannot use %s attribute on %s: %s Only concrete classes (non-abstract, non-interface) can be used as components. Ensure the class has a proper constructor and is not marked as abstract or interface.', get_class($component), $className, $reason));
                 }
+                $attribute = $component->getComponentAttribute();
 
-                if (!empty($service->value)) {
-                    $names = [$service->value];
+                if (!empty($attribute->value)) {
+                    $names = [$attribute->value];
                 } else {
                     $names = $componentClass->getInterfaceNames();
                     if (empty($names)) {

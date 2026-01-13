@@ -16,35 +16,53 @@ namespace kuiper\di;
 final class ComponentCollection
 {
     /**
-     * @var Component[][]
+     * Singleton instance for backwards compatibility with static methods.
      */
-    private static array $COMPONENTS;
+    private static ?self $instance = null;
 
     /**
-     * Cache for instanceof queries to avoid repeated traversal.
+     * Instance-level component storage.
+     *
+     * @var Component[][]
+     */
+    private array $components = [];
+
+    /**
+     * Instance-level cache for instanceof queries.
      *
      * @var array<string, Component[]>
      */
-    private static array $instanceOfCache = [];
+    private array $instanceOfCache = [];
+
+    /**
+     * Get the singleton instance (creates if doesn't exist).
+     */
+    public static function getInstance(): self
+    {
+        if (null === self::$instance) {
+            self::$instance = new self();
+        }
+
+        return self::$instance;
+    }
+
+    /**
+     * Reset the singleton instance.
+     * Useful for test isolation.
+     */
+    public static function clearInstance(): void
+    {
+        self::$instance = null;
+    }
 
     public static function clear(?string $annotationClass = null): void
     {
-        if (null === $annotationClass) {
-            self::$COMPONENTS = [];
-            self::$instanceOfCache = [];
-        } else {
-            unset(self::$COMPONENTS[$annotationClass]);
-            // Clear all instanceof cache when a specific class is cleared
-            // as we don't know which cached entries might be affected
-            self::$instanceOfCache = [];
-        }
+        self::getInstance()->clearComponents($annotationClass);
     }
 
     public static function register(Component $component): void
     {
-        self::$COMPONENTS[get_class($component->getComponentAttribute())][$component->getComponentClass()->getName()] = $component;
-        // Clear cache when a new component is registered
-        self::$instanceOfCache = [];
+        self::getInstance()->addComponent($component);
     }
 
     /**
@@ -52,23 +70,82 @@ final class ComponentCollection
      */
     public static function getComponents(string $componentClass, int $flags = 0): array
     {
-        if (($flags & \ReflectionAttribute::IS_INSTANCEOF) !== 0) {
-            // Use cache for instanceof queries
-            if (!isset(self::$instanceOfCache[$componentClass])) {
-                $result = [];
-                foreach (self::$COMPONENTS as $components) {
-                    foreach ($components as $component) {
-                        if ($component->getComponentAttribute() instanceof $componentClass) {
-                            $result[] = $component;
-                        }
-                    }
-                }
-                self::$instanceOfCache[$componentClass] = $result;
-            }
+        return self::getInstance()->get($componentClass, $flags);
+    }
 
-            return self::$instanceOfCache[$componentClass];
+    /**
+     * Instance method to add a component.
+     */
+    public function addComponent(Component $component): void
+    {
+        $this->components[get_class($component->getComponentAttribute())][$component->getComponentClass()->getName()] = $component;
+        // Clear instance cache when a new component is added
+        $this->instanceOfCache = [];
+    }
+
+    private function resolveInstanceOf(string $componentClass): array
+    {
+        if (isset($this->instanceOfCache[$componentClass])) {
+            return $this->instanceOfCache[$componentClass];
+        }
+        $result = [];
+        foreach ($this->components as $attributeClass => $components) {
+            foreach ($components as $className => $component) {
+                if ($component->getComponentAttribute() instanceof $componentClass) {
+                    $result[] = $component;
+                }
+            }
         }
 
-        return array_values(self::$COMPONENTS[$componentClass] ?? []);
+        return $this->instanceOfCache[$componentClass] = $result;
+    }
+
+    /**
+     * get components by attribute class name.
+     *
+     * @return Component[]
+     */
+    public function get(string $componentClass, int $flags = 0): array
+    {
+        if (($flags & \ReflectionAttribute::IS_INSTANCEOF) !== 0) {
+            return $this->resolveInstanceOf($componentClass);
+        }
+
+        return array_values($this->components[$componentClass] ?? []);
+    }
+
+    /**
+     * Check if this instance has any components.
+     */
+    public function hasComponents(): bool
+    {
+        return !empty($this->components);
+    }
+
+    public function hasComponentsOf(string $componentClass, int $flags = 0): bool
+    {
+        if (($flags & \ReflectionAttribute::IS_INSTANCEOF) !== 0) {
+            // Use cache for instanceof queries
+            return !empty($this->resolveInstanceOf($componentClass));
+        }
+
+        return !empty($this->components[$componentClass]);
+    }
+
+    /**
+     * Instance method to clear components.
+     * Clears all components and cache, or only components for a specific annotation class.
+     */
+    public function clearComponents(?string $annotationClass = null): void
+    {
+        if (null === $annotationClass) {
+            $this->components = [];
+            $this->instanceOfCache = [];
+        } else {
+            unset($this->components[$annotationClass]);
+            // Clear all instanceof cache when a specific class is cleared
+            // as we don't know which cached entries might be affected
+            $this->instanceOfCache = [];
+        }
     }
 }

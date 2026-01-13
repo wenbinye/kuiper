@@ -2,16 +2,26 @@
 
 namespace kuiper\di;
 
+use Composer\Autoload\ClassLoader;
 use kuiper\TestCase;
+use kuiper\helper\Config;
 
 use kuiper\di\fixtures\Bar;
 use kuiper\di\fixtures\BeanConfiguration;
 
 class ConfigurationTest extends TestCase
 {
+    private function createBuilder(): ContainerBuilder
+    {
+        $classLoader = $this->createMock(ClassLoader::class);
+        $config = Config::create([]);
+
+        return new ContainerBuilder($classLoader, $config);
+    }
+
     public function testBeanConfiguration(): void
     {
-        $builder = new ContainerBuilder();
+        $builder = $this->createBuilder();
         $builder->addConfiguration(new BeanConfiguration());
         $container = $builder->build();
         $bar = $container->get(Bar::class);
@@ -22,7 +32,7 @@ class ConfigurationTest extends TestCase
 
     public function testInject(): void
     {
-        $builder = new ContainerBuilder();
+        $builder = $this->createBuilder();
         $builder->addConfiguration(new BeanConfiguration());
         $container = $builder->build();
         $bar = $container->get('foo');
