@@ -15,6 +15,13 @@ namespace kuiper\helper;
 
 class EnumHelper
 {
+    private static array $reflectionCache = [];
+
+    private static function getReflectionEnum(string $enumClass): \ReflectionEnum
+    {
+        return self::$reflectionCache[$enumClass] ??= new \ReflectionEnum($enumClass);
+    }
+
     /**
      * @template T
      *
@@ -28,7 +35,7 @@ class EnumHelper
      */
     public static function tryFrom(string $enumClass, string|int $value, $default = null)
     {
-        $reflectionEnum = new \ReflectionEnum($enumClass);
+        $reflectionEnum = self::getReflectionEnum($enumClass);
         if (!$reflectionEnum->isBacked()) {
             throw new \InvalidArgumentException("Enum $enumClass is not backed");
         }
@@ -76,7 +83,7 @@ class EnumHelper
      */
     public static function tryFromName(string $enumClass, string $name, $default = null)
     {
-        $reflectionEnum = new \ReflectionEnum($enumClass);
+        $reflectionEnum = self::getReflectionEnum($enumClass);
         if ($reflectionEnum->hasCase($name)) {
             return $reflectionEnum->getCase($name)->getValue();
         }
@@ -86,6 +93,6 @@ class EnumHelper
 
     public static function hasName(string $enumClass, string $name): bool
     {
-        return (new \ReflectionEnum($enumClass))->hasCase($name);
+        return self::getReflectionEnum($enumClass)->hasCase($name);
     }
 }

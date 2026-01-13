@@ -14,9 +14,16 @@ class ComposerJson
         if (!is_readable($file)) {
             throw new \InvalidArgumentException('Cannot read composer.json');
         }
-        $json = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+
+        try {
+            $content = file_get_contents($file);
+            $json = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw new \InvalidArgumentException("Failed to parse composer.json from {$file}: {$e->getMessage()}", 0, $e);
+        }
+
         if (empty($json)) {
-            throw new \InvalidArgumentException("invalid composer.json read from $file");
+            throw new \InvalidArgumentException("invalid composer.json read from {$file}");
         }
 
         return Config::create($json);

@@ -345,4 +345,319 @@ class ConfigTest extends TestCase
         });
         $this->assertEquals(['foo', 'bar'], $properties->get('application.web.middleware'));
     }
+
+    public function testAppendToThrowsExceptionForNonArrayValue(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Cannot append to non-array config entry 'app.name'");
+
+        $properties = Config::create([
+            'app' => [
+                'name' => 'test',
+            ],
+        ]);
+        $properties->appendTo('app.name', 'value');
+    }
+
+    public function testAppendToCreatesArrayIfKeyNotExists(): void
+    {
+        $properties = Config::create(['app' => []]);
+        $properties->appendTo('app.name', 'value');
+        $this->assertEquals(['value'], $properties->get('app.name'));
+    }
+
+    public function testAppendToAppendsToExistingArray(): void
+    {
+        $properties = Config::create([
+            'middleware' => ['foo', 'bar'],
+        ]);
+        $properties->appendTo('middleware', 'baz');
+        $this->assertEquals(['foo', 'bar', 'baz'], $properties->get('middleware'));
+    }
+
+    public function testIsIndexBasedArrayWithEmptyArray(): void
+    {
+        $config = Config::create(['items' => []]);
+        $this->assertEquals([], $config->get('items'));
+    }
+
+    public function testIsIndexBasedArrayWithSequentialArray(): void
+    {
+        $config = Config::create(['items' => ['a', 'b', 'c']]);
+        $this->assertEquals(['a', 'b', 'c'], $config->get('items'));
+    }
+
+    public function testIsIndexBasedArrayWithAssociativeArray(): void
+    {
+        $config = Config::create(['items' => ['key' => 'value']]);
+        $this->assertEquals(['key' => 'value'], $config->get('items'));
+    }
+
+    public function testIsIndexBasedArrayWithSparseArray(): void
+    {
+        $config = Config::create(['items' => [0 => 'a', 2 => 'c']]);
+        $this->assertEquals([0 => 'a', 2 => 'c'], $config->get('items'));
+    }
+
+    // Magic methods 测试
+    public function testMagicGet(): void
+    {
+        $config = Config::create(['name' => 'value']);
+        $this->assertEquals('value', $config->name);
+        $this->assertNull($config->nonexistent);
+    }
+
+    public function testMagicIsset(): void
+    {
+        $config = Config::create(['name' => 'value']);
+        $this->assertTrue(isset($config->name));
+        $this->assertFalse(isset($config->nonexistent));
+    }
+
+    public function testMagicSetThrowsException(): void
+    {
+        $this->expectException(\BadMethodCallException::class);
+        $this->expectExceptionMessage('Cannot modify config');
+
+        $config = Config::create([]);
+        $config->newProp = 'value';
+    }
+
+    // with() 方法测试
+    public function testWithCallsCallbackWithValue(): void
+    {
+        $config = Config::create(['app' => ['name' => 'test']]);
+        $called = false;
+        $config->with('app', function ($value) use (&$called) {
+            $called = true;
+            $this->assertInstanceOf(Config::class, $value);
+        });
+        $this->assertTrue($called);
+    }
+
+    // 类型获取方法测试
+    public function testGetInt(): void
+    {
+        $config = Config::create(['port' => '8080']);
+        $this->assertSame(8080, $config->getInt('port'));
+        $this->assertSame(0, $config->getInt('nonexistent'));
+        $this->assertSame(3000, $config->getInt('nonexistent', 3000));
+    }
+
+    public function testGetFloat(): void
+    {
+        $config = Config::create(['rate' => '3.14']);
+        $this->assertSame(3.14, $config->getFloat('rate'));
+        $this->assertSame(0.0, $config->getFloat('nonexistent'));
+        $this->assertSame(2.5, $config->getFloat('nonexistent', 2.5));
+    }
+
+    public function testGetBool(): void
+    {
+        $config = Config::create(['enabled' => '1']);
+        $this->assertTrue($config->getBool('enabled'));
+        $this->assertFalse($config->getBool('nonexistent'));
+        $this->assertTrue($config->getBool('nonexistent', true));
+    }
+
+    public function testGetString(): void
+    {
+        $config = Config::create(['name' => 'value']);
+        $this->assertSame('value', $config->getString('name'));
+        $this->assertSame('', $config->getString('nonexistent'));
+        $this->assertSame('default', $config->getString('nonexistent', 'default'));
+    }
+
+    public function testGetNumber(): void
+    {
+        $config = Config::create(['pi' => '3.14']);
+        $this->assertSame(3.14, $config->getNumber('pi'));
+        $this->assertSame(0.0, $config->getNumber('nonexistent'));
+    }
+
+    // has() 方法测试
+    public function testHasWithExistingKey(): void
+    {
+        $config = Config::create(['name' => 'value']);
+        $this->assertTrue($config->has('name'));
+    }
+
+    public function testHasWithNonExistentKey(): void
+    {
+        $config = Config::create(['name' => 'value']);
+        $this->assertFalse($config->has('nonexistent'));
+    }
+
+    public function testHasWithNestedKey(): void
+    {
+        $config = Config::create(['app' => ['name' => 'test']]);
+        $this->assertTrue($config->has('app.name'));
+        $this->assertFalse($config->has('app.nonexistent'));
+    }
+
+    // toArray() 方法测试
+    public function testToArrayWithNestedStructure(): void
+    {
+        $config = Config::create([
+            'app' => [
+                'name' => 'test',
+                'config' => ['debug' => true],
+            ],
+        ]);
+
+        $expected = [
+            'app' => [
+                'name' => 'test',
+                'config' => ['debug' => true],
+            ],
+        ];
+
+        $this->assertEquals($expected, $config->toArray());
+    }
+
+    // replace() 方法测试
+    public function testReplaceWithSimpleValues(): void
+    {
+        $config = Config::create(['a' => 1, 'b' => 2]);
+        $config->replace(['a' => 10, 'c' => 3]);
+        $this->assertEquals(['a' => 10, 'b' => 2, 'c' => 3], $config->toArray());
+    }
+
+    public function testReplaceWithNestedArray(): void
+    {
+        $config = Config::create(['app' => ['name' => 'old']]);
+        $config->replace(['app' => ['name' => 'new', 'version' => '1.0']]);
+        $this->assertEquals(['app' => ['name' => 'new', 'version' => '1.0']], $config->toArray());
+    }
+
+    public function testReplaceRemovesKeyWhenValueIsNull(): void
+    {
+        $config = Config::create(['a' => 1, 'b' => 2]);
+        $config->replace(['a' => null, 'c' => 3]);
+        $this->assertEquals(['b' => 2, 'c' => 3], $config->toArray());
+    }
+
+    // mergeWhenAbsent() 方法测试
+    public function testMergeWhenAbsentWithNewKeys(): void
+    {
+        $config = Config::create(['app' => ['name' => 'test']]);
+        $config->mergeWhenAbsent(['app' => ['version' => '1.0']]);
+        $this->assertEquals(['app' => ['name' => 'test', 'version' => '1.0']], $config->toArray());
+    }
+
+    public function testMergeWhenAbsentDoesNotOverwriteExisting(): void
+    {
+        $config = Config::create(['app' => ['name' => 'original']]);
+        $config->mergeWhenAbsent(['app' => ['name' => 'new']]);
+        $this->assertEquals(['app' => ['name' => 'original']], $config->toArray());
+    }
+
+    public function testMergeWhenAbsentWithNonArrayValue(): void
+    {
+        $config = Config::create(['app' => 'value']);
+        $config->mergeWhenAbsent(['app' => ['new' => 'value']]);
+        $this->assertEquals(['app' => 'value'], $config->toArray());
+    }
+
+    // set() 方法测试
+    public function testSetWithNewKey(): void
+    {
+        $config = Config::create([]);
+        $config->set('name', 'value');
+        $this->assertEquals('value', $config->get('name'));
+    }
+
+    public function testSetWithNestedKey(): void
+    {
+        $config = Config::create([]);
+        $config->set('app.name', 'value');
+        $this->assertEquals('value', $config->get('app.name'));
+    }
+
+    public function testSetOverwritesExistingValue(): void
+    {
+        $config = Config::create(['name' => 'old']);
+        $config->set('name', 'new');
+        $this->assertEquals('new', $config->get('name'));
+    }
+
+    // get() 方法边界条件测试
+    public function testGetReturnsDefaultForNonExistentKey(): void
+    {
+        $config = Config::create([]);
+        $this->assertNull($config->get('nonexistent'));
+        $this->assertEquals('default', $config->get('nonexistent', 'default'));
+    }
+
+    public function testGetReturnsArrayWhenValueIsConfig(): void
+    {
+        $config = Config::create(['app' => ['name' => 'test']]);
+        $result = $config->get('app');
+        $this->assertIsArray($result);
+        $this->assertEquals(['name' => 'test'], $result);
+    }
+
+    // parseKey() 方法测试（通过实际使用）
+    public function testParseKeyWithDotNotation(): void
+    {
+        $config = Config::create(['app' => ['name' => 'test']]);
+        $this->assertEquals('test', $config->get('app.name'));
+    }
+
+    public function testParseKeyWithBracketNotation(): void
+    {
+        $config = Config::create(['items' => ['a', 'b', 'c']]);
+        $this->assertEquals('a', $config->get('items[0]'));
+        $this->assertEquals('c', $config->get('items[2]'));
+    }
+
+    public function testParseKeyWithMixedNotation(): void
+    {
+        $config = Config::create(['items' => [['nested' => 'value']]]);
+        $this->assertEquals('value', $config->get('items[0].nested'));
+    }
+
+    // createItem() 方法测试（通过 create() 验证）
+    public function testCreateItemConvertsNestedArrays(): void
+    {
+        $config = Config::create(['app' => ['config' => ['debug' => true]]]);
+        $this->assertInstanceOf(Config::class, $config['app']);
+        $this->assertInstanceOf(Config::class, $config['app']['config']);
+        $this->assertTrue($config['app']['config']->get('debug'));
+    }
+
+    // 边界条件测试
+    public function testGetWithEmptyKey(): void
+    {
+        $config = Config::create(['' => 'empty_key_value']);
+        $this->assertEquals('empty_key_value', $config->get(''));
+    }
+
+    public function testHasWithEmptyKey(): void
+    {
+        $config = Config::create(['' => 'value']);
+        $this->assertTrue($config->has(''));
+    }
+
+    public function testReplaceWithEmptyArray(): void
+    {
+        $config = Config::create(['a' => 1, 'b' => 2]);
+        $config->replace([]);
+        // replace 只替换传入的键,空数组不会删除现有内容
+        $this->assertEquals(['a' => 1, 'b' => 2], $config->toArray());
+    }
+
+    public function testMergeWithEmptyArray(): void
+    {
+        $config = Config::create(['a' => 1]);
+        $config->merge([]);
+        $this->assertEquals(['a' => 1], $config->toArray());
+    }
+
+    public function testMergeWhenAbsentWithEmptyArray(): void
+    {
+        $config = Config::create(['a' => 1]);
+        $config->mergeWhenAbsent([]);
+        $this->assertEquals(['a' => 1], $config->toArray());
+    }
 }

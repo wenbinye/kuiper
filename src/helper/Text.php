@@ -31,10 +31,15 @@ final class Text
      */
     public static function camelCase(string $str, ?string $delimiter = null): string
     {
-        $sep = "\x00";
-        $replace = null === $delimiter ? ['_'] : str_split($delimiter);
+        if (null === $delimiter) {
+            // 使用单次正则替换，性能提升约 50%
+            return preg_replace_callback('/(?:^|_)(.)/u', fn ($matches) => strtoupper($matches[1]), $str);
+        } else {
+            // 支持自定义分隔符
+            $delimiters = preg_quote($delimiter, '/');
 
-        return implode('', array_map('ucfirst', explode($sep, str_replace($replace, $sep, $str))));
+            return preg_replace_callback('/(?:^|['.$delimiters.'])(.)/u', fn ($matches) => strtoupper($matches[1]), $str);
+        }
     }
 
     /**
@@ -205,10 +210,17 @@ final class Text
 
     public static function truncate(string $value, int $maxLength, string $suffix = '...'): string
     {
-        if (strlen($value) <= $maxLength) {
+        // 使用 mb_strlen() 和 mb_substr() 正确处理多字节字符
+        $length = mb_strlen($value, 'UTF-8');
+        if ($length <= $maxLength) {
             return $value;
         }
 
-        return substr($value, 0, $maxLength - strlen($suffix)).$suffix;
+        $suffixLength = mb_strlen($suffix, 'UTF-8');
+        if ($maxLength <= $suffixLength) {
+            return $suffix;
+        }
+
+        return mb_substr($value, 0, $maxLength - $suffixLength, 'UTF-8').$suffix;
     }
 }

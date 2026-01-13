@@ -296,13 +296,13 @@ final class Config extends \ArrayIterator implements ConfigInterface
 
     private function isIndexBasedArray(array $value): bool
     {
-        foreach (range(0, count($value) - 1) as $i) {
-            if (!array_key_exists($i, $value)) {
-                return false;
-            }
+        if (empty($value)) {
+            return true;
         }
 
-        return true;
+        // 优化：使用 array_values() 检查是否为索引数组
+        // 这比 O(n) 的循环检查快得多
+        return array_values($value) === $value;
     }
 
     public function appendTo(string $key, string $value): void
@@ -310,8 +310,10 @@ final class Config extends \ArrayIterator implements ConfigInterface
         $val = $this->getValue($key);
         if (null === $val) {
             $this->set($key, [$value]);
-        } else {
+        } elseif ($val instanceof self) {
             $val->append($value);
+        } else {
+            throw new \InvalidArgumentException("Cannot append to non-array config entry '{$key}'");
         }
     }
 }

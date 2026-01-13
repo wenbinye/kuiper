@@ -39,8 +39,11 @@ class Arrays
         foreach ($arr as $elem) {
             if (is_object($elem)) {
                 $method = 'get'.$name;
-                /* @phpstan-ignore-next-line */
-                $ret[] = $elem->$method();
+                if (method_exists($elem, $method)) {
+                    $ret[] = $elem->$method();
+                } else {
+                    $ret[] = null;
+                }
             } else {
                 $ret[] = $elem[$name] ?? null;
             }
@@ -56,8 +59,11 @@ class Arrays
     {
         $ret = [];
         foreach ($arr as $elem) {
-            /* @phpstan-ignore-next-line */
-            $ret[] = $elem->$name;
+            if (is_object($elem) && isset($elem->$name)) {
+                $ret[] = $elem->$name;
+            } else {
+                $ret[] = null;
+            }
         }
 
         return $ret;
@@ -80,8 +86,9 @@ class Arrays
                 $ret[$name($elem)] = $elem;
             } elseif (is_object($elem)) {
                 $method = 'get'.$name;
-                /* @phpstan-ignore-next-line */
-                $ret[$elem->$method()] = $elem;
+                if (method_exists($elem, $method)) {
+                    $ret[$elem->$method()] = $elem;
+                }
             } else {
                 $ret[$elem[$name] ?? null] = $elem;
             }
@@ -96,8 +103,11 @@ class Arrays
     public static function assocByField(iterable $arr, string $name): array
     {
         return self::assoc($arr, static function ($item) use ($name) {
-            /* @phpstan-ignore-next-line */
-            return $item->$name;
+            if (is_object($item) && isset($item->$name)) {
+                return $item->$name;
+            }
+
+            return null;
         });
     }
 
@@ -114,8 +124,11 @@ class Arrays
                 $key = $groupBy($elem);
             } elseif (is_object($elem)) {
                 $method = 'get'.$groupBy;
-                /** @phpstan-ignore-next-line */
-                $key = $elem->$method();
+                if (method_exists($elem, $method)) {
+                    $key = $elem->$method();
+                } else {
+                    $key = null;
+                }
             } else {
                 $key = $elem[$groupBy] ?? null;
             }
@@ -136,8 +149,11 @@ class Arrays
     {
         $ret = [];
         foreach ($arr as $elem) {
-            /** @phpstan-ignore-next-line */
-            $key = $elem->$groupBy;
+            if (is_object($elem) && isset($elem->$groupBy)) {
+                $key = $elem->$groupBy;
+            } else {
+                $key = null;
+            }
             if (null === $key || is_scalar($key)) {
                 $ret[$key][] = $elem;
             } else {
@@ -212,7 +228,6 @@ class Arrays
             foreach ($includedKeys as $name) {
                 $method = 'get'.$name;
                 if (method_exists($arr, $method)) {
-                    /* @phpstan-ignore-next-line */
                     $ret[$name] = $arr->$method();
                 }
             }
@@ -242,10 +257,10 @@ class Arrays
     {
         $ret = [];
         foreach ($includedKeys as $name) {
-            /* @phpstan-ignore-next-line */
-            if (isset($arr->$name)) {
-                /* @phpstan-ignore-next-line */
+            if (is_object($arr) && isset($arr->$name)) {
                 $ret[$name] = $arr->$name;
+            } elseif (is_array($arr) && isset($arr[$name])) {
+                $ret[$name] = $arr[$name];
             }
         }
 
@@ -273,10 +288,12 @@ class Arrays
             $failed = [];
             foreach ($attributes as $name => $val) {
                 if (array_key_exists($name, $properties)) {
-                    /* @phpstan-ignore-next-line */
+                    // Dynamic property assignment - PHPStan cannot infer type
+                    /** @phpstan-ignore-next-line */
                     $bean->{$name} = $val;
                 } elseif (method_exists($bean, $method = 'set'.Text::camelCase($name))) {
-                    /* @phpstan-ignore-next-line */
+                    // Dynamic method call - PHPStan cannot infer method signature
+                    /** @phpstan-ignore-next-line */
                     $bean->$method($val);
                 } elseif (!$onlyPublic) {
                     $failed[$name] = $val;
