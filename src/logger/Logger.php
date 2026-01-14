@@ -39,7 +39,7 @@ class Logger extends AbstractLogger
      */
     private int $logLevel;
 
-    private static ?NullLogger $NULL_LOGGER = null;
+    private static NullLogger $NULL_LOGGER;
 
     public function __construct(private readonly LoggerInterface $logger, string $logLevel)
     {
@@ -66,10 +66,6 @@ class Logger extends AbstractLogger
 
     public static function nullLogger(): LoggerInterface
     {
-        if (!isset(self::$NULL_LOGGER)) {
-            self::$NULL_LOGGER = new NullLogger();
-        }
-
-        return self::$NULL_LOGGER;
+        return self::$NULL_LOGGER ??= new NullLogger();
     }
 }

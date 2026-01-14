@@ -11,7 +11,7 @@ class JsonUnescapeUnicode implements ProcessorInterface
 {
     public function __invoke(LogRecord $record): LogRecord
     {
-        $result = preg_replace_callback('/\\\\u[0-9a-f]{4,}/', static function ($matches) {
+        $result = preg_replace_callback('/\\\\u[0-9a-f]{4}/i', static function ($matches) {
             $str = '"'.$matches[0].'"';
             try {
                 return json_decode($str, false, 512, JSON_THROW_ON_ERROR);

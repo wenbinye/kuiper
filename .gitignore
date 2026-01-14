@@ -8,3 +8,4 @@ logs/
 .env*
 /demo/
 mise.toml
+coverage/
