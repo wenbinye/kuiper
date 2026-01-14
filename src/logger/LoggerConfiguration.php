@@ -92,44 +92,20 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
         $loggerLevel = Level::fromName($rootLoggerConfig['level'] ?? 'error');
         $handlers = [];
         if (!empty($rootLoggerConfig['console'])) {
-            $handlers[] = [
-                'handler' => [
-                    'class' => StreamHandler::class,
-                    'constructor' => [
-                        'stream' => 'php://stderr',
-                        'level' => $loggerLevel,
-                    ],
-                ],
-                'formatter' => [
-                    'class' => LineFormatter::class,
-                    'constructor' => [
-                        'allowInlineLineBreaks' => true,
-                    ],
-                ],
-            ];
+            $handlers[] = $this->createStreamHandler('php://stderr', $loggerLevel);
         }
         if (isset($config['path'])) {
             if (!empty($rootLoggerConfig['log_file'])) {
-                $handlers[] = [
-                    'handler' => [
-                        'class' => StreamHandler::class,
-                        'constructor' => [
-                            'stream' => $config['path'].'/'.$rootLoggerConfig['log_file'],
-                            'level' => $loggerLevel,
-                        ],
-                    ],
-                ];
+                $handlers[] = $this->createStreamHandler(
+                    $this->validateLogPath($config['path'], $rootLoggerConfig['log_file']),
+                    $loggerLevel
+                );
             }
             if (!empty($rootLoggerConfig['error_log_file'])) {
-                $handlers[] = [
-                    'handler' => [
-                        'class' => StreamHandler::class,
-                        'constructor' => [
-                            'stream' => $config['path'].'/'.$rootLoggerConfig['error_log_file'],
-                            'level' => Level::Error,
-                        ],
-                    ],
-                ];
+                $handlers[] = $this->createStreamHandler(
+                    $this->validateLogPath($config['path'], $rootLoggerConfig['error_log_file']),
+                    Level::Error
+                );
             }
         }
 
@@ -138,6 +114,85 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
             'handlers' => $handlers,
             'processors' => $rootLoggerConfig['processors'] ?? [],
         ];
+    }
+
+    /**
+     * Creates a stream handler configuration.
+     *
+     * @param string $stream The stream path (e.g., 'php://stderr', '/path/to/file.log')
+     * @param Level  $level  The log level for this handler
+     *
+     * @return array The handler configuration array
+     */
+    protected function createStreamHandler(string $stream, Level $level): array
+    {
+        return [
+            'handler' => [
+                'class' => StreamHandler::class,
+                'constructor' => [
+                    'stream' => $stream,
+                    'level' => $level,
+                ],
+            ],
+            'formatter' => [
+                'class' => LineFormatter::class,
+                'constructor' => [
+                    'allowInlineLineBreaks' => true,
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Validates that the log file path is within the base path to prevent path traversal attacks.
+     *
+     * @param string $basePath The base directory for log files
+     * @param string $logFile  The log file name or relative path
+     *
+     * @return string The validated full path
+     *
+     * @throws \InvalidArgumentException if the path is outside the base directory
+     */
+    protected function validateLogPath(string $basePath, string $logFile): string
+    {
+        // 检查空文件名
+        if ('' === trim($logFile)) {
+            throw new \InvalidArgumentException('Log file name cannot be empty');
+        }
+
+        // 检查绝对路径（不允许）
+        if (str_starts_with($logFile, '/') || str_starts_with($logFile, '\\')) {
+            throw new \InvalidArgumentException("Invalid log file path: '$logFile'. Absolute paths are not allowed");
+        }
+
+        // 检查路径遍历攻击
+        if (str_contains($logFile, '..') || str_contains($logFile, "\0")) {
+            throw new \InvalidArgumentException("Invalid log file path: '$logFile'. Path traversal is not allowed");
+        }
+
+        $fullPath = $basePath.'/'.$logFile;
+        $realPath = realpath($basePath);
+        $realFullPath = realpath(dirname($fullPath));
+
+        // If base path doesn't exist yet, create it first
+        if (false === $realPath) {
+            if (!@mkdir($basePath, 0775, true)) {
+                throw new \InvalidArgumentException("Cannot create log base directory: $basePath");
+            }
+            $realPath = realpath($basePath);
+        }
+
+        // If full path directory doesn't exist, check parent
+        if (false === $realFullPath) {
+            $realFullPath = realpath($basePath);
+        }
+
+        // Verify the full path is within the base path
+        if (false === $realFullPath || 0 !== strpos($realFullPath, $realPath)) {
+            throw new \InvalidArgumentException("Invalid log file path: '$logFile'. Path must be within base directory: $basePath");
+        }
+
+        return $fullPath;
     }
 
     public static function createAccessLogger(string $logFileName): array
