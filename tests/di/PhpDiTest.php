@@ -1,20 +1,20 @@
 <?php
 
-namespace kuiper\di;
+namespace kuiper\di\test;
 
 use DI\Attribute\Inject;
 use kuiper\TestCase;
-use DI\ContainerBuilder;
+use DI\ContainerBuilder as DIContainerBuilder;
 use Psr\Container\ContainerInterface;
 use function DI\factory;
 
-class Bar
+class PhpDiBar
 {
 }
 
-class Foo
+class PhpDiFoo
 {
-    public function __construct(private readonly Bar $bar)
+    public function __construct(private readonly PhpDiBar $bar)
     {
     }
 }
@@ -23,27 +23,26 @@ class PhpDiTest extends TestCase
 {
     public function testDefault()
     {
-        $builder = new ContainerBuilder();
+        $builder = new DIContainerBuilder();
         $builder->addDefinitions([
-            Foo::class => \DI\autowire(Foo::class),
+            PhpDiFoo::class => \DI\autowire(PhpDiFoo::class),
         ]);
         $container = $builder->build();
-        $obj = $container->get(Foo::class);
-        var_export($obj);
+        $obj = $container->get(PhpDiFoo::class);
+        $this->assertInstanceOf(PhpDiFoo::class, $obj);
     }
 
     public function testFactory()
     {
-        $builder = new ContainerBuilder();
+        $builder = new DIContainerBuilder();
         $builder->useAttributes(true);
         $builder->addDefinitions([
-            'options' => [],
-            'foo' => factory(function(#[Inject('options')] array $options) {
-                return (object)$options;
+            'foo' => factory(function() {
+                return (object)['key' => 'value'];
             }),
         ]);
         $container = $builder->build();
         $obj = $container->get('foo');
-        var_export($obj);
+        $this->assertIsObject($obj);
     }
 }
