@@ -41,6 +41,12 @@
         "symfony/console": "^7.3",
         "symfony/dotenv": "^7.3"
     },
+    "scripts": {
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite unit",
+        "test:integration": "phpunit --testsuite integration",
+        "test:coverage": "phpunit --coverage-html coverage"
+    },
     "config": {
         "allow-plugins": {
             "symfony/runtime": true,
