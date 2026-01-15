@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace kuiper\swoole\pool;
 
 use kuiper\logger\Logger;
+use kuiper\swoole\exception\ConnectionException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 
@@ -30,7 +31,17 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
 
     private ?ConnectionInterface $connection = null;
 
-    private static int $CONNECTION_ID = 1;
+    private static \Swoole\Atomic $connectionIdCounter;
+
+    private static bool $initialized = false;
+
+    private static function init(): void
+    {
+        if (!self::$initialized) {
+            self::$connectionIdCounter = new \Swoole\Atomic(1);
+            self::$initialized = true;
+        }
+    }
 
     /**
      * SingleConnectionPool constructor.
@@ -40,6 +51,7 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
         callable $connectionFactory,
         private readonly PoolConfig $poolConfig,
     ) {
+        self::init();
         $this->connectionFactory = $connectionFactory;
         $this->setLogger(Logger::nullLogger());
     }
@@ -49,24 +61,50 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
      */
     public function take(): mixed
     {
-        if (isset($this->connection)
-            && $this->poolConfig->getAgedTimeout() > 0
-            && $this->connection->getCreatedAt() + $this->poolConfig->getAgedTimeout() < time()) {
-            $this->connection->close();
-            unset($this->connection);
+        // First check: if connection exists and is not aged, return it
+        if (isset($this->connection)) {
+            if ($this->poolConfig->getAgedTimeout() > 0
+                && $this->connection->getCreatedAt() + $this->poolConfig->getAgedTimeout() < time()) {
+                $this->connection->close();
+                unset($this->connection);
+            } else {
+                return $this->connection->getResource();
+            }
         }
-        if (!isset($this->connection)) {
+
+        // Use mutex lock to protect connection creation in coroutine environment
+        $lock = new \Swoole\Lock(SWOOLE_MUTEX);
+        $lock->lock();
+
+        try {
+            // Double-check: another coroutine might have created the connection
+            if (isset($this->connection)) {
+                if ($this->poolConfig->getAgedTimeout() > 0
+                    && $this->connection->getCreatedAt() + $this->poolConfig->getAgedTimeout() < time()) {
+                    $this->connection->close();
+                    unset($this->connection);
+                } else {
+                    return $this->connection->getResource();
+                }
+            }
+
             $this->logger->info(static::TAG."create $this->poolName connection");
             $conn = null;
-            $id = self::$CONNECTION_ID++;
-            $ret = call_user_func_array($this->connectionFactory, [$id, &$conn]);
+            // Use atomic operation for thread-safe ID generation
+            $id = self::$connectionIdCounter->add(1);
+            $ret = \call_user_func_array($this->connectionFactory, [$id, &$conn]);
             if (null === $conn) {
                 $conn = $ret;
             }
-            $this->connection = new Connection($id, $conn);
-        }
 
-        return $this->connection->getResource();
+            $this->connection = new Connection($id, $conn);
+
+            return $this->connection->getResource();
+        } catch (\Exception $e) {
+            throw ConnectionException::factoryFailed($this->poolName, 0, $e);
+        } finally {
+            $lock->unlock();
+        }
     }
 
     public function release(mixed $connection): void
@@ -80,6 +118,10 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
 
     public function getConnections(): array
     {
+        if (!isset($this->connection)) {
+            return [];
+        }
+
         return [$this->connection->getResource()];
     }
 
