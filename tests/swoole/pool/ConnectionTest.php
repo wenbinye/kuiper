@@ -11,13 +11,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\kuiper\swoole\pool;
+namespace kuiper\swoole\pool;
 
 use kuiper\swoole\exception\ConnectionException;
 use kuiper\swoole\pool\Connection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use Tests\kuiper\TestCase;
 
 class ConnectionTest extends TestCase
 {

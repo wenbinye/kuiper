@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\kuiper\swoole\pool;
+namespace kuiper\swoole\pool;
 
 use kuiper\swoole\pool\ConnectionProxyGenerator;
 use kuiper\swoole\pool\GeneratedClass;
@@ -402,7 +402,7 @@ class TestClass
     }
 }
 
-namespace Tests\kuiper\swoole\pool;
+namespace kuiper\swoole\pool;
 
 class TestNamespacedClass
 {

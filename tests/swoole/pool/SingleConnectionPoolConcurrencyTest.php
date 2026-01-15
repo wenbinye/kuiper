@@ -11,12 +11,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\kuiper\swoole\pool;
+namespace kuiper\swoole\pool;
 
 use kuiper\swoole\pool\PoolConfig;
 use kuiper\swoole\pool\SingleConnectionPool;
 use PHPUnit\Framework\TestCase;
-use Tests\kuiper\TestCase;
 
 /**
  * @requires extension swoole

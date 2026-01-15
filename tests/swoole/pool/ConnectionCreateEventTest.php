@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\kuiper\swoole\pool;
+namespace kuiper\swoole\pool;
 
 use kuiper\swoole\pool\ConnectionCreateEvent;
 use kuiper\swoole\pool\ConnectionInterface;

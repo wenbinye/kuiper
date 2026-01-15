@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\kuiper\cache;
+namespace kuiper\cache;
 
 use kuiper\cache\SwooleTableCache;
 use PHPUnit\Framework\TestCase;

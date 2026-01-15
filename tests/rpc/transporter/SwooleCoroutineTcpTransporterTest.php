@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\kuiper\rpc\transporter;
+namespace kuiper\rpc\transporter;
 
 use kuiper\rpc\transporter\SwooleCoroutineTcpTransporter;
 use PHPUnit\Framework\TestCase;

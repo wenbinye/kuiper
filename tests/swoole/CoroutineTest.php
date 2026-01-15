@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\kuiper\swoole;
+namespace kuiper\swoole;
 
 use kuiper\swoole\Coroutine;
 use PHPUnit\Framework\TestCase;

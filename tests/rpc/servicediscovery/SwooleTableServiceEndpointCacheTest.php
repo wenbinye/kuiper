@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\kuiper\rpc\servicediscovery;
+namespace kuiper\rpc\servicediscovery;
 
 use kuiper\rpc\servicediscovery\ServiceEndpoint;
 use kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCache;
