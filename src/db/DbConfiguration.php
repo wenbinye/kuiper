@@ -18,7 +18,6 @@ use Carbon\Carbon;
 use DI\Attribute\Inject;
 
 use function DI\autowire;
-use function DI\factory;
 
 use kuiper\db\converter\AttributeConverterRegistry;
 use kuiper\db\converter\DateConverter;
@@ -39,8 +38,6 @@ use kuiper\di\DefinitionConfiguration;
 use function kuiper\helper\env;
 
 use kuiper\logger\LoggerFactoryInterface;
-use kuiper\reflection\ReflectionFileFactory;
-use kuiper\reflection\ReflectionFileFactoryInterface;
 use kuiper\swoole\Application;
 use kuiper\swoole\pool\PoolFactoryInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -72,7 +69,6 @@ class DbConfiguration implements DefinitionConfiguration
         }
 
         return [
-            ReflectionFileFactoryInterface::class => factory([ReflectionFileFactory::class, 'getInstance']),
             QueryBuilderInterface::class => autowire(QueryBuilder::class),
             MetaModelFactoryInterface::class => autowire(MetaModelFactory::class),
             TransactionManagerInterface::class => autowire(PooledTransactionManager::class),

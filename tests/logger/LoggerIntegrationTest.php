@@ -258,7 +258,7 @@ class LoggerIntegrationTest extends TestCase
     public function testLoggerWithCoroutineContext(): void
     {
         // 如果 Swoole 协程可用,测试协程环境下的日志
-        if (!extension_loaded('swoole') || !\kuiper\swoole\Coroutine::isEnabled()) {
+        if (!extension_loaded('swoole') || !\kuiper\swoole\coroutine\Coroutine::isEnabled()) {
             $this->markTestSkipped('Swoole coroutine is not available');
         }
 

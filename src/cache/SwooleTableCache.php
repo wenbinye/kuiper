@@ -27,16 +27,38 @@ class SwooleTableCache implements CacheInterface
     private Table $table;
 
     /**
+     * @var int Original capacity for table recreation
+     */
+    private readonly int $capacity;
+
+    /**
+     * @var int Original data size for table recreation
+     */
+    private readonly int $dataSize;
+
+    /**
      * @param int $ttl
      * @param int $capacity number of entries to save
      * @param int $size     size for the data
      */
     public function __construct(private readonly int $ttl = 60, int $capacity = 1024, int $size = 512)
     {
-        $this->table = new Table($capacity);
-        $this->table->column(self::KEY_DATA, Table::TYPE_STRING, $size);
-        $this->table->column(self::KEY_EXPIRES, Table::TYPE_INT, 4);
-        $this->table->create();
+        $this->capacity = $capacity;
+        $this->dataSize = $size;
+        $this->table = $this->createTable($capacity, $size);
+    }
+
+    /**
+     * Create a new Swoole Table with the specified configuration.
+     */
+    private function createTable(int $capacity, int $size): Table
+    {
+        $table = new Table($capacity);
+        $table->column(self::KEY_DATA, Table::TYPE_STRING, $size);
+        $table->column(self::KEY_EXPIRES, Table::TYPE_INT, 4);
+        $table->create();
+
+        return $table;
     }
 
     /**
@@ -86,6 +108,16 @@ class SwooleTableCache implements CacheInterface
         return \serialize($value);
     }
 
+    /**
+     * Unserialize data safely.
+     *
+     * Security: Uses `allowed_classes => false` to prevent object injection attacks.
+     * Only scalar types and arrays are allowed during unserialization.
+     * This prevents attackers from injecting malicious objects via crafted cache data.
+     *
+     * @see https://www.php.net/manual/en/function.unserialize.php
+     * @see https://owasp.org/www-community/vulnerabilities/PHP_Object_Injection
+     */
     protected function unserialize(string $data): mixed
     {
         return \unserialize($data, ['allowed_classes' => false]);
@@ -106,11 +138,9 @@ class SwooleTableCache implements CacheInterface
      */
     public function clear(): bool
     {
-        $keys = [];
-        foreach ($this->table as $key => $row) {
-            $keys[] = $key;
-        }
-        $this->deleteMultiple($keys);
+        // 重建 Table 是最快的清空方式
+        // 性能: O(1) vs O(n) 的遍历删除方式
+        $this->table = $this->createTable($this->capacity, $this->dataSize);
 
         return true;
     }

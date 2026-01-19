@@ -278,12 +278,12 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 
         if ($type->isClass()) {
             $name = $type->getName();
-            if ('\\' !== $name[0] && $declaringClass->getFileName()) {
-                $fqcn = $this->createFqcnResolver($declaringClass->getFileName())
-                    ->resolve($name, $declaringClass->getNamespaceName());
-                $this->assertClassExists($fqcn);
-
-                return new ClassType($fqcn, $type->allowsNull());
+            if ('\\' !== $name[0]) {
+                // Try to resolve the class name from the namespace
+                $fqcn = $declaringClass->getNamespaceName().'\\'.$name;
+                if (class_exists($fqcn) || interface_exists($fqcn)) {
+                    return new ClassType($fqcn, $type->allowsNull());
+                }
             }
 
             $this->assertClassExists($name);

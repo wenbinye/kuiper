@@ -226,7 +226,7 @@ $logger->debug('User login', ['user' => $user]);  // 不会序列化 $user
 当使用 Swoole 协程时,会自动添加协程 ID 到日志记录中:
 
 ```php
-use kuiper\swoole\Coroutine;
+use kuiper\swoole\coroutine\Coroutine;
 
 // 自动检测并使用合适的处理器
 'processors' => Coroutine::isEnabled()

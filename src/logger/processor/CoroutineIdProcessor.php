@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\logger\processor;
 
-use kuiper\swoole\Coroutine;
+use kuiper\swoole\coroutine\Coroutine;
 use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
 

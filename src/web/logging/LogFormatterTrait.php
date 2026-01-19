@@ -6,7 +6,7 @@ namespace kuiper\web\logging;
 
 use kuiper\helper\Arrays;
 use kuiper\helper\Text;
-use kuiper\swoole\Coroutine;
+use kuiper\swoole\coroutine\Coroutine;
 use kuiper\web\middleware\RemoteAddress;
 use Psr\Http\Message\ServerRequestInterface;
 

@@ -36,6 +36,12 @@ class GeneratedClass
 
     public function save(string $fileName): void
     {
+        $dir = dirname($fileName);
+        if (!is_dir($dir)) {
+            if (!mkdir($dir, 0777, true) && !is_dir($dir)) {
+                throw new \RuntimeException("Failed to create directory: {$dir}");
+            }
+        }
         file_put_contents($fileName, $this->code);
     }
 

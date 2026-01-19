@@ -423,7 +423,7 @@ class LoggerConfigurationTest extends TestCase
     public function testCreateRootLoggerWithCoroutineProcessor(): void
     {
         // 这个测试需要 Swoole 扩展
-        if (!extension_loaded('swoole') || !\kuiper\swoole\Coroutine::isEnabled()) {
+        if (!extension_loaded('swoole') || !\kuiper\swoole\coroutine\Coroutine::isEnabled()) {
             $this->markTestSkipped('Swoole extension or coroutine is not available');
         }
 
@@ -578,7 +578,7 @@ class LoggerConfigurationTest extends TestCase
     public function testCreateAccessLoggerWithCoroutine(): void
     {
         // 这个测试需要 Swoole 扩展
-        if (!extension_loaded('swoole') || !\kuiper\swoole\Coroutine::isEnabled()) {
+        if (!extension_loaded('swoole') || !\kuiper\swoole\coroutine\Coroutine::isEnabled()) {
             $this->markTestSkipped('Swoole extension or coroutine is not available');
         }
 
@@ -802,7 +802,7 @@ class LoggerConfigurationTest extends TestCase
     public function testDetectsSwooleCoroutineEnvironment(): void
     {
         // 验证环境检测逻辑
-        $hasSwoole = extension_loaded('swoole') && \kuiper\swoole\Coroutine::isEnabled();
+        $hasSwoole = extension_loaded('swoole') && \kuiper\swoole\coroutine\Coroutine::isEnabled();
 
         // 创建一个带有明确处理器配置的测试
         $expectedProcessor = $hasSwoole

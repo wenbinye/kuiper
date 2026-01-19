@@ -74,11 +74,31 @@ class PoolConfig
     private float $agedTimeout = -1;
 
     /**
+     * Health check callback for connections.
+     *
+     * @var ConnectionHealthCheckInterface|null
+     */
+    private ?ConnectionHealthCheckInterface $healthCheck = null;
+
+    /**
+     * Connection warmup handler.
+     *
+     * @var ConnectionWarmupInterface|null
+     */
+    private ?ConnectionWarmupInterface $warmup = null;
+
+    /**
      * PoolConfig constructor.
      * options:
-     *  - max_connections
-     *  - wait_timeout
-     *  - aged_timeout.
+     *  - min_connections: int (default: 1)
+     *  - max_connections: int (default: 10)
+     *  - connect_timeout: float (default: 10.0)
+     *  - wait_timeout: float (default: 3.0)
+     *  - heartbeat: float (default: -1)
+     *  - max_idle_time: float (default: -1)
+     *  - aged_timeout: float (default: -1).
+     *
+     * @throws \InvalidArgumentException
      */
     public function __construct(array $options = [])
     {
@@ -90,7 +110,73 @@ class PoolConfig
                 $this->waitTimeout = (float) $value;
             } elseif ('agedTimeout' === $key) {
                 $this->agedTimeout = (float) $value;
+            } elseif ('minConnections' === $key) {
+                $this->minConnections = (int) $value;
+            } elseif ('connectTimeout' === $key) {
+                $this->connectTimeout = (float) $value;
+            } elseif ('heartbeat' === $key) {
+                $this->heartbeat = (float) $value;
+            } elseif ('maxIdleTime' === $key) {
+                $this->maxIdleTime = (float) $value;
+            } elseif ('healthCheck' === $key && $value instanceof ConnectionHealthCheckInterface) {
+                $this->healthCheck = $value;
+            } elseif ('warmup' === $key && $value instanceof ConnectionWarmupInterface) {
+                $this->warmup = $value;
             }
+        }
+
+        $this->validate();
+    }
+
+    private function validate(): void
+    {
+        $validators = [
+            'minConnections' => [
+                'value' => $this->minConnections,
+                'validator' => fn ($v) => $v >= 0 && $v <= 1000,
+                'message' => 'minConnections must be between 0 and 1000',
+            ],
+            'maxConnections' => [
+                'value' => $this->maxConnections,
+                'validator' => fn ($v) => $v > 0 && $v <= 10000,
+                'message' => 'maxConnections must be between 1 and 10000',
+            ],
+            'connectTimeout' => [
+                'value' => $this->connectTimeout,
+                'validator' => fn ($v) => $v > 0.0 && $v <= 300.0,
+                'message' => 'connectTimeout must be between 0 and 300 seconds',
+            ],
+            'waitTimeout' => [
+                'value' => $this->waitTimeout,
+                'validator' => fn ($v) => $v > 0.0 && $v <= 300.0,
+                'message' => 'waitTimeout must be between 0 and 300 seconds',
+            ],
+            'heartbeat' => [
+                'value' => $this->heartbeat,
+                'validator' => fn ($v) => -1 == $v || ($v > 0 && $v <= 86400),
+                'message' => 'heartbeat must be -1 or between 0 and 86400 seconds',
+            ],
+            'maxIdleTime' => [
+                'value' => $this->maxIdleTime,
+                'validator' => fn ($v) => -1 == $v || ($v > 0 && $v <= 86400),
+                'message' => 'maxIdleTime must be -1 or between 0 and 86400 seconds',
+            ],
+            'agedTimeout' => [
+                'value' => $this->agedTimeout,
+                'validator' => fn ($v) => -1 == $v || ($v > 0 && $v <= 86400),
+                'message' => 'agedTimeout must be -1 or between 0 and 86400 seconds',
+            ],
+        ];
+
+        foreach ($validators as $key => $config) {
+            if (!($config['validator'])($config['value'])) {
+                throw new \InvalidArgumentException(sprintf('Invalid value for %s: %s. %s', $key, $config['value'], $config['message']));
+            }
+        }
+
+        // 验证逻辑关系
+        if ($this->minConnections > $this->maxConnections) {
+            throw new \InvalidArgumentException(sprintf('minConnections (%d) cannot be greater than maxConnections (%d)', $this->minConnections, $this->maxConnections));
         }
     }
 
@@ -99,9 +185,29 @@ class PoolConfig
         return $this->maxConnections;
     }
 
+    public function getMinConnections(): int
+    {
+        return $this->minConnections;
+    }
+
+    public function getConnectTimeout(): float
+    {
+        return $this->connectTimeout;
+    }
+
     public function getWaitTimeout(): float
     {
         return $this->waitTimeout;
+    }
+
+    public function getHeartbeat(): float
+    {
+        return $this->heartbeat;
+    }
+
+    public function getMaxIdleTime(): float
+    {
+        return $this->maxIdleTime;
     }
 
     /**
@@ -110,5 +216,25 @@ class PoolConfig
     public function getAgedTimeout(): float
     {
         return $this->agedTimeout;
+    }
+
+    public function getHealthCheck(): ?ConnectionHealthCheckInterface
+    {
+        return $this->healthCheck;
+    }
+
+    public function setHealthCheck(?ConnectionHealthCheckInterface $healthCheck): void
+    {
+        $this->healthCheck = $healthCheck;
+    }
+
+    public function getWarmup(): ?ConnectionWarmupInterface
+    {
+        return $this->warmup;
+    }
+
+    public function setWarmup(?ConnectionWarmupInterface $warmup): void
+    {
+        $this->warmup = $warmup;
     }
 }
