@@ -10,6 +10,7 @@ use DI\Definition\Exception\InvalidAttribute;
 use DI\Definition\Reference;
 use DI\Definition\Source\DefinitionSource;
 use kuiper\di\attribute\Component as ComponentAttribute;
+use kuiper\reflection\ReflectionClassInterface;
 
 class ComponentDefinitionSource implements DefinitionSource
 {
@@ -56,13 +57,13 @@ class ComponentDefinitionSource implements DefinitionSource
     }
 
     /**
-     * Get a human-readable reason why a class is not instantiable.
+     * Get a human-readable reason why a class is not instantiable from ClassMetadata.
      *
-     * @param \ReflectionClass $class The class to check
+     * @param ReflectionClassInterface $class The class metadata to check
      *
      * @return string A descriptive message
      */
-    private function getNonInstantiableReason(\ReflectionClass $class): string
+    private function getNonInstantiableReason(ReflectionClassInterface $class): string
     {
         if ($class->isInterface()) {
             return 'it is an interface. ';
@@ -76,10 +77,11 @@ class ComponentDefinitionSource implements DefinitionSource
             return 'it is a trait. ';
         }
 
-        $constructor = $class->getConstructor();
-        if ($constructor && !$constructor->isPublic()) {
-            return 'the constructor is not public. ';
-        }
+            $reflection = $class->toReflectionClass();
+            $constructor = $reflection->getConstructor();
+            if ($constructor && !$constructor->isPublic()) {
+                return 'the constructor is not public. ';
+            }
 
         return 'it cannot be instantiated. ';
     }

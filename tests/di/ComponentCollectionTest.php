@@ -8,8 +8,8 @@ use kuiper\di\attribute\Component as ComponentAttribute;
 use kuiper\di\attribute\Service;
 use kuiper\di\Component;
 use kuiper\di\ComponentCollection;
+use kuiper\reflection\analysis\ClassMetadata;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 class ComponentCollectionTest extends TestCase
 {
@@ -23,6 +23,31 @@ class ComponentCollectionTest extends TestCase
     {
         ComponentCollection::clearInstance();
         parent::tearDown();
+    }
+
+    /**
+     * 创建 ClassMetadata 实例用于测试.
+     *
+     * @param string $className 类名
+     *
+     * @return ClassMetadata
+     */
+    private function createClassMetadata(string $className): ClassMetadata
+    {
+        $reflection = new \ReflectionClass($className);
+
+        return new ClassMetadata(
+            $reflection->getName(),
+            $reflection->getNamespaceName(),
+            $reflection->getFileName() ?: 'unknown',
+            $reflection->isInterface() ? 'interface' : ($reflection->isTrait() ? 'trait' : 'class'),
+            $reflection->getParentClass()?->getName(),
+            $reflection->getInterfaceNames(),
+            $reflection->getTraitNames(),
+            $reflection->isAbstract(),
+            $reflection->isFinal(),
+            method_exists($reflection, 'isReadOnly') ? $reflection->isReadOnly() : false
+        );
     }
 
     // 单例模式测试
@@ -48,7 +73,7 @@ class ComponentCollectionTest extends TestCase
     {
         $collection = ComponentCollection::getInstance();
         $attribute = new ComponentAttribute();
-        $reflectionClass = new ReflectionClass(self::class);
+        $reflectionClass = $this->createClassMetadata(self::class);
         $component = new Component($attribute, $reflectionClass);
 
         $collection->addComponent($component);
@@ -62,13 +87,13 @@ class ComponentCollectionTest extends TestCase
 
         $component1 = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component1);
 
         $component2 = new Component(
             new Service(),
-            new ReflectionClass(TestCase::class)
+            $this->createClassMetadata(TestCase::class)
         );
         $collection->addComponent($component2);
 
@@ -81,7 +106,7 @@ class ComponentCollectionTest extends TestCase
         $collection = ComponentCollection::getInstance();
         $component = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
 
         // 触发缓存
@@ -105,7 +130,7 @@ class ComponentCollectionTest extends TestCase
         $collection = ComponentCollection::getInstance();
         $component = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component);
 
@@ -121,13 +146,13 @@ class ComponentCollectionTest extends TestCase
 
         $component1 = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component1);
 
         $component2 = new Component(
             new Service(),
-            new ReflectionClass(TestCase::class)
+            $this->createClassMetadata(TestCase::class)
         );
         $collection->addComponent($component2);
 
@@ -141,13 +166,13 @@ class ComponentCollectionTest extends TestCase
 
         $component1 = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component1);
 
         $component2 = new Component(
             new Service(),
-            new ReflectionClass(TestCase::class)
+            $this->createClassMetadata(TestCase::class)
         );
         $collection->addComponent($component2);
 
@@ -164,13 +189,13 @@ class ComponentCollectionTest extends TestCase
 
         $component1 = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component1);
 
         $component2 = new Component(
             new Service(),
-            new ReflectionClass(TestCase::class)
+            $this->createClassMetadata(TestCase::class)
         );
         $collection->addComponent($component2);
 
@@ -187,13 +212,13 @@ class ComponentCollectionTest extends TestCase
 
         $component1 = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component1);
 
         $component2 = new Component(
             new Service(),
-            new ReflectionClass(TestCase::class)
+            $this->createClassMetadata(TestCase::class)
         );
         $collection->addComponent($component2);
 
@@ -208,7 +233,7 @@ class ComponentCollectionTest extends TestCase
         $collection = ComponentCollection::getInstance();
         $component = new Component(
             new Service(),
-            new ReflectionClass(TestCase::class)
+            $this->createClassMetadata(TestCase::class)
         );
         $collection->addComponent($component);
 
@@ -229,7 +254,7 @@ class ComponentCollectionTest extends TestCase
 
         $component = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component);
 
@@ -244,7 +269,7 @@ class ComponentCollectionTest extends TestCase
 
         $component = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component);
 
@@ -258,7 +283,7 @@ class ComponentCollectionTest extends TestCase
 
         $component = new Component(
             new Service(),
-            new ReflectionClass(TestCase::class)
+            $this->createClassMetadata(TestCase::class)
         );
         $collection->addComponent($component);
 
@@ -273,7 +298,7 @@ class ComponentCollectionTest extends TestCase
         $collection = ComponentCollection::getInstance();
         $component = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
         $collection->addComponent($component);
 
@@ -286,7 +311,7 @@ class ComponentCollectionTest extends TestCase
     {
         $component = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
 
         ComponentCollection::register($component);
@@ -298,7 +323,7 @@ class ComponentCollectionTest extends TestCase
     {
         $component = new Component(
             new ComponentAttribute(),
-            new ReflectionClass(self::class)
+            $this->createClassMetadata(self::class)
         );
 
         ComponentCollection::register($component);

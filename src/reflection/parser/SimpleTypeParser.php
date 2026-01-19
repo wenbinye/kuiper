@@ -11,12 +11,14 @@
 
 declare(strict_types=1);
 
-namespace kuiper\reflection;
+namespace kuiper\reflection\parser;
 
+use kuiper\reflection\ReflectionTypeInterface;
 use kuiper\reflection\type\ArrayType;
 use kuiper\reflection\type\ClassType;
 use kuiper\reflection\type\CompositeType;
 use kuiper\reflection\type\MixedType;
+use kuiper\reflection\TypeParserInterface;
 
 class SimpleTypeParser implements TypeParserInterface
 {
@@ -26,24 +28,24 @@ class SimpleTypeParser implements TypeParserInterface
      * @var string[]
      */
     private static array $TYPES = [
-        'bool' => type\BooleanType::class,
-        'false' => type\BooleanType::class,
-        'true' => type\BooleanType::class,
-        'boolean' => type\BooleanType::class,
-        'int' => type\IntegerType::class,
-        'string' => type\StringType::class,
-        'integer' => type\IntegerType::class,
-        'float' => type\FloatType::class,
-        'double' => type\FloatType::class,
-        'resource' => type\ResourceType::class,
-        'callback' => type\CallableType::class,
-        'callable' => type\CallableType::class,
-        'void' => type\VoidType::class,
-        'null' => type\NullType::class,
-        'object' => type\ObjectType::class,
+        'bool' => \kuiper\reflection\type\BooleanType::class,
+        'false' => \kuiper\reflection\type\BooleanType::class,
+        'true' => \kuiper\reflection\type\BooleanType::class,
+        'boolean' => \kuiper\reflection\type\BooleanType::class,
+        'int' => \kuiper\reflection\type\IntegerType::class,
+        'string' => \kuiper\reflection\type\StringType::class,
+        'integer' => \kuiper\reflection\type\IntegerType::class,
+        'float' => \kuiper\reflection\type\FloatType::class,
+        'double' => \kuiper\reflection\type\FloatType::class,
+        'resource' => \kuiper\reflection\type\ResourceType::class,
+        'callback' => \kuiper\reflection\type\CallableType::class,
+        'callable' => \kuiper\reflection\type\CallableType::class,
+        'void' => \kuiper\reflection\type\VoidType::class,
+        'null' => \kuiper\reflection\type\NullType::class,
+        'object' => \kuiper\reflection\type\ObjectType::class,
         'mixed' => MixedType::class,
-        'number' => type\NumberType::class,
-        'iterable' => type\IterableType::class,
+        'number' => \kuiper\reflection\type\NumberType::class,
+        'iterable' => \kuiper\reflection\type\IterableType::class,
     ];
 
     /**
@@ -101,7 +103,7 @@ class SimpleTypeParser implements TypeParserInterface
      *
      * @see https://phpdoc.org/docs/latest/references/phpdoc/types.html
      *
-     * 目前只实现解析不能包含括号的简单类型.
+     * Currently only implements parsing of simple types without parentheses.
      *
      * @throws \InvalidArgumentException
      */

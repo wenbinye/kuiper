@@ -33,6 +33,7 @@
         "guzzlehttp/guzzle": "^7.10",
         "laminas/laminas-code": "^4.16",
         "monolog/monolog": "^3.9",
+        "nikic/php-parser": "^5.3.0",
         "php-di/php-di": "^7.1",
         "phpdocumentor/reflection-docblock": "^5.6",
         "psr/cache": "^3.0",

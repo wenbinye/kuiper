@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace kuiper\reflection;
 
 use kuiper\helper\Text;
+use kuiper\reflection\cache\LRUCache;
 use kuiper\reflection\exception\ClassNotFoundException;
-use kuiper\reflection\exception\ReflectionException;
+use kuiper\reflection\resolution\FqcnResolver;
+use kuiper\reflection\resolution\UseStatementCache;
 use kuiper\reflection\type\ArrayType;
 use kuiper\reflection\type\ClassType;
 use kuiper\reflection\type\CompositeType;
@@ -23,32 +25,96 @@ use kuiper\reflection\type\MapType;
 
 class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 {
-    private const METHOD_PARAM_REGEX = '/@param\s+(.*?)\s+\$([a-zA-Z_\x7f-\xff][a-zA-Z\d_\x7f-\xff]*)/';
+    private const METHOD_PARAM_REGEX = '/@param\s+([^\n]+?)\s+\$([a-zA-Z_\x7f-\xff][a-zA-Z\d_\x7f-\xff]*)/';
+
+    /**
+     * @var ReflectionDocBlockFactoryInterface|null
+     */
+    private static ?ReflectionDocBlockFactoryInterface $instance = null;
+
+    /**
+     * @var LRUCache|null
+     */
+    private ?LRUCache $lruCache = null;
 
     /**
      * @var array
      */
-    private static array $CACHE;
+    private array $infiniteCache = [];
 
     /**
-     * @var ReflectionDocBlockFactoryInterface
+     * @var UseStatementCache|null
      */
-    private static ReflectionDocBlockFactoryInterface $INSTANCE;
+    private ?UseStatementCache $useStatementCache = null;
 
-    private function __construct(private readonly ReflectionFileFactoryInterface $reflectionFileFactory)
-    {
+    private function __construct(
+        ?int $cacheMaxSize = null,
+        ?UseStatementCache $useStatementCache = null,
+    ) {
+        if (null !== $cacheMaxSize) {
+            $this->lruCache = new LRUCache($cacheMaxSize);
+        }
+        $this->useStatementCache = $useStatementCache;
     }
 
-    public static function createInstance(ReflectionFileFactoryInterface $reflectionFileFactory): ReflectionDocBlockFactoryInterface
-    {
-        self::$INSTANCE = new self($reflectionFileFactory);
+    public static function createInstance(
+        int $cacheMaxSize = 1000,
+        ?UseStatementCache $useStatementCache = null,
+    ): ReflectionDocBlockFactoryInterface {
+        return new self($cacheMaxSize, $useStatementCache ?? new UseStatementCache());
+    }
 
-        return self::$INSTANCE;
+    /**
+     * Sets cache size limit.
+     *
+     * @param int $maxSize Maximum cache entries, null means unlimited
+     */
+    public function setCacheMaxSize(?int $maxSize): void
+    {
+        if (null !== $maxSize) {
+            $this->lruCache = new LRUCache($maxSize);
+            $this->infiniteCache = [];
+        } else {
+            $this->lruCache = null;
+        }
+    }
+
+    /**
+     * Clears all cache.
+     */
+    public function clearCache(): void
+    {
+        if (null !== $this->lruCache) {
+            $this->lruCache->clear();
+        }
+        $this->infiniteCache = [];
+    }
+
+    /**
+     * Gets cache statistics.
+     *
+     * @return array{size: int, max_size: int|null, mode: string}
+     */
+    public function getCacheStats(): array
+    {
+        if (null !== $this->lruCache) {
+            return [
+                'mode' => 'lru',
+                'size' => $this->lruCache->getSize(),
+                'max_size' => $this->lruCache->getMaxSize(),
+            ];
+        }
+
+        return [
+            'mode' => 'infinite',
+            'size' => count($this->infiniteCache, COUNT_RECURSIVE),
+            'max_size' => null,
+        ];
     }
 
     public static function getInstance(): ReflectionDocBlockFactoryInterface
     {
-        return self::$INSTANCE ?? self::createInstance(ReflectionFileFactory::getInstance());
+        return self::$instance ??= self::createInstance();
     }
 
     public function createPropertyDocBlock(\ReflectionProperty $property): ReflectionPropertyDocBlockInterface
@@ -123,11 +189,25 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
     {
         $className = $reflection->getDeclaringClass()->getName();
         $key = $prefix.$reflection->getName();
-        if (!isset(self::$CACHE[$className][$key])) {
-            self::$CACHE[$className][$key] = $callback();
+        $cacheKey = $className.':'.$key;
+
+        // Use LRU cache
+        if (null !== $this->lruCache) {
+            $value = $this->lruCache->get($cacheKey);
+            if (null === $value) {
+                $value = $callback();
+                $this->lruCache->set($cacheKey, $value);
+            }
+
+            return $value;
         }
 
-        return self::$CACHE[$className][$key];
+        // Use infinite cache (backward compatibility)
+        if (!isset($this->infiniteCache[$className][$key])) {
+            $this->infiniteCache[$className][$key] = $callback();
+        }
+
+        return $this->infiniteCache[$className][$key];
     }
 
     private function parseTypeFromDocBlock(string $docBlock, \ReflectionClass $declaringClass, string $annotationTag): ?ReflectionTypeInterface
@@ -162,7 +242,7 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
         $reflectionType = ReflectionType::parse($type);
         try {
             return $this->resolveFqcn($reflectionType, $declaringClass);
-        } catch (ReflectionException $e) {
+        } catch (\ReflectionException $e) {
             trigger_error('Parse type error: '.$e->getMessage());
 
             return null;
@@ -235,9 +315,10 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 
     private function createFqcnResolver(string $fileName): FqcnResolver
     {
-        $reflectionFile = $this->reflectionFileFactory->create($fileName);
+        $cache = $this->useStatementCache ?? new UseStatementCache();
+        $useStatementMap = $cache->getUseStatements($fileName);
 
-        return new FqcnResolver($reflectionFile);
+        return new FqcnResolver($useStatementMap);
     }
 
     /**
