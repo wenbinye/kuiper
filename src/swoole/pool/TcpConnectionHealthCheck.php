@@ -43,7 +43,9 @@ class TcpConnectionHealthCheck implements ConnectionHealthCheckInterface
         // Check resources with isConnected() method
         if (method_exists($resource, 'isConnected')) {
             try {
-                return $resource->isConnected();
+                $result = $resource->isConnected();
+
+                return true === $result;
             } catch (\Exception $e) {
                 return false;
             }

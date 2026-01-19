@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace kuiper\swoole\pool;
 
-use kuiper\swoole\pool\ConnectionCreateEvent;
-use kuiper\swoole\pool\ConnectionInterface;
-use kuiper\swoole\pool\ConnectionReleaseEvent;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\StoppableEventInterface;
 
@@ -128,11 +125,13 @@ class ConnectionReleaseEventTest extends TestCase
         $connection = new class(1, (object) ['data' => 'test']) implements ConnectionInterface {
             private int $id;
             private mixed $resource;
+            private readonly float $createdAt;
 
             public function __construct(int $id, mixed $resource)
             {
                 $this->id = $id;
                 $this->resource = $resource;
+                $this->createdAt = microtime(true);
             }
 
             public function getId(): int
@@ -143,6 +142,11 @@ class ConnectionReleaseEventTest extends TestCase
             public function getResource(): mixed
             {
                 return $this->resource;
+            }
+
+            public function getCreatedAt(): float
+            {
+                return $this->createdAt;
             }
 
             public function getPoolName(): string

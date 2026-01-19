@@ -28,7 +28,7 @@ use kuiper\helper\ConfigAwareTrait;
 use function kuiper\helper\env;
 
 use kuiper\helper\Text;
-use kuiper\swoole\Coroutine;
+use kuiper\swoole\coroutine\Coroutine;
 use kuiper\swoole\pool\ConnectionProxyGenerator;
 use kuiper\swoole\pool\PoolFactoryInterface;
 use Psr\Cache\CacheItemPoolInterface;

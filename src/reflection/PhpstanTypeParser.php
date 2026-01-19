@@ -25,6 +25,7 @@ use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
 use PHPStan\PhpDocParser\Parser\ConstExprParser;
+use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
 use PHPStan\PhpDocParser\Parser\TypeParser;
 
@@ -36,8 +37,10 @@ class PhpstanTypeParser implements TypeParserInterface
 
     public function __construct()
     {
-        $this->typeLexer = new Lexer();
-        $this->typeParser = new TypeParser(new ConstExprParser());
+        $constExprParser = new ConstExprParser();
+        $phpDocParser = new PhpDocParser($constExprParser, new TypeParser($constExprParser));
+        $this->typeLexer = new Lexer($phpDocParser);
+        $this->typeParser = new TypeParser($constExprParser);
         $this->simpleTypeParser = new SimpleTypeParser();
     }
 

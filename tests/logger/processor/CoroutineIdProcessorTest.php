@@ -155,7 +155,7 @@ class CoroutineIdProcessorTest extends TestCase
         // pid 不应该重复添加
         // 在协程环境下,会有 pid 和 cid 两个字段,加上 key1 共 3 个
         // 在非协程环境下,只有 pid 一个字段,加上 key1 共 2 个
-        if (\kuiper\swoole\Coroutine::isEnabled()) {
+        if (\kuiper\swoole\coroutine\Coroutine::isEnabled()) {
             $this->assertCount(3, $result2->extra); // pid, cid, key1
             $this->assertArrayHasKey('cid', $result2->extra);
         } else {

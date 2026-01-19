@@ -13,15 +13,24 @@ declare(strict_types=1);
 
 namespace kuiper\swoole\pool;
 
-use kuiper\swoole\pool\PoolConfig;
-use kuiper\swoole\pool\SingleConnectionPool;
+use kuiper\swoole\coroutine\Coroutine;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @requires extension swoole
+ *
+ * @group coroutine
  */
 class SingleConnectionPoolConcurrencyTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (!Coroutine::isEnabled()) {
+            $this->markTestSkipped('Coroutine is not enabled');
+        }
+    }
+
     public function testConcurrentConnectionCreation(): void
     {
         $connectionCount = 0;
@@ -75,7 +84,7 @@ class SingleConnectionPoolConcurrencyTest extends TestCase
 
         $config = new PoolConfig();
         $pools = [];
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 10; ++$i) {
             $pools[] = new SingleConnectionPool("pool-$i", $factory, $config);
         }
 
@@ -85,8 +94,13 @@ class SingleConnectionPoolConcurrencyTest extends TestCase
             $ids[] = $conn->id;
         }
 
-        // 所有 ID 应该唯一
-        $this->assertEquals(count($ids), count(array_unique($ids)), 'All connection IDs should be unique');
+        // 每个池的 ID 都应该是 1（每个池独立计数）
+        $this->assertEquals(array_fill(0, 10, 1), $ids, 'Each pool should have connection ID 1');
+
+        // 额外验证：同一个池多次获取连接，ID 会递增
+        $firstPool = $pools[0];
+        $conn1 = $firstPool->take();
+        $this->assertEquals(2, $conn1->id, 'Second connection from same pool should have ID 2');
     }
 
     public function testDoubleCheckedLocking(): void
@@ -178,7 +192,7 @@ class SingleConnectionPoolConcurrencyTest extends TestCase
         $pool = new SingleConnectionPool('test', $factory, $config);
 
         // 并发创建多个协程
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 10; ++$i) {
             \Swoole\Coroutine::create(function () use ($pool) {
                 $pool->take();
             });

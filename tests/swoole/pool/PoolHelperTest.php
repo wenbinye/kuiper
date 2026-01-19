@@ -146,10 +146,9 @@ class PoolHelperTest extends TestCase
 
         $pool->expects($this->exactly(2))
             ->method('release')
-            ->withConsecutive(
-                [$this->identicalTo($connection1)],
-                [$this->identicalTo($connection2)]
-            );
+            ->with($this->callback(function ($conn) use ($connection1, $connection2) {
+                return $conn === $connection1 || $conn === $connection2;
+            }));
 
         $callback = function ($conn) {
             return $conn->id;

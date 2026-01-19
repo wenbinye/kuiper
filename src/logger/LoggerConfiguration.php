@@ -28,7 +28,7 @@ use kuiper\helper\ConfigAwareTrait;
 use function kuiper\helper\env;
 
 use kuiper\logger\processor\CoroutineIdProcessor;
-use kuiper\swoole\Coroutine;
+use kuiper\swoole\coroutine\Coroutine;
 use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;

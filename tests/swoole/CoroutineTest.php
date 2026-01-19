@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\swoole;
 
-use kuiper\swoole\Coroutine;
+use kuiper\swoole\coroutine\Coroutine;
 use PHPUnit\Framework\TestCase;
 
 class CoroutineTest extends TestCase

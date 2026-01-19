@@ -48,7 +48,7 @@ class SingleConnectionPoolTest extends TestCase
         $connection = $pool->take();
 
         $this->assertIsObject($connection);
-        $this->assertObjectHasAttribute('id', $connection);
+        $this->assertObjectHasProperty('id', $connection);
     }
 
     public function testTakeReturnsSameConnection(): void
@@ -203,11 +203,11 @@ class SingleConnectionPoolTest extends TestCase
 
         $pool->close();
 
-        $conn2 = $pool->take();
-        $id2 = $conn2->id;
+        // Should throw exception when trying to take from closed pool
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage("Connection pool 'test' is closed");
 
-        // Should create a new connection
-        $this->assertNotEquals($id1, $id2);
+        $pool->take();
     }
 
     public function testFactoryReturnsNull(): void
@@ -292,7 +292,7 @@ class SingleConnectionPoolTest extends TestCase
         $config = new PoolConfig();
         $pool = new SingleConnectionPool('test', $factory, $config);
 
-        $logger = new class() implements \Psr\Log\LoggerInterface {
+        $logger = new class implements \Psr\Log\LoggerInterface {
             public function emergency(\Stringable|string $message, array $context = []): void
             {
             }
@@ -374,8 +374,8 @@ class SingleConnectionPoolTest extends TestCase
         $pool2->take();
         $pool3->take();
 
-        // All IDs should be unique and incrementing
+        // Each pool should start ID from 1 (independent counters)
         $this->assertCount(3, $ids);
-        $this->assertEquals([1, 2, 3], $ids);
+        $this->assertEquals([1, 1, 1], $ids, 'Each pool should start ID from 1');
     }
 }

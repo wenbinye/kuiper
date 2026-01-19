@@ -17,7 +17,7 @@ use Swoole\Coroutine;
 require __DIR__.'/../vendor/autoload.php';
 
 
-\kuiper\swoole\Coroutine::enable();
+\kuiper\swoole\coroutine\Coroutine::enable();
 
 
 Coroutine\run(static function () {

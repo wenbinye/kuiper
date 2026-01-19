@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\web\http;
 
-use kuiper\swoole\Coroutine;
+use kuiper\swoole\coroutine\Coroutine;
 use Psr\Http\Message\ServerRequestInterface;
 
 class ServerRequestHolder

@@ -59,6 +59,35 @@ class Connection implements ConnectionInterface, LoggerAwareInterface
         $closed = false;
         $errors = [];
 
+        // Check for callable properties (e.g., closures stored as properties)
+        if (property_exists($this->resource, 'close') && is_callable($this->resource->close)) {
+            try {
+                ($this->resource->close)();
+                $closed = true;
+
+                $this->logger->debug('Connection closed successfully via callable property', [
+                    'connection_id' => $this->id,
+                    'resource_class' => \get_class($this->resource),
+                ]);
+
+                return;
+            } catch (\Exception $e) {
+                $errors[] = [
+                    'method' => 'close (property)',
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ];
+
+                $this->logger->warning('Failed to close connection using callable property', [
+                    'connection_id' => $this->id,
+                    'resource_class' => \get_class($this->resource),
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+            }
+        }
+
+        // Check for methods
         foreach (['close', 'disconnect'] as $method) {
             if (method_exists($this->resource, $method)) {
                 try {

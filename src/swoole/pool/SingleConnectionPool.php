@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace kuiper\swoole\pool;
 
 use kuiper\logger\Logger;
+use kuiper\swoole\concurrency\ConcurrencyFactory;
 use kuiper\swoole\exception\ConnectionException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
@@ -31,17 +32,9 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
 
     private ?ConnectionInterface $connection = null;
 
-    private static \Swoole\Atomic $connectionIdCounter;
+    private ?\kuiper\swoole\concurrency\CounterInterface $connectionIdCounter = null;
 
-    private static bool $initialized = false;
-
-    private static function init(): void
-    {
-        if (!self::$initialized) {
-            self::$connectionIdCounter = new \Swoole\Atomic(1);
-            self::$initialized = true;
-        }
-    }
+    private ?\kuiper\swoole\concurrency\LockInterface $lock = null;
 
     /**
      * SingleConnectionPool constructor.
@@ -51,7 +44,8 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
         callable $connectionFactory,
         private readonly PoolConfig $poolConfig,
     ) {
-        self::init();
+        $this->connectionIdCounter = ConcurrencyFactory::createCounter(0);
+        $this->lock = ConcurrencyFactory::createLock();
         $this->connectionFactory = $connectionFactory;
         $this->setLogger(Logger::nullLogger());
     }
@@ -73,8 +67,7 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
         }
 
         // Use mutex lock to protect connection creation in coroutine environment
-        $lock = new \Swoole\Lock(SWOOLE_MUTEX);
-        $lock->lock();
+        $this->lock->lock();
 
         try {
             // Double-check: another coroutine might have created the connection
@@ -88,13 +81,23 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
                 }
             }
 
+            // Check if pool is closed before creating connection
+            if (!isset($this->connectionFactory)) {
+                throw new ConnectionException("Connection pool '{$this->poolName}' is closed");
+            }
+
             $this->logger->info(static::TAG."create $this->poolName connection");
             $conn = null;
             // Use atomic operation for thread-safe ID generation
-            $id = self::$connectionIdCounter->add(1);
-            $ret = \call_user_func_array($this->connectionFactory, [$id, &$conn]);
+            $id = $this->connectionIdCounter->add(1);
+            $factory = $this->connectionFactory;
+            $ret = \call_user_func_array($factory, [$id, &$conn]);
             if (null === $conn) {
                 $conn = $ret;
+            }
+
+            if (null === $conn) {
+                throw new ConnectionException("Connection factory returned null for pool '{$this->poolName}'");
             }
 
             $this->connection = new Connection($id, $conn);
@@ -103,7 +106,7 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
         } catch (\Exception $e) {
             throw ConnectionException::factoryFailed($this->poolName, 0, $e);
         } finally {
-            $lock->unlock();
+            $this->lock->unlock();
         }
     }
 

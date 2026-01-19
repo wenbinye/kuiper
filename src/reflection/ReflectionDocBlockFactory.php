@@ -35,20 +35,22 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
      */
     private static ReflectionDocBlockFactoryInterface $INSTANCE;
 
-    private function __construct(private readonly ReflectionFileFactoryInterface $reflectionFileFactory)
+    private function __construct()
     {
     }
 
-    public static function createInstance(ReflectionFileFactoryInterface $reflectionFileFactory): ReflectionDocBlockFactoryInterface
+    public static function createInstance(): ReflectionDocBlockFactoryInterface
     {
-        self::$INSTANCE = new self($reflectionFileFactory);
+        if (!isset(self::$INSTANCE)) {
+            self::$INSTANCE = new self();
+        }
 
         return self::$INSTANCE;
     }
 
     public static function getInstance(): ReflectionDocBlockFactoryInterface
     {
-        return self::$INSTANCE ?? self::createInstance(ReflectionFileFactory::getInstance());
+        return self::$INSTANCE ?? self::createInstance();
     }
 
     public function createPropertyDocBlock(\ReflectionProperty $property): ReflectionPropertyDocBlockInterface
@@ -198,12 +200,12 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 
         if ($type->isClass()) {
             $name = $type->getName();
-            if ('\\' !== $name[0] && $declaringClass->getFileName()) {
-                $fqcn = $this->createFqcnResolver($declaringClass->getFileName())
-                    ->resolve($name, $declaringClass->getNamespaceName());
-                $this->assertClassExists($fqcn);
-
-                return new ClassType($fqcn, $type->allowsNull());
+            if ('\\' !== $name[0]) {
+                // Try to resolve the class name from the namespace
+                $fqcn = $declaringClass->getNamespaceName().'\\'.$name;
+                if (class_exists($fqcn) || interface_exists($fqcn)) {
+                    return new ClassType($fqcn, $type->allowsNull());
+                }
             }
 
             $this->assertClassExists($name);
@@ -231,13 +233,6 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
         }
 
         return [$doc, $method->getDeclaringClass()];
-    }
-
-    private function createFqcnResolver(string $fileName): FqcnResolver
-    {
-        $reflectionFile = $this->reflectionFileFactory->create($fileName);
-
-        return new FqcnResolver($reflectionFile);
     }
 
     /**

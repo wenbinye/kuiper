@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace kuiper\rpc\server;
 
 use kuiper\rpc\message\RpcRequestInterface;
-use kuiper\swoole\Coroutine;
+use kuiper\swoole\coroutine\Coroutine;
 
 class ServerRequestHolder
 {

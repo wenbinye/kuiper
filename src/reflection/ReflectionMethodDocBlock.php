@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\reflection;
 
-class ReflectionMethodDocBlock implements ReflectionMethodDocBlockInterface
+class ReflectionMethodDocBlock implements ReflectionMethodDocBlockInterface, ReflectionDocBlockInterface
 {
     /**
      * ReflectionMethodDocBlock constructor.

@@ -127,8 +127,13 @@ class TcpConnectionHealthCheckTest extends TestCase
 
     public function testRedisLikeResource(): void
     {
-        $redis = $this->createMock(\Redis::class);
-        $redis->method('ping')->willReturn('PONG');
+        // Use a real Redis-like object instead of mock
+        $redis = new class() {
+            public function ping(): string
+            {
+                return 'PONG';
+            }
+        };
 
         $checker = new TcpConnectionHealthCheck();
 

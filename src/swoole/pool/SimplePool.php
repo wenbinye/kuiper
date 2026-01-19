@@ -17,6 +17,7 @@ use kuiper\logger\Logger;
 use kuiper\swoole\coroutine\Channel;
 use kuiper\swoole\coroutine\ChannelInterface;
 use kuiper\swoole\coroutine\Coroutine;
+use kuiper\swoole\coroutine\SplQueueChannel;
 use kuiper\swoole\exception\ConnectionException;
 use kuiper\swoole\exception\PoolClosedException;
 use kuiper\swoole\exception\PoolInitializationException;
@@ -46,7 +47,7 @@ class SimplePool implements PoolInterface, PoolStatisticsInterface, LoggerAwareI
     /**
      * @var ConnectionInterface[][]
      */
-    private array $coroutineConnections;
+    private array $coroutineConnections = [];
 
     private int $nextConnectionId = 0;
 
@@ -73,7 +74,12 @@ class SimplePool implements PoolInterface, PoolStatisticsInterface, LoggerAwareI
         private readonly EventDispatcherInterface $eventDispatcher,
     ) {
         $this->connectionFactory = $connectionFactory;
-        $this->channel = new Channel($this->poolConfig->getMaxConnections());
+        // Use SplQueueChannel for non-coroutine environment, Channel for coroutine environment
+        if (Coroutine::isEnabled()) {
+            $this->channel = new Channel($this->poolConfig->getMaxConnections());
+        } else {
+            $this->channel = new SplQueueChannel();
+        }
         $this->setLogger(Logger::nullLogger());
 
         // Pre-create minimum connections
@@ -82,6 +88,8 @@ class SimplePool implements PoolInterface, PoolStatisticsInterface, LoggerAwareI
 
     public function close(): void
     {
+        $connectionCount = count($this->connections);
+
         // Close all active connections
         foreach ($this->connections as $connection) {
             try {
@@ -95,9 +103,10 @@ class SimplePool implements PoolInterface, PoolStatisticsInterface, LoggerAwareI
             }
         }
 
-        unset($this->connectionFactory, $this->connections, $this->channel);
+        $this->connections = [];
+        unset($this->connectionFactory);
 
-        $this->logger->info(self::TAG.sprintf('Pool closed, released %d connections', count($this->connections)));
+        $this->logger->info(self::TAG.sprintf('Pool closed, released %d connections', $connectionCount));
 
         // Notify lifecycle listeners
         $this->notifyPoolClose();
@@ -409,7 +418,13 @@ class SimplePool implements PoolInterface, PoolStatisticsInterface, LoggerAwareI
      */
     public function getActiveConnections(): int
     {
-        return count($this->coroutineConnections);
+        // Count connections taken but not yet returned to channel
+        $active = 0;
+        foreach ($this->coroutineConnections as $connections) {
+            $active += count($connections);
+        }
+
+        return $active;
     }
 
     /**
@@ -425,9 +440,15 @@ class SimplePool implements PoolInterface, PoolStatisticsInterface, LoggerAwareI
      */
     public function getWaitingCoroutines(): int
     {
-        $stats = $this->channel->stats();
+        // Only Swoole Channel has stats() method
+        if ($this->channel instanceof Channel) {
+            $stats = $this->channel->stats();
 
-        return $stats['consumer_num'] ?? 0;
+            return $stats['consumer_num'] ?? 0;
+        }
+
+        // For SplQueueChannel, return 0 as there's no waiting mechanism
+        return 0;
     }
 
     /**

@@ -24,7 +24,7 @@ class PoolConfig
      *
      * @var int
      */
-    private int $minConnections = 0;
+    private int $minConnections = 1;
 
     /**
      * Max connections of pool.
