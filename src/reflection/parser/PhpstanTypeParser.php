@@ -11,12 +11,14 @@
 
 declare(strict_types=1);
 
-namespace kuiper\reflection;
+namespace kuiper\reflection\parser;
 
+use kuiper\reflection\ReflectionTypeInterface;
 use kuiper\reflection\type\ArrayType;
 use kuiper\reflection\type\CompositeType;
 use kuiper\reflection\type\MapType;
 use kuiper\reflection\type\MixedType;
+use kuiper\reflection\TypeParserInterface;
 use PHPStan\PhpDocParser\Ast\Type\ArrayTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
@@ -25,23 +27,31 @@ use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
 use PHPStan\PhpDocParser\Parser\ConstExprParser;
-use PHPStan\PhpDocParser\Parser\PhpDocParser;
 use PHPStan\PhpDocParser\Parser\TokenIterator;
 use PHPStan\PhpDocParser\Parser\TypeParser;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 class PhpstanTypeParser implements TypeParserInterface
 {
     private Lexer $typeLexer;
     private TypeParser $typeParser;
     private SimpleTypeParser $simpleTypeParser;
+    private LoggerInterface $logger;
+    private bool $fallbackToSimpleParser;
 
-    public function __construct()
+    public function __construct(?LoggerInterface $logger = null, bool $fallbackToSimpleParser = true)
     {
-        $constExprParser = new ConstExprParser();
-        $phpDocParser = new PhpDocParser($constExprParser, new TypeParser($constExprParser));
-        $this->typeLexer = new Lexer($phpDocParser);
-        $this->typeParser = new TypeParser($constExprParser);
+        // 创建默认配置用于 PHPStan 解析器
+        $config = new \PHPStan\PhpDocParser\ParserConfig(
+            usedAttributes: []
+        );
+        $this->typeLexer = new Lexer($config);
+        $constExprParser = new ConstExprParser($config);
+        $this->typeParser = new TypeParser($config, $constExprParser, true);
         $this->simpleTypeParser = new SimpleTypeParser();
+        $this->logger = $logger ?? new NullLogger();
+        $this->fallbackToSimpleParser = $fallbackToSimpleParser;
     }
 
     private function fromTypeNode(TypeNode $typeNode): ReflectionTypeInterface
@@ -93,8 +103,26 @@ class PhpstanTypeParser implements TypeParserInterface
             $typeNode = $this->typeParser->parse($tokens);
 
             return $this->fromTypeNode($typeNode);
-        } catch (\Exception $e) {
+        } catch (\PHPStan\PhpDocParser\Parser\ParserException $e) {
+            // Catch only parser-specific exceptions
+            $this->logger->debug('PHPStan type parser failed, falling back to simple parser', [
+                'type' => $typeString,
+                'error' => $e->getMessage(),
+            ]);
+
+            if (!$this->fallbackToSimpleParser) {
+                throw new \RuntimeException(sprintf('Failed to parse type "%s": %s', $typeString, $e->getMessage()), 0, $e);
+            }
+
             return $this->simpleTypeParser->parse($typeString);
+        } catch (\Throwable $e) {
+            // Log but don't hide serious errors (memory issues, system errors, etc.)
+            $this->logger->error('Unexpected error in type parser', [
+                'type' => $typeString,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            throw $e;
         }
     }
 }

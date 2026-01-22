@@ -17,6 +17,7 @@ use DI\Attribute\Inject;
 use kuiper\cache\stash\CacheItemPool;
 use kuiper\cache\stash\driver\Composite;
 use kuiper\cache\stash\driver\Ephemeral;
+use kuiper\cache\stash\driver\FileDriver;
 use kuiper\cache\stash\driver\RedisDriver;
 use kuiper\di\attribute\Bean;
 use kuiper\di\ContainerBuilderAwareTrait;
@@ -53,6 +54,11 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
                         'lifetime' => (int) env('CACHE_MEMORY_LIFETIME', '1'),
                         'max_items' => (int) env('CACHE_MEMORY_MAX_ITEMS', '1000'),
                         'serialize' => 'true' === env('CACHE_MEMORY_SERIALIZE'),
+                    ],
+                    'file' => [
+                        'enabled' => 'true' === env('CACHE_FILE_ENABLED', 'false'),
+                        'dir' => env('CACHE_FILE_DIR', sys_get_temp_dir().'/kuiper-cache'),
+                        'ttl' => (int) env('CACHE_FILE_TTL', '3600'),
                     ],
                 ],
                 'redis' => [
@@ -104,20 +110,47 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
     }
 
     #[Bean]
+    public function stashFileDriver(#[Inject('application.cache.file')] ?array $config): FileDriver
+    {
+        $config = $config ?? [];
+        $config['dir'] = $config['dir'] ?? sys_get_temp_dir().'/kuiper-cache';
+        $config['ttl'] = $config['ttl'] ?? 3600;
+
+        return new FileDriver($config);
+    }
+
+    #[Bean]
     public function kuiperCacheItemPool(ContainerInterface $container): CacheItemPoolInterface
     {
         $options = $container->get('application.cache');
-        $redisDriver = new RedisDriver(array_merge([
-            'redis' => $container->get(\Redis::class),
-            'prefix' => $options['namespace'] ?? '',
-        ]));
+        $drivers = [];
+
+        // 1. 进程内内存缓存 (L1)
         if (isset($options['memory']['enabled']) && $options['memory']['enabled']) {
-            $drivers = [$container->get(Ephemeral::class), $redisDriver];
-        } else {
-            $drivers = [$redisDriver];
+            $drivers[] = $container->get(Ephemeral::class);
         }
+
+        // 2. 文件缓存 (L2)
+        if (isset($options['file']['enabled']) && $options['file']['enabled']) {
+            $drivers[] = $container->get(FileDriver::class);
+        }
+
+        // 3. Redis 缓存 (L3)
+        if (isset($options['redis'])) {
+            $redisDriver = new RedisDriver([
+                'redis' => $container->get(\Redis::class),
+                'prefix' => $options['namespace'] ?? '',
+            ]);
+            $drivers[] = $redisDriver;
+        }
+
+        // 如果没有启用任何缓存，使用默认的 Ephemeral
+        if (empty($drivers)) {
+            $drivers[] = $container->get(Ephemeral::class);
+        }
+
         $cacheItemPool = new CacheItemPool(new Composite(['drivers' => $drivers]));
-        $lifetime = (int) ($cacheConfig['lifetime'] ?? 0);
+        $lifetime = (int) ($options['lifetime'] ?? 0);
         if ($lifetime > 0) {
             $cacheItemPool->setDefaultTtl($lifetime);
         }

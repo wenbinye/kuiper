@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace kuiper\di;
 
 use Composer\Autoload\ClassLoader;
+use kuiper\reflection\ReflectionClassInterface;
 use kuiper\reflection\ReflectionNamespace;
 use Symfony\Component\Console\Attribute\AsCommand;
 
@@ -61,7 +62,7 @@ class ComponentScanner
     /**
      * @throws \RuntimeException if component registration fails
      */
-    private function registerComponent(string $className, \ReflectionClass $reflectionClass): void
+    private function registerComponent(string $className, ReflectionClassInterface $reflectionClass): void
     {
         foreach (self::$COMPONENT_ATTRIBUTES as $attributeClass) {
             if (!class_exists($attributeClass)) {
