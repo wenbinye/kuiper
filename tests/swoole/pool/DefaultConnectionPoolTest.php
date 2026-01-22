@@ -15,11 +15,11 @@ namespace kuiper\swoole\pool;
 
 use kuiper\swoole\exception\ConnectionException;
 use kuiper\swoole\pool\PoolConfig;
-use kuiper\swoole\pool\SimplePool;
+use kuiper\swoole\pool\DefaultConnectionPool;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
-class SimplePoolTest extends TestCase
+class DefaultConnectionPoolTest extends TestCase
 {
     private EventDispatcherInterface $eventDispatcher;
 
@@ -41,7 +41,7 @@ class SimplePoolTest extends TestCase
         };
 
         $config = new PoolConfig(['max_connections' => 10]);
-        $pool = new SimplePool('test', $factory, $config, $this->eventDispatcher);
+        $pool = new DefaultConnectionPool('test', $factory, $config, $this->eventDispatcher);
 
         $connections = [];
         for ($i = 0; $i < 5; $i++) {
@@ -60,8 +60,8 @@ class SimplePoolTest extends TestCase
             throw new \RuntimeException('Connection failed');
         };
 
-        $config = new PoolConfig(['max_connections' => 10]);
-        $pool = new SimplePool('test', $factory, $config, $this->eventDispatcher);
+        $config = new PoolConfig(['max_connections' => 10, 'min_connections' => 0]);
+        $pool = new DefaultConnectionPool('test', $factory, $config, $this->eventDispatcher);
 
         $initialMemory = memory_get_usage();
 
@@ -109,7 +109,7 @@ class SimplePoolTest extends TestCase
         };
 
         $config = new PoolConfig(['max_connections' => 10]);
-        $pool = new SimplePool('test', $factory, $config, $this->eventDispatcher);
+        $pool = new DefaultConnectionPool('test', $factory, $config, $this->eventDispatcher);
 
         // 创建并释放连接
         $conn1 = $pool->take();
@@ -138,7 +138,7 @@ class SimplePoolTest extends TestCase
             'max_connections' => 1,
             'wait_timeout' => 0.1, // 100ms
         ]);
-        $pool = new SimplePool('test', $factory, $config, $this->eventDispatcher);
+        $pool = new DefaultConnectionPool('test', $factory, $config, $this->eventDispatcher);
 
         // 第一个连接会占用时间
         $pool->take();
@@ -168,7 +168,7 @@ class SimplePoolTest extends TestCase
             'max_connections' => 1,
             'aged_timeout' => 1, // 1秒老化
         ]);
-        $pool = new SimplePool('test', $factory, $config, $this->eventDispatcher);
+        $pool = new DefaultConnectionPool('test', $factory, $config, $this->eventDispatcher);
 
         // 获取连接
         $conn1 = $pool->take();

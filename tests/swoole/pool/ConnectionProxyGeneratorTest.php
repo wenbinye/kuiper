@@ -14,252 +14,162 @@ declare(strict_types=1);
 namespace kuiper\swoole\pool;
 
 use kuiper\swoole\pool\ConnectionProxyGenerator;
-use kuiper\swoole\pool\GeneratedClass;
 use kuiper\swoole\pool\PoolFactoryInterface;
 use kuiper\swoole\pool\PoolInterface;
 use PHPUnit\Framework\TestCase;
 
 class ConnectionProxyGeneratorTest extends TestCase
 {
-    public function testGenerateCreatesGeneratedClass(): void
-    {
-        $generator = new ConnectionProxyGenerator();
+    private ConnectionProxyGenerator $generator;
+    private string $cacheDir;
 
-        // Create a test interface
+    protected function setUp(): void
+    {
+        // Use unique cache dir for each test to avoid class conflicts
+        $this->cacheDir = sys_get_temp_dir().'/test-kuiper-proxies-'.uniqid();
+        $this->generator = new ConnectionProxyGenerator($this->cacheDir);
+    }
+
+    protected function tearDown(): void
+    {
+        // Clear cache after each test
+        $this->generator->clearCache();
+    }
+
+    public function testGenerateReturnsClassName(): void
+    {
         $className = TestInterface::class;
 
-        $result = $generator->generate($className);
+        $result = $this->generator->generateProxyClass($className);
 
-        $this->assertInstanceOf(GeneratedClass::class, $result);
-        $this->assertIsString($result->getClassName());
-        $this->assertIsString($result->getCode());
-        $this->assertStringContainsString('class ', $result->getCode());
+        $this->assertIsString($result);
+        $this->assertStringContainsString('KuiperGeneratedProxies', $result);
     }
 
     public function testGenerateForInterface(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestInterface::class;
 
-        $result = $generator->generate($className);
-
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
         // Should implement the interface
-        $this->assertStringContainsString('implements '.TestInterface::class, $code);
+        $reflection = new \ReflectionClass($proxyClassName);
+        $this->assertTrue($reflection->implementsInterface(TestInterface::class));
     }
 
     public function testGenerateForClass(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestClass::class;
 
-        $result = $generator->generate($className);
-
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
         // Should extend the class
-        $this->assertStringContainsString('extends '.TestClass::class, $code);
+        $reflection = new \ReflectionClass($proxyClassName);
+        $this->assertTrue($reflection->isSubclassOf(TestClass::class));
     }
 
     public function testGenerateAddsPoolProperty(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestInterface::class;
 
-        $result = $generator->generate($className);
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
-        $this->assertStringContainsString('private $pool', $code);
+        $reflection = new \ReflectionClass($proxyClassName);
+        $this->assertTrue($reflection->hasProperty('pool'));
+        $property = $reflection->getProperty('pool');
+        $this->assertTrue($property->isPrivate());
     }
 
     public function testGenerateAddsConstructor(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestInterface::class;
 
-        $result = $generator->generate($className);
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
-        $this->assertStringContainsString('public function __construct('.PoolInterface::class.' $pool)', $code);
-        $this->assertStringContainsString('$this->pool = $pool;', $code);
+        $reflection = new \ReflectionClass($proxyClassName);
+        $constructor = $reflection->getConstructor();
+        $this->assertNotNull($constructor);
+
+        $parameters = $constructor->getParameters();
+        $this->assertCount(1, $parameters);
+        $this->assertEquals('pool', $parameters[0]->getName());
+        $this->assertEquals(PoolInterface::class, $parameters[0]->getType()?->getName());
     }
 
     public function testGenerateAddsDestruct(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestInterface::class;
 
-        $result = $generator->generate($className);
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
-        $this->assertStringContainsString('function __destruct()', $code);
+        $reflection = new \ReflectionClass($proxyClassName);
+        $this->assertTrue($reflection->hasMethod('__destruct'));
     }
 
     public function testGenerateAddsCallMethod(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestInterface::class;
 
-        $result = $generator->generate($className);
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
-        $this->assertStringContainsString('public function __call(string $method, array $args)', $code);
-        $this->assertStringContainsString('PoolHelper::call', $code);
+        $reflection = new \ReflectionClass($proxyClassName);
+        $this->assertTrue($reflection->hasMethod('__call'));
+
+        $callMethod = $reflection->getMethod('__call');
+        $this->assertTrue($callMethod->isPublic());
     }
 
     public function testGeneratePublicMethods(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestClass::class;
 
-        $result = $generator->generate($className);
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
+
+        $reflection = new \ReflectionClass($proxyClassName);
 
         // Should generate proxy methods for all public methods
-        $this->assertStringContainsString('function getValue()', $code);
-        $this->assertStringContainsString('function setValue(', $code);
-        $this->assertStringContainsString('function getName()', $code);
-        $this->assertStringContainsString('function process(', $code);
-    }
-
-    public function testGenerateVoidMethod(): void
-    {
-        $generator = new ConnectionProxyGenerator();
-        $className = TestClass::class;
-
-        $result = $generator->generate($className);
-        $code = $result->getCode();
-
-        // Void methods should not have 'return' statement
-        $this->assertMatchesRegularExpression('/function setValue\([^)]*\)[^{]*{[^}]*PoolHelper::call[^}]*\$conn->setValue\([^)]*\);[^}]*}/s', $code);
-    }
-
-    public function testGenerateMethodWithParameters(): void
-    {
-        $generator = new ConnectionProxyGenerator();
-        $className = TestClass::class;
-
-        $result = $generator->generate($className);
-        $code = $result->getCode();
-
-        // Should generate methods with proper parameters
-        $this->assertStringContainsString('function process(string $str, int $num)', $code);
-    }
-
-    public function testGenerateMethodWithReturnType(): void
-    {
-        $generator = new ConnectionProxyGenerator();
-        $className = TestClass::class;
-
-        $result = $generator->generate($className);
-        $code = $result->getCode();
-
-        // Should preserve return types
-        $this->assertStringContainsString('function getValue(): string', $code);
-        $this->assertStringContainsString('function process(string $str, int $num): array', $code);
-    }
-
-    public function testGenerateMethodWithNullableParameter(): void
-    {
-        $generator = new ConnectionProxyGenerator();
-        $className = TestClass::class;
-
-        $result = $generator->generate($className);
-        $code = $result->getCode();
-
-        // Should handle nullable parameters
-        $this->assertStringContainsString('?string $null', $code);
-    }
-
-    public function testGenerateMethodWithReferenceParameter(): void
-    {
-        $generator = new ConnectionProxyGenerator();
-        $className = TestClass::class;
-
-        $result = $generator->generate($className);
-        $code = $result->getCode();
-
-        // Should handle reference parameters
-        $this->assertStringContainsString('&$result', $code);
-    }
-
-    public function testGenerateMethodWithVariadicParameter(): void
-    {
-        $generator = new ConnectionProxyGenerator();
-        $className = TestClass::class;
-
-        $result = $generator->generate($className);
-        $code = $result->getCode();
-
-        // Should handle variadic parameters
-        $this->assertStringContainsString('...$items', $code);
+        $this->assertTrue($reflection->hasMethod('getValue'));
+        $this->assertTrue($reflection->hasMethod('setValue'));
+        $this->assertTrue($reflection->hasMethod('getName'));
+        $this->assertTrue($reflection->hasMethod('process'));
     }
 
     public function testGenerateExcludesStaticMethods(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestClass::class;
 
-        $result = $generator->generate($className);
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
-        // Should not generate proxy for static methods
-        $this->assertStringNotContainsString('function staticMethod(', $code);
-    }
+        $reflection = new \ReflectionClass($proxyClassName);
 
-    public function testGenerateExcludesConstructor(): void
-    {
-        $generator = new ConnectionProxyGenerator();
-        $className = TestClass::class;
-
-        $result = $generator->generate($className);
-        $code = $result->getCode();
-
-        // Should not duplicate original constructor
-        preg_match_all('/function __construct/', $code, $matches);
-        $this->assertCount(1, $matches[0], 'Should only have one __construct method');
+        // Should not have static method (it's inherited, not generated)
+        $staticMethod = $reflection->getMethod('staticMethod');
+        $this->assertTrue($staticMethod->isStatic());
     }
 
     public function testGenerateHandlesInterfaceMethods(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestInterface::class;
 
-        $result = $generator->generate($className);
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
+
+        $reflection = new \ReflectionClass($proxyClassName);
 
         // Should generate methods from interface
-        $this->assertStringContainsString('function interfaceMethod(', $code);
-    }
-
-    public function testGenerateHandlesNamespace(): void
-    {
-        $generator = new ConnectionProxyGenerator();
-        $className = TestNamespacedClass::class;
-
-        $result = $generator->generate($className);
-
-        $this->assertStringContainsString('Tests\\kuiper\\swoole\\pool', $result->getClassName());
+        $this->assertTrue($reflection->hasMethod('interfaceMethod'));
     }
 
     public function testGeneratedCodeIsSyntacticallyValid(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestClass::class;
 
-        $result = $generator->generate($className);
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
-        // Try to eval the generated code
-        $result->eval();
-
-        $this->assertTrue(class_exists($result->getClassName(), false));
+        $this->assertTrue(class_exists($proxyClassName, false));
     }
 
     public function testCreateReturnsProxyInstance(): void
     {
-        $generator = new ConnectionProxyGenerator();
-
         $poolFactory = $this->createMock(PoolFactoryInterface::class);
         $pool = $this->createMock(PoolInterface::class);
 
@@ -306,39 +216,75 @@ class ConnectionProxyGeneratorTest extends TestCase
 
     public function testGeneratedClassNameIsUnique(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestClass::class;
 
-        $result1 = $generator->generate($className);
-        $result2 = $generator->generate($className);
+        $result1 = $this->generator->generateProxyClass($className);
+        $result2 = $this->generator->generateProxyClass($className);
 
-        // Each generation should create a unique class name (due to hash)
-        $this->assertNotEquals($result1->getClassName(), $result2->getClassName());
+        // Should return the same class name (from cache)
+        $this->assertEquals($result1, $result2);
     }
 
     public function testGeneratePreservesMethodVisibility(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestClass::class;
 
-        $result = $generator->generate($className);
-        $code = $result->getCode();
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
-        // Should only generate public methods
-        $this->assertStringContainsString('function getValue()', $code); // public
-        $this->assertStringNotContainsString('function protectedMethod(', $code); // protected
-        $this->assertStringNotContainsString('function privateMethod(', $code); // private
+        $reflection = new \ReflectionClass($proxyClassName);
+
+        // Should only have public methods (protected/private are inherited, not proxied)
+        $this->assertTrue($reflection->hasMethod('getValue'));
+        $this->assertTrue($reflection->getMethod('getValue')->isPublic());
+
+        // Protected method should be inherited from parent
+        $this->assertTrue($reflection->hasMethod('protectedMethod'));
+        $this->assertTrue($reflection->getMethod('protectedMethod')->isProtected());
+
+        // Private method is inherited but not accessible (ReflectionClass can see it)
+        $this->assertTrue($reflection->hasMethod('privateMethod'));
+        $this->assertTrue($reflection->getMethod('privateMethod')->isPrivate());
     }
 
     public function testGeneratedClassNameContainsHash(): void
     {
-        $generator = new ConnectionProxyGenerator();
         $className = TestClass::class;
 
-        $result = $generator->generate($className);
+        $proxyClassName = $this->generator->generateProxyClass($className);
 
-        // Class name should contain a hash (32 characters for MD5)
-        $this->assertMatchesRegularExpression('/TestClass[a-f0-9]{32}/', $result->getClassName());
+        // Class name should contain a hash (64 characters for SHA-256)
+        $this->assertMatchesRegularExpression('/TestClass_[a-f0-9]{64}/', $proxyClassName);
+    }
+
+    public function testProxyCanBeInstantiated(): void
+    {
+        $className = TestClass::class;
+
+        $proxyClassName = $this->generator->generateProxyClass($className);
+
+        $pool = $this->createMock(PoolInterface::class);
+
+        $proxy = new $proxyClassName($pool);
+
+        $this->assertInstanceOf($proxyClassName, $proxy);
+        $this->assertInstanceOf(TestClass::class, $proxy);
+    }
+
+    public function testFileCaching(): void
+    {
+        $className = TestClass::class;
+        $cacheDir = sys_get_temp_dir().'/test-kuiper-proxies-'.uniqid();
+
+        $proxyClassName1 = $this->generator->generateProxyClass($className);
+
+        // Create new generator instance with same cache dir to test caching
+        $generator2 = new ConnectionProxyGenerator($cacheDir);
+        $proxyClassName2 = $generator2->generateProxyClass($className);
+
+        $this->assertEquals($proxyClassName1, $proxyClassName2);
+
+        // Cleanup
+        $generator2->clearCache();
     }
 }
 

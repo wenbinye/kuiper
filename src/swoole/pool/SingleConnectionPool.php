@@ -15,6 +15,8 @@ namespace kuiper\swoole\pool;
 
 use kuiper\logger\Logger;
 use kuiper\swoole\concurrency\ConcurrencyFactory;
+use kuiper\swoole\concurrency\CounterInterface;
+use kuiper\swoole\concurrency\LockInterface;
 use kuiper\swoole\exception\ConnectionException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
@@ -32,9 +34,9 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
 
     private ?ConnectionInterface $connection = null;
 
-    private ?\kuiper\swoole\concurrency\CounterInterface $connectionIdCounter = null;
+    private CounterInterface $connectionIdCounter;
 
-    private ?\kuiper\swoole\concurrency\LockInterface $lock = null;
+    private LockInterface $lock;
 
     /**
      * SingleConnectionPool constructor.
@@ -43,11 +45,36 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
         private readonly string $poolName,
         callable $connectionFactory,
         private readonly PoolConfig $poolConfig,
+        ?CounterInterface $connectionIdCounter = null,
+        ?LockInterface $lock = null,
     ) {
-        $this->connectionIdCounter = ConcurrencyFactory::createCounter(0);
-        $this->lock = ConcurrencyFactory::createLock();
+        $this->connectionIdCounter = $connectionIdCounter ?? ConcurrencyFactory::createCounter(0);
+        $this->lock = $lock ?? ConcurrencyFactory::createLock();
         $this->connectionFactory = $connectionFactory;
         $this->setLogger(Logger::nullLogger());
+    }
+
+    /**
+     * Checks if the current connection is aged and should be closed.
+     */
+    private function isConnectionAged(): bool
+    {
+        return $this->poolConfig->getAgedTimeout() > 0
+            && isset($this->connection)
+            && $this->connection->getCreatedAt() + $this->poolConfig->getAgedTimeout() < time();
+    }
+
+    /**
+     * Closes the connection if it is aged.
+     */
+    private function closeAgedConnection(): void
+    {
+        if ($this->isConnectionAged()) {
+            $connectionId = $this->connection->getId();
+            $this->connection->close();
+            unset($this->connection);
+            $this->logger->info(static::TAG.'close aged connection', ['pool' => $this->poolName, 'id' => $connectionId]);
+        }
     }
 
     /**
@@ -57,10 +84,8 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
     {
         // First check: if connection exists and is not aged, return it
         if (isset($this->connection)) {
-            if ($this->poolConfig->getAgedTimeout() > 0
-                && $this->connection->getCreatedAt() + $this->poolConfig->getAgedTimeout() < time()) {
-                $this->connection->close();
-                unset($this->connection);
+            if ($this->isConnectionAged()) {
+                $this->closeAgedConnection();
             } else {
                 return $this->connection->getResource();
             }
@@ -72,10 +97,8 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
         try {
             // Double-check: another coroutine might have created the connection
             if (isset($this->connection)) {
-                if ($this->poolConfig->getAgedTimeout() > 0
-                    && $this->connection->getCreatedAt() + $this->poolConfig->getAgedTimeout() < time()) {
-                    $this->connection->close();
-                    unset($this->connection);
+                if ($this->isConnectionAged()) {
+                    $this->closeAgedConnection();
                 } else {
                     return $this->connection->getResource();
                 }
@@ -86,10 +109,10 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
                 throw new ConnectionException("Connection pool '{$this->poolName}' is closed");
             }
 
-            $this->logger->info(static::TAG."create $this->poolName connection");
             $conn = null;
             // Use atomic operation for thread-safe ID generation
             $id = $this->connectionIdCounter->add(1);
+            $this->logger->info(static::TAG.'create connection', ['pool' => $this->poolName, 'id' => $id]);
             $factory = $this->connectionFactory;
             $ret = \call_user_func_array($factory, [$id, &$conn]);
             if (null === $conn) {

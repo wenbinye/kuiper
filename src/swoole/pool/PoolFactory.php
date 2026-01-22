@@ -13,16 +13,12 @@ declare(strict_types=1);
 
 namespace kuiper\swoole\pool;
 
-use kuiper\event\EventDispatcherAwareInterface;
-use kuiper\event\EventDispatcherAwareTrait;
-use kuiper\event\NullEventDispatcher;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 
-class PoolFactory implements PoolFactoryInterface, LoggerAwareInterface, EventDispatcherAwareInterface
+class PoolFactory implements PoolFactoryInterface, LoggerAwareInterface
 {
     use LoggerAwareTrait;
-    use EventDispatcherAwareTrait;
 
     /**
      * @var PoolConfig[]
@@ -41,7 +37,6 @@ class PoolFactory implements PoolFactoryInterface, LoggerAwareInterface, EventDi
         foreach ($poolConfigMap as $poolName => $config) {
             $this->setPoolConfig($poolName, $config);
         }
-        $this->setEventDispatcher(new NullEventDispatcher());
         $this->setLogger(\kuiper\logger\Logger::nullLogger());
     }
 
@@ -57,7 +52,7 @@ class PoolFactory implements PoolFactoryInterface, LoggerAwareInterface, EventDi
     {
         $poolConfig = $this->poolConfigMap[$poolName] ?? new PoolConfig();
         if ($this->coroutineEnabled) {
-            $pool = new SimplePool($poolName, $connectionFactory, $poolConfig, $this->eventDispatcher);
+            $pool = new DefaultConnectionPool($poolName, $connectionFactory, $poolConfig);
         } else {
             $pool = new SingleConnectionPool($poolName, $connectionFactory, $poolConfig);
         }

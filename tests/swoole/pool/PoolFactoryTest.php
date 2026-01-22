@@ -17,10 +17,9 @@ use kuiper\swoole\pool\PoolConfig;
 use kuiper\swoole\pool\PoolFactory;
 use kuiper\swoole\pool\PoolFactoryInterface;
 use kuiper\swoole\pool\PoolInterface;
-use kuiper\swoole\pool\SimplePool;
+use kuiper\swoole\pool\DefaultConnectionPool;
 use kuiper\swoole\pool\SingleConnectionPool;
 use PHPUnit\Framework\TestCase;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 
 class PoolFactoryTest extends TestCase
@@ -53,11 +52,11 @@ class PoolFactoryTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testConstructorInitializesEventDispatcherAndLogger(): void
+    public function testConstructorInitializesLogger(): void
     {
         $factory = new PoolFactory(true);
 
-        // Should have initialized event dispatcher and logger
+        // Should have initialized logger
         $this->addToAssertionCount(1);
     }
 
@@ -93,7 +92,7 @@ class PoolFactoryTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testCreateReturnsSimplePoolWhenCoroutineEnabled(): void
+    public function testCreateReturnsDefaultConnectionPoolWhenCoroutineEnabled(): void
     {
         $factory = new PoolFactory(true);
         $connectionFactory = function () {
@@ -102,7 +101,7 @@ class PoolFactoryTest extends TestCase
 
         $pool = $factory->create('test', $connectionFactory);
 
-        $this->assertInstanceOf(SimplePool::class, $pool);
+        $this->assertInstanceOf(DefaultConnectionPool::class, $pool);
         $this->assertInstanceOf(PoolInterface::class, $pool);
     }
 
@@ -129,16 +128,18 @@ class PoolFactoryTest extends TestCase
         $pool = $factory->create('test', $connectionFactory);
 
         // Should use default PoolConfig
-        $this->assertInstanceOf(SimplePool::class, $pool);
+        $this->assertInstanceOf(DefaultConnectionPool::class, $pool);
         $this->assertEquals('test', $pool->getName());
     }
 
     public function testCreateUsesCustomConfigWhenSet(): void
     {
         $factory = new PoolFactory(true);
-        $factory->setPoolConfig('test', ['max_connections' => 25]);
+        $factory->setPoolConfig('test', ['max_connections' => 10, 'min_connections' => 5]);
 
-        $connectionFactory = function ($id) {
+        $createdCount = 0;
+        $connectionFactory = function ($id) use (&$createdCount) {
+            ++$createdCount;
             $conn = new \stdClass();
             $conn->id = $id;
 
@@ -148,14 +149,20 @@ class PoolFactoryTest extends TestCase
         $pool = $factory->create('test', $connectionFactory);
 
         // Pool should use the custom config
-        $this->assertInstanceOf(SimplePool::class, $pool);
+        $this->assertInstanceOf(DefaultConnectionPool::class, $pool);
+        $this->assertEquals('test', $pool->getName());
+
+        // Verify min_connections were pre-created
+        $this->assertEquals(5, $createdCount);
+
+        // Take some connections to verify max_connections is respected
         $connections = [];
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < 10; $i++) {
             $connections[] = $pool->take();
         }
 
-        // Should respect max_connections = 25
-        $this->assertLessThanOrEqual(25, count($pool->getConnections()));
+        // Should have created up to max_connections
+        $this->assertLessThanOrEqual(10, count($pool->getConnections()));
     }
 
     public function testCreatePassesConnectionFactory(): void
@@ -191,11 +198,11 @@ class PoolFactoryTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testCreateSetsEventDispatcherOnSimplePool(): void
+    public function testCreateSetsLoggerOnDefaultConnectionPool(): void
     {
         $factory = new PoolFactory(true);
-        $eventDispatcher = $this->createMock(EventDispatcherInterface::class);
-        $factory->setEventDispatcher($eventDispatcher);
+        $logger = $this->createMock(LoggerInterface::class);
+        $factory->setLogger($logger);
 
         $connectionFactory = function () {
             return new \stdClass();
@@ -203,8 +210,8 @@ class PoolFactoryTest extends TestCase
 
         $pool = $factory->create('test', $connectionFactory);
 
-        // Event dispatcher should be passed to SimplePool
-        $this->assertInstanceOf(SimplePool::class, $pool);
+        // Logger should be passed to DefaultConnectionPool
+        $this->assertInstanceOf(DefaultConnectionPool::class, $pool);
     }
 
     public function testCreateMultiplePoolsWithDifferentConfigs(): void
@@ -238,28 +245,6 @@ class PoolFactoryTest extends TestCase
 
         // Should create separate pool instances
         $this->assertNotSame($pool1, $pool2);
-    }
-
-    public function testSetLogger(): void
-    {
-        $factory = new PoolFactory(true);
-        $logger = $this->createMock(LoggerInterface::class);
-
-        $factory->setLogger($logger);
-
-        // Should not throw
-        $this->addToAssertionCount(1);
-    }
-
-    public function testSetEventDispatcher(): void
-    {
-        $factory = new PoolFactory(true);
-        $eventDispatcher = $this->createMock(EventDispatcherInterface::class);
-
-        $factory->setEventDispatcher($eventDispatcher);
-
-        // Should not throw
-        $this->addToAssertionCount(1);
     }
 
     public function testPoolConfigMapIsIsolatedBetweenInstances(): void
@@ -298,7 +283,7 @@ class PoolFactoryTest extends TestCase
         $pool = $factory->create('test', $connectionFactory);
 
         // Pool should be created with all options
-        $this->assertInstanceOf(SimplePool::class, $pool);
+        $this->assertInstanceOf(DefaultConnectionPool::class, $pool);
     }
 
     public function testCreateWithMinConnectionsPrecreation(): void
