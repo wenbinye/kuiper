@@ -43,7 +43,7 @@ class ConsoleApplicationConfiguration implements DefinitionConfiguration, Config
                 $commandMap[$name] = $factory($id);
             }
         }
-        foreach (ComponentCollection::getComponents(AsCommand::class) as $component) {
+        foreach (ComponentCollection::getComponents(AsCommand::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
             $commandMap[$component->getComponentAttribute()->name] = $factory($component->getComponentClass()->getName());
         }
         $console->setCommandLoader(new FactoryCommandLoader($commandMap));

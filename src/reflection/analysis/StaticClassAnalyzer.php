@@ -108,9 +108,13 @@ class StaticClassAnalyzer
                 return [];
             }
 
+            // Parse use statements first
+            $useStatementCache = new \kuiper\reflection\resolution\UseStatementCache();
+            $useStatementMap = $useStatementCache->getUseStatements($realPath);
+
             // Traverse AST and extract class info
             $traverser = new NodeTraverser();
-            $visitor = new ClassNodeVisitor($realPath);
+            $visitor = new ClassNodeVisitor($realPath, $useStatementMap);
             $traverser->addVisitor($visitor);
             $traverser->traverse($ast);
 
