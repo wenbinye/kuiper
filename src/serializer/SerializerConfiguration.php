@@ -26,10 +26,8 @@ use kuiper\serializer\normalizer\DateTimeNormalizer;
 use kuiper\serializer\normalizer\EnumNormalizer;
 use kuiper\serializer\normalizer\ExceptionNormalizer;
 use kuiper\serializer\normalizer\PhpEnumNormalizer;
-use kuiper\swoole\attribute\BootstrapConfiguration;
 use Psr\Container\ContainerInterface;
 
-#[BootstrapConfiguration]
 class SerializerConfiguration implements DefinitionConfiguration
 {
     use ContainerBuilderAwareTrait;

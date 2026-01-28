@@ -98,4 +98,34 @@ class ClassMetadata
     {
         return $this->constructorArgs;
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function __serialize(): array
+    {
+        return [
+            'className' => $this->className,
+            'getters' => array_values($this->getters),
+            'setters' => array_values($this->setters),
+            'constructorArgs' => array_values($this->constructorArgs),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public function __unserialize(array $data): void
+    {
+        $this->className = $data['className'];
+        foreach ($data['getters'] as $field) {
+            $this->getters[$field->getName()] = $field;
+        }
+        foreach ($data['setters'] as $field) {
+            $this->setters[$field->getName()] = $field;
+        }
+        foreach ($data['constructorArgs'] as $field) {
+            $this->constructorArgs[$field->getName()] = $field;
+        }
+    }
 }

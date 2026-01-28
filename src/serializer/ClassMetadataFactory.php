@@ -18,17 +18,30 @@ use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\reflection\ReflectionTypeInterface;
 use kuiper\serializer\attribute\SerializeIgnore;
 use kuiper\serializer\attribute\SerializeName;
+use kuiper\serializer\exception\ClassNotFoundException;
 use kuiper\serializer\exception\NotSerializableException;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
+use Psr\Log\LoggerInterface;
+use Psr\SimpleCache\CacheInterface;
 
-class ClassMetadataFactory
+class ClassMetadataFactory implements LoggerAwareInterface
 {
+    use LoggerAwareTrait;
+
     /**
      * @var array<string,ClassMetadata>
      */
-    private array $cache = [];
+    private array $memoryCache = [];
 
-    public function __construct(private readonly ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory)
-    {
+    public function __construct(
+        private readonly ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
+        private readonly string $secretKey = 'default-secret-key', // ✅ 由 Configuration 层负责提供
+        private readonly ?CacheInterface $cache = null,
+        private readonly string $cacheKeyPrefix = 'class_metadata_',
+        ?LoggerInterface $logger = null,
+    ) {
+        $this->logger = $logger;
     }
 
     /**
@@ -38,14 +51,55 @@ class ClassMetadataFactory
      */
     public function create(string $className): ClassMetadata
     {
+        // 1. 检查内存缓存（L1）
         if ($this->isCacheHit($className)) {
             return $this->getCached($className);
         }
+
+        // 2. 检查持久化缓存（L2/L3）
+        if ($this->cache) {
+            $cacheKey = $this->getCacheKey($className);
+            try {
+                $cachedData = $this->cache->get($cacheKey);
+                if (null !== $cachedData && is_array($cachedData)) {
+                    $metadata = $this->unserializeMetadata($cachedData);
+
+                    return $this->save($className, $metadata);
+                }
+            } catch (\Exception $e) {
+                $this->logger?->warning('Failed to read metadata from cache', [
+                    'exception' => $e->getMessage(),
+                    'cache_key' => $cacheKey,
+                    'class' => $className,
+                ]);
+            }
+        }
+
+        // 3. 创建新元数据
         $metadata = new ClassMetadata($className);
         $class = new \ReflectionClass($className);
         $this->parseConstructor($class, $metadata);
         $this->parseMethods($class, $metadata);
         $this->parseProperties($class, $metadata);
+
+        // 4. 保存到持久化缓存
+        if ($this->cache) {
+            $cacheKey = $this->getCacheKey($className);
+            try {
+                $serializedData = $this->serializeMetadata($metadata);
+                $signature = $this->generateMetadataSignature($serializedData);
+                $this->cache->set($cacheKey, [
+                    'data' => $serializedData,
+                    'signature' => $signature,
+                ], 3600);
+            } catch (\Exception $e) {
+                $this->logger?->warning('Failed to write metadata to cache', [
+                    'exception' => $e->getMessage(),
+                    'cache_key' => $cacheKey,
+                    'class' => $className,
+                ]);
+            }
+        }
 
         return $this->save($className, $metadata);
     }
@@ -53,9 +107,9 @@ class ClassMetadataFactory
     public function clearCache(?string $className = null): void
     {
         if (isset($className)) {
-            unset($this->cache[$className]);
+            unset($this->memoryCache[$className]);
         } else {
-            $this->cache = [];
+            $this->memoryCache = [];
         }
     }
 
@@ -203,21 +257,104 @@ class ClassMetadataFactory
 
     private function isCacheHit(string $className): bool
     {
-        return isset($this->cache[$className]);
+        return isset($this->memoryCache[$className]);
     }
 
     private function getCached(string $className): ClassMetadata
     {
-        return $this->cache[$className];
+        return $this->memoryCache[$className];
     }
 
     private function save(string $className, ClassMetadata $metadata): ClassMetadata
     {
-        return $this->cache[$className] = $metadata;
+        return $this->memoryCache[$className] = $metadata;
     }
 
     private function validateType(ReflectionTypeInterface $type): bool
     {
         return !$type->isResource();
+    }
+
+    private function getCacheKey(string $className): string
+    {
+        return $this->cacheKeyPrefix.str_replace('\\', '_', $className);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeMetadata(ClassMetadata $metadata): array
+    {
+        return $metadata->__serialize();
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function unserializeMetadata(array $data): ClassMetadata
+    {
+        // 1. 验证数据结构
+        if (!isset($data['data']) || !is_array($data['data'])) {
+            throw new \InvalidArgumentException('Invalid metadata: missing data');
+        }
+
+        if (!isset($data['data']['className']) || !is_string($data['data']['className'])) {
+            throw new \InvalidArgumentException('Invalid metadata: missing className');
+        }
+
+        $className = $data['data']['className'];
+
+        // 2. 验证类存在
+        if (!class_exists($className) && !interface_exists($className)) {
+            throw new ClassNotFoundException("Class '{$className}' does not exist");
+        }
+
+        // 3. 验证签名
+        if (!$this->verifyMetadataSignature($data['data'], $data['signature'] ?? '')) {
+            throw new \RuntimeException('Metadata signature verification failed for class: '.$className);
+        }
+
+        // 4. 验证字段数据
+        foreach (['getters', 'setters', 'constructorArgs'] as $fieldType) {
+            if (isset($data['data'][$fieldType]) && is_array($data['data'][$fieldType])) {
+                foreach ($data['data'][$fieldType] as $field) {
+                    if (!$field instanceof Field) {
+                        throw new \InvalidArgumentException('Invalid field type in '.$fieldType);
+                    }
+                }
+            }
+        }
+
+        // 5. 创建元数据对象(不使用 __unserialize,因为 className 是 readonly)
+        $metadata = new ClassMetadata($className);
+
+        // 手动设置字段
+        foreach ($data['data']['getters'] ?? [] as $field) {
+            $metadata->addGetter($field);
+        }
+        foreach ($data['data']['setters'] ?? [] as $field) {
+            $metadata->addSetter($field);
+        }
+        foreach ($data['data']['constructorArgs'] ?? [] as $field) {
+            $metadata->addConstructorArg($field);
+        }
+
+        return $metadata;
+    }
+
+    private function generateMetadataSignature(array $data): string
+    {
+        return hash_hmac('sha256', json_encode($data), $this->secretKey);
+    }
+
+    private function verifyMetadataSignature(array $data, string $signature): bool
+    {
+        if (!$this->cache) {
+            return true;
+        }
+
+        $expected = $this->generateMetadataSignature($data);
+
+        return hash_equals($expected, $signature);
     }
 }
