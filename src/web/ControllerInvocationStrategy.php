@@ -29,9 +29,9 @@ class ControllerInvocationStrategy implements RequestHandlerInvocationStrategyIn
         ServerRequestHolder::setRequest($request);
         if (is_array($callable) && $callable[0] instanceof ControllerInterface) {
             return $this->invokeAction($callable[0], $callable, $request, $response, $routeArguments);
-        } else {
-            return $callable($request, $response, ...array_values($routeArguments));
         }
+
+        return $callable($request, $response, ...array_values($routeArguments));
     }
 
     private function invokeAction(ControllerInterface $controller, callable $callable, ServerRequestInterface $request, ResponseInterface $response, array $routeArguments): ResponseInterface
@@ -44,9 +44,12 @@ class ControllerInvocationStrategy implements RequestHandlerInvocationStrategyIn
                 return $initResult;
             }
 
-            throw new \BadMethodCallException(get_class($controller).'::initialize should return '.ResponseInterface::class.', got '.gettype($initResult));
+            throw new \BadMethodCallException(sprintf('%s::initialize() should return %s, got %s', get_class($controller), ResponseInterface::class, get_debug_type($initResult)));
         }
-        $result = call_user_func_array([$controller, $callable[1]], array_values($routeArguments));
+
+        // 使用现代的函数调用方式,性能比 call_user_func_array 更好
+        $result = [$controller, $callable[1]](...array_values($routeArguments));
+
         if (!isset($result)) {
             return $controller->getResponse();
         }
@@ -54,6 +57,6 @@ class ControllerInvocationStrategy implements RequestHandlerInvocationStrategyIn
             return $result;
         }
 
-        throw new \BadMethodCallException(get_class($controller).'::'.$callable[1].' should return null or '.ResponseInterface::class.', got '.gettype($initResult));
+        throw new \BadMethodCallException(sprintf('%s::%s() should return null or %s, got %s', get_class($controller), $callable[1], ResponseInterface::class, get_debug_type($result)));
     }
 }

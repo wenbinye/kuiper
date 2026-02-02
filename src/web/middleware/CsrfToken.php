@@ -19,14 +19,13 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Slim\Exception\HttpMethodNotAllowedException;
 
 class CsrfToken implements MiddlewareInterface
 {
     /**
      * @var array all allowed http request methods
      */
-    public const ALLOWED_METHODS = ['PUT', 'POST', 'DELETE'];
+    public const ALLOWED_METHODS = ['PUT', 'POST', 'DELETE', 'PATCH'];
 
     public function __construct(private readonly bool $repeatOk)
     {
@@ -37,8 +36,9 @@ class CsrfToken implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        // 只对修改操作进行 CSRF 检查,其他方法(如 GET, HEAD)直接跳过
         if (!in_array($request->getMethod(), self::ALLOWED_METHODS, true)) {
-            throw (new HttpMethodNotAllowedException($request))->setAllowedMethods(self::ALLOWED_METHODS);
+            return $handler->handle($request);
         }
         $csrfToken = SecurityContext::fromRequest($request)->getCsrfToken();
         if ($csrfToken->check($request, !$this->repeatOk)) {

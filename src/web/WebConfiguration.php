@@ -52,12 +52,7 @@ use kuiper\web\session\SessionFactoryInterface;
 use kuiper\web\view\PhpView;
 use kuiper\web\view\TwigView;
 use kuiper\web\view\ViewInterface;
-use Laminas\Diactoros\RequestFactory;
 use Laminas\Diactoros\ResponseFactory;
-use Laminas\Diactoros\ServerRequestFactory;
-use Laminas\Diactoros\StreamFactory;
-use Laminas\Diactoros\UploadedFileFactory;
-use Laminas\Diactoros\UriFactory;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -269,12 +264,18 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 
     public function phpView(?array $options): ViewInterface
     {
-        return new PhpView(rtrim($options['path'] ?? getcwd(), '/'), $options['extension'] ?? '.php');
+        $basePath = $this->config->get('application.base_path');
+        $viewPath = rtrim($options['path'] ?? $basePath ?? getcwd(), '/');
+
+        return new PhpView($viewPath, $options['extension'] ?? '.php');
     }
 
     public function twigView(?array $options): ViewInterface
     {
-        $loader = new FilesystemLoader($options['path'] ?? getcwd());
+        $basePath = $this->config->get('application.base_path');
+        $loaderPath = $options['path'] ?? $basePath ?? getcwd();
+
+        $loader = new FilesystemLoader($loaderPath);
 
         if (!empty($options['alias'])) {
             foreach ($options['alias'] as $alias => $path) {
@@ -348,45 +349,109 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 
     private function psr7Factory(): array
     {
-        if (class_exists(\Slim\Psr7\Factory\ResponseFactory::class)
-            && 'slim' === $this->config->getString('application.web.http_factory', 'slim')) {
-            return [
-                RequestFactoryInterface::class => get(\Slim\Psr7\Factory\RequestFactory::class),
-                ResponseFactoryInterface::class => get(\Slim\Psr7\Factory\ResponseFactory::class),
-                StreamFactoryInterface::class => get(\Slim\Psr7\Factory\StreamFactory::class),
-                UriFactoryInterface::class => get(\Slim\Psr7\Factory\UriFactory::class),
-                UploadedFileFactoryInterface::class => get(\Slim\Psr7\Factory\UploadedFileFactory::class),
-                ServerRequestFactoryInterface::class => get(\Slim\Psr7\Factory\ServerRequestFactory::class),
-            ];
-        }
-        if (class_exists(\Nyholm\Psr7\Factory\Psr17Factory::class)
-            && 'nyholm' === $this->config->getString('application.web.http_factory', 'nyholm')) {
-            $def = get(\Nyholm\Psr7\Factory\Psr17Factory::class);
+        $factories = [
+            'slim' => [
+                'class' => \Slim\Psr7\Factory\ResponseFactory::class,
+                'separate' => true,
+            ],
+            'nyholm' => [
+                'class' => \Nyholm\Psr7\Factory\Psr17Factory::class,
+                'separate' => false,
+            ],
+            'laminas-diactoros' => [
+                'class' => ResponseFactory::class,
+                'separate' => true,
+            ],
+        ];
 
-            return [
-                RequestFactoryInterface::class => $def,
-                ResponseFactoryInterface::class => $def,
-                StreamFactoryInterface::class => $def,
-                UriFactoryInterface::class => $def,
-                UploadedFileFactoryInterface::class => $def,
-                ServerRequestFactoryInterface::class => $def,
-            ];
-        }
-        if (class_exists(ResponseFactory::class)
-            && 'laminas-diactoros' === $this->config->getString('application.web.http_factory', 'laminas-diactoros')) {
-            return [
-                RequestFactoryInterface::class => get(RequestFactory::class),
-                ResponseFactoryInterface::class => get(ResponseFactory::class),
-                StreamFactoryInterface::class => get(StreamFactory::class),
-                UriFactoryInterface::class => get(UriFactory::class),
-                UploadedFileFactoryInterface::class => get(UploadedFileFactory::class),
-                ServerRequestFactoryInterface::class => get(ServerRequestFactory::class),
-            ];
-        }
-        if (null === $this->config->getString('application.web.http_factory')) {
-            throw new \InvalidArgumentException('Could not detect any PSR-7 factory implementations. ');
+        $preferred = $this->config->getString('application.web.http_factory');
+
+        // 如果没有指定偏好,尝试自动检测
+        if (null === $preferred) {
+            return $this->autoDetectPsr7Factory($factories);
         }
 
-        return [];
+        return $this->useSpecificPsr7Factory($factories, $preferred);
+    }
+
+    /**
+     * 自动检测可用的 PSR-7 工厂实现.
+     *
+     * @param array $factories 工厂配置数组
+     *
+     * @return array PSR-7 工厂定义
+     *
+     * @throws \InvalidArgumentException 如果没有找到任何可用的实现
+     */
+    private function autoDetectPsr7Factory(array $factories): array
+    {
+        foreach ($factories as $name => $config) {
+            if (class_exists($config['class'])) {
+                return $this->createFactoryDefinitions($config);
+            }
+        }
+
+        throw new \InvalidArgumentException('Could not detect any PSR-7 factory implementations. Please install one of: slim/psr7, nyholm/psr7, or laminas/laminas-diactoros');
+    }
+
+    /**
+     * 使用指定的 PSR-7 工厂实现.
+     *
+     * @param array  $factories 工厂配置数组
+     * @param string $preferred 首选工厂名称
+     *
+     * @return array PSR-7 工厂定义
+     *
+     * @throws \InvalidArgumentException 如果指定的工厂不存在或类未安装
+     */
+    private function useSpecificPsr7Factory(array $factories, string $preferred): array
+    {
+        if (!isset($factories[$preferred])) {
+            throw new \InvalidArgumentException("Unknown PSR-7 factory '{$preferred}'. Available options: ".implode(', ', array_keys($factories)));
+        }
+
+        $config = $factories[$preferred];
+        if (!class_exists($config['class'])) {
+            throw new \InvalidArgumentException("PSR-7 factory class '{$config['class']}' not found. Please install the required package for '{$preferred}'");
+        }
+
+        return $this->createFactoryDefinitions($config);
+    }
+
+    /**
+     * 创建 PSR-7 工厂定义.
+     *
+     * @param array $config 工厂配置
+     *
+     * @return array 工厂定义数组
+     */
+    private function createFactoryDefinitions(array $config): array
+    {
+        if ($config['separate']) {
+            // 每个接口有独立的工厂类
+            $baseClass = $config['class'];
+            $namespace = substr($baseClass, 0, strrpos($baseClass, '\\'));
+
+            return [
+                RequestFactoryInterface::class => get($namespace.'\RequestFactory'),
+                ResponseFactoryInterface::class => get($namespace.'\ResponseFactory'),
+                StreamFactoryInterface::class => get($namespace.'\StreamFactory'),
+                UriFactoryInterface::class => get($namespace.'\UriFactory'),
+                UploadedFileFactoryInterface::class => get($namespace.'\UploadedFileFactory'),
+                ServerRequestFactoryInterface::class => get($namespace.'\ServerRequestFactory'),
+            ];
+        }
+
+        // 单一工厂类实现所有接口
+        $def = get($config['class']);
+
+        return [
+            RequestFactoryInterface::class => $def,
+            ResponseFactoryInterface::class => $def,
+            StreamFactoryInterface::class => $def,
+            UriFactoryInterface::class => $def,
+            UploadedFileFactoryInterface::class => $def,
+            ServerRequestFactoryInterface::class => $def,
+        ];
     }
 }

@@ -33,8 +33,16 @@ class PhpSession implements SessionInterface
     public function start(): void
     {
         if (!$this->started && !headers_sent() && PHP_SESSION_ACTIVE !== session_status()) {
-            session_start();
-            $this->started = true;
+            // 检查 headers 是否已发送,如果已发送则抛出异常而不是抑制错误
+            if (headers_sent($file, $line)) {
+                throw new SessionNotStartException(sprintf('Cannot start session: headers already sent in %s on line %d', $file ?: 'unknown', $line ?: 0));
+            }
+
+            if (!session_start()) {
+                throw new SessionNotStartException('Failed to start session');
+            }
+
+            $this->started = PHP_SESSION_ACTIVE === session_status();
         }
     }
 
@@ -98,12 +106,30 @@ class PhpSession implements SessionInterface
     public function destroy(bool $removeData = false): bool
     {
         $this->checkStart();
+
         if ($removeData) {
             $_SESSION = [];
         }
+
         $this->started = false;
 
-        return session_destroy();
+        $result = session_destroy();
+
+        // 删除会话 cookie 以确保会话完全销毁
+        if ($result && ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(
+                session_name(),
+                '',
+                time() - 42000,
+                $params['path'] ?? '/',
+                $params['domain'] ?? '',
+                $params['secure'] ?? false,
+                $params['httponly'] ?? true
+            );
+        }
+
+        return $result;
     }
 
     /**

@@ -15,6 +15,7 @@ namespace kuiper\web;
 
 use kuiper\di\ComponentCollection;
 use kuiper\helper\Text;
+use kuiper\reflection\ReflectionClassInterface;
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\RequestMapping;
 use kuiper\web\middleware\MiddlewareFactory;
@@ -25,6 +26,8 @@ use Slim\Interfaces\RouteInterface;
 
 class AttributeProcessor implements AttributeProcessorInterface
 {
+    private bool $processed = false;
+
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly RouteCollectorProxyInterface $routeCollector,
@@ -35,6 +38,11 @@ class AttributeProcessor implements AttributeProcessorInterface
 
     public function process(): void
     {
+        // 如果已经处理过路由,则跳过 (路由缓存优化)
+        if ($this->processed) {
+            return;
+        }
+
         $seen = [];
         foreach (ComponentCollection::getComponents(Controller::class) as $attribute) {
             $controllerClass = $attribute->getComponentClass();
@@ -61,12 +69,20 @@ class AttributeProcessor implements AttributeProcessorInterface
                 });
             }
         }
+
+        // 标记为已处理
+        $this->processed = true;
     }
 
-    private function addMapping(RouteCollectorProxyInterface $routeCollector, \ReflectionClass $controllerClass): void
+    private function addMapping(RouteCollectorProxyInterface $routeCollector, ReflectionClassInterface $controllerClass): void
     {
-        $controller = $this->container->get($controllerClass->getName());
-        foreach ($controllerClass->getMethods() as $reflectionMethod) {
+        // 转换为 ReflectionClass 以访问方法信息
+        $reflectionClass = $controllerClass instanceof \ReflectionClass
+            ? $controllerClass
+            : $controllerClass->toReflectionClass();
+
+        $controller = $this->container->get($reflectionClass->getName());
+        foreach ($reflectionClass->getMethods() as $reflectionMethod) {
             if (!$reflectionMethod->isPublic() || $reflectionMethod->isStatic()) {
                 continue;
             }
