@@ -14,11 +14,11 @@ declare(strict_types=1);
 namespace kuiper\serializer;
 
 use DI\Attribute\Inject;
-use kuiper\cache\ArrayCache;
 
-use\kuiper\cache\ChainedCache;
 use function DI\get;
 
+use kuiper\cache\ArrayCache;
+use kuiper\cache\ChainedCache;
 use kuiper\di\attribute\Bean;
 use kuiper\di\ContainerBuilderAwareTrait;
 use kuiper\di\DefinitionConfiguration;
@@ -72,9 +72,8 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         ]);
 
         return [
-            NormalizerInterface::class => get(Serializer::class),
-            JsonSerializerInterface::class => get(Serializer::class),
-            SerializerInterface::class => get(Serializer::class),
+            NormalizerInterface::class => get(SerializerInterface::class),
+            JsonSerializerInterface::class => get(SerializerInterface::class),
         ];
     }
 
@@ -152,7 +151,7 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         return new ChainedCache($cacheList);
     }
 
-    #[Bean(ClassMetadataFactory::class)]
+    #[Bean]
     public function classMetadataFactory(
         ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
         ?CacheInterface $metadataCache = null,
@@ -167,38 +166,19 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         );
     }
 
-    #[Bean('serializer')]
-    public function serializer(#[Inject('application.serializer.type')] ?string $type): SerializerInterface
+    #[Bean]
+    public function serializer(ContainerInterface $container, #[Inject('application.serializer.type')] ?string $type): SerializerInterface
     {
         $type ??= 'kuiper';
 
         return match ($type) {
-            'valinor' => $this->valinorSerializer(),
-            default => $this->kuiperSerializer(),
+            'valinor' => $container->get(ValinorSerializerAdapter::class),
+            default => $container->get(Serializer::class),
         };
     }
 
-    #[Bean('kuiper.serializer')]
-    public function kuiperSerializer(
-        ClassMetadataFactory $classMetadataFactory,
-        ?CacheInterface $cache = null,
-        ?LoggerInterface $logger = null,
-        #[Inject('application.serializer.compilation.enabled')]
-        ?bool $enableCompilation = false,
-    ): Serializer {
-        return new Serializer(
-            null,
-            $this->getNormalizers(),
-            $cache,
-            $enableCompilation,
-            $logger,
-            $this->getSecretKey(),
-            $classMetadataFactory
-        );
-    }
-
-    #[Bean('valinor.serializer')]
-    public function valinorSerializer(#[Inject('application.serializer.valinor')] ?array $config): ValinorSerializerAdapter
+    #[Bean]
+    public function valinorSerializer(#[Inject('application.serializer.valinor')] ?array $config, #[Inject('serializer.normalizers')] array $normalizers): ValinorSerializerAdapter
     {
         $builder = new \CuyZ\Valinor\MapperBuilder();
 
@@ -207,31 +187,42 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
             $builder->withCache(new \CuyZ\Valinor\Cache\FileSystemCache($config['cache_dir']));
         }
 
-        return new ValinorSerializerAdapter($builder, $this->getNormalizers());
+        return new ValinorSerializerAdapter($builder, $normalizers);
+    }
+
+    #[Bean]
+    public function kuiperSerializer(
+        ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
+        ClassMetadataFactory $classMetadataFactory,
+        #[Inject('serializer.normalizers')]
+        array $normalizers,
+        #[Inject('serializer.metadata_cache')]
+        ?CacheInterface $cache = null,
+        ?LoggerInterface $logger = null,
+        #[Inject('application.serializer.compilation.enabled')]
+        ?bool $enableCompilation = false,
+    ): Serializer {
+        return new Serializer(
+            $reflectionDocBlockFactory,
+            normalizers: $normalizers,
+            cache: $cache,
+            enableCompilation: $enableCompilation,
+            logger: $logger,
+            secretKey: $this->getSecretKey(),
+            classMetadataFactory: $classMetadataFactory
+        );
     }
 
     /**
      * @return array<string, NormalizerInterface>
      */
-    #[Bean('serializerNormalizers')]
+    #[Bean('serializer.normalizers')]
     public function serializerNormalizers(ContainerInterface $container): array
     {
         return [
             \DateTimeInterface::class => $container->get(DateTimeNormalizer::class),
             \Exception::class => $container->get(ExceptionNormalizer::class),
             \UnitEnum::class => $container->get(PhpEnumNormalizer::class),
-        ];
-    }
-
-    /**
-     * @return array<string, NormalizerInterface>
-     */
-    private function getNormalizers(): array
-    {
-        return [
-            \DateTimeInterface::class => new DateTimeNormalizer(),
-            \UnitEnum::class => new PhpEnumNormalizer(),
-            \Exception::class => new ExceptionNormalizer(),
         ];
     }
 }
