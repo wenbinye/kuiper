@@ -27,7 +27,15 @@ class CsrfToken implements MiddlewareInterface
      */
     public const ALLOWED_METHODS = ['PUT', 'POST', 'DELETE', 'PATCH'];
 
-    public function __construct(private readonly bool $repeatOk)
+    /**
+     * CSRF Token 中间件构造函数.
+     *
+     * @param bool $repeatOk 是否允许 token 重复使用
+     *                       默认应为 false 以防止 CSRF 攻击
+     *                       只有在特殊业务需求(如多步骤向导)时才设置为 true
+     *                       警告: 设置为 true 会降低安全性
+     */
+    public function __construct(private readonly bool $repeatOk = false)
     {
     }
 

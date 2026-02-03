@@ -73,6 +73,8 @@ class CsrfToken implements CsrfTokenInterface
 
         if ($valid && $destroyIfValid) {
             $this->session->remove($this->options['tokenValueSessionId']);
+            // 立即生成新 token 以支持多标签页场景并保持安全性
+            $this->regenerateToken();
         }
 
         return $valid;

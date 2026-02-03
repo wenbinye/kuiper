@@ -41,15 +41,32 @@ class PreAuthorize implements MiddlewareInterface
         $this->anyAuthorities = self::fixAuthorities($anyAuthorities);
     }
 
+    /**
+     * 规范化权限数组.
+     *
+     * @param array $authorities 权限数组
+     *
+     * @return array 规范化后的权限字符串数组
+     *
+     * @throws \InvalidArgumentException 如果权限值类型无效
+     */
     private static function fixAuthorities(array $authorities): array
     {
+        if (empty($authorities)) {
+            return [];
+        }
+
         return array_map(static function ($authority): string {
             if ($authority instanceof \BackedEnum) {
                 return (string) $authority->value;
             }
 
-            return (string) $authority;
-        }, $authorities);
+            if (is_scalar($authority)) {
+                return (string) $authority;
+            }
+
+            throw new \InvalidArgumentException(sprintf('Authority must be string or BackedEnum, %s given', get_debug_type($authority)));
+        }, array_filter($authorities, fn ($authority) => null !== $authority));
     }
 
     /**

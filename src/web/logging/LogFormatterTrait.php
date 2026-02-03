@@ -27,7 +27,7 @@ trait LogFormatterTrait
      */
     private array $fields = [];
 
-    private int $bodyMaxSize = 4096;
+    protected int $bodyMaxSize = 4096;
 
     public static function createDateFormatter(string|DateFormatterInterface $dateFormatter): DateFormatterInterface
     {
@@ -95,9 +95,9 @@ trait LogFormatterTrait
         $request = $context->getRequest();
         if ($request instanceof ServerRequestInterface) {
             return RemoteAddress::getAll($request)[0] ?? '-';
-        } else {
-            return '-';
         }
+
+        return '-';
     }
 
     private function getRemoteUser(LogContextInterface $context): string
@@ -127,9 +127,9 @@ trait LogFormatterTrait
         $request = $context->getRequest();
         if ($request instanceof ServerRequestInterface) {
             return RemoteAddress::getAll($request)[0] ?? '-';
-        } else {
-            return '-';
         }
+
+        return '-';
     }
 
     private function getStatusCode(LogContextInterface $context): int
@@ -138,9 +138,9 @@ trait LogFormatterTrait
             return 500;
         } elseif ($context->hasResponse()) {
             return $context->getResponse()->getStatusCode();
-        } else {
-            return 503;
         }
+
+        return 503;
     }
 
     private function getResponseSize(LogContextInterface $context): int
@@ -198,14 +198,13 @@ trait LogFormatterTrait
         $bodySize = $request->getBody()->getSize();
         if ($bodySize > $this->bodyMaxSize) {
             return 'body with '.$bodySize.' bytes';
-        } else {
-            $body = (string) $request->getBody();
-            if (\mb_check_encoding($body, 'utf-8')) {
-                return $body;
-            } else {
-                return 'binary data with '.$bodySize.'bytes';
-            }
         }
+        $body = (string) $request->getBody();
+        if (\mb_check_encoding($body, 'utf-8')) {
+            return $body;
+        }
+
+        return 'binary data with '.$bodySize.'bytes';
     }
 
     private function getRequestHeaders(LogContextInterface $context): array
@@ -237,8 +236,8 @@ trait LogFormatterTrait
     {
         if (Coroutine::isEnabled()) {
             return getmygid().'-'.Coroutine::getCoroutineId();
-        } else {
-            return (string) getmygid();
         }
+
+        return (string) getmygid();
     }
 }

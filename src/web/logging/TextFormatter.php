@@ -31,17 +31,20 @@ class TextFormatter implements LogFormatterInterface
      * AccessLog constructor.
      *
      * @param string|callable               $template
-     * @param string[]                      $extra      放到 extra 中变量，可选值 query, body, jwt, cookies, headers, header.{name}.
+     * @param string[]                      $extra       放到 extra 中变量，可选值 query, body, jwt, cookies, headers, header.{name}.
      * @param string|DateFormatterInterface $dateFormat
+     * @param int                           $maxBodySize 请求体最大记录字节数，防止日志过大，默认 4KB
      */
     public function __construct(
         string|callable $template = self::MAIN,
         array $extra = ['query', 'body'],
         string|DateFormatterInterface $dateFormat = 'd/M/Y:H:i:s O',
+        int $maxBodySize = 4096,
     ) {
         $this->template = $template;
         $this->setExtra($extra);
         $this->dateFormatter = self::createDateFormatter($dateFormat);
+        $this->bodyMaxSize = $maxBodySize;
     }
 
     /**

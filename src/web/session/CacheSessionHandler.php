@@ -59,12 +59,14 @@ class CacheSessionHandler implements \SessionHandlerInterface, \SessionIdInterfa
         if (empty($len)) {
             $len = 48;
         }
-        $func = ini_get('session.hash_function');
-        if (empty($func)) {
-            $func = 'sha256';
+        // 检查 sid 长度，必须在 32~128 之间，符合 CacheStoreSession 的约束
+        if ($len < 32 || $len > 128) {
+            throw new \RuntimeException("session.sid_length must be between 32 and 128. Current: $len");
         }
 
-        return substr(hash($func, uniqid('session', true)), 0, $len);
+        // 使用 cryptographically secure 的随机数生成器
+        // random_bytes 比 uniqid + hash 更安全,具有更高的熵值
+        return bin2hex(random_bytes((int) ceil($len / 2)));
     }
 
     /**

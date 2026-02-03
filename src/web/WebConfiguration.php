@@ -29,6 +29,7 @@ use function kuiper\helper\env;
 
 use kuiper\logger\LoggerConfiguration;
 use kuiper\logger\LoggerFactoryInterface;
+use kuiper\serializer\Serializer;
 use kuiper\web\exception\RedirectException;
 use kuiper\web\exception\UnauthorizedException;
 use kuiper\web\handler\DefaultLoginUrlBuilder;
@@ -46,6 +47,8 @@ use kuiper\web\middleware\HealthyStatus;
 use kuiper\web\middleware\Session;
 use kuiper\web\security\Acl;
 use kuiper\web\security\AclInterface;
+use kuiper\web\security\UserIdentityNormalizer;
+use kuiper\web\security\UserIdentityNormalizerInterface;
 use kuiper\web\session\CacheSessionHandler;
 use kuiper\web\session\CacheStoreSessionFactory;
 use kuiper\web\session\SessionFactoryInterface;
@@ -81,6 +84,56 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ConfigAwareTrait;
 
+    /**
+     * 验证 Web 配置的有效性.
+     *
+     * @throws \InvalidArgumentException 如果配置无效
+     */
+    private function validateConfig(): void
+    {
+        $webConfig = $this->config->get('application.web');
+
+        // 验证日志采样率
+        if (isset($webConfig['log_sample_rate'])) {
+            $sampleRate = (float) $webConfig['log_sample_rate'];
+            if ($sampleRate < 0.0 || $sampleRate > 1.0) {
+                throw new \InvalidArgumentException(\sprintf('配置项 application.web.log_sample_rate 必须在 0.0 到 1.0 之间,当前值: %f', $sampleRate));
+            }
+        }
+
+        // 验证请求体大小限制
+        if (isset($webConfig['log_max_body_size'])) {
+            $maxBodySize = (int) $webConfig['log_max_body_size'];
+            if ($maxBodySize < 0) {
+                throw new \InvalidArgumentException(\sprintf('配置项 application.web.log_max_body_size 必须大于等于 0,当前值: %d', $maxBodySize));
+            }
+        }
+
+        // 验证会话生命周期
+        if (isset($webConfig['session']['cookie_lifetime'])) {
+            $lifetime = (int) $webConfig['session']['cookie_lifetime'];
+            if ($lifetime < 0) {
+                throw new \InvalidArgumentException(\sprintf('配置项 application.web.session.cookie_lifetime 必须大于等于 0,当前值: %d', $lifetime));
+            }
+        }
+
+        // 验证会话安全密钥
+        $sessionConfig = $webConfig['session'] ?? [];
+        if (isset($sessionConfig['encryption_key'])) {
+            $key = $sessionConfig['encryption_key'];
+            if (!is_string($key) || 32 !== strlen($key)) {
+                throw new \InvalidArgumentException('配置项 application.web.session.encryption_key 必须是正好 32 字节的字符串');
+            }
+        }
+
+        if (isset($sessionConfig['signing_key'])) {
+            $key = $sessionConfig['signing_key'];
+            if (!is_string($key) || strlen($key) < 32) {
+                throw new \InvalidArgumentException('配置项 application.web.session.signing_key 必须至少 32 字节的字符串');
+            }
+        }
+    }
+
     public function getDefinitions(): array
     {
         $this->config->mergeWhenAbsent([
@@ -88,6 +141,7 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
                 'web' => [
                     'log_file' => env('WEB_LOG_FILE', '{application.logging.path}/access.log'),
                     'log_post_body' => 'true' === env('WEB_LOG_POST_BODY'),
+                    'log_max_body_size' => (int) env('WEB_LOG_MAX_BODY_SIZE', '1024'), // 默认 1KB
                     'log_sample_rate' => (float) env('WEB_LOG_SAMPLE_RATE', '1.0'),
                     'namespace' => env('WEB_NAMESPACE'),
                     'context_url' => env('WEB_CONTEXT_URL', ''),
@@ -124,6 +178,7 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
                 ],
             ],
         ]);
+        $this->validateConfig();
         $this->addMiddleware();
 
         $definitions = [
@@ -188,7 +243,16 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     #[Bean]
     public function accessLogTextFormatter(#[Inject('application.web')] array $config): LogFormatterInterface
     {
-        return new TextFormatter(extra: !empty($config['log_post_body']) ? ['query', 'body'] : ['query']);
+        $extraFields = ['query'];
+        // 只有在启用日志记录 POST 请求体时才添加 body 字段
+        if (!empty($config['log_post_body'])) {
+            $extraFields[] = 'body';
+        }
+
+        return new TextFormatter(
+            extra: $extraFields,
+            maxBodySize: $config['log_max_body_size'] ?? 1024 // 默认最大 1KB
+        );
     }
 
     #[Bean]
@@ -247,13 +311,68 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     ): ErrorHandlerInterface {
         $logger = $loggerFactory->create(ErrorHandler::class);
 
+        // 根据配置和环境确定堆栈跟踪策略
+        $strategy = $this->determineIncludeStacktraceStrategy($includeStacktrace);
+
         return new ErrorHandler(
             $responseFactory,
             $errorRenderers,
             $logErrorRenderer,
             $logger,
-            includeStacktraceStrategy: $includeStacktrace ?? IncludeStacktrace::NEVER
+            includeStacktraceStrategy: $strategy
         );
+    }
+
+    /**
+     * 根据配置和环境确定堆栈跟踪显示策略.
+     *
+     * 安全注意事项:
+     * - 生产环境强制使用 NEVER 策略，其他值会产生警告
+     * - 开发环境允许使用任意策略
+     *
+     * @param string|null $configuredStrategy 配置的策略值
+     *
+     * @return string 最终的策略值
+     */
+    private function determineIncludeStacktraceStrategy(?string $configuredStrategy): string
+    {
+        // 如果已明确配置，验证安全性
+        if (null !== $configuredStrategy) {
+            // 生产环境安全检查
+            if (!$this->isDevelopmentEnvironment() && IncludeStacktrace::NEVER !== $configuredStrategy) {
+                @trigger_error(
+                    \sprintf(
+                        '生产环境不应该启用堆栈跟踪显示 (当前值: %s)。为了安全，建议设置为 "never"。',
+                        $configuredStrategy
+                    ),
+                    E_USER_WARNING
+                );
+            }
+
+            return $configuredStrategy;
+        }
+
+        // 未配置时，根据环境自动判断
+        if ($this->isDevelopmentEnvironment()) {
+            return IncludeStacktrace::ON_TRACE_PARAM;
+        }
+
+        return IncludeStacktrace::NEVER;
+    }
+
+    /**
+     * 检查是否为开发环境.
+     *
+     * @return bool 如果为开发环境返回 true
+     */
+    private function isDevelopmentEnvironment(): bool
+    {
+        // 检查常见的开发环境标识
+        $env = $_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? 'production';
+        $debug = $_ENV['APP_DEBUG'] ?? $_SERVER['APP_DEBUG'] ?? 'false';
+
+        return in_array(strtolower($env), ['dev', 'development', 'local'], true)
+            || 'true' === strtolower((string) $debug);
     }
 
     #[Bean]
@@ -302,6 +421,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         $sessionConfig = ($sessionConfig ?? []) + [
             'auto_start' => true,
             'lifetime' => $sessionConfig['cookie_lifetime'] ?? null,
+            // 从配置中读取密钥
+            'signing_key' => $sessionConfig['signing_key'] ?? null,
+            'encryption_key' => $sessionConfig['encryption_key'] ?? null,
         ];
 
         return new CacheStoreSessionFactory(new CacheSessionHandler($cache, $sessionConfig), $sessionConfig);
@@ -453,5 +575,11 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
             UploadedFileFactoryInterface::class => $def,
             ServerRequestFactoryInterface::class => $def,
         ];
+    }
+
+    #[Bean]
+    public function userIdentityNormalizer(Serializer $serializer): UserIdentityNormalizerInterface
+    {
+        return new UserIdentityNormalizer($serializer);
     }
 }

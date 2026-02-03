@@ -89,6 +89,8 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
 
     /**
      * 判断是否应该采样记录日志.
+     *
+     * 使用 cryptographically secure 的随机数生成器确保采样的随机性
      */
     private function shouldSample(): bool
     {
@@ -96,7 +98,13 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
             return false;
         }
 
-        // 使用 mt_rand 提高性能,对于日志采样场景已经足够随机
-        return (mt_rand(0, PHP_INT_MAX) / PHP_INT_MAX) <= $this->sampleRate;
+        // 使用 random_int 提供更安全的随机性,防止预测
+        // 对于高流量场景,性能影响可以忽略
+        try {
+            return random_int(0, PHP_INT_MAX) / PHP_INT_MAX <= $this->sampleRate;
+        } catch (\Exception $e) {
+            // 如果 random_int 失败,回退到 mt_rand
+            return (mt_rand(0, PHP_INT_MAX) / PHP_INT_MAX) <= $this->sampleRate;
+        }
     }
 }

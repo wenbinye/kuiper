@@ -103,6 +103,19 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
         return call_user_func($this->logErrorRenderer, $exception, $this->getIncludeStacktrace($request, $exception));
     }
 
+    /**
+     * 确定是否在错误响应中包含堆栈跟踪.
+     *
+     * 策略说明:
+     * - ALWAYS: 始终包含堆栈跟踪（仅用于开发环境）
+     * - NEVER: 从不包含堆栈跟踪（生产环境推荐）
+     * - ON_TRACE_PARAM: 仅当查询参数包含 ?trace 时显示（开发环境）
+     *
+     * @param ServerRequestInterface $request   HTTP 请求
+     * @param \Throwable             $exception 异常对象
+     *
+     * @return bool 是否包含堆栈跟踪
+     */
     protected function getIncludeStacktrace(ServerRequestInterface $request, \Throwable $exception): bool
     {
         if ($exception instanceof HttpException) {
@@ -112,7 +125,8 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
         return match ($this->includeStacktraceStrategy) {
             IncludeStacktrace::ALWAYS => true,
             IncludeStacktrace::NEVER => false,
-            default => isset($request->getQueryParams()['trace']),
+            IncludeStacktrace::ON_TRACE_PARAM => isset($request->getQueryParams()['trace']),
+            default => false,
         };
     }
 

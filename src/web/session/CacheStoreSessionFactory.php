@@ -35,11 +35,15 @@ class CacheStoreSessionFactory implements SessionFactoryInterface
     /**
      * @var bool
      */
-    private $compatibleMode;
-    /**
-     * @var bool
-     */
     private $autoStart;
+    /**
+     * @var string|null
+     */
+    private $signingKey;
+    /**
+     * @var string|null
+     */
+    private $encryptionKey;
 
     public function __construct(\SessionHandlerInterface $handler, array $options = [])
     {
@@ -49,11 +53,16 @@ class CacheStoreSessionFactory implements SessionFactoryInterface
         if (isset($options['cookie_name'])) {
             $this->cookieName = $options['cookie_name'];
         }
-        $this->compatibleMode = !empty($options['compatible_mode']);
-        if ($this->compatibleMode) {
-            session_start(); // for session_encode/session_decode
-        }
         $this->autoStart = !empty($options['auto_start']);
+
+        // 从配置中读取密钥
+        if (isset($options['signing_key'])) {
+            $this->signingKey = $options['signing_key'];
+        }
+        if (isset($options['encryption_key'])) {
+            $this->encryptionKey = $options['encryption_key'];
+        }
+
         $this->sessionHandler = $handler;
     }
 
@@ -64,8 +73,9 @@ class CacheStoreSessionFactory implements SessionFactoryInterface
             $request,
             $this->cookieName,
             $this->cookieLifetime,
-            $this->compatibleMode,
-            $this->autoStart
+            $this->autoStart,
+            $this->signingKey,
+            $this->encryptionKey
         );
     }
 }
