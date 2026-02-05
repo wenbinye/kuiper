@@ -31,8 +31,8 @@ class DefaultLoginUrlBuilder implements LoginUrlBuilderInterface
             return $this->loginUrl
                 .(str_contains($this->loginUrl, '?') ? '&' : '?')
                 .$this->redirectParam.'='.urlencode($redirectUrl);
-        } else {
-            return $this->loginUrl;
         }
+
+        return $this->loginUrl;
     }
 }

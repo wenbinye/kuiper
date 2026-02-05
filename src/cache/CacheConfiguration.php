@@ -84,9 +84,9 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         };
         if (Coroutine::isEnabled()) {
             return ConnectionProxyGenerator::create($container->get(PoolFactoryInterface::class), \Redis::class, $connect);
-        } else {
-            return $connect();
         }
+
+        return $connect();
     }
 
     #[Bean('memoryCache')]

@@ -39,7 +39,7 @@ class Composite extends AbstractDriver
 
         $this->drivers = [];
         foreach ($options['drivers'] as $driver) {
-            if (!($driver instanceof DriverInterface)) {
+            if (!$driver instanceof DriverInterface) {
                 continue;
             }
             $this->drivers[] = $driver;

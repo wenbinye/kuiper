@@ -56,17 +56,16 @@ class RedisDriver extends AbstractDriver
             $store = serialize(['data' => $data, 'expiration' => $expiration]);
             if (is_null($expiration)) {
                 return $this->redis->set($this->makeKeyString($key), $store);
-            } else {
-                $ttl = $expiration - time();
-
-                // Prevent us from even passing a negative ttl'd item to redis,
-                // since it will just round up to zero and cache forever.
-                if ($ttl < 1) {
-                    return true;
-                }
-
-                return $this->redis->setex($this->makeKeyString($key), $ttl, $store);
             }
+            $ttl = $expiration - time();
+
+            // Prevent us from even passing a negative ttl'd item to redis,
+            // since it will just round up to zero and cache forever.
+            if ($ttl < 1) {
+                return true;
+            }
+
+            return $this->redis->setex($this->makeKeyString($key), $ttl, $store);
         } catch (\Exception $e) {
             // 序列化或 Redis 操作失败
             return false;

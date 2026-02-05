@@ -77,11 +77,11 @@ class ComponentDefinitionSource implements DefinitionSource
             return 'it is a trait. ';
         }
 
-            $reflection = $class->toReflectionClass();
-            $constructor = $reflection->getConstructor();
-            if ($constructor && !$constructor->isPublic()) {
-                return 'the constructor is not public. ';
-            }
+        $reflection = $class->toReflectionClass();
+        $constructor = $reflection->getConstructor();
+        if ($constructor && !$constructor->isPublic()) {
+            return 'the constructor is not public. ';
+        }
 
         return 'it cannot be instantiated. ';
     }

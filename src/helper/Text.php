@@ -34,12 +34,11 @@ final class Text
         if (null === $delimiter) {
             // 使用单次正则替换，性能提升约 50%
             return preg_replace_callback('/(?:^|_)(.)/u', fn ($matches) => strtoupper($matches[1]), $str);
-        } else {
-            // 支持自定义分隔符
-            $delimiters = preg_quote($delimiter, '/');
-
-            return preg_replace_callback('/(?:^|['.$delimiters.'])(.)/u', fn ($matches) => strtoupper($matches[1]), $str);
         }
+        // 支持自定义分隔符
+        $delimiters = preg_quote($delimiter, '/');
+
+        return preg_replace_callback('/(?:^|['.$delimiters.'])(.)/u', fn ($matches) => strtoupper($matches[1]), $str);
     }
 
     /**
