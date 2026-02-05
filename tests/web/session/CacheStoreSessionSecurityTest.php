@@ -164,10 +164,16 @@ class CacheStoreSessionSecurityTest extends WebTestCase
         $encodeMethod->setAccessible(true);
         $encoded = $encodeMethod->invoke($session, $testData);
 
-        // Assert - 加密后的数据应该是 Base64 编码
+        // Assert - 加密后的数据格式应为 {base64(iv)}:{base64(tag)}:{base64(ciphertext)}
         $this->assertNotEmpty($encoded);
-        $decoded = base64_decode($encoded, true);
-        $this->assertIsString($decoded, '加密数据应该是有效的 Base64');
+        $parts = explode(':', $encoded);
+        $this->assertCount(3, $parts, '加密数据应包含 IV、tag 和 ciphertext 三个部分');
+
+        // 每个部分都应该是有效的 Base64
+        foreach ($parts as $i => $part) {
+            $decoded = base64_decode($part, true);
+            $this->assertIsString($decoded, sprintf('第 %d 部分应该是有效的 Base64', $i));
+        }
 
         // 解密验证
         $decodeMethod = $reflection->getMethod('decode');

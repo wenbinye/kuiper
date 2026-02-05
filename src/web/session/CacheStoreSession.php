@@ -23,8 +23,8 @@ class CacheStoreSession implements SessionInterface
 
     private ?string $sessionId = null;
 
-    private string|false|null $sessionDataRead = null;
     private array $sessionData = [];
+    private ?string $originalDataHash = null;
 
     public function __construct(
         private readonly \SessionHandlerInterface $sessionHandler,
@@ -58,11 +58,13 @@ class CacheStoreSession implements SessionInterface
         $cookies = $this->request->getCookieParams();
         if (isset($cookies[$this->cookieName]) && $this->validateSessionId($cookies[$this->cookieName])) {
             $this->sessionId = $cookies[$this->cookieName];
-            $this->sessionDataRead = $this->sessionHandler->read($this->sessionId);
-            $this->sessionData = $this->decode($this->sessionDataRead);
+            $sessionDataRead = $this->sessionHandler->read($this->sessionId);
+            $this->sessionData = $this->decode($sessionDataRead);
+            $this->originalDataHash = $this->calculateDataHash($this->sessionData);
         } else {
             $this->sessionId = null;
             $this->sessionData = [];
+            $this->originalDataHash = $this->calculateDataHash([]);
         }
 
         $this->started = true;
@@ -369,8 +371,8 @@ class CacheStoreSession implements SessionInterface
             throw new \RuntimeException('会话数据加密失败');
         }
 
-        // 格式: {iv}:{tag}:{ciphertext} (base64 编码)
-        return base64_encode($iv.':'.$tag.':'.$ciphertext);
+        // 格式: {base64(iv)}:{base64(tag)}:{base64(ciphertext)}
+        return base64_encode($iv).':'.base64_encode($tag).':'.base64_encode($ciphertext);
     }
 
     /**
@@ -378,18 +380,25 @@ class CacheStoreSession implements SessionInterface
      */
     private function decryptData(string $encryptedData): string
     {
-        $decoded = base64_decode($encryptedData, true);
-        if (false === $decoded) {
-            throw new \RuntimeException('会话数据 Base64 解码失败');
-        }
+        $iv = null;
+        $tag = null;
+        $ciphertext = null;
+        if (str_contains($encryptedData, ':')) {
+            $parts = explode(':', $encryptedData, 3);
+            if (3 !== count($parts)) {
+                throw new \RuntimeException('无效的加密数据格式');
+            }
 
-        // 分割 IV, tag, ciphertext
-        $parts = explode(':', $decoded, 3);
-        if (3 !== count($parts)) {
+            [$ivBase64, $tagBase64, $ciphertextBase64] = $parts;
+            $iv = base64_decode($ivBase64, true);
+            $tag = base64_decode($tagBase64, true);
+            $ciphertext = base64_decode($ciphertextBase64, true);
+            if (false === $iv || false === $tag || false === $ciphertext) {
+                throw new \RuntimeException('会话数据 Base64 解码失败');
+            }
+        } else {
             throw new \RuntimeException('无效的加密数据格式');
         }
-
-        [$iv, $tag, $ciphertext] = $parts;
 
         $plaintext = openssl_decrypt(
             $ciphertext,
@@ -408,6 +417,16 @@ class CacheStoreSession implements SessionInterface
     }
 
     /**
+     * 计算会话数据的哈希值，用于检测数据变化.
+     *
+     * 使用 serialize 确保相同数据结构总是产生相同哈希，不受数组键顺序影响
+     */
+    private function calculateDataHash(array $data): string
+    {
+        return hash('sha256', serialize($data));
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function setCookie(ResponseInterface $response): ResponseInterface
@@ -415,11 +434,11 @@ class CacheStoreSession implements SessionInterface
         $cookies = ResponseHelper::parseSetCookieHeader($response->getHeader('set-cookie'));
         if ($this->isStarted()) {
             $sid = $this->getId();
-            if (!empty($this->sessionData)) {
+            $currentHash = $this->calculateDataHash($this->sessionData);
+            if ($this->originalDataHash !== $currentHash) {
                 $sessionDataWrite = $this->encode($this->sessionData);
-                if ($this->sessionDataRead !== $sessionDataWrite) {
-                    $this->sessionHandler->write($sid, $sessionDataWrite);
-                }
+                $this->sessionHandler->write($sid, $sessionDataWrite);
+                $this->originalDataHash = $currentHash;
             }
             $attributes = ['Path' => ini_get('session.cookie_path')];
             $domain = ini_get('session.cookie_domain');
