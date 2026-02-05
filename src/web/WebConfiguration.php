@@ -79,6 +79,9 @@ use Slim\Middleware\BodyParsingMiddleware;
 use Slim\Middleware\ErrorMiddleware;
 use Twig\Environment as Twig;
 use Twig\Loader\FilesystemLoader;
+use kuiper\web\ratelimit\RateLimiterInterface;
+use kuiper\web\ratelimit\Storage\CacheRateLimitStorage;
+use kuiper\web\ratelimit\SlidingWindowRateLimiter;
 
 class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
@@ -238,6 +241,14 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         $log->setLogger($loggerFactory->create(AccessLog::class));
 
         return $log;
+    }
+
+    #[Bean]
+    public function rateLimiter(CacheItemPoolInterface $cache): RateLimiterInterface
+    {
+        $storage = new CacheRateLimitStorage($cache);
+
+        return new SlidingWindowRateLimiter($storage);
     }
 
     #[Bean]
