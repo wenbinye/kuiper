@@ -22,7 +22,7 @@ class EphemeralSession implements SessionInterface
     /**
      * @var array
      */
-    private $data;
+    private array $data = [];
 
     public function start(): void
     {

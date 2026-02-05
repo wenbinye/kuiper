@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\web\session;
 
+use kuiper\web\exception\SessionNotStartException;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -32,6 +33,12 @@ class PhpSession implements SessionInterface
      */
     public function start(): void
     {
+        if (PHP_SESSION_ACTIVE === session_status()) {
+            $this->started = true;
+
+            return;
+        }
+
         if (!$this->started && !headers_sent() && PHP_SESSION_ACTIVE !== session_status()) {
             // 检查 headers 是否已发送,如果已发送则抛出异常而不是抑制错误
             if (headers_sent($file, $line)) {
@@ -97,7 +104,7 @@ class PhpSession implements SessionInterface
      */
     public function isStarted(): bool
     {
-        return $this->started;
+        return $this->started || PHP_SESSION_ACTIVE === session_status();
     }
 
     /**
