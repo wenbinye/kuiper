@@ -18,15 +18,62 @@ class PhpView implements ViewInterface
     public function __construct(
         private readonly string $baseDir,
         private readonly string $extension = '.php',
+        private readonly bool $autoEscape = false,
+        private readonly bool $includeHelpers = true,
     ) {
     }
 
     public function render(string $name, array $context = []): string
     {
+        $context = $this->prepareContext($context);
+
         extract($context, EXTR_SKIP);
         ob_start();
         include $this->baseDir.'/'.$name.$this->extension;
 
         return ob_get_clean();
+    }
+
+    /**
+     * 准备视图上下文.
+     *
+     * - 如果启用自动转义，转义所有标量值
+     * - 如果启用，注入 ViewHelpers
+     */
+    private function prepareContext(array $context): array
+    {
+        if ($this->autoEscape) {
+            $context = $this->escapeContext($context);
+        }
+
+        if ($this->includeHelpers) {
+            $context['__helpers'] = new ViewHelpers();
+        }
+
+        return $context;
+    }
+
+    /**
+     * 递归转义上下文中的所有值.
+     *
+     * @param mixed $context
+     *
+     * @return mixed
+     */
+    private function escapeContext(mixed $context): mixed
+    {
+        if (is_scalar($context) || $context instanceof \Stringable) {
+            return htmlspecialchars(
+                (string) $context,
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8'
+            );
+        }
+
+        if (is_array($context)) {
+            return array_map([$this, 'escapeContext'], $context);
+        }
+
+        return $context;
     }
 }
