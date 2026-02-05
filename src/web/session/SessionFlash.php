@@ -72,7 +72,11 @@ class SessionFlash implements FlashInterface
     {
         $messages = $this->getMessages();
 
-        return !empty($messages);
+        if (null === $type) {
+            return !empty($messages);
+        }
+
+        return !empty($messages[$type]);
     }
 
     /**
@@ -94,6 +98,7 @@ class SessionFlash implements FlashInterface
     public function clearAll(): void
     {
         $this->messages = null;
+        $this->session->remove($this->sessionKey);
     }
 
     protected function setMessages(array $messages): void
