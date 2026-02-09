@@ -45,6 +45,9 @@ use kuiper\web\logging\TextFormatter;
 use kuiper\web\middleware\AccessLog;
 use kuiper\web\middleware\HealthyStatus;
 use kuiper\web\middleware\Session;
+use kuiper\web\ratelimit\RateLimiterInterface;
+use kuiper\web\ratelimit\SlidingWindowRateLimiter;
+use kuiper\web\ratelimit\Storage\CacheRateLimitStorage;
 use kuiper\web\security\Acl;
 use kuiper\web\security\AclInterface;
 use kuiper\web\security\UserIdentityNormalizer;
@@ -79,9 +82,6 @@ use Slim\Middleware\BodyParsingMiddleware;
 use Slim\Middleware\ErrorMiddleware;
 use Twig\Environment as Twig;
 use Twig\Loader\FilesystemLoader;
-use kuiper\web\ratelimit\RateLimiterInterface;
-use kuiper\web\ratelimit\Storage\CacheRateLimitStorage;
-use kuiper\web\ratelimit\SlidingWindowRateLimiter;
 
 class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
@@ -500,7 +500,7 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         $preferred = $this->config->getString('application.web.http_factory');
 
         // 如果没有指定偏好,尝试自动检测
-        if (null === $preferred) {
+        if ('' === $preferred) {
             return $this->autoDetectPsr7Factory($factories);
         }
 

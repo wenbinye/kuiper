@@ -9,3 +9,4 @@ logs/
 /demo/
 mise.toml
 coverage/
+! src/runtime/
