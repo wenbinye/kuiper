@@ -45,6 +45,7 @@ class TextFormatter implements LogFormatterInterface
         $this->setExtra($extra);
         $this->dateFormatter = self::createDateFormatter($dateFormat);
         $this->bodyMaxSize = $maxBodySize;
+        $this->initializeDefaultFields();
     }
 
     /**

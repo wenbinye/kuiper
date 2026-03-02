@@ -28,6 +28,7 @@ class JsonFormatter implements LogFormatterInterface
     ) {
         $this->setExtra($extra);
         $this->dateFormatter = self::createDateFormatter($dateFormat);
+        $this->initializeDefaultFields();
     }
 
     /**

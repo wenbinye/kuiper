@@ -39,6 +39,30 @@ trait LogFormatterTrait
     }
 
     /**
+     * 初始化默认字段处理器.
+     * 必须在子类构造函数中调用以启用模板变量替换.
+     */
+    protected function initializeDefaultFields(): void
+    {
+        $this->fields = [
+            'remote_addr' => [$this, 'getRemoteAddress'],
+            'remote_user' => [$this, 'getRemoteUser'],
+            'time_local' => [$this, 'getTimeLocal'],
+            'request_method' => [$this, 'getRequestMethod'],
+            'request_uri' => [$this, 'getRequestUri'],
+            'request' => [$this, 'getRequestString'],
+            'status' => [$this, 'getStatusCode'],
+            'body_bytes_sent' => [$this, 'getResponseSize'],
+            'body_bytes_recv' => [$this, 'getRequestSize'],
+            'http_referer' => $this->getRequestHeaderLine('Referer'),
+            'http_user_agent' => $this->getRequestHeaderLine('User-Agent'),
+            'http_x_forwarded_for' => [$this, 'getHttpXForwardedFor'],
+            'request_time' => [$this, 'getRequestTime'],
+            'extra' => [$this, 'getExtra'],
+        ];
+    }
+
+    /**
      * Extract message context.
      *
      * @param LogContextInterface $context
@@ -77,7 +101,7 @@ trait LogFormatterTrait
 
     private function getRequestSize(LogContextInterface $context): int
     {
-        return $context->getRequest()->getBody()->getSize();
+        return $context->getRequest()->getBody()->getSize() ?? 0;
     }
 
     private function getRequestUri(LogContextInterface $context): string
@@ -145,7 +169,7 @@ trait LogFormatterTrait
 
     private function getResponseSize(LogContextInterface $context): int
     {
-        return $context->hasResponse() ? $context->getResponse()->getBody()->getSize() : 0;
+        return $context->hasResponse() ? ($context->getResponse()->getBody()->getSize() ?? 0) : 0;
     }
 
     private function getRequestTime(LogContextInterface $context): float
