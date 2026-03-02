@@ -57,6 +57,7 @@
     "require-dev": {
         "ext-redis": "*",
         "aura/sqlquery": "^2.0",
+        "cuyz/valinor": "^2.3",
         "guzzlehttp/psr7": "^2.8",
         "laminas/laminas-diactoros": "^3.8",
         "phpunit/phpunit": "^11.0",

@@ -37,7 +37,8 @@ class ObjectNormalizer implements NormalizerInterface
         $metadata = $this->classMetadataFactory->create(get_class($object));
         $data = [];
         foreach ($metadata->getGetters() as $getter) {
-            $data[$getter->getSerializeName()] = $this->serializer->normalize($getter->getValue($object));
+            $value = $getter->getValue($object);
+            $data[$getter->getSerializeName()] = $this->serializer->normalize($value);
         }
 
         return $data;

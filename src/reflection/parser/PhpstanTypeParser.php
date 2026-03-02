@@ -18,11 +18,14 @@ use kuiper\reflection\type\ArrayType;
 use kuiper\reflection\type\CompositeType;
 use kuiper\reflection\type\MapType;
 use kuiper\reflection\type\MixedType;
+use kuiper\reflection\type\ObjectShapeType;
+use kuiper\reflection\type\ShapedArrayType;
 use kuiper\reflection\TypeParserInterface;
-use PHPStan\PhpDocParser\Ast\Type\ArrayTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\ArrayShapeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\ObjectShapeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 use PHPStan\PhpDocParser\Lexer\Lexer;
@@ -93,6 +96,14 @@ class PhpstanTypeParser implements TypeParserInterface
             return CompositeType::create($types);
         }
 
+        if ($typeNode instanceof ArrayShapeNode) {
+            return $this->parseArrayShape($typeNode);
+        }
+
+        if ($typeNode instanceof ObjectShapeNode) {
+            return $this->parseObjectShape($typeNode);
+        }
+
         return new MixedType();
     }
 
@@ -124,5 +135,76 @@ class PhpstanTypeParser implements TypeParserInterface
             ]);
             throw $e;
         }
+    }
+
+    /**
+     * 解析 ArrayShapeNode.
+     */
+    private function parseArrayShape(ArrayShapeNode $node): ReflectionTypeInterface
+    {
+        $fields = [];
+        $optionalFields = [];
+
+        foreach ($node->items as $item) {
+            $keyName = null;
+            if (null !== $item->keyName) {
+                $keyName = $this->parseKeyName($item->keyName);
+            }
+
+            $valueType = $this->fromTypeNode($item->valueType);
+
+            // 对于列表类型（list），使用整数索引
+            if (null === $keyName) {
+                $keyName = count($fields);
+            }
+
+            $fields[$keyName] = $valueType;
+            $optionalFields[$keyName] = $item->optional;
+        }
+
+        $type = new ShapedArrayType(
+            $fields,
+            $optionalFields,
+            $node->kind,
+            $node->sealed
+        );
+
+        return $type;
+    }
+
+    /**
+     * 解析 ObjectShapeNode.
+     */
+    private function parseObjectShape(ObjectShapeNode $node): ReflectionTypeInterface
+    {
+        $properties = [];
+        $optionalProperties = [];
+
+        foreach ($node->items as $item) {
+            $keyName = (string) $item->keyName;
+            $valueType = $this->fromTypeNode($item->valueType);
+
+            $properties[$keyName] = $valueType;
+            $optionalProperties[$keyName] = $item->optional;
+        }
+
+        return new ObjectShapeType($properties, $optionalProperties);
+    }
+
+    /**
+     * 解析键名.
+     *
+     * @param mixed $keyName
+     *
+     * @return string|int
+     */
+    private function parseKeyName($keyName): string|int
+    {
+        if ($keyName instanceof IdentifierTypeNode) {
+            return $keyName->name;
+        }
+
+        // 处理字符串和整数常量表达式
+        return (string) $keyName;
     }
 }

@@ -1,0 +1,404 @@
+<?php
+
+/*
+ * This file is part of the Kuiper package.
+ *
+ * (c) Ye Wenbin <wenbinye@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace kuiper\tests\serializer;
+
+use kuiper\serializer\exception\MalformedJsonException;
+use kuiper\serializer\exception\SerializeException;
+use kuiper\serializer\exception\TypeException;
+use kuiper\serializer\exception\UnexpectedValueException;
+use kuiper\serializer\NormalizerInterface;
+use kuiper\serializer\Serializer;
+use PHPUnit\Framework\TestCase;
+
+class SerializerTest extends TestCase
+{
+    private Serializer $serializer;
+
+    protected function setUp(): void
+    {
+        $this->serializer = new Serializer();
+    }
+
+    // ========== 基础类型序列化测试 ==========
+
+    public function testNormalizeString(): void
+    {
+        $result = $this->serializer->normalize('hello');
+        $this->assertSame('hello', $result);
+    }
+
+    public function testNormalizeInteger(): void
+    {
+        $result = $this->serializer->normalize(123);
+        $this->assertSame(123, $result);
+    }
+
+    public function testNormalizeFloat(): void
+    {
+        $result = $this->serializer->normalize(3.14);
+        $this->assertSame(3.14, $result);
+    }
+
+    public function testNormalizeBoolean(): void
+    {
+        $this->assertTrue($this->serializer->normalize(true));
+        $this->assertFalse($this->serializer->normalize(false));
+    }
+
+    public function testNormalizeNull(): void
+    {
+        $result = $this->serializer->normalize(null);
+        $this->assertNull($result);
+    }
+
+    // ========== 数组序列化测试 ==========
+
+    public function testNormalizeArray(): void
+    {
+        $data = ['a' => 1, 'b' => 2, 'c' => 3];
+        $result = $this->serializer->normalize($data);
+        $this->assertSame($data, $result);
+    }
+
+    public function testNormalizeIndexedArray(): void
+    {
+        $data = [1, 2, 3];
+        $result = $this->serializer->normalize($data);
+        $this->assertSame($data, $result);
+    }
+
+    public function testNormalizeNestedArray(): void
+    {
+        $data = [
+            'users' => [
+                ['name' => 'Alice', 'age' => 30],
+                ['name' => 'Bob', 'age' => 25],
+            ],
+        ];
+        $result = $this->serializer->normalize($data);
+        $this->assertSame($data, $result);
+    }
+
+    // ========== 对象序列化测试 ==========
+
+    public function testNormalizeObject(): void
+    {
+        $obj = new \stdClass();
+        $obj->name = 'Alice';
+        $obj->age = 30;
+
+        $result = $this->serializer->normalize($obj);
+        $this->assertIsArray($result);
+        $this->assertArrayHasKey('name', $result);
+        $this->assertArrayHasKey('age', $result);
+    }
+
+    public function testNormalizeDateTime(): void
+    {
+        $date = new \DateTime('2024-01-01 12:00:00', new \DateTimeZone('UTC'));
+        $result = $this->serializer->normalize($date);
+        $this->assertIsString($result);
+        $this->assertStringContainsString('2024-01-01', $result);
+    }
+
+    // ========== JSON 序列化测试 ==========
+
+    public function testToJsonWithString(): void
+    {
+        $json = $this->serializer->toJson('hello');
+        $this->assertSame('"hello"', $json);
+    }
+
+    public function testToJsonWithArray(): void
+    {
+        $data = ['name' => 'Alice', 'age' => 30];
+        $json = $this->serializer->toJson($data);
+        $this->assertJson($json);
+        $decoded = json_decode($json, true);
+        $this->assertSame($data, $decoded);
+    }
+
+    public function testToJsonWithObject(): void
+    {
+        $obj = new \stdClass();
+        $obj->name = 'Alice';
+        $obj->age = 30;
+
+        $json = $this->serializer->toJson($obj);
+        $this->assertJson($json);
+    }
+
+    public function testToJsonWithEmptyArray(): void
+    {
+        $json = $this->serializer->toJson([]);
+        $this->assertSame('[]', $json);
+    }
+
+    // ========== JSON 反序列化测试 ==========
+
+    public function testFromJsonWithString(): void
+    {
+        $result = $this->serializer->fromJson('"hello"', 'string');
+        $this->assertSame('hello', $result);
+    }
+
+    public function testFromJsonWithInteger(): void
+    {
+        $result = $this->serializer->fromJson('123', 'int');
+        $this->assertSame(123, $result);
+    }
+
+    public function testFromJsonWithFloat(): void
+    {
+        $result = $this->serializer->fromJson('3.14', 'float');
+        $this->assertSame(3.14, $result);
+    }
+
+    public function testFromJsonWithBoolean(): void
+    {
+        $this->assertTrue($this->serializer->fromJson('true', 'bool'));
+        $this->assertFalse($this->serializer->fromJson('false', 'bool'));
+    }
+
+    public function testFromJsonWithNull(): void
+    {
+        $result = $this->serializer->fromJson('null', 'mixed');
+        $this->assertNull($result);
+    }
+
+    public function testFromJsonWithArray(): void
+    {
+        $json = '[1, 2, 3]';
+        $result = $this->serializer->fromJson($json, 'int[]');
+        $this->assertSame([1, 2, 3], $result);
+    }
+
+    public function testFromJsonWithObject(): void
+    {
+        $json = '{"name":"Alice","age":30}';
+        $result = $this->serializer->fromJson($json, 'stdClass');
+        $this->assertIsObject($result);
+        $this->assertSame('Alice', $result->name);
+        $this->assertSame(30, $result->age);
+    }
+
+    // ========== 联合类型测试 ==========
+
+    public function testUnionTypeStringInt(): void
+    {
+        $this->assertSame('hello', $this->serializer->denormalize('hello', 'string|int'));
+        $this->assertSame(123, $this->serializer->denormalize(123, 'string|int'));
+    }
+
+    public function testUnionTypeWithNull(): void
+    {
+        $this->assertNull($this->serializer->denormalize(null, 'string|int|null'));
+        $this->assertSame('test', $this->serializer->denormalize('test', 'string|int|null'));
+        $this->assertSame(42, $this->serializer->denormalize(42, 'string|int|null'));
+    }
+
+    // ========== 安全性测试 ==========
+
+    public function testFromJsonWithEmptyString(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('JSON string cannot be empty');
+        $this->serializer->fromJson('', 'string');
+    }
+
+    public function testFromJsonWithTooLargeJson(): void
+    {
+        $largeJson = str_repeat('a', 11_000_000); // > 10MB
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('exceeds maximum size');
+        $this->serializer->fromJson($largeJson, 'string');
+    }
+
+    public function testFromJsonWithInvalidJson(): void
+    {
+        $this->expectException(MalformedJsonException::class);
+        $this->serializer->fromJson('{invalid json}', 'array');
+    }
+
+    public function testDenormalizeWithTypeMismatch(): void
+    {
+        $this->expectException(TypeException::class);
+        $this->expectExceptionMessage('does not allow null value');
+        $this->serializer->denormalize(null, 'string'); // string 不允许 null
+    }
+
+    public function testDenormalizeWithInvalidValue(): void
+    {
+        $this->expectException(UnexpectedValueException::class);
+        $this->serializer->denormalize('not an array', 'array');
+    }
+
+    // ========== 递归深度测试 ==========
+
+    public function testNormalizeWithDeepNesting(): void
+    {
+        // 创建深度嵌套的数组
+        $data = [];
+        $current = &$data;
+        for ($i = 0; $i < 100; $i++) {
+            $current['nested'] = [];
+            $current = &$current['nested'];
+        }
+        $current['value'] = 'deep';
+
+        // 100 层应该正常工作
+        $result = $this->serializer->normalize($data);
+        $this->assertIsArray($result);
+    }
+
+    public function testNormalizeWithExcessiveDepth(): void
+    {
+        // 创建超过 MAX_RECURSION_DEPTH (256) 的深度
+        $data = [];
+        $current = &$data;
+        for ($i = 0; $i < 300; $i++) {
+            $current['nested'] = [];
+            $current = &$current['nested'];
+        }
+
+        $this->expectException(SerializeException::class);
+        $this->expectExceptionMessage('Maximum recursion depth');
+        $this->serializer->normalize($data);
+    }
+
+    // ========== 自定义 Normalizer 测试 ==========
+
+    public function testCustomNormalizer(): void
+    {
+        $customNormalizer = new class() implements NormalizerInterface {
+            public function normalize(mixed $data): mixed
+            {
+                if ($data instanceof \DateTime) {
+                    return $data->format('Y-m-d');
+                }
+
+                return $data;
+            }
+
+            public function denormalize(mixed $data, \kuiper\reflection\ReflectionTypeInterface|string $className): mixed
+            {
+                return $data;
+            }
+        };
+
+        $serializer = new Serializer(null, [\DateTime::class => $customNormalizer]);
+        $date = new \DateTime('2024-01-15');
+
+        $result = $serializer->normalize($date);
+        $this->assertSame('2024-01-15', $result);
+    }
+
+    // ========== 边界情况测试 ==========
+
+    public function testNormalizeWithEmptyObject(): void
+    {
+        $obj = new \stdClass();
+        $result = $this->serializer->normalize($obj);
+        $this->assertIsArray($result);
+        $this->assertEmpty($result);
+    }
+
+    public function testToJsonWithUnicode(): void
+    {
+        $data = ['message' => '你好世界 🌍'];
+        $json = $this->serializer->toJson($data);
+        $this->assertJson($json);
+        $this->assertStringContainsString('你好世界', $json);
+    }
+
+    public function testToJsonWithSpecialCharacters(): void
+    {
+        $data = ['path' => 'C:\\Users\\test', 'quote' => "It's \"quoted\""];
+        $json = $this->serializer->toJson($data);
+        $this->assertJson($json);
+        $decoded = json_decode($json, true);
+        $this->assertSame($data, $decoded);
+    }
+
+    // ========== 性能测试 ==========
+
+    public function testNormalizeLargeArray(): void
+    {
+        $data = range(1, 10000);
+        $start = microtime(true);
+        $result = $this->serializer->normalize($data);
+        $time = microtime(true) - $start;
+
+        $this->assertSame($data, $result);
+        $this->assertLessThan(0.1, $time, 'Large array normalization should be fast');
+    }
+
+    public function testToJsonLargeArray(): void
+    {
+        $data = range(1, 1000);
+        $start = microtime(true);
+        $json = $this->serializer->toJson($data);
+        $time = microtime(true) - $start;
+
+        $this->assertJson($json);
+        $this->assertLessThan(0.1, $time, 'Large array JSON encoding should be fast');
+    }
+
+    // ========== 循环引用测试 ==========
+
+    public function testNormalizeCircularReference(): void
+    {
+        $obj = new \stdClass();
+        $obj->name = 'Parent';
+        $obj->child = new \stdClass();
+        $obj->child->name = 'Child';
+        $obj->child->parent = $obj; // 循环引用
+
+        // 应该能处理循环引用(可能抛出异常或返回特殊格式)
+        try {
+            $result = $this->serializer->normalize($obj);
+            // 如果没有抛出异常,验证结果
+            $this->assertIsArray($result);
+        } catch (\Exception $e) {
+            // 循环引用异常是可以接受的
+            $this->assertStringContainsString('recursion', strtolower($e->getMessage()));
+        }
+    }
+
+    // ========== 类型转换测试 ==========
+
+    public function testDenormalizeIntToString(): void
+    {
+        $result = $this->serializer->denormalize(123, 'string');
+        $this->assertSame('123', $result);
+    }
+
+    public function testDenormalizeStringToInt(): void
+    {
+        $result = $this->serializer->denormalize('123', 'int');
+        $this->assertSame(123, $result);
+    }
+
+    public function testDenormalizeStringToFloat(): void
+    {
+        $result = $this->serializer->denormalize('3.14', 'float');
+        $this->assertSame(3.14, $result);
+    }
+
+    public function testDenormalizeNumericStringToBool(): void
+    {
+        $this->assertTrue($this->serializer->denormalize('1', 'bool'));
+        $this->assertFalse($this->serializer->denormalize('0', 'bool'));
+    }
+}

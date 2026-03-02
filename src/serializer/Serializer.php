@@ -20,16 +20,24 @@ use kuiper\reflection\ReflectionTypeInterface;
 use kuiper\reflection\type\ArrayType;
 use kuiper\reflection\type\CompositeType;
 use kuiper\reflection\type\MapType;
+use kuiper\serializer\compiler\CompiledTypeValidator;
+use kuiper\serializer\compiler\TypeValidationCodeGenerator;
 use kuiper\serializer\exception\MalformedJsonException;
 use kuiper\serializer\exception\SerializeException;
+use kuiper\serializer\exception\TypeException;
 use kuiper\serializer\exception\UnexpectedValueException;
 use kuiper\serializer\normalizer\ObjectNormalizer;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
+use Psr\Log\LoggerInterface;
+use Psr\SimpleCache\CacheInterface;
 
-class Serializer implements NormalizerInterface, JsonSerializerInterface, LoggerAwareInterface
+class Serializer implements SerializerInterface, LoggerAwareInterface
 {
     use LoggerAwareTrait;
+
+    private const MAX_RECURSION_DEPTH = 256;
+    private const MAX_JSON_SIZE = 10485760; // 10MB
 
     /**
      * @var ObjectNormalizer
@@ -37,19 +45,49 @@ class Serializer implements NormalizerInterface, JsonSerializerInterface, Logger
     private readonly ObjectNormalizer $objectNormalizer;
 
     /**
-     * Note：
-     * 注册的类型必须内处理所有子类的序列化。比如 Enum 的 Normalizer 必须能处理所有 Enum 子类的序列化.
-     *
      * @var NormalizerInterface[]
      */
     private array $normalizers = [];
 
-    public function __construct(?ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory = null, array $normalizers = [])
-    {
-        $classMetadataFactory = new ClassMetadataFactory($reflectionDocBlockFactory ?? ReflectionDocBlockFactory::getInstance());
+    private readonly ?CompiledTypeValidator $typeValidator;
+
+    public function __construct(
+        ?ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory = null,
+        array $normalizers = [],
+        ?CacheInterface $cache = null,
+        bool $enableCompilation = false,
+        ?LoggerInterface $logger = null,
+        ?string $secretKey = null, // ✅ 可选,用于直接创建时使用
+        ?ClassMetadataFactory $classMetadataFactory = null, // ✅ 支持外部注入
+    ) {
+        $this->logger = $logger;
+
+        // 优先使用注入的 ClassMetadataFactory,否则创建新的
+        if (null === $classMetadataFactory) {
+            $actualSecretKey = $secretKey ?? 'default-secret-key';
+            $classMetadataFactory = new ClassMetadataFactory(
+                $reflectionDocBlockFactory ?? ReflectionDocBlockFactory::getInstance(),
+                secretKey: $actualSecretKey,
+                cache: $cache,
+                logger: $logger,
+            );
+        }
+
         $this->objectNormalizer = new ObjectNormalizer($classMetadataFactory, $this);
         foreach ($normalizers as $className => $normalizer) {
             $this->addObjectNormalizer($className, $normalizer);
+        }
+
+        if ($enableCompilation) {
+            $actualSecretKey = $secretKey ?? 'default-secret-key';
+            $this->typeValidator = new CompiledTypeValidator(
+                new TypeValidationCodeGenerator(),
+                secretKey: $actualSecretKey,
+                cache: $cache,
+                logger: $logger,
+            );
+        } else {
+            $this->typeValidator = null;
         }
     }
 
@@ -66,6 +104,15 @@ class Serializer implements NormalizerInterface, JsonSerializerInterface, Logger
      */
     public function fromJson(string $jsonString, string|object $type): mixed
     {
+        // 输入验证
+        if (empty($jsonString)) {
+            throw new \InvalidArgumentException('JSON string cannot be empty');
+        }
+
+        if (strlen($jsonString) > self::MAX_JSON_SIZE) {
+            throw new \InvalidArgumentException('JSON string exceeds maximum size of '.self::MAX_JSON_SIZE.' bytes');
+        }
+
         return $this->denormalize(self::decodeJson($jsonString), $type);
     }
 
@@ -74,17 +121,29 @@ class Serializer implements NormalizerInterface, JsonSerializerInterface, Logger
      */
     public function normalize(mixed $object): mixed
     {
+        return $this->normalizeWithDepth($object, 0);
+    }
+
+    /**
+     * @param int<0, max> $depth
+     */
+    private function normalizeWithDepth(mixed $object, int $depth): mixed
+    {
+        if ($depth > self::MAX_RECURSION_DEPTH) {
+            throw new SerializeException('Maximum recursion depth ('.self::MAX_RECURSION_DEPTH.') exceeded');
+        }
+
         if (is_array($object)) {
             $ret = [];
             foreach ($object as $key => $val) {
-                $ret[$key] = $this->normalize($val);
+                $ret[$key] = $this->normalizeWithDepth($val, $depth + 1);
             }
 
             return $ret;
         }
 
         if (is_object($object)) {
-            return $this->normalizeObject($object);
+            return $this->normalizeObjectWithDepth($object, $depth + 1);
         }
 
         return $object;
@@ -108,9 +167,18 @@ class Serializer implements NormalizerInterface, JsonSerializerInterface, Logger
     private function toType(mixed $value, ReflectionTypeInterface $type): mixed
     {
         if (!isset($value)) {
-            // check type nullable?
+            if (!$type->allowsNull()) {
+                throw new TypeException('Type '.$type->getName().' does not allow null value');
+            }
+
             return null;
         }
+
+        // 使用编译后的验证器进行类型检查
+        if ($this->typeValidator && !$this->typeValidator->validate($type, $value)) {
+            throw new TypeException('Value does not match type '.$type->getName());
+        }
+
         if ($type->isClass()) {
             $className = $type->getName();
             if (!class_exists($className) && !interface_exists($className)) {
@@ -147,7 +215,7 @@ class Serializer implements NormalizerInterface, JsonSerializerInterface, Logger
             }
         }
 
-        if ($type->isScalar() || $type->isValid($value)) {
+        if ($type->isScalar()) {
             return $type->sanitize($value);
         }
 
@@ -172,6 +240,18 @@ class Serializer implements NormalizerInterface, JsonSerializerInterface, Logger
 
     private function normalizeObject(object $object): mixed
     {
+        return $this->normalizeObjectWithDepth($object, 0);
+    }
+
+    /**
+     * @param int<0, max> $depth
+     */
+    private function normalizeObjectWithDepth(object $object, int $depth): mixed
+    {
+        if ($depth > self::MAX_RECURSION_DEPTH) {
+            throw new SerializeException('Maximum recursion depth ('.self::MAX_RECURSION_DEPTH.') exceeded');
+        }
+
         if ($object instanceof \JsonSerializable) {
             return $object->jsonSerialize();
         }
@@ -181,7 +261,7 @@ class Serializer implements NormalizerInterface, JsonSerializerInterface, Logger
             }
         }
 
-        return $this->objectNormalizer->normalize($object);
+        return $this->objectNormalizer->normalize($object, $depth);
     }
 
     private function denormalizeObject(mixed $data, string $className): mixed
@@ -206,6 +286,16 @@ class Serializer implements NormalizerInterface, JsonSerializerInterface, Logger
         }
 
         return $data;
+    }
+
+    public static function getMaxJsonSize(): int
+    {
+        return self::MAX_JSON_SIZE;
+    }
+
+    public static function getMaxRecursionDepth(): int
+    {
+        return self::MAX_RECURSION_DEPTH;
     }
 
     public function addObjectNormalizer(string $className, NormalizerInterface $normalizer): void
