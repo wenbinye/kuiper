@@ -17,7 +17,6 @@ use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\rpc\middleware\MiddlewareInterface;
 use kuiper\rpc\RpcRequestHandlerInterface;
-use kuiper\swoole\Application;
 
 /**
  * 在 header 中添加调用方信息.
@@ -26,9 +25,14 @@ class AddRequestReferer implements MiddlewareInterface
 {
     public const HEADER_NAME = 'referer';
 
+    public function __construct(
+        private readonly string $referer,
+    ) {
+    }
+
     public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
-        return $handler->handle($request->withHeader(self::HEADER_NAME, Application::getInstance()->getConfig()->get('application.name')));
+        return $handler->handle($request->withHeader(self::HEADER_NAME, $this->referer));
     }
 
     public static function getReferer(RpcRequestInterface $request): string

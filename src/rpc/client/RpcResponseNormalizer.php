@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client;
 
+use kuiper\reflection\cache\LRUCache;
 use kuiper\reflection\exception\ClassNotFoundException;
 use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\reflection\ReflectionType;
@@ -25,9 +26,14 @@ use Webmozart\Assert\Assert;
 class RpcResponseNormalizer
 {
     /**
-     * @var array
+     * LRU 缓存的最大大小.
      */
-    private array $cachedTypes;
+    private const CACHE_SIZE = 1000;
+
+    /**
+     * @var LRUCache
+     */
+    private readonly LRUCache $cachedTypes;
 
     /**
      * JsonRpcSerializerResponseFactory constructor.
@@ -35,7 +41,9 @@ class RpcResponseNormalizer
     public function __construct(
         private readonly NormalizerInterface $normalizer,
         private readonly ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
+        int $cacheSize = self::CACHE_SIZE,
     ) {
+        $this->cachedTypes = new LRUCache($cacheSize);
     }
 
     /**
@@ -93,9 +101,14 @@ class RpcResponseNormalizer
     private function getMethodReturnTypes(RpcMethodInterface $method): array
     {
         $key = $method->getTargetClass().'::'.$method->getMethodName();
-        if (isset($this->cachedTypes[$key])) {
-            return $this->cachedTypes[$key];
+
+        // 尝试从 LRU 缓存获取
+        $cached = $this->cachedTypes->get($key);
+        if (null !== $cached) {
+            return $cached;
         }
+
+        // 缓存未命中，计算并缓存
         $reflectionMethod = new \ReflectionMethod($method->getTarget(), $method->getMethodName());
         $docBlock = $this->reflectionDocBlockFactory->createMethodDocBlock($reflectionMethod);
         $returnType = $this->createType($reflectionMethod->getReturnType(), $docBlock->getReturnType());
@@ -107,7 +120,12 @@ class RpcResponseNormalizer
             }
         }
 
-        return $this->cachedTypes[$key] = [$returnType, $types];
+        $result = [$returnType, $types];
+
+        // 存入 LRU 缓存（自动淘汰最少使用的项）
+        $this->cachedTypes->set($key, $result);
+
+        return $result;
     }
 
     /**

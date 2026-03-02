@@ -67,6 +67,13 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
                         'cache_enabled' => 'true' === env('VALINOR_CACHE_ENABLED', 'false'),
                         'cache_dir' => env('VALINOR_CACHE_DIR', 'cache/valinor'),
                     ],
+                    // 反序列化安全配置
+                    'security' => [
+                        // 是否启用严格模式（只允许白名单中的类）
+                        'strict_mode' => 'true' === env('SERIALIZER_STRICT_MODE', 'false'),
+                        // 允许反序列化的类白名单（逗号分隔）
+                        'allowed_classes' => env('SERIALIZER_ALLOWED_CLASSES', ''),
+                    ],
                 ],
             ],
         ]);
@@ -154,8 +161,9 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     #[Bean]
     public function classMetadataFactory(
         ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
-        ?CacheInterface $metadataCache = null,
-        ?LoggerInterface $logger = null,
+        #[Inject('serializer.metadata_cache')]
+        CacheInterface $metadataCache,
+        LoggerInterface $logger,
     ): ClassMetadataFactory {
         return new ClassMetadataFactory(
             $reflectionDocBlockFactory,
@@ -197,11 +205,28 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         #[Inject('serializer.normalizers')]
         array $normalizers,
         #[Inject('serializer.metadata_cache')]
-        ?CacheInterface $cache = null,
-        ?LoggerInterface $logger = null,
+        CacheInterface $cache,
+        LoggerInterface $logger,
         #[Inject('application.serializer.compilation.enabled')]
-        ?bool $enableCompilation = false,
+        bool $enableCompilation,
+        #[Inject('application.serializer.security')]
+        ?array $securityConfig,
     ): Serializer {
+        // 解析安全配置
+        $allowedClasses = [];
+        $strictMode = false;
+
+        if ($securityConfig) {
+            $strictMode = $securityConfig['strict_mode'] ?? false;
+
+            // 解析白名单
+            $allowedClassesStr = $securityConfig['allowed_classes'] ?? '';
+            if (!empty($allowedClassesStr)) {
+                $allowedClasses = array_map('trim', explode(',', $allowedClassesStr));
+                $allowedClasses = array_filter($allowedClasses, fn ($class) => !empty($class));
+            }
+        }
+
         return new Serializer(
             $reflectionDocBlockFactory,
             normalizers: $normalizers,
@@ -209,7 +234,9 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
             enableCompilation: $enableCompilation,
             logger: $logger,
             secretKey: $this->getSecretKey(),
-            classMetadataFactory: $classMetadataFactory
+            classMetadataFactory: $classMetadataFactory,
+            allowedClasses: $allowedClasses,
+            strictMode: $strictMode,
         );
     }
 

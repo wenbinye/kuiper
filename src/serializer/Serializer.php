@@ -51,6 +51,18 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
 
     private readonly ?CompiledTypeValidator $typeValidator;
 
+    /**
+     * 反序列化类白名单.
+     *
+     * @var array<string, bool>
+     */
+    private array $allowedClasses = [];
+
+    /**
+     * 是否启用严格模式（只允许白名单中的类）.
+     */
+    private bool $strictMode = false;
+
     public function __construct(
         ?ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory = null,
         array $normalizers = [],
@@ -59,8 +71,12 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
         ?LoggerInterface $logger = null,
         ?string $secretKey = null, // ✅ 可选,用于直接创建时使用
         ?ClassMetadataFactory $classMetadataFactory = null, // ✅ 支持外部注入
+        array $allowedClasses = [], // ✅ 反序列化白名单
+        bool $strictMode = false, // ✅ 是否启用严格模式
     ) {
         $this->logger = $logger;
+        $this->allowedClasses = array_fill_keys($allowedClasses, true);
+        $this->strictMode = $strictMode;
 
         // 优先使用注入的 ClassMetadataFactory,否则创建新的
         if (null === $classMetadataFactory) {
@@ -266,6 +282,9 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
 
     private function denormalizeObject(mixed $data, string $className): mixed
     {
+        // 检查反序列化白名单
+        $this->checkClassAllowed($className);
+
         foreach ($this->normalizers as $typeClass => $normalizer) {
             if (is_a($className, $typeClass, true)) {
                 return $normalizer->denormalize($data, $className);
@@ -273,6 +292,59 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
         }
 
         return $this->objectNormalizer->denormalize($data, $className);
+    }
+
+    /**
+     * 检查类是否允许反序列化.
+     *
+     * @throws SerializeException
+     */
+    private function checkClassAllowed(string $className): void
+    {
+        // 如果启用了严格模式，只允许白名单中的类
+        if ($this->strictMode) {
+            if (!isset($this->allowedClasses[$className])) {
+                throw new SerializeException("Class '{$className}' is not in the deserialization whitelist. ".'Add it to the allowed classes list or disable strict mode.');
+            }
+
+            return;
+        }
+
+        // 在非严格模式下，检查黑名单（已知的危险类）
+        if ($this->isDangerousClass($className)) {
+            throw new SerializeException("Class '{$className}' is blacklisted and cannot be deserialized due to security reasons.");
+        }
+    }
+
+    /**
+     * 检查是否为已知危险类.
+     */
+    private function isDangerousClass(string $className): bool
+    {
+        // 已知的危险类黑名单（可根据需要扩展）
+        $dangerousClasses = [
+            // PHP 原生危险类
+            'ReflectionClass',
+            'ReflectionFunction',
+            'ReflectionMethod',
+            'ReflectionProperty',
+            'SoapClient',
+            'SimpleXMLElement',
+            'DOMDocument',
+            'SplObjectStorage',
+            // 常见危险模式类
+            'GuzzleHttp\Cookie\FileCookieJar', // 可能导致任意文件写入
+            'Monolog\Handler\RotatingFileHandler', // 可能导致任意文件写入
+            'Swift_KeyCache_DiskKeyCache', // 可能导致任意文件写入
+        ];
+
+        foreach ($dangerousClasses as $dangerousClass) {
+            if ($className === $dangerousClass || is_a($className, $dangerousClass, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -301,5 +373,57 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
     public function addObjectNormalizer(string $className, NormalizerInterface $normalizer): void
     {
         $this->normalizers[$className] = $normalizer;
+    }
+
+    /**
+     * 添加允许反序列化的类到白名单.
+     *
+     * @param string[] $classNames 类名数组
+     */
+    public function addAllowedClasses(array $classNames): void
+    {
+        foreach ($classNames as $className) {
+            $this->allowedClasses[$className] = true;
+        }
+    }
+
+    /**
+     * 从白名单中移除类.
+     *
+     * @param string[] $classNames 类名数组
+     */
+    public function removeAllowedClasses(array $classNames): void
+    {
+        foreach ($classNames as $className) {
+            unset($this->allowedClasses[$className]);
+        }
+    }
+
+    /**
+     * 获取当前的白名单.
+     *
+     * @return string[]
+     */
+    public function getAllowedClasses(): array
+    {
+        return array_keys($this->allowedClasses);
+    }
+
+    /**
+     * 设置是否启用严格模式.
+     *
+     * 在严格模式下，只有白名单中的类才能被反序列化。
+     */
+    public function setStrictMode(bool $strictMode): void
+    {
+        $this->strictMode = $strictMode;
+    }
+
+    /**
+     * 检查是否启用了严格模式.
+     */
+    public function isStrictMode(): bool
+    {
+        return $this->strictMode;
     }
 }

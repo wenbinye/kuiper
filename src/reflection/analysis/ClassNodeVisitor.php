@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace kuiper\reflection\analysis;
 
 use kuiper\reflection\ReflectionClassInterface;
-use kuiper\reflection\resolution\FqcnResolver;
-use kuiper\reflection\resolution\UseStatementMap;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -29,15 +27,12 @@ class ClassNodeVisitor extends NodeVisitorAbstract
 {
     private string $currentNamespace = '';
     private string $currentFile = '';
-    private UseStatementMap $useStatementMap;
-    private ?FqcnResolver $fqcnResolver = null;
     /** @var ReflectionClassInterface[] */
     private array $classes = [];
 
-    public function __construct(string $fileName = '', ?UseStatementMap $useStatementMap = null)
+    public function __construct(string $fileName = '')
     {
         $this->currentFile = $fileName;
-        $this->useStatementMap = $useStatementMap ?? UseStatementMap::empty();
     }
 
     public function enterNode(Node $node): ?int
@@ -154,12 +149,10 @@ class ClassNodeVisitor extends NodeVisitorAbstract
             return substr($nameStr, 1); // Remove leading backslash
         }
 
-        // Use FqcnResolver to resolve the name using use statements
-        if (null === $this->fqcnResolver) {
-            $this->fqcnResolver = new FqcnResolver($this->useStatementMap);
-        }
-
-        return $this->fqcnResolver->resolve($nameStr, $this->currentNamespace);
+        // For non-fully-qualified names, prepend current namespace
+        return $this->currentNamespace
+            ? $this->currentNamespace.'\\'.$nameStr
+            : $nameStr;
     }
 
     /**

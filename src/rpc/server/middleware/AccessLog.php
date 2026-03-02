@@ -17,8 +17,8 @@ use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\rpc\middleware\MiddlewareInterface;
 use kuiper\rpc\RpcRequestHandlerInterface;
-use kuiper\swoole\logger\LogContextImpl;
-use kuiper\swoole\logger\RequestLogFormatterInterface;
+use kuiper\web\logging\LogContext;
+use kuiper\web\logging\LogFormatterInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 
@@ -31,15 +31,15 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
      */
     private $requestFilter;
 
-    private readonly LogContextImpl $logContext;
+    private readonly LogContext $logContext;
 
     public function __construct(
-        private readonly RequestLogFormatterInterface $formatter,
+        private readonly LogFormatterInterface $formatter,
         ?callable $requestFilter = null,
         private readonly float $sampleRate = 1.0,
     ) {
         $this->requestFilter = $requestFilter;
-        $this->logContext = new LogContextImpl();
+        $this->logContext = new LogContext();
     }
 
     /**
