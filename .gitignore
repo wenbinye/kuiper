@@ -10,3 +10,14 @@ logs/
 mise.toml
 coverage/
 ! src/runtime/
+
+# VitePress 文档构建产物
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+
+# Node.js 依赖
+node_modules/
+**/node_modules/
+
+# 包管理器锁文件（文档）
+docs/package-lock.json
