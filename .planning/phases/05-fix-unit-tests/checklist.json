@@ -1,0 +1,385 @@
+{
+  "phase": "05-fix-unit-tests",
+  "generated_at": "2026-03-04T00:00:00Z",
+  "total_checklists": 25,
+  "checklist": [
+    {
+      "id": 1,
+      "name": "Documentation 测试命名空间检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/Documentation/ --no-coverage",
+      "expected_pattern": "OK|Tests:",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/Documentation/DocumentationTest.php",
+        "tests/Documentation/DiContainerTest.php",
+        "tests/Documentation/WebRoutingTest.php",
+        "tests/Documentation/LoggerTest.php"
+      ],
+      "source_plan": "05-01",
+      "description": "验证 Documentation 测试命名空间已修正为 kuiper\\Documentation"
+    },
+    {
+      "id": 2,
+      "name": "Web 测试命名空间和 ProphecyTrait 检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/web/test/WebTestCase.php --no-coverage",
+      "expected_pattern": "OK|Tests:",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/web/test/WebTestCase.php"
+      ],
+      "source_plan": "05-01",
+      "description": "验证 WebTestCase 已添加 ProphecyTrait"
+    },
+    {
+      "id": 3,
+      "name": "RPC 测试 TestCase 引用检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/rpc/client/middleware/CircuitBreakerMiddlewareTest.php tests/rpc/client/middleware/RetryMiddlewareTest.php --no-coverage",
+      "expected_pattern": "OK|Tests:",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/rpc/client/middleware/CircuitBreakerMiddlewareTest.php",
+        "tests/rpc/client/middleware/RetryMiddlewareTest.php"
+      ],
+      "source_plan": "05-01",
+      "description": "验证 RPC 测试使用 kuiper\\TestCase 而非不存在的 kuiper\\rpc\\registry\\TestCase"
+    },
+    {
+      "id": 4,
+      "name": "phpspec/prophecy-phpunit 依赖检查",
+      "type": "command",
+      "command": "composer show phpspec/prophecy-phpunit",
+      "expected_pattern": "phpspec/prophecy-phpunit",
+      "expected_exit_code": 0,
+      "timeout": 30,
+      "files_to_check": [
+        "composer.json"
+      ],
+      "source_plan": "05-01",
+      "description": "验证 prophecy-phpunit 依赖已安装"
+    },
+    {
+      "id": 5,
+      "name": "ComponentScanner 调试代码检查",
+      "type": "command",
+      "command": "grep -n 'print_r\\|var_dump' src/di/ComponentScanner.php || echo 'No debug code found'",
+      "expected_pattern": "No debug code found",
+      "expected_exit_code": 0,
+      "timeout": 10,
+      "files_to_check": [
+        "src/di/ComponentScanner.php"
+      ],
+      "source_plan": "05-02",
+      "description": "验证 ComponentScanner.php 中无 print_r 或 var_dump 调试代码"
+    },
+    {
+      "id": 6,
+      "name": "Reflection 测试命名空间检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/reflection/ReflectionTypeTest.php --no-coverage",
+      "expected_pattern": "OK|Tests:",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/reflection/ReflectionTypeTest.php"
+      ],
+      "source_plan": "05-03",
+      "description": "验证 Reflection 测试命名空间已修正为 kuiper\\reflection"
+    },
+    {
+      "id": 7,
+      "name": "Cache 测试命名空间检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/cache/CacheFixesTest.php --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/cache/CacheFixesTest.php",
+        "tests/cache/FileDriverTest.php"
+      ],
+      "source_plan": "05-03",
+      "description": "验证 Cache 测试命名空间已修正为 kuiper\\cache"
+    },
+    {
+      "id": 8,
+      "name": "Serializer 测试命名空间检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/serializer/SerializerTest.php --no-coverage",
+      "expected_pattern": "OK|Tests:",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/serializer/SerializerTest.php",
+        "tests/serializer/SerializerComprehensiveTest.php",
+        "tests/serializer/ClassMetadataFactoryCacheTest.php",
+        "tests/serializer/compiler/TypeValidationCodeGeneratorTest.php"
+      ],
+      "source_plan": "05-03",
+      "description": "验证 Serializer 测试命名空间已修正为 kuiper\\serializer"
+    },
+    {
+      "id": 9,
+      "name": "全局命名空间错误检查",
+      "type": "command",
+      "command": "grep -r 'namespace tests\\\\\\\\kuiper' tests/ --include='*Test.php' || echo 'No incorrect namespaces found'",
+      "expected_pattern": "No incorrect namespaces found",
+      "expected_exit_code": 0,
+      "timeout": 10,
+      "files_to_check": [],
+      "source_plan": "05-03",
+      "description": "验证无错误的 'namespace tests\\kuiper' 命名空间"
+    },
+    {
+      "id": 10,
+      "name": "SwooleTableCacheTest 跳过逻辑检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/cache/SwooleTableCacheTest.php --no-coverage",
+      "expected_pattern": "OK|Skipped",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/cache/SwooleTableCacheTest.php"
+      ],
+      "source_plan": "05-04",
+      "description": "验证 SwooleTableCacheTest 有正确的跳过逻辑"
+    },
+    {
+      "id": 11,
+      "name": "Swoole Coroutine 测试跳过逻辑检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/swoole/CoroutineTest.php tests/swoole/SwooleHelperTest.php --no-coverage",
+      "expected_pattern": "OK|Skipped",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/swoole/CoroutineTest.php",
+        "tests/swoole/SwooleHelperTest.php"
+      ],
+      "source_plan": "05-04",
+      "description": "验证 Swoole Coroutine 测试有正确的跳过逻辑"
+    },
+    {
+      "id": 12,
+      "name": "RPC Swoole 传输器测试跳过逻辑检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/rpc/transporter/SwooleTcpTransporterTest.php tests/rpc/transporter/SwooleCoroutineTcpTransporterTest.php tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php --no-coverage",
+      "expected_pattern": "OK|Tests:",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/rpc/transporter/SwooleTcpTransporterTest.php",
+        "tests/rpc/transporter/SwooleCoroutineTcpTransporterTest.php",
+        "tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php"
+      ],
+      "source_plan": "05-04",
+      "description": "验证 RPC Swoole 测试有正确的跳过逻辑"
+    },
+    {
+      "id": 13,
+      "name": "Reflection 断言修复检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/reflection/ReflectionNamespaceStaticAnalysisTest.php tests/reflection/ReflectionTypeTest.php --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/reflection/ReflectionNamespaceStaticAnalysisTest.php",
+        "tests/reflection/ReflectionTypeTest.php"
+      ],
+      "source_plan": "05-05",
+      "description": "验证 Reflection 测试断言已修复（ReflectionClassInterface 和 array<T> 语法）"
+    },
+    {
+      "id": 14,
+      "name": "DI 断言修复检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/di/ComponentDefinitionSourceTest.php --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/di/ComponentDefinitionSourceTest.php"
+      ],
+      "source_plan": "05-05",
+      "description": "验证 DI ComponentDefinitionSourceTest 断言已修复"
+    },
+    {
+      "id": 15,
+      "name": "Serializer 测试通过检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/serializer/ --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [],
+      "source_plan": "05-05",
+      "description": "验证所有 Serializer 测试通过"
+    },
+    {
+      "id": 16,
+      "name": "SwooleLock trylock() 版本兼容性检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/swoole/concurrency/LockTest.php --no-coverage",
+      "expected_pattern": "OK|Skipped",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "src/swoole/concurrency/SwooleLock.php",
+        "tests/swoole/concurrency/LockTest.php"
+      ],
+      "source_plan": "05-06",
+      "description": "验证 SwooleLock trylock() 有版本兼容性检查"
+    },
+    {
+      "id": 17,
+      "name": "GeneratedClass 类存在检查",
+      "type": "file",
+      "command": "test -f src/swoole/pool/GeneratedClass.php && echo 'File exists' || echo 'File not found'",
+      "expected_pattern": "File exists",
+      "expected_exit_code": 0,
+      "timeout": 10,
+      "files_to_check": [
+        "src/swoole/pool/GeneratedClass.php"
+      ],
+      "source_plan": "05-07",
+      "description": "验证 GeneratedClass 类已创建"
+    },
+    {
+      "id": 18,
+      "name": "ClientSettings 类存在检查",
+      "type": "file",
+      "command": "test -f src/swoole/constants/ClientSettings.php && echo 'File exists' || echo 'File not found'",
+      "expected_pattern": "File exists",
+      "expected_exit_code": 0,
+      "timeout": 10,
+      "files_to_check": [
+        "src/swoole/constants/ClientSettings.php"
+      ],
+      "source_plan": "05-07",
+      "description": "验证 ClientSettings 类已创建"
+    },
+    {
+      "id": 19,
+      "name": "SwooleTableServiceEndpointCacheTest 修复检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php"
+      ],
+      "source_plan": "05-08",
+      "description": "验证 ServiceEndpoint 格式已修复（serviceName@tcp://host:port）"
+    },
+    {
+      "id": 20,
+      "name": "FileDriver.php 语法检查",
+      "type": "syntax",
+      "command": "php -l src/cache/stash/driver/FileDriver.php",
+      "expected_pattern": "No syntax errors",
+      "expected_exit_code": 0,
+      "timeout": 10,
+      "files_to_check": [
+        "src/cache/stash/driver/FileDriver.php"
+      ],
+      "source_plan": "05-09",
+      "description": "验证 FileDriver.php 无语法错误"
+    },
+    {
+      "id": 21,
+      "name": "FileDriverTest 通过检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/cache/FileDriverTest.php --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/cache/FileDriverTest.php"
+      ],
+      "source_plan": "05-09",
+      "description": "验证所有 FileDriverTest 测试通过"
+    },
+    {
+      "id": 22,
+      "name": "SwooleTcpTransporterTest Mock 修复检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/rpc/transporter/SwooleTcpTransporterTest.php --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/rpc/transporter/SwooleTcpTransporterTest.php"
+      ],
+      "source_plan": "05-10",
+      "description": "验证 SwooleTcpTransporterTest Mock 返回类型和方法名已修复"
+    },
+    {
+      "id": 23,
+      "name": "AccessLogTest Logger 注入修复检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/web/middleware/AccessLogTest.php --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/web/middleware/AccessLogTest.php"
+      ],
+      "source_plan": "05-11",
+      "description": "验证 AccessLogTest Logger 注入已修复"
+    },
+    {
+      "id": 24,
+      "name": "GeneratedClass eval() 方法检查",
+      "type": "syntax",
+      "command": "php -r \"require 'vendor/autoload.php'; \$class = new kuiper\\swoole\\pool\\GeneratedClass('TestClass', 'class TestClass {}'); echo method_exists(\$class, 'eval') ? 'eval() method exists' : 'eval() method missing';\"",
+      "expected_pattern": "eval\\(\\) method exists",
+      "expected_exit_code": 0,
+      "timeout": 10,
+      "files_to_check": [
+        "src/swoole/pool/GeneratedClass.php"
+      ],
+      "source_plan": "05-12",
+      "description": "验证 GeneratedClass 有 eval() 方法"
+    },
+    {
+      "id": 25,
+      "name": "Web 模块测试修复检查",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/web/middleware/PreAuthorizeTest.php tests/web/middleware/RemoteAddressTest.php tests/web/session/PhpSessionTest.php --no-coverage",
+      "expected_pattern": "OK",
+      "expected_exit_code": 0,
+      "timeout": 60,
+      "files_to_check": [
+        "tests/web/middleware/PreAuthorizeTest.php",
+        "tests/web/middleware/RemoteAddressTest.php",
+        "tests/web/session/PhpSessionTest.php"
+      ],
+      "source_plan": "05-13",
+      "description": "验证 Web 模块测试逻辑已修复"
+    }
+  ],
+  "summary": {
+    "total_plans": 13,
+    "test_checks": 18,
+    "file_checks": 2,
+    "syntax_checks": 2,
+    "command_checks": 3,
+    "coverage_by_module": {
+      "documentation": [1],
+      "web": [2, 23, 25],
+      "rpc": [3, 12, 18, 19, 22],
+      "di": [5, 14],
+      "reflection": [6, 13],
+      "cache": [7, 10, 20, 21],
+      "serializer": [8, 15],
+      "swoole": [11, 16, 17, 18, 24]
+    }
+  }
+}

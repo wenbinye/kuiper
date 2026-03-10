@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\resolution;
+namespace kuiper\reflection\resolution;
 
 use kuiper\reflection\resolution\UseStatementCache;
 use kuiper\reflection\resolution\UseStatementMap;
+use kuiper\reflection\resolution\fixtures\SimpleCacheItemPool;
 use PHPUnit\Framework\TestCase;
-use Psr\Cache\CacheItemInterface;
-use Psr\Cache\CacheItemPoolInterface;
 
 class UseStatementCacheTest extends TestCase
 {
@@ -70,7 +69,8 @@ PHP
     public function testGetUseStatementsWithPersistentCache(): void
     {
         $persistentCache = new SimpleCacheItemPool();
-        $map = $this->cache->getUseStatements($this->tempFile, $persistentCache);
+        $cache = new UseStatementCache($persistentCache);
+        $map = $cache->getUseStatements($this->tempFile);
 
         $this->assertInstanceOf(UseStatementMap::class, $map);
         $this->assertEquals('App\Models', $map->getNamespace());
@@ -82,16 +82,17 @@ PHP
     public function testGetUseStatementsFromPersistentCache(): void
     {
         $persistentCache = new SimpleCacheItemPool();
+        $cache = new UseStatementCache($persistentCache);
 
         // First call - should parse file
-        $map1 = $this->cache->getUseStatements($this->tempFile, $persistentCache);
+        $map1 = $cache->getUseStatements($this->tempFile);
         $classes1 = $map1->getClassAliases();
 
         // Clear memory cache
-        $this->cache->clearMemoryCache();
+        $cache->clearMemoryCache();
 
         // Second call - should use persistent cache
-        $map2 = $this->cache->getUseStatements($this->tempFile, $persistentCache);
+        $map2 = $cache->getUseStatements($this->tempFile);
         $classes2 = $map2->getClassAliases();
 
         $this->assertEquals($classes1, $classes2);
@@ -100,10 +101,11 @@ PHP
     public function testPersistentCacheInvalidatedOnFileChange(): void
     {
         $persistentCache = new SimpleCacheItemPool();
+        $cache = new UseStatementCache($persistentCache);
 
         // First call
-        $this->cache->getUseStatements($this->tempFile, $persistentCache);
-        $this->cache->clearMemoryCache();
+        $cache->getUseStatements($this->tempFile);
+        $cache->clearMemoryCache();
 
         // Modify file - delete and recreate to ensure mtime increases
         sleep(1);
@@ -111,23 +113,24 @@ PHP
         file_put_contents($this->tempFile, '<?php namespace App; use ArrayObject;');
 
         // Second call should reparse (file changed)
-        $map = $this->cache->getUseStatements($this->tempFile, $persistentCache);
+        $map = $cache->getUseStatements($this->tempFile);
         $this->assertEquals('App', $map->getNamespace());
     }
 
     public function testPersistentCacheInvalidatedOnFileDeletion(): void
     {
         $persistentCache = new SimpleCacheItemPool();
+        $cache = new UseStatementCache($persistentCache);
 
         // First call
-        $this->cache->getUseStatements($this->tempFile, $persistentCache);
-        $this->cache->clearMemoryCache();
+        $cache->getUseStatements($this->tempFile);
+        $cache->clearMemoryCache();
 
         // Delete file
         unlink($this->tempFile);
 
         // Second call should return empty map (file doesn't exist)
-        $map = $this->cache->getUseStatements($this->tempFile, $persistentCache);
+        $map = $cache->getUseStatements($this->tempFile);
         $this->assertInstanceOf(UseStatementMap::class, $map);
     }
 
@@ -139,122 +142,5 @@ PHP
         $this->assertInstanceOf(UseStatementMap::class, $map);
         $this->assertEquals('', $map->getNamespace());
         $this->assertEquals([], $map->getClassAliases());
-    }
-}
-
-/**
- * Simple cache implementation for testing.
- */
-class SimpleCacheItemPool implements CacheItemPoolInterface
-{
-    private array $storage = [];
-    private bool $hasData = false;
-
-    public function getItem(string $key): CacheItemInterface
-    {
-        return new SimpleCacheItem($key, $this->storage[$key] ?? null, isset($this->storage[$key]));
-    }
-
-    public function getItems(array $keys = []): iterable
-    {
-        return [];
-    }
-
-    public function hasItem(string $key): bool
-    {
-        return isset($this->storage[$key]);
-    }
-
-    public function clear(): bool
-    {
-        $this->storage = [];
-        $this->hasData = false;
-
-        return true;
-    }
-
-    public function deleteItem(string $key): bool
-    {
-        unset($this->storage[$key]);
-
-        return true;
-    }
-
-    public function deleteItems(array $keys): bool
-    {
-        foreach ($keys as $key) {
-            unset($this->storage[$key]);
-        }
-
-        return true;
-    }
-
-    public function save(CacheItemInterface $item): bool
-    {
-        $this->storage[$item->getKey()] = $item->get();
-        $this->hasData = true;
-
-        return true;
-    }
-
-    public function saveDeferred(CacheItemInterface $item): bool
-    {
-        return $this->save($item);
-    }
-
-    public function commit(): bool
-    {
-        return true;
-    }
-
-    public function hasData(): bool
-    {
-        return $this->hasData;
-    }
-}
-
-class SimpleCacheItem implements CacheItemInterface
-{
-    private string $key;
-    private mixed $value;
-    private bool $isHit;
-
-    public function __construct(string $key, mixed $value, bool $isHit)
-    {
-        $this->key = $key;
-        $this->value = $value;
-        $this->isHit = $isHit;
-    }
-
-    public function getKey(): string
-    {
-        return $this->key;
-    }
-
-    public function get(): mixed
-    {
-        return $this->value;
-    }
-
-    public function isHit(): bool
-    {
-        return $this->isHit;
-    }
-
-    public function set(mixed $value): static
-    {
-        $this->value = $value;
-
-        return $this;
-    }
-
-    public function expiresAt(?\DateTimeInterface $expiration): static
-    {
-        return $this;
-    }
-
-    public function expiresAfter(int|\DateInterval|null $time): static
-    {
-        return $this;
     }
 }

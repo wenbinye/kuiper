@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection;
+namespace kuiper\reflection;
 
 use kuiper\reflection\ReflectionAttributeInterface;
 use kuiper\reflection\analysis\AttributeMetadata;

@@ -13,13 +13,15 @@ declare(strict_types=1);
 
 namespace kuiper\serializer;
 
+use CuyZ\Valinor\MapperBuilder;
+use CuyZ\Valinor\NormalizerBuilder;
 use DI\Attribute\Inject;
 
+use function DI\autowire;
 use function DI\get;
 
-use kuiper\cache\ArrayCache;
-use kuiper\cache\ChainedCache;
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\Configuration;
 use kuiper\di\ContainerBuilderAwareTrait;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
@@ -27,15 +29,17 @@ use kuiper\helper\ConfigAwareTrait;
 
 use function kuiper\helper\env;
 
-use kuiper\reflection\ReflectionDocBlockFactoryInterface;
+use kuiper\reflection\ReflectionConfiguration;
+use kuiper\serializer\adapter\valinor\DateTimeTransformer;
 use kuiper\serializer\adapter\ValinorSerializerAdapter;
+use kuiper\serializer\compiler\CompiledTypeValidator;
+use kuiper\serializer\compiler\TypeValidationCodeGenerator;
 use kuiper\serializer\normalizer\DateTimeNormalizer;
 use kuiper\serializer\normalizer\ExceptionNormalizer;
 use kuiper\serializer\normalizer\PhpEnumNormalizer;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
-use Psr\SimpleCache\CacheInterface;
 
+#[Configuration(dependsOn: [ReflectionConfiguration::class])]
 class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ContainerBuilderAwareTrait;
@@ -47,22 +51,7 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
             'application' => [
                 'serializer' => [
                     'type' => env('SERIALIZER_TYPE', 'kuiper'),
-                    'compilation' => [
-                        'enabled' => 'true' === env('SERIALIZER_COMPILATION_ENABLED', 'false'),
-                    ],
-                    'secret' => env('SERIALIZER_SECRET'),
-                    'metadata_cache' => [
-                        'enabled' => 'true' === env('SERIALIZER_METADATA_CACHE_ENABLED', 'false'),
-                        'memory_ttl' => (int) env('SERIALIZER_METADATA_CACHE_MEMORY_TTL', '60'),
-                        'memory_size' => (int) env('SERIALIZER_METADATA_CACHE_MEMORY_SIZE', '256'),
-                        'file_enabled' => 'true' === env('SERIALIZER_METADATA_CACHE_FILE_ENABLED', 'true'),
-                        'dir' => env('SERIALIZER_METADATA_CACHE_DIR', sys_get_temp_dir().'/kuiper-serializer-cache'),
-                        'file_ttl' => (int) env('SERIALIZER_METADATA_CACHE_FILE_TTL', '3600'),
-                        'redis_enabled' => 'true' === env('SERIALIZER_METADATA_CACHE_REDIS_ENABLED', 'false'),
-                        'redis_server' => env('SERIALIZER_METADATA_CACHE_REDIS_SERVER', '127.0.0.1'),
-                        'redis_port' => (int) env('SERIALIZER_METADATA_CACHE_REDIS_PORT', '6379'),
-                        'redis_ttl' => (int) env('SERIALIZER_METADATA_CACHE_REDIS_TTL', '7200'),
-                    ],
+                    'secret_key' => env('SERIALIZER_SECRET_KEY'),
                     'valinor' => [
                         'cache_enabled' => 'true' === env('VALINOR_CACHE_ENABLED', 'false'),
                         'cache_dir' => env('VALINOR_CACHE_DIR', 'cache/valinor'),
@@ -81,6 +70,9 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         return [
             NormalizerInterface::class => get(SerializerInterface::class),
             JsonSerializerInterface::class => get(SerializerInterface::class),
+            ClassMetadataFactory::class => autowire(ClassMetadataFactory::class)
+            ->constructorParameter('secretKey', $this->getSecretKey())
+            ->constructorParameter('cache', get('metadataCache')),
         ];
     }
 
@@ -95,14 +87,14 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     private function getSecretKey(): string
     {
         // 从配置中获取
-        $secret = $this->config->get('application.serializer.secret');
+        $secret = $this->config->getString('application.serializer.secret_key');
 
         if (!empty($secret)) {
             return $secret;
         }
 
         // 回退到应用密钥
-        $appSecret = env('APP_SECRET') ?: env('APP_KEY');
+        $appSecret = env('APP_SECRET_KEY') ?: env('SECRET_KEY');
         if (false !== $appSecret && '' !== $appSecret) {
             return hash('sha256', 'serializer:'.$appSecret);
         }
@@ -110,68 +102,11 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         // 开发环境使用默认密钥
         $env = env('APP_ENV') ?: 'dev';
         if ('prod' !== $env) {
-            return 'dev-secret-key-'.gethostname();
+            return hash('sha256', 'dev-secret-key-'.gethostname());
         }
 
         // 生产环境必须有密钥
-        throw new \InvalidArgumentException("SERIALIZER_SECRET environment variable must be set in production environment.\n".'Generate one using: openssl rand -base64 32');
-    }
-
-    #[Bean('serializer.metadata_cache')]
-    public function metadataCache(#[Inject('application.serializer.metadata_cache')] ?array $config): ?CacheInterface
-    {
-        if (!$config || !$config['enabled']) {
-            return null;
-        }
-
-        $cacheList = [];
-
-        // L1: 内存缓存
-        $cacheList[] = new ArrayCache(
-            $config['memory_ttl'],
-            $config['memory_size']
-        );
-
-        // L2: 文件缓存
-        if ($config['file_enabled']) {
-            $fileDriver = new \kuiper\cache\stash\Driver\FileDriver([
-                'dir' => $config['dir'],
-                'ttl' => $config['file_ttl'],
-            ]);
-            $cacheList[] = new \kuiper\cache\SimpleCache(
-                new \kuiper\cache\stash\CacheItemPool($fileDriver)
-            );
-        }
-
-        // L3: Redis 缓存(可选)
-        if ($config['redis_enabled']) {
-            $redisDriver = new \kuiper\cache\stash\Driver\RedisDriver([
-                'server' => $config['redis_server'],
-                'port' => $config['redis_port'],
-                'ttl' => $config['redis_ttl'],
-            ]);
-            $cacheList[] = new \kuiper\cache\SimpleCache(
-                new \kuiper\cache\stash\CacheItemPool($redisDriver)
-            );
-        }
-
-        return new ChainedCache($cacheList);
-    }
-
-    #[Bean]
-    public function classMetadataFactory(
-        ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
-        #[Inject('serializer.metadata_cache')]
-        CacheInterface $metadataCache,
-        LoggerInterface $logger,
-    ): ClassMetadataFactory {
-        return new ClassMetadataFactory(
-            $reflectionDocBlockFactory,
-            $this->getSecretKey(),
-            $metadataCache,
-            'class_metadata_',
-            $logger
-        );
+        throw new \InvalidArgumentException("SERIALIZER_SECRET_KEY environment variable must be set in production environment.\n".'Generate one using: openssl rand -base64 32');
     }
 
     #[Bean]
@@ -186,35 +121,41 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     }
 
     #[Bean]
-    public function valinorSerializer(#[Inject('application.serializer.valinor')] ?array $config, #[Inject('serializer.normalizers')] array $normalizers): ValinorSerializerAdapter
+    public function valinorMapperBuilder(#[Inject('application.serializer.valinor')] ?array $config): MapperBuilder
     {
-        $builder = new \CuyZ\Valinor\MapperBuilder();
+        $mapperBuilder = new MapperBuilder();
 
         // 配置缓存
         if ($config && $config['cache_enabled']) {
-            $builder->withCache(new \CuyZ\Valinor\Cache\FileSystemCache($config['cache_dir']));
+            $mapperBuilder = $mapperBuilder->withCache(new \CuyZ\Valinor\Cache\FileSystemCache($config['cache_dir']));
         }
 
-        return new ValinorSerializerAdapter($builder, $normalizers);
+        return $mapperBuilder;
+    }
+
+    #[Bean]
+    public function valinorNormalizerBuilder(): NormalizerBuilder
+    {
+        $normalizerBuilder = new NormalizerBuilder();
+
+        return $normalizerBuilder->registerTransformer(new DateTimeTransformer());
     }
 
     #[Bean]
     public function kuiperSerializer(
-        ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
         ClassMetadataFactory $classMetadataFactory,
         #[Inject('serializer.normalizers')]
         array $normalizers,
-        #[Inject('serializer.metadata_cache')]
-        CacheInterface $cache,
-        LoggerInterface $logger,
-        #[Inject('application.serializer.compilation.enabled')]
-        bool $enableCompilation,
         #[Inject('application.serializer.security')]
         ?array $securityConfig,
+        #[Inject('application.serializer.compilation.enabled')]
+        ?bool $enableCompilation = false,
     ): Serializer {
         // 解析安全配置
         $allowedClasses = [];
-        $strictMode = false;
+        $typeValidator = $enableCompilation
+            ? new CompiledTypeValidator(new TypeValidationCodeGenerator(), $this->getSecretKey())
+            : null;
 
         if ($securityConfig) {
             $strictMode = $securityConfig['strict_mode'] ?? false;
@@ -225,18 +166,16 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
                 $allowedClasses = array_map('trim', explode(',', $allowedClassesStr));
                 $allowedClasses = array_filter($allowedClasses, fn ($class) => !empty($class));
             }
+            if ($strictMode && empty($allowedClasses)) {
+                throw new \InvalidArgumentException('Strict mode is enabled but no allowed classes are configured. Please set SERIALIZER_ALLOWED_CLASSES environment variable with a comma-separated list of allowed classes.');
+            }
         }
 
         return new Serializer(
-            $reflectionDocBlockFactory,
-            normalizers: $normalizers,
-            cache: $cache,
-            enableCompilation: $enableCompilation,
-            logger: $logger,
-            secretKey: $this->getSecretKey(),
-            classMetadataFactory: $classMetadataFactory,
-            allowedClasses: $allowedClasses,
-            strictMode: $strictMode,
+            $classMetadataFactory,
+            $normalizers,
+            $typeValidator,
+            $allowedClasses,
         );
     }
 

@@ -10,7 +10,7 @@ use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
 use kuiper\helper\ConfigAwareTrait;
 use Psr\Container\ContainerInterface;
-use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Application as SymfonyConsoleApplication;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\CommandLoader\FactoryCommandLoader;
 
@@ -24,9 +24,9 @@ class ConsoleApplicationConfiguration implements DefinitionConfiguration, Config
     }
 
     #[Bean]
-    public function consoleApplication(ContainerInterface $container): Application
+    public function consoleApplication(ContainerInterface $container): SymfonyConsoleApplication
     {
-        $console = new Application($this->config->get('application.name', 'app'));
+        $console = new SymfonyConsoleApplication($this->config->get('application.name', 'app'));
 
         $factory = static function ($id) use ($container): callable {
             return static function () use ($container, $id) {

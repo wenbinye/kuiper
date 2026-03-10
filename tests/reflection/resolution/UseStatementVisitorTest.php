@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\resolution;
+namespace kuiper\reflection\resolution;
 
 use kuiper\reflection\resolution\UseStatementMap;
 use kuiper\reflection\resolution\UseStatementVisitor;

@@ -16,10 +16,17 @@ namespace kuiper\swoole;
 use kuiper\swoole\coroutine\Coroutine;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @requires extension swoole
+ */
 class CoroutineTest extends TestCase
 {
     protected function setUp(): void
     {
+        parent::setUp();
+        if (!extension_loaded('swoole')) {
+            $this->markTestSkipped('Swoole extension is not loaded');
+        }
         // Reset Coroutine state before each test
         $this->resetCoroutineState();
     }

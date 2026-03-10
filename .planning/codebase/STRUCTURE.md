@@ -1,231 +1,230 @@
-# Codebase Structure
+# 代码结构
 
-**Analysis Date:** 2026-03-03
+**分析日期:** 2026-03-03
 
-## Directory Layout
+## 目录布局
 
 ```
 kuiper-v9/
-├── demo/                          # Example application
-│   ├── src/                      # Demo source code
-│   │   ├── config.php             # Application configuration
-│   │   ├── container.php          # Container configuration
-│   │   ├── FooCommand.php         # Console command example
-│   │   └── IndexController.php    # Web controller example
-│   ├── public/                   # Web root directory
-│   ├── logs/                     # Application logs
-│   ├── bin/                      # Binary files
-│   └── .vscode/                  # VSCode config
-├── src/                          # Framework source code
-│   ├── Application.php           # Application entry point (moved?)
-│   ├── di/                       # Dependency Injection
-│   ├── web/                      # Web framework
-│   ├── rpc/                      # RPC framework
-│   ├── cache/                    # Caching system
-│   ├── logger/                   # Logging system
-│   ├── reflection/               # Reflection utilities
-│   ├── swoole/                  # Swoole integration
-│   ├── serializer/               # Serialization
-│   ├── console/                  # Console application
-│   ├── db/                      # Database utilities
-│   ├── event/                   # Event system
-│   ├── helper/                  # Helper utilities
-│   ├── http/                    # HTTP client
+├── demo/                          # 示例应用
+│   ├── src/                      # 示例源代码
+│   │   ├── config.php             # 应用配置
+│   │   ├── container.php          # 容器配置
+│   │   ├── FooCommand.php         # 控制台命令示例
+│   │   └── IndexController.php    # Web 控制器示例
+│   ├── public/                   # Web 根目录
+│   ├── logs/                     # 应用日志
+│   ├── bin/                      # 二进制文件
+│   └── .vscode/                  # VSCode 配置
+├── src/                          # 框架源代码
+│   ├── Application.php           # 应用入口（已移动？）
+│   ├── di/                       # 依赖注入
+│   ├── web/                      # Web 框架
+│   ├── rpc/                      # RPC 框架
+│   ├── cache/                    # 缓存系统
+│   ├── logger/                   # 日志系统
+│   ├── reflection/               # 反射工具
+│   ├── swoole/                  # Swoole 集成
+│   ├── serializer/               # 序列化
+│   ├── console/                  # 控制台应用
+│   ├── db/                      # 数据库工具
+│   ├── event/                   # 事件系统
+│   ├── helper/                  # 辅助工具
+│   ├── http/                    # HTTP 客户端
 │   ├── jsonrpc/                 # JSON-RPC
-│   ├── resilience/              # Resilience patterns
-│   └── runtime/                 # Runtime support
-├── tests/                       # Test suite
-│   ├── di/                     # DI module tests
-│   ├── web/                     # Web module tests
-│   ├── rpc/                     # RPC module tests
-│   ├── cache/                   # Cache tests
-│   ├── logger/                  # Logger tests
-│   ├── reflection/              # Reflection tests
-│   ├── swoole/                 # Swoole tests
-│   ├── serializer/              # Serializer tests
-│   └── helper/                  # Helper tests
-└── .claude/                     # Claude Code configuration
-    └── settings.local.json       # Local settings
+│   ├── resilience/              # 弹性模式
+│   └── runtime/                 # 运行时支持
+├── tests/                       # 测试套件
+│   ├── di/                     # DI 模块测试
+│   ├── web/                     # Web 模块测试
+│   ├── rpc/                     # RPC 模块测试
+│   ├── cache/                   # 缓存测试
+│   ├── logger/                  # Logger 测试
+│   ├── reflection/              # 反射测试
+│   ├── swoole/                 # Swoole 测试
+│   ├── serializer/              # 序列化器测试
+│   └── helper/                  # Helper 测试
+└── .claude/                     # Claude Code 配置
+    └── settings.local.json       # 本地设置
 ```
 
-## Directory Purposes
+## 目录用途
 
 **src/di/**:
-- Purpose: Dependency injection container management
-- Contains: Container builder, component scanner, attribute definitions
-- Key files: `ContainerBuilder.php`, `ComponentDefinitionSource.php`
-- Types: Configuration classes, container utilities
+- 用途: 依赖注入容器管理
+- 包含: 容器构建器、组件扫描器、属性定义
+- 关键文件: `ContainerBuilder.php`、`ComponentDefinitionSource.php`
+- 类型: 配置类、容器工具
 
 **src/web/**:
-- Purpose: HTTP web framework based on Slim 4
-- Contains: Controllers, middleware, routing, HTTP handling
-- Key files: `WebConfiguration.php`, `AbstractController.php`
-- Types: Controllers, middleware, handlers, exceptions
+- 用途: 基于 Slim 4 的 HTTP Web 框架
+- 包含: 控制器、中间件、路由、HTTP 处理
+- 关键文件: `WebConfiguration.php`、`AbstractController.php`
+- 类型: 控制器、中间件、处理器、异常
 
 **src/rpc/**:
-- Purpose: RPC communication framework
-- Contains: Client/server implementation, transporters
-- Key files: `RpcClient.php`, `TransporterInterface.php`
-- Types: Client, server, transporter, middleware
+- 用途: RPC 通信框架
+- 包含: 客户端/服务端实现、传输器
+- 关键文件: `RpcClient.php`、`TransporterInterface.php`
+- 类型: 客户端、服务端、传输器、中间件
 
 **src/cache/**:
-- Purpose: Multi-level caching system
-- Contains: PSR-6/PSR-16 implementations
-- Key files: `CacheConfiguration.php`, `ChainCache.php`
-- Types: Cache pools, drivers, storage
+- 用途: 多级缓存系统
+- 包含: PSR-6/PSR-16 实现
+- 关键文件: `CacheConfiguration.php`、`ChainCache.php`
+- 类型: 缓存池、驱动器、存储
 
 **src/logger/**:
-- Purpose: Structured logging system
-- Contains: Log handlers, formatters
-- Key files: `LoggerConfiguration.php`, `LogFormatterInterface.php`
-- Types: Handlers, formatters, processors
+- 用途: 结构化日志系统
+- 包含: 日志处理器、格式化器
+- 关键文件: `LoggerConfiguration.php`、`LogFormatterInterface.php`
+- 类型: 处理器、格式化器、处理器
 
 **src/reflection/**:
-- Purpose: Type resolution and reflection utilities
-- Contains: Type parsers, docblock processors
-- Key files: `ReflectionType.php`, `ReflectionDocBlockFactory.php`
-- Types: Parsers, resolvers, analyzers
+- 用途: 类型解析和反射工具
+- 包含: 类型解析器、DocBlock 处理器
+- 关键文件: `ReflectionType.php`、`ReflectionDocBlockFactory.php`
+- 类型: 解析器、解析器、分析器
 
 **src/swoole/**:
-- Purpose: Swoole integration for high performance
-- Contains: Connection pooling, coroutine support
-- Key files: `ConnectionPool.php`, `Coroutine.php`
-- Types: Pools, coroutines, proxies
+- 用途: Swoole 集成实现高性能
+- 包含: 连接池、协程支持
+- 关键文件: `ConnectionPool.php`、`Coroutine.php`
+- 类型: 池、协程、代理
 
 **demo/src/**:
-- Purpose: Example application showcasing framework features
-- Contains: Sample controllers, commands, configuration
-- Key files: `IndexController.php`, `FooCommand.php`
-- Types: Controllers, commands, configuration
+- 用途: 展示框架功能的示例应用
+- 包含: 示例控制器、命令、配置
+- 关键文件: `IndexController.php`、`FooCommand.php`
+- 类型: 控制器、命令、配置
 
 **tests/**:
-- Purpose: Comprehensive test suite
-- Contains: Unit, integration, and benchmark tests
-- Structure: Organized by module with fixtures
-- Types: Test classes, fixtures, benchmarks
+- 用途: 综合测试套件
+- 包含: 单元、集成和基准测试
+- 结构: 按模块组织，包含 fixtures
+- 类型: 测试类、fixtures、基准测试
 
-## Key File Locations
+## 关键文件位置
 
-**Entry Points:**
-- `demo/src/config.php`: Application configuration
-- `demo/src/container.php`: Container setup
-- `demo/src/IndexController.php`: Web controller example
-- `demo/src/FooCommand.php`: Console command example
+**入口点:**
+- `demo/src/config.php`: 应用配置
+- `demo/src/container.php`: 容器设置
+- `demo/src/IndexController.php`: Web 控制器示例
+- `demo/src/FooCommand.php`: 控制台命令示例
 
-**Configuration:**
-- `src/di/ContainerBuilder.php`: DI container building logic
-- `src/web/WebConfiguration.php`: Web module configuration
-- `src/cache/CacheConfiguration.php`: Cache configuration
-- `src/logger/LoggerConfiguration.php`: Logger configuration
+**配置:**
+- `src/di/ContainerBuilder.php`: DI 容器构建逻辑
+- `src/web/WebConfiguration.php`: Web 模块配置
+- `src/cache/CacheConfiguration.php`: 缓存配置
+- `src/logger/LoggerConfiguration.php`: Logger 配置
 
-**Core Logic:**
-- `src/di/ContainerBuilder.php`: Dependency injection core
-- `src/web/controller/AbstractController.php`: Web controller base
-- `src/rpc/client/RpcClient.php`: RPC client implementation
-- `src/cache/ChainCache.php`: Multi-level cache
+**核心逻辑:**
+- `src/di/ContainerBuilder.php`: 依赖注入核心
+- `src/web/controller/AbstractController.php`: Web 控制器基类
+- `src/rpc/client/RpcClient.php`: RPC 客户端实现
+- `src/cache/ChainCache.php`: 多级缓存
 
-**Testing:**
-- `tests/di/`: Dependency injection tests
-- `tests/web/`: Web framework tests
-- `tests/rpc/`: RPC communication tests
-- `tests/cache/`: Cache system tests
+**测试:**
+- `tests/di/`: 依赖注入测试
+- `tests/web/`: Web 框架测试
+- `tests/rpc/`: RPC 通信测试
+- `tests/cache/`: 缓存系统测试
 
-## Naming Conventions
+## 命名规范
 
-**Files:**
-- Configuration: `*Configuration.php` (e.g., `WebConfiguration.php`)
-- Attributes: `*.php` with class name (e.g., `Controller.php`)
-- Exceptions: `*Exception.php` (e.g., `UnauthorizedException.php`)
-- Interfaces: `*Interface.php` (e.g., `CacheInterface.php`)
-- Tests: `*Test.php` (e.g., `CacheTest.php`)
+**文件:**
+- 配置: `*Configuration.php`（如 `WebConfiguration.php`）
+- 属性: `*.php`，使用类名（如 `Controller.php`）
+- 异常: `*Exception.php`（如 `UnauthorizedException.php`）
+- 接口: `*Interface.php`（如 `CacheInterface.php`）
+- 测试: `*Test.php`（如 `CacheTest.php`）
 
-**Classes:**
-- Abstract classes: `Abstract*` (e.g., `AbstractController`)
-- Component base: `Component` (base class for attributes)
-- Implementations: Plain name matching interface
-- Configuration: `*Configuration` implementing `DefinitionConfiguration`
+**类:**
+- 抽象类: `Abstract*`（如 `AbstractController`）
+- 组件基类: `Component`（属性的基类）
+- 实现: 与接口匹配的普通名称
+- 配置: `*Configuration`，实现 `DefinitionConfiguration`
 
-**Methods:**
-- Bean definitions: `*Bean()` (e.g., `loggerBean()`)
-- Getters/Setters: `get*()` / `set*()` (e.g., `getRequest()`)
-- Factory methods: `create*()` (e.g., `createCache()`)
-- Test methods: `test*()` (e.g., `testGetUser()`)
+**方法:**
+- Bean 定义: `*Bean()`（如 `loggerBean()`）
+- Getter/Setter: `get*()` / `set*()`（如 `getRequest()`）
+- 工厂方法: `create*()`（如 `createCache()`）
+- 测试方法: `test*()`（如 `testGetUser()`）
 
-**Attributes:**
-- Components: `#[Component]`
-- Configuration: `#[Configuration]`
-- Controllers: `#[Controller]`
-- Routes: `#[GetMapping]`, `#[PostMapping]`, etc.
-- Beans: `#[Bean]`
+**属性:**
+- 组件: `#[Component]`
+- 配置: `#[Configuration]`
+- 控制器: `#[Controller]`
+- 路由: `#[GetMapping]`、`#[PostMapping]` 等
+- Bean: `#[Bean]`
 
-## Where to Add New Code
+## 添加新代码的位置
 
-**New Feature Module:**
-- Primary code: `src/[feature]/`
-- Configuration: `src/[feature]/[Feature]Configuration.php`
-- Tests: `tests/[feature]/`
-- Attributes: `src/[feature]/attribute/`
+**新功能模块:**
+- 主要代码: `src/[feature]/`
+- 配置: `src/[feature]/[Feature]Configuration.php`
+- 测试: `tests/[feature]/`
+- 属性: `src/[feature]/attribute/`
 
-**New Controller:**
-- Implementation: `demo/src/` or application-specific
-- Pattern: Extend `AbstractController`
-- Annotations: `#[Controller]` and route attributes
-- Dependencies: Inject via constructor
+**新控制器:**
+- 实现: `demo/src/` 或特定应用
+- 模式: 继承 `AbstractController`
+- 注解: `#[Controller]` 和路由属性
+- 依赖: 通过构造函数注入
 
-**New Middleware:**
-- Location: `src/web/middleware/`
-- Interface: Implement middleware interface
-- Configuration: Add to `WebConfiguration`
-- Usage: Apply to routes or globally
+**新中间件:**
+- 位置: `src/web/middleware/`
+- 接口: 实现中间件接口
+- 配置: 添加到 `WebConfiguration`
+- 用法: 应用到路由或全局
 
-**New Transporter:**
-- Location: `src/rpc/transporter/`
-- Interface: Implement `TransporterInterface`
-- Configuration: Register in RPC configuration
-- Usage: Available for RPC clients
+**新传输器:**
+- 位置: `src/rpc/transporter/`
+- 接口: 实现 `TransporterInterface`
+- 配置: 在 RPC 配置中注册
+- 用法: 可用于 RPC 客户端
 
-**New Cache Implementation:**
-- Location: `src/cache/`
-- Interfaces: Implement PSR-6/PSR-16
-- Configuration: Add to `CacheConfiguration`
-- Usage: Available via container injection
+**新缓存实现:**
+- 位置: `src/cache/`
+- 接口: 实现 PSR-6/PSR-16
+- 配置: 添加到 `CacheConfiguration`
+- 用法: 通过容器注入可用
 
-**New Configuration Class:**
-- Location: Application or module-specific
-- Interface: Implement `DefinitionConfiguration`
-- Attribute: Use `#[Configuration]`
-- Registration: Add to container configuration
+**新配置类:**
+- 位置: 应用或模块特定
+- 接口: 实现 `DefinitionConfiguration`
+- 属性: 使用 `#[Configuration]`
+- 注册: 添加到容器配置
 
-**New Test:**
-- Location: `tests/[module]/`
-- Base: Extend `kuiper\TestCase`
-- Pattern: Arrange-Act-Assert structure
-- Fixtures: Use `tests/[module]/fixtures/`
+**新测试:**
+- 位置: `tests/[module]/`
+- 基类: 继承 `kuiper\TestCase`
+- 模式: Arrange-Act-Assert 结构
+- Fixtures: 使用 `tests/[module]/fixtures/`
 
-## Special Directories
+## 特殊目录
 
 **demo/**:
-- Purpose: Example application showcasing framework usage
-- Generated: No
-- Committed: Yes (part of framework)
+- 用途: 展示框架用法的示例应用
+- 生成: 否
+- 提交: 是（框架的一部分）
 
 **tests/**:
-- Purpose: Comprehensive test suite
-- Generated: No
-- Committed: Yes
-- Structure: Mirror of src/ organization
+- 用途: 综合测试套件
+- 生成: 否
+- 提交: 是
+- 结构: 与 src/ 组织结构镜像
 
 **vendor/**:
-- Purpose: Composer dependencies
-- Generated: Yes
-- Committed: No (in .gitignore)
+- 用途: Composer 依赖
+- 生成: 是
+- 提交: 否（在 .gitignore 中）
 
 **logs/** (demo/):
-- Purpose: Application runtime logs
-- Generated: Yes
-- Committed: No (in .gitignore)
+- 用途: 应用运行时日志
+- 生成: 是
+- 提交: 否（在 .gitignore 中）
 
 ---
 
-*Structure analysis: 2026-03-03*
-*
+*结构分析: 2026-03-03*

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\filter;
+namespace kuiper\reflection\filter;
 
 use kuiper\reflection\ReflectionType;
 use PHPUnit\Framework\TestCase;

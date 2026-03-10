@@ -2,23 +2,12 @@
 
 namespace kuiper\di;
 
+use kuiper\di\fixtures\BeanAwareFoo;
 use kuiper\TestCase;
 use Psr\Log\LoggerAwareInterface;
-use Psr\Log\LoggerAwareTrait;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use kuiper\helper\ConfigInterface;
-
-class BeanAwareFoo implements LoggerAwareInterface
-{
-    use LoggerAwareTrait;
-
-    public function getLogger(): ?LoggerInterface
-    {
-        return $this->logger;
-    }
-
-}
 
 class BeanAwareAutowireTest extends TestCase
 {

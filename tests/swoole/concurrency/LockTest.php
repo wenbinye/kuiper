@@ -17,6 +17,14 @@ use PHPUnit\Framework\TestCase;
 
 class LockTest extends TestCase
 {
+    /**
+     * Check if Swoole\Lock supports trylock() method
+     */
+    private function isTrylockAvailable(): bool
+    {
+        return extension_loaded('swoole') && method_exists(\Swoole\Lock::class, 'trylock');
+    }
+
     // FallbackLock 测试
 
     public function testFallbackLockLock(): void
@@ -186,6 +194,10 @@ class LockTest extends TestCase
      */
     public function testSwooleLockTrylock(): void
     {
+        if (!$this->isTrylockAvailable()) {
+            $this->markTestSkipped('Swoole\\Lock::trylock() is not available in this Swoole version');
+        }
+
         $lock = new SwooleLock();
 
         $result = $lock->trylock();
@@ -202,6 +214,10 @@ class LockTest extends TestCase
      */
     public function testSwooleLockTrylockWhenLocked(): void
     {
+        if (!$this->isTrylockAvailable()) {
+            $this->markTestSkipped('Swoole\\Lock::trylock() is not available in this Swoole version');
+        }
+
         $lock = new SwooleLock();
 
         $lock->lock();
@@ -261,6 +277,10 @@ class LockTest extends TestCase
      */
     public function testSwooleLockInCoroutine(): void
     {
+        if (!$this->isTrylockAvailable()) {
+            $this->markTestSkipped('Swoole\\Lock::trylock() is not available in this Swoole version');
+        }
+
         \Swoole\Coroutine\run(function () {
             $lock = new SwooleLock();
 
@@ -275,6 +295,10 @@ class LockTest extends TestCase
      */
     public function testSwooleLockBehaviorInSingleThread(): void
     {
+        if (!$this->isTrylockAvailable()) {
+            $this->markTestSkipped('Swoole\\Lock::trylock() is not available in this Swoole version');
+        }
+
         $lock = new SwooleLock();
 
         // 单线程环境下测试基本功能

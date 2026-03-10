@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection;
+namespace kuiper\reflection;
 
 use kuiper\reflection\cache\LRUCache;
 use PHPUnit\Framework\TestCase;

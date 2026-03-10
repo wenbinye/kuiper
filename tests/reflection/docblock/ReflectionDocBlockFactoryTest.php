@@ -2,12 +2,17 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\docblock;
+namespace kuiper\reflection\docblock;
 
 use kuiper\reflection\ReflectionDocBlockFactory;
 use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\reflection\ReflectionMethodDocBlockInterface;
 use kuiper\reflection\ReflectionPropertyDocBlockInterface;
+use kuiper\reflection\docblock\fixtures\ReflectionDocBlockFactoryChildFixture;
+use kuiper\reflection\docblock\fixtures\ReflectionDocBlockFactoryParentFixture;
+use kuiper\reflection\docblock\fixtures\ReflectionDocBlockFactoryTestFixture;
+use kuiper\reflection\docblock\fixtures\ReflectionDocBlockFactoryTestInterface;
+use kuiper\reflection\resolution\UseStatementCache;
 use PHPUnit\Framework\TestCase;
 
 class ReflectionDocBlockFactoryTest extends TestCase
@@ -16,29 +21,13 @@ class ReflectionDocBlockFactoryTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->factory = ReflectionDocBlockFactory::createInstance();
+        $this->factory = new ReflectionDocBlockFactory(1000, new UseStatementCache());
         $this->factory->clearCache();
     }
 
     protected function tearDown(): void
     {
         $this->factory->clearCache();
-    }
-
-    public function testCreateInstance(): void
-    {
-        $factory = ReflectionDocBlockFactory::createInstance();
-
-        $this->assertInstanceOf(ReflectionDocBlockFactory::class, $factory);
-        $this->assertInstanceOf(ReflectionDocBlockFactoryInterface::class, $factory);
-    }
-
-    public function testGetInstanceReturnsSingleton(): void
-    {
-        $instance1 = ReflectionDocBlockFactory::getInstance();
-        $instance2 = ReflectionDocBlockFactory::getInstance();
-
-        $this->assertSame($instance1, $instance2);
     }
 
     public function testCreatePropertyDocBlockWithType(): void
@@ -144,8 +133,6 @@ class ReflectionDocBlockFactoryTest extends TestCase
 
     public function testCacheWithLRUMode(): void
     {
-        $this->factory->setCacheMaxSize(100);
-
         $class = new \ReflectionClass(ReflectionDocBlockFactoryTestFixture::class);
         $property = $class->getProperty('typedProperty');
 
@@ -156,24 +143,8 @@ class ReflectionDocBlockFactoryTest extends TestCase
         $this->assertSame($docBlock1, $docBlock2);
     }
 
-    public function testCacheWithInfiniteMode(): void
-    {
-        $this->factory->setCacheMaxSize(null);
-
-        $class = new \ReflectionClass(ReflectionDocBlockFactoryTestFixture::class);
-        $property = $class->getProperty('typedProperty');
-
-        $docBlock1 = $this->factory->createPropertyDocBlock($property);
-        $docBlock2 = $this->factory->createPropertyDocBlock($property);
-
-        // 无限缓存应该返回相同的实例
-        $this->assertSame($docBlock1, $docBlock2);
-    }
-
     public function testClearCache(): void
     {
-        $this->factory->setCacheMaxSize(100);
-
         $class = new \ReflectionClass(ReflectionDocBlockFactoryTestFixture::class);
         $property = $class->getProperty('typedProperty');
 
@@ -189,7 +160,6 @@ class ReflectionDocBlockFactoryTest extends TestCase
 
     public function testGetCacheStatsWithLRU(): void
     {
-        $this->factory->setCacheMaxSize(100);
         $this->factory->clearCache();
 
         $class = new \ReflectionClass(ReflectionDocBlockFactoryTestFixture::class);
@@ -199,23 +169,7 @@ class ReflectionDocBlockFactoryTest extends TestCase
         $stats = $this->factory->getCacheStats();
 
         $this->assertEquals('lru', $stats['mode']);
-        $this->assertEquals(100, $stats['max_size']);
-        $this->assertGreaterThan(0, $stats['size']);
-    }
-
-    public function testGetCacheStatsWithInfinite(): void
-    {
-        $this->factory->setCacheMaxSize(null);
-        $this->factory->clearCache();
-
-        $class = new \ReflectionClass(ReflectionDocBlockFactoryTestFixture::class);
-        $property = $class->getProperty('typedProperty');
-        $this->factory->createPropertyDocBlock($property);
-
-        $stats = $this->factory->getCacheStats();
-
-        $this->assertEquals('infinite', $stats['mode']);
-        $this->assertNull($stats['max_size']);
+        $this->assertEquals(1000, $stats['max_size']);
         $this->assertGreaterThan(0, $stats['size']);
     }
 
@@ -228,100 +182,20 @@ class ReflectionDocBlockFactoryTest extends TestCase
 
         $this->assertEquals(ReflectionDocBlockFactoryTestFixture::class, $docBlock->getType()->getName());
     }
-}
 
-/**
- * Test fixture class
- */
-class ReflectionDocBlockFactoryTestFixture implements ReflectionDocBlockFactoryTestInterface
-{
-    private string $typedProperty;
-
-    /**
-     * @var int
-     */
-    private $untypedProperty;
-
-    /**
-     * @var string|null
-     */
-    private $nullableProperty;
-
-    /**
-     * @var string|int
-     */
-    private $unionTypeProperty;
-
-    /**
-     * @var self
-     */
-    private $selfTypeProperty;
-
-    public function typedMethod(string $param): void
+    public function testUseStatementAliasResolution(): void
     {
-    }
+        // Test that DocBlock types using use statement aliases are resolved correctly
+        $class = new \ReflectionClass(ReflectionDocBlockFactoryTestFixture::class);
 
-    /**
-     * @param string $stringParam
-     * @param int $intParam
-     * @return array
-     */
-    public function methodWithParameters($stringParam, $intParam)
-    {
-    }
+        // Test 'DT' alias for 'DateTime'
+        $property = $class->getProperty('aliasedDateTimeProperty');
+        $docBlock = $this->factory->createPropertyDocBlock($property);
+        $this->assertEquals(\DateTime::class, $docBlock->getType()->getName());
 
-    /**
-     * @return array
-     */
-    public function methodWithReturnAnnotation(): array
-    {
-        return [];
+        // Test 'ParentFixture' alias for 'ReflectionDocBlockFactoryParentFixture'
+        $property = $class->getProperty('aliasedClassProperty');
+        $docBlock = $this->factory->createPropertyDocBlock($property);
+        $this->assertEquals(ReflectionDocBlockFactoryParentFixture::class, $docBlock->getType()->getName());
     }
-
-    /**
-     * @return array
-     */
-    public function methodWithDocBlockReturn()
-    {
-        return [];
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function inheritedMethod()
-    {
-    }
-
-    public function interfaceMethod()
-    {
-    }
-}
-
-class ReflectionDocBlockFactoryChildFixture extends ReflectionDocBlockFactoryParentFixture
-{
-    /**
-     * @inheritdoc
-     */
-    public function inheritedMethod()
-    {
-    }
-}
-
-class ReflectionDocBlockFactoryParentFixture
-{
-    /**
-     * @return string
-     */
-    public function inheritedMethod()
-    {
-    }
-}
-
-interface ReflectionDocBlockFactoryTestInterface
-{
-    /**
-     * @return void
-     */
-    public function interfaceMethod();
 }

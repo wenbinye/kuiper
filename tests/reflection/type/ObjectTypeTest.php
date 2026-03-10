@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace tests\kuiper\reflection\type;
+namespace kuiper\reflection\type;
 use kuiper\reflection\ReflectionType;
 use kuiper\reflection\type\ObjectType;
 use PHPUnit\Framework\TestCase;

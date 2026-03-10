@@ -1,0 +1,23 @@
+{
+  "skill_name": "docs-to-tests",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "从 docs/logger.md 文档生成集成测试，文档中有 LoggerFactory 的使用示例代码",
+      "expected_output": "生成 tests/integration/LoggerIntegrationTest.php，包含从文档提取的代码示例对应的测试方法",
+      "files": ["docs/logger.md"]
+    },
+    {
+      "id": 2,
+      "prompt": "将 README.md 中的 RPC 客户端代码示例转为集成测试",
+      "expected_output": "生成 tests/integration/RpcClientIntegrationTest.php，测试 RPC 客户端的初始化和调用",
+      "files": ["README.md"]
+    },
+    {
+      "id": 3,
+      "prompt": "为 docs/cache.md 中的所有代码示例创建集成测试",
+      "expected_output": "生成一个或多个测试类，覆盖文档中所有 PHP 代码块示例",
+      "files": ["docs/cache.md"]
+    }
+  ]
+}

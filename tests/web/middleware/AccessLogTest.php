@@ -34,6 +34,7 @@ class AccessLogTest extends TestCase
             null,
             1.0 // 100% 采样率
         );
+        $middleware->setLogger($logger->reveal());
 
         $request = $this->createMock(ServerRequestInterface::class);
         $response = $this->createMock(ResponseInterface::class);
@@ -103,13 +104,18 @@ class AccessLogTest extends TestCase
     public function testProcessWithValidSampleRate()
     {
         $formatter = $this->prophesize(LogFormatterInterface::class);
+        $formatter->format(\Prophecy\Argument::type(LogContext::class))
+            ->willReturn(['message']);
+
         $logger = $this->prophesize(LoggerInterface::class);
+        $logger->info('message');
 
         $middleware = new AccessLog(
             $formatter->reveal(),
             null,
             0.5 // 50% 采样率
         );
+        $middleware->setLogger($logger->reveal());
 
         $request = $this->createMock(ServerRequestInterface::class);
         $response = $this->createMock(ResponseInterface::class);

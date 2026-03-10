@@ -472,11 +472,6 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         };
     }
 
-    protected function dispatch(object $event): void
-    {
-        $this->eventDispatcher->dispatch($event);
-    }
-
     protected function doExecute(StatementInterface $stmt): void
     {
         $this->setLastStatement($stmt);

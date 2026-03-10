@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\benchmark;
+namespace kuiper\reflection\benchmark;
 
 use kuiper\reflection\ReflectionType;
 use PHPUnit\Framework\TestCase;

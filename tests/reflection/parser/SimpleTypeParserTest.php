@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\parser;
+namespace kuiper\reflection\parser;
 
 use kuiper\reflection\parser\SimpleTypeParser;
 use kuiper\reflection\type\ArrayType;

@@ -5,40 +5,37 @@ declare(strict_types=1);
 namespace kuiper\reflection\resolution;
 
 use Psr\Cache\CacheItemPoolInterface;
-use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 
 /**
  * Caches parsed use statements to avoid reparsing files.
  */
-class UseStatementCache
+class UseStatementCache implements LoggerAwareInterface
 {
+    use LoggerAwareTrait;
+
     private const CACHE_VERSION = 'v1';
     private const CACHE_TTL = 3600; // 1 hour
 
+    private ?CacheItemPoolInterface $cache;
     private UseStatementParser $parser;
-    private LoggerInterface $logger;
 
     /** @var array<string, UseStatementMap> */
     private array $memoryCache = [];
 
     public function __construct(
+        ?CacheItemPoolInterface $cache = null,
         ?UseStatementParser $parser = null,
-        ?LoggerInterface $logger = null,
     ) {
+        $this->cache = $cache;
         $this->parser = $parser ?? new UseStatementParser();
-        $this->logger = $logger ?? new NullLogger();
     }
 
     /**
      * Gets use statements for a file, using cache if available.
-     *
-     * @param string                      $filePath File path
-     * @param CacheItemPoolInterface|null $cache    Optional PSR-6 cache
-     *
-     * @return UseStatementMap
      */
-    public function getUseStatements(string $filePath, ?CacheItemPoolInterface $cache = null): UseStatementMap
+    public function getUseStatements(string $filePath): UseStatementMap
     {
         // Check memory cache first
         if (isset($this->memoryCache[$filePath])) {
@@ -46,8 +43,8 @@ class UseStatementCache
         }
 
         // Check persistent cache if available
-        if (null !== $cache) {
-            $cached = $this->getFromPersistentCache($filePath, $cache);
+        if (null !== $this->cache) {
+            $cached = $this->getFromPersistentCache($filePath);
             if (null !== $cached) {
                 $this->memoryCache[$filePath] = $cached;
 
@@ -60,8 +57,8 @@ class UseStatementCache
         $this->memoryCache[$filePath] = $useStatementMap;
 
         // Save to persistent cache
-        if (null !== $cache) {
-            $this->saveToPersistentCache($filePath, $useStatementMap, $cache);
+        if (null !== $this->cache) {
+            $this->saveToPersistentCache($filePath, $useStatementMap);
         }
 
         return $useStatementMap;
@@ -75,10 +72,10 @@ class UseStatementCache
         $this->memoryCache = [];
     }
 
-    private function getFromPersistentCache(string $filePath, CacheItemPoolInterface $cache): ?UseStatementMap
+    private function getFromPersistentCache(string $filePath): ?UseStatementMap
     {
         $cacheKey = $this->getCacheKey($filePath);
-        $item = $cache->getItem($cacheKey);
+        $item = $this->cache->getItem($cacheKey);
 
         if (!$item->isHit()) {
             return null;
@@ -88,24 +85,23 @@ class UseStatementCache
 
         // Validate file hasn't changed
         if (!file_exists($filePath)) {
-            $cache->deleteItem($cacheKey);
+            $this->cache->deleteItem($cacheKey);
 
             return null;
         }
 
         if (isset($cached['fileMTime']) && filemtime($filePath) > $cached['fileMTime']) {
-            $cache->deleteItem($cacheKey);
+            $this->cache->deleteItem($cacheKey);
 
             return null;
         }
 
-        return UseStatementMap::fromArray($cached['map'] ?? []);
+        return UseStatementMap::fromArray($cached['map']);
     }
 
     private function saveToPersistentCache(
         string $filePath,
         UseStatementMap $map,
-        CacheItemPoolInterface $cache,
     ): void {
         $cacheKey = $this->getCacheKey($filePath);
 
@@ -116,8 +112,8 @@ class UseStatementCache
         ];
 
         try {
-            $cache->save(
-                $cache->getItem($cacheKey)
+            $this->cache->save(
+                $this->cache->getItem($cacheKey)
                     ->set($data)
                     ->expiresAfter(self::CACHE_TTL)
             );

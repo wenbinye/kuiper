@@ -1,0 +1,554 @@
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.30
+Configuration: /home/yewenbin/work/kuiper/kuiper-v9/phpunit.xml
+
+...S..F..F...........E.EEEEEEEEE.EE...........W..............   61 / 1808 (  3%)
+......................................................FE.....  122 / 1808 (  6%)
+..................WW.........................................  183 / 1808 ( 10%)
+.............................................................  244 / 1808 ( 13%)
+.............................................................  305 / 1808 ( 16%)
+................................................SS.......S...  366 / 1808 ( 20%)
+........................................S....................  427 / 1808 ( 23%)
+.............................................................  488 / 1808 ( 26%)
+......................................W......................  549 / 1808 ( 30%)
+........................................SS...................  610 / 1808 ( 33%)
+..........SWSSWS..................................W.....W....  671 / 1808 ( 37%)
+..................................................W..........  732 / 1808 ( 40%)
+..SSSSSSSSS..................................................  793 / 1808 ( 43%)
+.............................................................  854 / 1808 ( 47%)
+.............................................................  915 / 1808 ( 50%)
+.............................................................  976 / 1808 ( 53%)
+..SSSSS......Suspicious code detected in file /home/yewenbin/.tmp/test_reflection_69a7b93d386322.50168459/DangerousClass.php
+................................................ 1037 / 1808 ( 57%)
+............................................................. 1098 / 1808 ( 60%)
+........W.................................................... 1159 / 1808 ( 64%)
+............................................................. 1220 / 1808 ( 67%)
+............................................................. 1281 / 1808 ( 70%)
+...EEE.....E.EEEEEEEEEE..EE.EEEEEEEEEEE.EEEEEEEEEEEEEEFEEEEEF 1342 / 1808 ( 74%)
+EE........................................................... 1403 / 1808 ( 77%)
+.................................................S.....S.S.S. 1464 / 1808 ( 80%)
+....S.S.S......SS............................................ 1525 / 1808 ( 84%)
+..SS....SS................................................... 1586 / 1808 ( 87%)
+......S.S...................................................D 1647 / 1808 ( 91%)
+..................SSSSS.............................EE.EEFEEE 1708 / 1808 ( 94%)
+E...WW.E..E...EFEEE.....F.................................... 1769 / 1808 ( 97%)
+........会话数据验证失败: 会话数据签名验证失败，数据可能被篡改
+........会话数据验证失败: 无效的会话数据格式：缺少签名分隔符
+.会话数据验证失败: 无效的加密数据格式
+................FF....                       1808 / 1808 (100%)
+
+Time: 00:14.629, Memory: 38.00 MB
+
+There was 1 PHPUnit test runner warning:
+
+1) Class kuiper\Documentation\DocumentationTest declared in /home/yewenbin/work/kuiper/kuiper-v9/tests/Documentation/DocumentationTest.php is abstract
+
+--
+
+There were 75 errors:
+
+1) kuiper\cache\FileDriverTest::testStoreAndGet
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:40
+
+2) kuiper\cache\FileDriverTest::testExpiration
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:62
+
+3) kuiper\cache\FileDriverTest::testUpdateExistingKey
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:74
+
+4) kuiper\cache\FileDriverTest::testClearSpecificKey
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:83
+
+5) kuiper\cache\FileDriverTest::testClearAll
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:95
+
+6) kuiper\cache\FileDriverTest::testPurge
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:110
+
+7) kuiper\cache\FileDriverTest::testComplexDataTypes
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:140
+
+8) kuiper\cache\FileDriverTest::testLargeData
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:154
+
+9) kuiper\cache\FileDriverTest::testSpecialCharactersInKey
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:173
+
+10) kuiper\cache\FileDriverTest::testConcurrentAccess
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:188
+
+11) kuiper\cache\FileDriverTest::testEmptyData
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:217
+
+12) kuiper\cache\FileDriverTest::testUnicodeData
+Error: Class "kuiper\swoole\Coroutine" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:244
+/home/yewenbin/work/kuiper/kuiper-v9/src/cache/stash/driver/FileDriver.php:122
+/home/yewenbin/work/kuiper/kuiper-v9/tests/cache/FileDriverTest.php:233
+
+13) kuiper\di\ComponentScannerTest::testComponentDefinitionSource
+DI\Definition\Exception\InvalidDefinition: Entry "kuiper\di\fixtures\scan\FooInterface" cannot be resolved: the class is not instantiable
+Full definition:
+Object (
+    class = #NOT INSTANTIABLE# kuiper\di\fixtures\scan\FooInterface
+    lazy = false
+)
+
+/home/yewenbin/work/kuiper/kuiper-v9/vendor/php-di/php-di/src/Definition/Exception/InvalidDefinition.php:19
+/home/yewenbin/work/kuiper/kuiper-v9/vendor/php-di/php-di/src/Definition/Resolver/ObjectCreator.php:105
+/home/yewenbin/work/kuiper/kuiper-v9/vendor/php-di/php-di/src/Definition/Resolver/ObjectCreator.php:55
+/home/yewenbin/work/kuiper/kuiper-v9/vendor/php-di/php-di/src/Definition/Resolver/ResolverDispatcher.php:62
+/home/yewenbin/work/kuiper/kuiper-v9/vendor/php-di/php-di/src/Container.php:360
+/home/yewenbin/work/kuiper/kuiper-v9/vendor/php-di/php-di/src/Container.php:142
+/home/yewenbin/work/kuiper/kuiper-v9/tests/di/ComponentScannerTest.php:33
+
+14) kuiper\rpc\client\ProxyGeneratorTest::testGenerate
+Error: Class "kuiper\swoole\pool\GeneratedClass" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/client/ProxyGenerator.php:43
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/client/ProxyGeneratorTest.php:24
+
+15) kuiper\rpc\client\middleware\CircuitBreakerMiddlewareTest::testName
+Error: Class "kuiper\swoole\pool\GeneratedClass" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/client/ProxyGenerator.php:43
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/client/middleware/CircuitBreakerMiddlewareTest.php:46
+
+16) kuiper\rpc\client\middleware\RetryMiddlewareTest::testName
+Error: Class "kuiper\swoole\pool\GeneratedClass" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/client/ProxyGenerator.php:43
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/client/middleware/RetryMiddlewareTest.php:42
+
+17) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testSetAndGet
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:73
+
+18) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testDelete
+InvalidArgumentException: invalid service endpoint 'tcp://127.0.0.1:9000'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:92
+
+19) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testClear
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:103
+
+20) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testHas
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:117
+
+21) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testGetMultiple
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:128
+
+22) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testSetMultiple
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:148
+
+23) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testDeleteMultiple
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:160
+
+24) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testSerializeServiceEndpoint
+InvalidArgumentException: invalid service endpoint 'tcp://192.168.1.1:9999'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:174
+
+25) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testUnserializeServiceEndpoint
+InvalidArgumentException: invalid service endpoint 'tcp://192.168.1.1:9999'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/SwooleTableServiceEndpointCache.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:197
+
+26) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testRoundTripSerialization
+InvalidArgumentException: invalid service endpoint 'tcp://example.com:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:206
+
+27) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testWithDifferentServiceEndpoints
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:218
+
+28) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testDefaultTtl
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8080'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:254
+
+29) kuiper\rpc\servicediscovery\SwooleTableServiceEndpointCacheTest::testCacheCapacity
+InvalidArgumentException: invalid service endpoint 'tcp://localhost:8000'
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/servicediscovery/ServiceEndpoint.php:41
+/home/yewenbin/work/kuiper/kuiper-v9/tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php:269
+
+30) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testConstructor
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+31) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testExtendsSwooleTcpTransporter
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+32) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testCreateSwooleClientReturnsCoroutineClient
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+33) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testCreateCoroutineClientUsesTcpType
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+34) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testDoRecvWithTimeout
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+35) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testInheritsParentOptions
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+36) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testSetOptions
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+37) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testCoroutineClientInCoroutineContext
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+38) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testDoRecvOverridesParentMethod
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+39) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testCreateSwooleClientOverridesParentMethod
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+40) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testClientOptionsAreProcessed
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+41) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testCloseInCoroutineContext
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+42) kuiper\rpc\transporter\SwooleCoroutineTcpTransporterTest::testIsOpenInCoroutineContext
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+43) kuiper\rpc\transporter\SwooleTcpTransporterTest::testConstructor
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+44) kuiper\rpc\transporter\SwooleTcpTransporterTest::testConstructorWithOptions
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+45) kuiper\rpc\transporter\SwooleTcpTransporterTest::testSetOptions
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+46) kuiper\rpc\transporter\SwooleTcpTransporterTest::testGetEndpoint
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+47) kuiper\rpc\transporter\SwooleTcpTransporterTest::testGetEndpointReturnsNullWhenNotSet
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+48) kuiper\rpc\transporter\SwooleTcpTransporterTest::testSetEndpointViaOptions
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+49) kuiper\rpc\transporter\SwooleTcpTransporterTest::testDefaultOptions
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+50) kuiper\rpc\transporter\SwooleTcpTransporterTest::testClientOptionsAreSet
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+51) kuiper\rpc\transporter\SwooleTcpTransporterTest::testSetOptionsUpdatesClientOptions
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+52) kuiper\rpc\transporter\SwooleTcpTransporterTest::testCreateSwooleClient
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+53) kuiper\rpc\transporter\SwooleTcpTransporterTest::testIsOpen
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+54) kuiper\rpc\transporter\SwooleTcpTransporterTest::testClose
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+55) kuiper\rpc\transporter\SwooleTcpTransporterTest::testSetLogger
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+56) kuiper\rpc\transporter\SwooleTcpTransporterTest::testEndpointParsing
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+57) kuiper\rpc\transporter\SwooleTcpTransporterTest::testPackageMaxLengthOption
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+58) kuiper\rpc\transporter\SwooleTcpTransporterTest::testOpenLengthCheckOption
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+59) kuiper\rpc\transporter\SwooleTcpTransporterTest::testPackageLengthOffsetOption
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+60) kuiper\rpc\transporter\SwooleTcpTransporterTest::testDestructor
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+61) kuiper\rpc\transporter\SwooleTcpTransporterTest::testOptionsMerge
+Error: Class "kuiper\swoole\constants\ClientSettings" not found
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+
+62) kuiper\web\test\AttributeProcessorTest::testProcessWithNamespaceFilter
+PHPUnit\Framework\MockObject\MethodCannotBeConfiguredException: Trying to configure method "getComponentClass" which cannot be configured because it does not exist, has not been specified, is final, or is static
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/AttributeProcessorTest.php:162
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/AttributeProcessorTest.php:121
+
+63) kuiper\web\test\AttributeProcessorTest::testProcessWithContextUrl
+PHPUnit\Framework\MockObject\MethodCannotBeConfiguredException: Trying to configure method "getComponentClass" which cannot be configured because it does not exist, has not been specified, is final, or is static
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/AttributeProcessorTest.php:162
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/AttributeProcessorTest.php:142
+
+64) kuiper\web\test\ControllerInvocationStrategyTest::testInvokeControllerWithInitializeReturningNull
+PHPUnit\Framework\MockObject\MethodCannotBeConfiguredException: Trying to configure method "testAction" which cannot be configured because it does not exist, has not been specified, is final, or is static
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/ControllerInvocationStrategyTest.php:50
+
+65) kuiper\web\test\ControllerInvocationStrategyTest::testInvokeControllerWithInitializeReturningResponse
+PHPUnit\Framework\MockObject\MethodCannotBeConfiguredException: Trying to configure method "testAction" which cannot be configured because it does not exist, has not been specified, is final, or is static
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/ControllerInvocationStrategyTest.php:70
+
+66) kuiper\web\test\ControllerInvocationStrategyTest::testInvokeControllerWithActionReturningNull
+PHPUnit\Framework\MockObject\MethodCannotBeConfiguredException: Trying to configure method "testAction" which cannot be configured because it does not exist, has not been specified, is final, or is static
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/ControllerInvocationStrategyTest.php:108
+
+67) kuiper\web\test\ControllerInvocationStrategyTest::testInvokeControllerWithActionReturningResponse
+PHPUnit\Framework\MockObject\MethodCannotBeConfiguredException: Trying to configure method "testAction" which cannot be configured because it does not exist, has not been specified, is final, or is static
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/ControllerInvocationStrategyTest.php:129
+
+68) kuiper\web\test\ControllerInvocationStrategyTest::testInvokeControllerWithActionReturningInvalidValue
+PHPUnit\Framework\MockObject\MethodCannotBeConfiguredException: Trying to configure method "testAction" which cannot be configured because it does not exist, has not been specified, is final, or is static
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/ControllerInvocationStrategyTest.php:151
+
+69) kuiper\web\test\ControllerInvocationStrategyTest::testInvokeControllerWithRouteArguments
+PHPUnit\Framework\MockObject\MethodCannotBeConfiguredException: Trying to configure method "testAction" which cannot be configured because it does not exist, has not been specified, is final, or is static
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/ControllerInvocationStrategyTest.php:171
+
+70) kuiper\web\test\middleware\AccessLogTest::testProcessWithDefaultSampleRate
+Error: Call to a member function info() on null
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/web/middleware/AccessLog.php:80
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/AccessLogTest.php:43
+
+71) kuiper\web\test\middleware\AccessLogTest::testProcessWithValidSampleRate
+Error: Call to a member function info() on null
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/web/middleware/AccessLog.php:80
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/AccessLogTest.php:119
+
+72) kuiper\web\test\middleware\PreAuthorizeTest::testProcessWithAuthorizedUserPassesRequiredAuthorities
+Slim\Exception\HttpUnauthorizedException: Unauthorized.
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/web/middleware/PreAuthorize.php:80
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/PreAuthorizeTest.php:50
+
+73) kuiper\web\test\middleware\PreAuthorizeTest::testProcessWithGuestUserThrowsUnauthorizedException
+PHPUnit\Framework\Exception: Class "kuiper\web\exception\HttpUnauthorizedException" does not exist
+
+Caused by
+ReflectionException: Class "kuiper\web\exception\HttpUnauthorizedException" does not exist
+
+74) kuiper\web\test\middleware\PreAuthorizeTest::testProcessWithAnyAuthoritiesOneMatchPasses
+Slim\Exception\HttpUnauthorizedException: Unauthorized.
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/web/middleware/PreAuthorize.php:80
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/PreAuthorizeTest.php:122
+
+75) kuiper\web\test\middleware\PreAuthorizeTest::testProcessWithEmptyAuthoritiesSkipsValidation
+Slim\Exception\HttpUnauthorizedException: Unauthorized.
+
+/home/yewenbin/work/kuiper/kuiper-v9/src/web/middleware/PreAuthorize.php:80
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/PreAuthorizeTest.php:148
+
+--
+
+There were 10 failures:
+
+1) kuiper\Documentation\LoggerTest::testDocumentationCodeBlocks
+代码包含语法错误: PHP Parse error:  syntax error, unexpected token "<", expecting end of file in /home/yewenbin/.tmp/doc_test_3T1yLL on line 2
+Errors parsing /home/yewenbin/.tmp/doc_test_3T1yLL
+Failed asserting that 255 is identical to 0.
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/Documentation/DocumentationTest.php:98
+/home/yewenbin/work/kuiper/kuiper-v9/tests/Documentation/LoggerTest.php:62
+
+2) kuiper\Documentation\WebRoutingTest::testDocumentationCodeBlocks
+代码包含语法错误: PHP Parse error:  syntax error, unexpected token "<", expecting end of file in /home/yewenbin/.tmp/doc_test_pvg6q9 on line 2
+Errors parsing /home/yewenbin/.tmp/doc_test_pvg6q9
+Failed asserting that 255 is identical to 0.
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/Documentation/DocumentationTest.php:98
+/home/yewenbin/work/kuiper/kuiper-v9/tests/Documentation/WebRoutingTest.php:58
+
+3) kuiper\di\ComponentScannerTest::testScan
+Failed asserting that actual size 0 matches expected size 1.
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/di/ComponentScannerTest.php:22
+
+4) kuiper\rpc\transporter\SwooleTcpTransporterTest::testSendBeforeConnect
+Failed asserting that exception of type "Error" matches expected exception "kuiper\rpc\exception\CommunicationException". Message was: "Class "kuiper\swoole\constants\ClientSettings" not found" at
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+.
+
+5) kuiper\rpc\transporter\SwooleTcpTransporterTest::testConnectionErrorHandling
+Failed asserting that exception of type "Error" matches expected exception "kuiper\rpc\exception\ConnectFailedException". Message was: "Class "kuiper\swoole\constants\ClientSettings" not found" at
+/home/yewenbin/work/kuiper/kuiper-v9/src/rpc/transporter/SwooleTcpTransporter.php:32
+.
+
+6) kuiper\web\test\ControllerInvocationStrategyTest::testInvokeControllerWithInitializeReturningInvalidValue
+Failed asserting that exception of type "TypeError" matches expected exception "BadMethodCallException". Message was: "kuiper\web\ControllerInvocationStrategy::__invoke(): Argument #1 ($callable) must be of type callable, array given, called in /home/yewenbin/work/kuiper/kuiper-v9/tests/web/ControllerInvocationStrategyTest.php on line 94" at
+/home/yewenbin/work/kuiper/kuiper-v9/src/web/ControllerInvocationStrategy.php:27
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/ControllerInvocationStrategyTest.php:94
+.
+
+7) kuiper\web\test\middleware\PreAuthorizeTest::testProcessWithUnauthorizedUserThrowsForbiddenException
+Failed asserting that exception of type "Slim\Exception\HttpUnauthorizedException" matches expected exception "Slim\Exception\HttpForbiddenException". Message was: "Unauthorized." at
+/home/yewenbin/work/kuiper/kuiper-v9/src/web/middleware/PreAuthorize.php:80
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/PreAuthorizeTest.php:76
+.
+
+8) kuiper\web\test\middleware\RemoteAddressTest::testGetAllFiltersPrivateIpRanges with data set "private_ip_192_168" ('192.168.1.1', false)
+Failed asserting that an array does not contain '192.168.1.1'.
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/RemoteAddressTest.php:165
+
+9) kuiper\web\test\session\PhpSessionTest::testNext
+Failed asserting that two strings are equal.
+--- Expected
++++ Actual
+@@ @@
+-'second'
++'key2'
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/session/PhpSessionTest.php:264
+
+10) kuiper\web\test\session\PhpSessionTest::testValid
+Failed asserting that true is false.
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/session/PhpSessionTest.php:279
+
+ERRORS!
+Tests: 1808, Assertions: 4853, Errors: 75, Failures: 10, PHPUnit Warnings: 1, Warnings: 12, PHPUnit Deprecations: 75, Skipped: 45.

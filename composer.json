@@ -43,10 +43,14 @@
         "symfony/dotenv": "^7.3"
     },
     "scripts": {
-        "test": "phpunit",
-        "test:unit": "phpunit --testsuite unit",
-        "test:integration": "phpunit --testsuite integration",
-        "test:coverage": "phpunit --coverage-html coverage"
+        "test": "vendor/bin/phpunit",
+        "test:unit": "vendor/bin/phpunit --testsuite unit",
+        "test:integration": "vendor/bin/phpunit --testsuite integration",
+        "test:coverage": "vendor/bin/phpunit --coverage-html coverage",
+        "test:without-swoole": "php -n -c tests/fixtures/php.ini vendor/bin/phpunit",
+        "docs:api": "php scripts/generate-api-docs.php",
+        "docs:dev": "cd docs && npm run dev",
+        "docs:build": "cd docs && npm run build"
     },
     "config": {
         "allow-plugins": {
@@ -66,6 +70,8 @@
         "slim/psr7": "^1.7",
         "swoole/ide-helper": "^6.0",
         "twig/twig": "^3.21",
-        "winwin/composer-phpcs-plugin": "^0.4.3"
+        "winwin/composer-phpcs-plugin": "^0.4.3",
+        "phpspec/prophecy-phpunit": "^2.0",
+        "mockery/mockery": "^1.6"
     }
 }

@@ -1,0 +1,6 @@
+# 启动 PHP 内置开发服务器
+serve:
+    php -S 0.0.0.0:8006 -t public public/index.php
+
+test:
+    curl http://localhost:8006

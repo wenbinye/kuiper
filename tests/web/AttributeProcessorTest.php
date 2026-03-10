@@ -7,7 +7,7 @@ namespace kuiper\web\test;
 use kuiper\di\ComponentCollection;
 use kuiper\web\AttributeProcessor;
 use kuiper\web\attribute\Controller;
-use kuiper\web\attribute\GetMapping;
+use kuiper\web\test\fixtures\TestController;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Container\ContainerInterface;
@@ -175,22 +175,5 @@ class AttributeProcessorTest extends TestCase
         $reflectionClass->method('getAttributes')->willReturn([]);
 
         return $reflectionClass;
-    }
-}
-
-// 测试用控制器类
-#[Controller]
-class TestController
-{
-    #[GetMapping('/test')]
-    public function testAction()
-    {
-        return ['test' => 'data'];
-    }
-
-    #[GetMapping('/users')]
-    public function listUsers()
-    {
-        return ['users' => []];
     }
 }

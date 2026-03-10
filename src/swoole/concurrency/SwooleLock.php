@@ -38,6 +38,11 @@ final class SwooleLock implements LockInterface
 
     public function trylock(): bool
     {
+        // Swoole\Lock::trylock() may not be available in all Swoole versions
+        if (!method_exists($this->lock, 'trylock')) {
+            throw new \RuntimeException('Swoole\Lock::trylock() is not available in this Swoole version');
+        }
+
         return $this->lock->trylock();
     }
 }

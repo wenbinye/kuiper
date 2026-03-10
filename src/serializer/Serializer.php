@@ -14,28 +14,20 @@ declare(strict_types=1);
 namespace kuiper\serializer;
 
 use kuiper\reflection\ReflectionDocBlockFactory;
-use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\reflection\ReflectionType;
 use kuiper\reflection\ReflectionTypeInterface;
+use kuiper\reflection\resolution\UseStatementCache;
 use kuiper\reflection\type\ArrayType;
 use kuiper\reflection\type\CompositeType;
 use kuiper\reflection\type\MapType;
 use kuiper\serializer\compiler\CompiledTypeValidator;
-use kuiper\serializer\compiler\TypeValidationCodeGenerator;
-use kuiper\serializer\exception\MalformedJsonException;
 use kuiper\serializer\exception\SerializeException;
 use kuiper\serializer\exception\TypeException;
 use kuiper\serializer\exception\UnexpectedValueException;
 use kuiper\serializer\normalizer\ObjectNormalizer;
-use Psr\Log\LoggerAwareInterface;
-use Psr\Log\LoggerAwareTrait;
-use Psr\Log\LoggerInterface;
-use Psr\SimpleCache\CacheInterface;
 
-class Serializer implements SerializerInterface, LoggerAwareInterface
+class Serializer implements SerializerInterface
 {
-    use LoggerAwareTrait;
-
     private const MAX_RECURSION_DEPTH = 256;
     private const MAX_JSON_SIZE = 10485760; // 10MB
 
@@ -49,8 +41,6 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
      */
     private array $normalizers = [];
 
-    private readonly ?CompiledTypeValidator $typeValidator;
-
     /**
      * 反序列化类白名单.
      *
@@ -58,52 +48,25 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
      */
     private array $allowedClasses = [];
 
-    /**
-     * 是否启用严格模式（只允许白名单中的类）.
-     */
-    private bool $strictMode = false;
-
     public function __construct(
-        ?ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory = null,
+        ?ClassMetadataFactory $classMetadataFactory = null,
         array $normalizers = [],
-        ?CacheInterface $cache = null,
-        bool $enableCompilation = false,
-        ?LoggerInterface $logger = null,
-        ?string $secretKey = null, // ✅ 可选,用于直接创建时使用
-        ?ClassMetadataFactory $classMetadataFactory = null, // ✅ 支持外部注入
-        array $allowedClasses = [], // ✅ 反序列化白名单
-        bool $strictMode = false, // ✅ 是否启用严格模式
+        private readonly ?CompiledTypeValidator $typeValidator = null,
+        array $allowedClasses = [],
     ) {
-        $this->logger = $logger;
         $this->allowedClasses = array_fill_keys($allowedClasses, true);
-        $this->strictMode = $strictMode;
 
-        // 优先使用注入的 ClassMetadataFactory,否则创建新的
+        // 如果没有提供 ClassMetadataFactory，创建一个默认的
         if (null === $classMetadataFactory) {
-            $actualSecretKey = $secretKey ?? 'default-secret-key';
             $classMetadataFactory = new ClassMetadataFactory(
-                $reflectionDocBlockFactory ?? ReflectionDocBlockFactory::getInstance(),
-                secretKey: $actualSecretKey,
-                cache: $cache,
-                logger: $logger,
+                new ReflectionDocBlockFactory(1000, new UseStatementCache()),
+                'default-secret-key'
             );
         }
 
         $this->objectNormalizer = new ObjectNormalizer($classMetadataFactory, $this);
         foreach ($normalizers as $className => $normalizer) {
             $this->addObjectNormalizer($className, $normalizer);
-        }
-
-        if ($enableCompilation) {
-            $actualSecretKey = $secretKey ?? 'default-secret-key';
-            $this->typeValidator = new CompiledTypeValidator(
-                new TypeValidationCodeGenerator(),
-                secretKey: $actualSecretKey,
-                cache: $cache,
-                logger: $logger,
-            );
-        } else {
-            $this->typeValidator = null;
         }
     }
 
@@ -168,13 +131,13 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
     /**
      * {@inheritdoc}
      */
-    public function denormalize(mixed $data, string|ReflectionTypeInterface $className): mixed
+    public function denormalize(mixed $data, string|ReflectionTypeInterface $dataType): mixed
     {
-        if ($className instanceof ReflectionTypeInterface) {
-            return $this->toType($data, $className);
+        if ($dataType instanceof ReflectionTypeInterface) {
+            return $this->toType($data, $dataType);
         }
 
-        return $this->toType($data, ReflectionType::parse($className));
+        return $this->toType($data, ReflectionType::parse($dataType));
     }
 
     /**
@@ -183,6 +146,14 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
     private function toType(mixed $value, ReflectionTypeInterface $type): mixed
     {
         if (!isset($value)) {
+            // For composite types, check if null is one of the allowed types
+            if ($type->isComposite()) {
+                foreach ($type->getTypes() as $subtype) {
+                    if ($subtype->isNull()) {
+                        return null;
+                    }
+                }
+            }
             if (!$type->allowsNull()) {
                 throw new TypeException('Type '.$type->getName().' does not allow null value');
             }
@@ -235,6 +206,11 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
             return $type->sanitize($value);
         }
 
+        // Handle mixed and other pseudo types - accept any value
+        if ($type->isPseudo()) {
+            return $value;
+        }
+
         throw new UnexpectedValueException("Expects '$type', got ".ReflectionType::describe($value));
     }
 
@@ -252,11 +228,6 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
         }
 
         return $result;
-    }
-
-    private function normalizeObject(object $object): mixed
-    {
-        return $this->normalizeObjectWithDepth($object, 0);
     }
 
     /**
@@ -277,7 +248,7 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
             }
         }
 
-        return $this->objectNormalizer->normalize($object, $depth);
+        return $this->objectNormalizer->normalize($object);
     }
 
     private function denormalizeObject(mixed $data, string $className): mixed
@@ -302,18 +273,39 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
     private function checkClassAllowed(string $className): void
     {
         // 如果启用了严格模式，只允许白名单中的类
-        if ($this->strictMode) {
-            if (!isset($this->allowedClasses[$className])) {
-                throw new SerializeException("Class '{$className}' is not in the deserialization whitelist. ".'Add it to the allowed classes list or disable strict mode.');
+        if ($this->allowedClasses) {
+            if (isset($this->allowedClasses[$className])) {
+                return;
             }
-
-            return;
+            // 检查通配符匹配
+            if ($this->matchWildcard($className)) {
+                return;
+            }
+            throw new SerializeException("Class '{$className}' is not in the deserialization whitelist. ".'Add it to the allowed classes list or disable strict mode.');
         }
 
         // 在非严格模式下，检查黑名单（已知的危险类）
         if ($this->isDangerousClass($className)) {
             throw new SerializeException("Class '{$className}' is blacklisted and cannot be deserialized due to security reasons.");
         }
+    }
+
+    /**
+     * 检查类名是否匹配白名单中的通配符.
+     */
+    private function matchWildcard(string $className): bool
+    {
+        foreach ($this->allowedClasses as $allowed => $flag) {
+            // 通配符格式: App\Entity\* (最后的 \* 是两个字符)
+            if (strlen($allowed) >= 2 && str_ends_with($allowed, '*')) {
+                $namespace = substr($allowed, 0, -2); // 去掉最后的 \*
+                if (str_starts_with($className, $namespace.'\\')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -352,12 +344,10 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
      */
     public static function decodeJson(string $json): mixed
     {
-        $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        if (false === $data) {
-            throw new MalformedJsonException(sprintf("%s, json string was '%s'", json_last_error_msg(), $json));
-        }
-
-        return $data;
+        // Use JSON_THROW_ON_ERROR to handle malformed JSON
+        // Note: json_decode('false', true) returns false which is a valid decoded value
+        // The JSON_THROW_ON_ERROR flag ensures exceptions are thrown for actual errors
+        return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
     }
 
     public static function getMaxJsonSize(): int
@@ -370,33 +360,9 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
         return self::MAX_RECURSION_DEPTH;
     }
 
-    public function addObjectNormalizer(string $className, NormalizerInterface $normalizer): void
+    private function addObjectNormalizer(string $className, NormalizerInterface $normalizer): void
     {
         $this->normalizers[$className] = $normalizer;
-    }
-
-    /**
-     * 添加允许反序列化的类到白名单.
-     *
-     * @param string[] $classNames 类名数组
-     */
-    public function addAllowedClasses(array $classNames): void
-    {
-        foreach ($classNames as $className) {
-            $this->allowedClasses[$className] = true;
-        }
-    }
-
-    /**
-     * 从白名单中移除类.
-     *
-     * @param string[] $classNames 类名数组
-     */
-    public function removeAllowedClasses(array $classNames): void
-    {
-        foreach ($classNames as $className) {
-            unset($this->allowedClasses[$className]);
-        }
     }
 
     /**
@@ -407,23 +373,5 @@ class Serializer implements SerializerInterface, LoggerAwareInterface
     public function getAllowedClasses(): array
     {
         return array_keys($this->allowedClasses);
-    }
-
-    /**
-     * 设置是否启用严格模式.
-     *
-     * 在严格模式下，只有白名单中的类才能被反序列化。
-     */
-    public function setStrictMode(bool $strictMode): void
-    {
-        $this->strictMode = $strictMode;
-    }
-
-    /**
-     * 检查是否启用了严格模式.
-     */
-    public function isStrictMode(): bool
-    {
-        return $this->strictMode;
     }
 }

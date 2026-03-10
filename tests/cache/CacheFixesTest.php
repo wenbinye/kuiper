@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-namespace kuiper\cache\tests;
+namespace kuiper\cache;
 
 use kuiper\cache\ArrayCache;
 use kuiper\cache\ChainedCache;
@@ -201,9 +201,9 @@ class CacheFixesTest extends TestCase
 
         // 验证有不同级别的日志
         $logLevels = array_unique(array_column($testLogger->logs, 'level'));
-        $this->assertContains('debug', $logLevels);
-        $this->assertContains('info', $logLevels);
-        $this->assertContains('warning', $logLevels);
+        $this->assertContainsEquals('debug', $logLevels);
+        $this->assertContainsEquals('info', $logLevels);
+        $this->assertContainsEquals('warning', $logLevels);
     }
 
     public function testCacheItemPoolWorksWithoutLogger()

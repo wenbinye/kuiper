@@ -2,6 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## .planning 目录文档规范
+
+**重要**: `.planning/` 目录下的所有文档必须使用**中文**编写。
+
+该目录包含以下分析文档：
+- `codebase/ARCHITECTURE.md` - 架构设计
+- `codebase/STRUCTURE.md` - 代码结构
+- `codebase/CONVENTIONS.md` - 编码规范
+- `codebase/TESTING.md` - 测试模式
+- `codebase/STACK.md` - 技术栈
+- `codebase/CONCERNS.md` - 关注点
+- `codebase/INTEGRATIONS.md` - 集成点
+
+当创建或更新这些文档时，请确保使用中文编写，以保持与项目主文档语言的一致性。
+
 ## 项目概述
 
 Kuiper 是一个现代化的 PHP 微服务框架，类似 Spring Boot 的开发体验。框架基于 PSR 标准实现，大量使用 PHP 8 Attribute 进行配置。
@@ -135,6 +150,38 @@ Kuiper 是一个现代化的 PHP 微服务框架，类似 Spring Boot 的开发�
 - 测试类继承 `kuiper\TestCase`
 - 测试文件命名：`*Test.php`
 - 测试目录：`tests/`
+
+## 组件扫描缓存配置
+
+框架支持通过环境变量配置组件扫描缓存，提升启动性能：
+
+### 环境变量
+
+| 环境变量 | 默认值 | 说明 |
+|---------|--------|------|
+| `COMPONENT_SCAN_CACHE_ENABLED` | `"true"` | 是否启用组件扫描缓存 |
+| `COMPONENT_SCAN_CACHE_TYPE` | `"ephemeral"` | 缓存类型：`ephemeral`（内存）或 `file`（文件） |
+| `COMPONENT_SCAN_CACHE_DIR` | `sys_get_temp_dir()/kuiper-component-scan` | 文件缓存目录 |
+
+### 配置示例
+
+```bash
+# 开发环境：禁用缓存
+export COMPONENT_SCAN_CACHE_ENABLED=false
+
+# 生产环境：使用文件缓存
+export COMPONENT_SCAN_CACHE_ENABLED=true
+export COMPONENT_SCAN_CACHE_TYPE=file
+export COMPONENT_SCAN_CACHE_DIR=/var/cache/kuiper/component-scan
+```
+
+### 程序化配置
+
+如需手动配置缓存，可在 `container.php` 中：
+
+```php
+$builder->setComponentScanCache($customCache);
+```
 
 ## 重要文件路径
 

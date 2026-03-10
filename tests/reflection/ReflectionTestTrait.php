@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection;
+namespace kuiper\reflection;
 
 /**
  * Reflection 测试辅助 Trait

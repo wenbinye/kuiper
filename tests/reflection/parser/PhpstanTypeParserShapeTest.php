@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace kuiper\tests\reflection\parser;
+namespace kuiper\reflection\parser;
 
 use kuiper\reflection\parser\PhpstanTypeParser;
 use kuiper\reflection\ReflectionType;

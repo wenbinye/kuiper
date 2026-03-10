@@ -1,15 +1,16 @@
+docs/node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
 logs/
-/vendor/
-/composer.lock
+vendor/
+composer.lock
 .php_cs.cache
 .phpunit.result.cache
 .tars-gen.cache
 .php-cs-fixer.cache
 .env*
-/demo/
 mise.toml
 coverage/
-! src/runtime/
 
 # VitePress 文档构建产物
 docs/.vitepress/cache/
@@ -21,3 +22,8 @@ node_modules/
 
 # 包管理器锁文件（文档）
 docs/package-lock.json
+
+# 防止 GSD 规划文件误创建在 docs/ 目录下
+docs/.planning/.vitepress/
+vendor
+.claude/settings.json

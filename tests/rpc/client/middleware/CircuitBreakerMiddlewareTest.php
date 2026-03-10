@@ -29,7 +29,7 @@ use kuiper\rpc\client\RpcExecutorFactory;
 use kuiper\rpc\fixtures\HelloService;
 use kuiper\rpc\fixtures\RpcRequestFactory;
 use kuiper\rpc\fixtures\RpcResponseFactory;
-use kuiper\rpc\registry\TestCase;
+use kuiper\TestCase;
 use kuiper\rpc\transporter\SimpleSession;
 use kuiper\rpc\transporter\TransporterInterface;
 use kuiper\swoole\pool\PoolFactory;

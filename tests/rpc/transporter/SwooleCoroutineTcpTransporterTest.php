@@ -28,6 +28,10 @@ class SwooleCoroutineTcpTransporterTest extends TestCase
     {
         parent::setUp();
 
+        if (!extension_loaded('swoole')) {
+            $this->markTestSkipped('Swoole extension is not loaded');
+        }
+
         $this->responseFactory = $this->createMock(ResponseFactoryInterface::class);
         $this->responseFactory->method('createResponse')->willReturn(
             $this->createMock(\Psr\Http\Message\ResponseInterface::class)

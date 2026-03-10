@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\cache;
+namespace kuiper\cache;
 
 use kuiper\cache\stash\driver\FileDriver;
 use PHPUnit\Framework\TestCase;

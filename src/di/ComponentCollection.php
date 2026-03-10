@@ -46,6 +46,11 @@ final class ComponentCollection
         return self::$instance;
     }
 
+    public static function setInstance(self $instance): void
+    {
+        self::$instance = $instance;
+    }
+
     /**
      * Reset the singleton instance.
      * Useful for test isolation.

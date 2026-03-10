@@ -1,0 +1,46 @@
+name: API Documentation Check
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'src/**'
+      - 'scripts/generate-api-docs.php'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'src/**'
+      - 'scripts/generate-api-docs.php'
+
+permissions:
+  contents: read
+
+jobs:
+  check-api-docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Generate API docs
+        run: php scripts/generate-api-docs.php
+
+      - name: Check for changes
+        run: |
+          if ! git diff --quiet docs/api/; then
+            echo "检测到 API 文档需要更新！"
+            echo "请运行: php scripts/generate-api-docs.php"
+            git diff docs/api/
+            exit 1
+          fi
+          echo "API 文档与代码同步"

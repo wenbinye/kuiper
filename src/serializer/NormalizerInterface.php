@@ -32,7 +32,7 @@ interface NormalizerInterface
      * Turn data back into an object of the given class.
      *
      * @param mixed                          $data
-     * @param string|ReflectionTypeInterface $className
+     * @param string|ReflectionTypeInterface $dataType
      *
      * @return mixed
      *
@@ -40,5 +40,5 @@ interface NormalizerInterface
      * @throws exception\SerializeException
      * @throws exception\UnexpectedValueException
      */
-    public function denormalize(mixed $data, string|ReflectionTypeInterface $className): mixed;
+    public function denormalize(mixed $data, string|ReflectionTypeInterface $dataType): mixed;
 }

@@ -1,77 +1,77 @@
-# Technology Stack
+# 技术栈
 
-**Analysis Date:** 2026-03-03
+**分析日期:** 2026-03-03
 
-## Languages
+## 编程语言
 
-**Primary:**
-- PHP 8.1+ - Main programming language for framework and applications
+**主要语言:**
+- PHP 8.1+ - 框架和应用的主要编程语言
 
-**Secondary:**
-- None (PHP is the only implementation language)
+**次要语言:**
+- 无（PHP 是唯一的实现语言）
 
-## Runtime
+## 运行时
 
-**Environment:**
-- PHP 8.1+ runtime environment
-- Support for Swoole extension (high-performance async framework)
+**环境:**
+- PHP 8.1+ 运行时环境
+- 支持 Swoole 扩展（高性能异步框架）
 
-**Package Manager:**
-- Composer (PHP package manager)
-- Lockfile: composer.lock present
+**包管理器:**
+- Composer（PHP 包管理器）
+- 锁文件: 存在 composer.lock
 
-## Frameworks
+## 框架
 
-**Core:**
-- Kuiper - Custom PHP microservice framework (similar to Spring Boot)
-- PHP-DI - Dependency injection container
-- Slim 4 - HTTP microframework for web components
+**核心:**
+- Kuiper - 自定义 PHP 微服务框架（类似 Spring Boot）
+- PHP-DI - 依赖注入容器
+- Slim 4 - Web 组件的 HTTP 微框架
 
-**Testing:**
-- PHPUnit 11 - Unit and integration testing framework
+**测试:**
+- PHPUnit 11 - 单元和集成测试框架
 
-**Build/Dev:**
-- Symfony Console - CLI framework
-- PHP-CS-Fixer - Code formatting and style fixing
-- Composer PHP-CS-Plugin - Code quality plugin integration
+**构建/开发:**
+- Symfony Console - CLI 框架
+- PHP-CS-Fixer - 代码格式化和样式修复
+- Composer PHP-CS-Plugin - 代码质量插件集成
 
-## Key Dependencies
+## 关键依赖
 
-**Critical:**
-- PHP-DI ^7.1 - Dependency injection container core
-- GuzzleHTTP ^7.10 - HTTP client for RPC calls
-- Monolog ^3.9 - Logging framework
-- nikic/php-parser ^5.3.0 - PHP code parsing
-- PHPDocumentor/Reflection-Docblock ^5.6 - Docblock reflection
+**关键:**
+- PHP-DI ^7.1 - 依赖注入容器核心
+- GuzzleHTTP ^7.10 - RPC 调用的 HTTP 客户端
+- Monolog ^3.9 - 日志框架
+- nikic/php-parser ^5.3.0 - PHP 代码解析
+- PHPDocumentor/Reflection-Docblock ^5.6 - DocBlock 反射
 
-**Infrastructure:**
-- PSR standards (PSR-7, PSR-12, PSR-17, PSR-18)
-- PSR-Simple-Cache ^3.0 - Cache interface
-- PSR-Cache ^3.0 - Cache interoperability
-- Laminas/Laminas-Code ^4.16 - Code generation and reflection
+**基础设施:**
+- PSR 标准（PSR-7、PSR-12、PSR-17、PSR-18）
+- PSR-Simple-Cache ^3.0 - 缓存接口
+- PSR-Cache ^3.0 - 缓存互操作性
+- Laminas/Laminas-Code ^4.16 - 代码生成和反射
 
-## Configuration
+## 配置
 
-**Environment:**
-- Environment variable support via Symfony/Dotenv
-- Configuration resolver with environment variable replacement (ENV.APP_NAME)
-- Multiple config files support: src/config.php, src/container.php
+**环境:**
+- 通过 Symfony/Dotenv 支持环境变量
+- 配置解析器支持环境变量替换（ENV.APP_NAME）
+- 支持多个配置文件: src/config.php、src/container.php
 
-**Build:**
-- PSR-4 autoloading
-- File-based autoloading (src/helper/functions.php)
+**构建:**
+- PSR-4 自动加载
+- 基于文件的自动加载（src/helper/functions.php）
 
-## Platform Requirements
+## 平台要求
 
-**Development:**
-- PHP 8.1+ development environment
-- Composer for package management
-- PHP-CS-Fixer for code formatting
+**开发:**
+- PHP 8.1+ 开发环境
+- Composer 用于包管理
+- PHP-CS-Fixer 用于代码格式化
 
-**Production:**
-- PHP 8.1+ runtime with Swoole extension (optional for high performance)
-- Redis for caching and session storage (optional)
+**生产:**
+- PHP 8.1+ 运行时，带 Swoole 扩展（可选，用于高性能）
+- Redis 用于缓存和会话存储（可选）
 
 ---
 
-*Stack analysis: 2026-03-03*
+*栈分析: 2026-03-03*

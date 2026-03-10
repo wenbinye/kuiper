@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection;
+namespace kuiper\reflection;
 
 use kuiper\reflection\parser\PhpstanTypeParser;
 use PHPUnit\Framework\TestCase;
@@ -20,7 +20,8 @@ class PhpstanTypeParserTest extends TestCase
     public function testParseArrayType(): void
     {
         $parser = new PhpstanTypeParser();
-        $type = $parser->parse('int[]');
+        // Use array<int> notation which is properly parsed
+        $type = $parser->parse('array<int>');
         $this->assertTrue($type->isArray());
         $this->assertEquals('int[]', $type->getName());
     }

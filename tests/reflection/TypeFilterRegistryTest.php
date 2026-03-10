@@ -2,13 +2,16 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection;
+namespace kuiper\reflection;
 
 use kuiper\reflection\DefaultTypeFilterRegistry;
 use kuiper\reflection\ReflectionType;
 use kuiper\reflection\ReflectionTypeInterface;
 use kuiper\reflection\TypeFilterInterface;
 use kuiper\reflection\TypeFilterRegistryInterface;
+use kuiper\reflection\fixtures\AlternativeFilter;
+use kuiper\reflection\fixtures\CustomFilter;
+use kuiper\reflection\fixtures\CustomType;
 use PHPUnit\Framework\TestCase;
 
 class TypeFilterRegistryTest extends TestCase
@@ -150,50 +153,5 @@ class TypeFilterRegistryTest extends TestCase
 
         $this->assertCount($initialCount + 1, $registry->getRegisteredTypes());
         $this->assertContains(CustomType::class, $registry->getRegisteredTypes());
-    }
-}
-
-// 测试用的自定义类型
-class CustomType extends ReflectionType
-{
-    public function getName(): string
-    {
-        return 'custom';
-    }
-}
-
-// 测试用的自定义过滤器
-class CustomFilter implements TypeFilterInterface
-{
-    public function __construct(private readonly ReflectionTypeInterface $type)
-    {
-    }
-
-    public function isValid(mixed $value): bool
-    {
-        return is_string($value);
-    }
-
-    public function sanitize(mixed $value): mixed
-    {
-        return is_string($value) ? strtoupper($value) : $value;
-    }
-}
-
-// 测试用的替代过滤器
-class AlternativeFilter implements TypeFilterInterface
-{
-    public function __construct(private readonly ReflectionTypeInterface $type)
-    {
-    }
-
-    public function isValid(mixed $value): bool
-    {
-        return false; // 总是返回 false
-    }
-
-    public function sanitize(mixed $value): mixed
-    {
-        return null;
     }
 }

@@ -1,0 +1,31 @@
+=== Test Summary ===
+.
+
+7) kuiper\web\test\middleware\PreAuthorizeTest::testProcessWithUnauthorizedUserThrowsForbiddenException
+Failed asserting that exception of type "Slim\Exception\HttpUnauthorizedException" matches expected exception "Slim\Exception\HttpForbiddenException". Message was: "Unauthorized." at
+/home/yewenbin/work/kuiper/kuiper-v9/src/web/middleware/PreAuthorize.php:80
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/PreAuthorizeTest.php:76
+.
+
+8) kuiper\web\test\middleware\RemoteAddressTest::testGetAllFiltersPrivateIpRanges with data set "private_ip_192_168" ('192.168.1.1', false)
+Failed asserting that an array does not contain '192.168.1.1'.
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/middleware/RemoteAddressTest.php:165
+
+9) kuiper\web\test\session\PhpSessionTest::testNext
+Failed asserting that two strings are equal.
+--- Expected
++++ Actual
+@@ @@
+-'second'
++'key2'
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/session/PhpSessionTest.php:264
+
+10) kuiper\web\test\session\PhpSessionTest::testValid
+Failed asserting that true is false.
+
+/home/yewenbin/work/kuiper/kuiper-v9/tests/web/session/PhpSessionTest.php:279
+
+ERRORS!
+Tests: 1808, Assertions: 4853, Errors: 75, Failures: 10, PHPUnit Warnings: 1, Warnings: 12, PHPUnit Deprecations: 75, Skipped: 45.

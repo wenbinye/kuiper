@@ -14,10 +14,12 @@ use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\Stmt\TraitUse;
+use PhpParser\Node\Stmt\Use_;
 use PhpParser\NodeVisitorAbstract;
 
 /**
@@ -29,6 +31,8 @@ class ClassNodeVisitor extends NodeVisitorAbstract
     private string $currentFile = '';
     /** @var ReflectionClassInterface[] */
     private array $classes = [];
+    /** @var array<string, string> Map of alias => fully qualified name */
+    private array $useStatements = [];
 
     public function __construct(string $fileName = '')
     {
@@ -40,6 +44,23 @@ class ClassNodeVisitor extends NodeVisitorAbstract
         // Track namespace
         if ($node instanceof Namespace_) {
             $this->currentNamespace = $node->name ? $node->name->toString() : '';
+            // Reset use statements for new namespace
+            $this->useStatements = [];
+
+            return null;
+        }
+
+        // Track use statements
+        if ($node instanceof Use_) {
+            $this->addUseStatements($node->uses, null);
+
+            return null;
+        }
+
+        // Track group use statements (e.g., use Symfony\Component\Console\{Command, Output})
+        if ($node instanceof GroupUse) {
+            $prefix = $node->prefix->toString();
+            $this->addUseStatements($node->uses, $prefix);
 
             return null;
         }
@@ -50,6 +71,24 @@ class ClassNodeVisitor extends NodeVisitorAbstract
         }
 
         return null;
+    }
+
+    /**
+     * Add use statements to the map.
+     *
+     * @param Use_::TYPE_NORMAL $uses
+     * @param string|null       $prefix Prefix for group use statements
+     */
+    private function addUseStatements(array $uses, ?string $prefix): void
+    {
+        foreach ($uses as $use) {
+            $name = $use->name->toString();
+            if ($prefix) {
+                $name = $prefix.'\\'.$name;
+            }
+            $alias = $use->alias ? $use->alias->toString() : $use->name->getLast();
+            $this->useStatements[$alias] = $name;
+        }
     }
 
     /**
@@ -86,8 +125,12 @@ class ClassNodeVisitor extends NodeVisitorAbstract
 
         // Extract interfaces
         $interfaces = [];
-        if ($node instanceof Class_ || $node instanceof Interface_) {
+        if ($node instanceof Class_ && $node->implements) {
             foreach ($node->implements as $interface) {
+                $interfaces[] = $this->resolveName($interface);
+            }
+        } elseif ($node instanceof Interface_ && $node->extends) {
+            foreach ($node->extends as $interface) {
                 $interfaces[] = $this->resolveName($interface);
             }
         }
@@ -149,7 +192,18 @@ class ClassNodeVisitor extends NodeVisitorAbstract
             return substr($nameStr, 1); // Remove leading backslash
         }
 
-        // For non-fully-qualified names, prepend current namespace
+        // Check for use statement alias (first part of the name)
+        $parts = explode('\\', $nameStr);
+        $firstPart = $parts[0];
+
+        if (isset($this->useStatements[$firstPart])) {
+            // Replace alias with fully qualified name
+            $parts[0] = $this->useStatements[$firstPart];
+
+            return implode('\\', $parts);
+        }
+
+        // For non-fully-qualified names without use statement, prepend current namespace
         return $this->currentNamespace
             ? $this->currentNamespace.'\\'.$nameStr
             : $nameStr;

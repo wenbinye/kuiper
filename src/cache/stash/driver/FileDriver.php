@@ -6,21 +6,18 @@
  * (c) Ye Wenbin <wenbinye@gmail.com>
  *
  * For the full copyright and license information, please view the LICENSE
- * file that was distributed with this source code.
+ * 9. * file that was distributed with this source code.
  */
 
 declare(strict_types=1);
 
 namespace kuiper\cache\stash\driver;
 
-use kuiper\swoole\Coroutine;
-
 /**
- * 文件缓存驱动，支持 Swoole 协程环境.
+ * 文件缓存驱动.
  *
  * 特性：
  * - 跨进程缓存共享
- * - Swoole 协程安全的文件操作
  * - 基于文件的持久化存储
  * - 自动过期清理
  */
@@ -36,9 +33,9 @@ class FileDriver extends AbstractDriver
         $this->cacheDir = $options['dir'] ?? sys_get_temp_dir().'/kuiper-cache';
         $this->defaultTtl = $options['ttl'] ?? 3600;
 
-        // 确保缓存目录存在
-        if (!is_dir($this->cacheDir)) {
-            mkdir($this->cacheDir, 0777, true);
+        // 创建缓存目录
+        if (!is_dir($this->cacheDir) && !mkdir($this->cacheDir, 0755, true) && !is_dir($this->cacheDir)) {
+            throw new \RuntimeException(sprintf('无法创建缓存目录: %s', $this->cacheDir));
         }
     }
 
@@ -57,7 +54,7 @@ class FileDriver extends AbstractDriver
             return [];
         }
 
-        // 使用协程安全的文件读取
+        // 使用标准文件读取
         $content = $this->readFile($filePath);
 
         if (false === $content) {
@@ -216,7 +213,7 @@ class FileDriver extends AbstractDriver
     }
 
     /**
-     * 协程安全的文件读取.
+     * 标准文件读取.
      *
      * @param string $path 文件路径
      *
@@ -224,27 +221,19 @@ class FileDriver extends AbstractDriver
      */
     private function readFile(string $path): string|false
     {
-        if (Coroutine::isEnabled()) {
-            return \Swoole\Coroutine\System::readFile($path);
-        }
-
         return file_get_contents($path);
     }
 
     /**
-     * 协程安全的文件写入.
+     * 标准文件写入.
      *
      * @param string $path    文件路径
      * @param string $content 文件内容
      *
-     * @return int|false 写入的字节数，失败返回 false
+     * @return int|false 写入的字节数,失败返回 false
      */
     private function writeFile(string $path, string $content): int|false
     {
-        if (Coroutine::isEnabled()) {
-            return \Swoole\Coroutine\System::writeFile($path, $content);
-        }
-
         return file_put_contents($path, $content, LOCK_EX);
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\analysis;
+namespace kuiper\reflection\analysis;
 
 use kuiper\reflection\analysis\ClassMetadata;
 use PHPUnit\Framework\TestCase;

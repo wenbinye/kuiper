@@ -18,12 +18,14 @@ use PHPUnit\Framework\TestCase;
 class ComponentDefinitionSourceTest extends TestCase
 {
     private ComponentDefinitionSource $source;
+    private ComponentCollection $componentCollection;
 
     protected function setUp(): void
     {
         parent::setUp();
         ComponentCollection::clearInstance();
-        $this->source = new ComponentDefinitionSource();
+        $this->componentCollection = new ComponentCollection();
+        $this->source = new ComponentDefinitionSource($this->componentCollection);
     }
 
     protected function tearDown(): void
@@ -50,7 +52,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; class TestSimpleComponent4 { public function __construct() {} }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestSimpleComponent4');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $definitions = $this->source->getDefinitions();
 
@@ -65,7 +67,7 @@ class ComponentDefinitionSourceTest extends TestCase
 
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestComponentImplementation5');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $definitions = $this->source->getDefinitions();
 
@@ -78,7 +80,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; class TestExistentComponent4 { public function __construct() {} }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestExistentComponent4');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $definition = $this->source->getDefinition('kuiper\\di\\tests\\TestExistentComponent4');
 
@@ -91,7 +93,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; class TestRegistersComponent4 { public function __construct() {} }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestRegistersComponent4');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $definitions = $this->source->getDefinitions();
 
@@ -104,7 +106,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; class TestComponentName4 { public function __construct() {} }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestComponentName4');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $definitions = $this->source->getDefinitions();
 
@@ -116,7 +118,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; abstract class TestAbstractComponent5 { abstract public function test(): void; }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestAbstractComponent5');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $this->expectException(InvalidAttribute::class);
         $this->expectExceptionMessage('it is an abstract class');
@@ -129,7 +131,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; interface TestInterfaceComponent5 { public function test(): void; }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestInterfaceComponent5');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $this->expectException(InvalidAttribute::class);
         $this->expectExceptionMessage('it is an interface');
@@ -142,7 +144,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; trait TestTraitComponent5 { public function test(): void {} }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestTraitComponent5');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $this->expectException(InvalidAttribute::class);
         $this->expectExceptionMessage('it is a trait');
@@ -155,7 +157,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; class TestPrivateConstructorComponent5 { private function __construct() {} }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestPrivateConstructorComponent5');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $this->expectException(InvalidAttribute::class);
         $this->expectExceptionMessage('the constructor is not public');
@@ -166,40 +168,40 @@ class ComponentDefinitionSourceTest extends TestCase
     public function testGetNonInstantiableReasonInterface(): void
     {
         eval('namespace kuiper\\di\\tests; interface TestReasonInterface5 { }');
-        $reflection = new \ReflectionClass('kuiper\\di\\tests\\TestReasonInterface5');
-        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$reflection]);
+        $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestReasonInterface5');
+        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$classMetadata]);
         $this->assertStringContainsString('interface', $reason);
     }
 
     public function testGetNonInstantiableReasonAbstract(): void
     {
         eval('namespace kuiper\\di\\tests; abstract class TestReasonAbstract5 { }');
-        $reflection = new \ReflectionClass('kuiper\\di\\tests\\TestReasonAbstract5');
-        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$reflection]);
+        $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestReasonAbstract5');
+        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$classMetadata]);
         $this->assertStringContainsString('abstract class', $reason);
     }
 
     public function testGetNonInstantiableReasonTrait(): void
     {
         eval('namespace kuiper\\di\\tests; trait TestReasonTrait5 { }');
-        $reflection = new \ReflectionClass('kuiper\\di\\tests\\TestReasonTrait5');
-        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$reflection]);
+        $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestReasonTrait5');
+        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$classMetadata]);
         $this->assertStringContainsString('trait', $reason);
     }
 
     public function testGetNonInstantiableReasonNonPublicConstructor(): void
     {
         eval('namespace kuiper\\di\\tests; class TestReasonPrivateConstructor5 { private function __construct() {} }');
-        $reflection = new \ReflectionClass('kuiper\\di\\tests\\TestReasonPrivateConstructor5');
-        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$reflection]);
+        $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestReasonPrivateConstructor5');
+        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$classMetadata]);
         $this->assertStringContainsString('constructor is not public', $reason);
     }
 
     public function testGetNonInstantiableReasonDefault(): void
     {
         eval('namespace kuiper\\di\\tests; class TestReasonDefault5 { private function __construct() {} }');
-        $reflection = new \ReflectionClass('kuiper\\di\\tests\\TestReasonDefault5');
-        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$reflection]);
+        $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestReasonDefault5');
+        $reason = $this->callPrivateMethod($this->source, 'getNonInstantiableReason', [$classMetadata]);
         $this->assertStringContainsString('constructor is not public', $reason);
     }
 
@@ -208,7 +210,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; class TestCacheComponent4 { public function __construct() {} }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestCacheComponent4');
         $component = new ComponentEntity(new Component(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $definitions1 = $this->source->getDefinitions();
         $definitions2 = $this->source->getDefinitions();
@@ -221,7 +223,7 @@ class ComponentDefinitionSourceTest extends TestCase
         eval('namespace kuiper\\di\\tests; class TestServiceComponent5 { public function __construct() {} }');
         $classMetadata = $this->createClassMetadata('kuiper\\di\\tests\\TestServiceComponent5');
         $component = new ComponentEntity(new Service(), $classMetadata);
-        ComponentCollection::register($component);
+        $this->componentCollection->addComponent($component);
 
         $definitions = $this->source->getDefinitions();
 

@@ -20,10 +20,10 @@ use kuiper\serializer\attribute\SerializeIgnore;
 use kuiper\serializer\attribute\SerializeName;
 use kuiper\serializer\exception\ClassNotFoundException;
 use kuiper\serializer\exception\NotSerializableException;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use Psr\Log\LoggerInterface;
-use Psr\SimpleCache\CacheInterface;
 
 class ClassMetadataFactory implements LoggerAwareInterface
 {
@@ -37,7 +37,7 @@ class ClassMetadataFactory implements LoggerAwareInterface
     public function __construct(
         private readonly ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
         private readonly string $secretKey = 'default-secret-key', // ✅ 由 Configuration 层负责提供
-        private readonly ?CacheInterface $cache = null,
+        private readonly ?CacheItemPoolInterface $cache = null,
         private readonly string $cacheKeyPrefix = 'class_metadata_',
         ?LoggerInterface $logger = null,
     ) {
@@ -60,14 +60,25 @@ class ClassMetadataFactory implements LoggerAwareInterface
         if ($this->cache) {
             $cacheKey = $this->getCacheKey($className);
             try {
-                $cachedData = $this->cache->get($cacheKey);
-                if (null !== $cachedData && is_array($cachedData)) {
-                    $metadata = $this->unserializeMetadata($cachedData);
+                $item = $this->cache->getItem($cacheKey);
+                if ($item->isHit()) {
+                    try {
+                        $cachedData = $item->get();
+                        if (null !== $cachedData && is_array($cachedData)) {
+                            $metadata = $this->unserializeMetadata($cachedData);
 
-                    return $this->save($className, $metadata);
+                            return $this->save($className, $metadata);
+                        }
+                    } catch (\Exception $e) {
+                        $this->logger?->warning('Failed to read cached metadata', [
+                            'exception' => $e->getMessage(),
+                            'cache_key' => $cacheKey,
+                            'class' => $className,
+                        ]);
+                    }
                 }
             } catch (\Exception $e) {
-                $this->logger?->warning('Failed to read metadata from cache', [
+                $this->logger?->warning('Failed to get cache item', [
                     'exception' => $e->getMessage(),
                     'cache_key' => $cacheKey,
                     'class' => $className,
@@ -88,10 +99,13 @@ class ClassMetadataFactory implements LoggerAwareInterface
             try {
                 $serializedData = $this->serializeMetadata($metadata);
                 $signature = $this->generateMetadataSignature($serializedData);
-                $this->cache->set($cacheKey, [
+                $item = $this->cache->getItem($cacheKey);
+                $item->set([
                     'data' => $serializedData,
                     'signature' => $signature,
-                ], 3600);
+                ]);
+                $item->expiresAfter(3600);
+                $this->cache->save($item);
             } catch (\Exception $e) {
                 $this->logger?->warning('Failed to write metadata to cache', [
                     'exception' => $e->getMessage(),
@@ -108,8 +122,15 @@ class ClassMetadataFactory implements LoggerAwareInterface
     {
         if (isset($className)) {
             unset($this->memoryCache[$className]);
+            if ($this->cache) {
+                $cacheKey = $this->getCacheKey($className);
+                $this->cache->deleteItem($cacheKey);
+            }
         } else {
             $this->memoryCache = [];
+            if ($this->cache) {
+                $this->cache->clear();
+            }
         }
     }
 

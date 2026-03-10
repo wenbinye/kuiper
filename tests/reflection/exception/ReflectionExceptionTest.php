@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\exception;
+namespace kuiper\reflection\exception;
 
 use kuiper\reflection\exception\ClassNotFoundException;
 use kuiper\reflection\exception\FileNotFoundException;

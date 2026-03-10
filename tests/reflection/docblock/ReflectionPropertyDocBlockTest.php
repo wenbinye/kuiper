@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\docblock;
+namespace kuiper\reflection\docblock;
 
 use kuiper\reflection\ReflectionPropertyDocBlock;
 use kuiper\reflection\ReflectionPropertyDocBlockInterface;
@@ -85,7 +85,8 @@ class ReflectionPropertyDocBlockTest extends TestCase
 
     public function testGetTypeWithArrayType(): void
     {
-        $arrayType = ReflectionType::parse('int[]');
+        // Use array<int> notation which is properly parsed
+        $arrayType = ReflectionType::parse('array<int>');
 
         $docBlock = new ReflectionPropertyDocBlock(
             $this->reflectionProperty,

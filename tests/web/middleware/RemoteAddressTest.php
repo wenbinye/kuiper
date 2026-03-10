@@ -137,15 +137,20 @@ class RemoteAddressTest extends WebTestCase
     /**
      * 测试过滤私有 IP 地址范围.
      *
+     * 注意：此测试验证 X-Forwarded-For 中的 IP 是否被正确过滤。
+     * REMOTE_ADDR 本身不会被过滤（它始终被添加到列表中），
+     * 因此使用一个公共 IP 作为 REMOTE_ADDR 来避免混淆。
+     *
      * @dataProvider ipAddressDataProvider
      */
     public function testGetAllFiltersPrivateIpRanges(string $ip, bool $shouldBeIncluded): void
     {
         // Arrange
-        RemoteAddress::setTrustedProxies(['192.168.1.1']);
+        // 使用公共 IP 作为可信代理，这样它不会被过滤掉
+        RemoteAddress::setTrustedProxies(['203.0.113.100']);
 
         $testRequest = $this->createMock(ServerRequestInterface::class);
-        $testRequest->method('getServerParams')->willReturn(['REMOTE_ADDR' => '192.168.1.1']);
+        $testRequest->method('getServerParams')->willReturn(['REMOTE_ADDR' => '203.0.113.100']);
         $testRequest->method('getHeaderLine')->with('X-Forwarded-For')->willReturn($ip);
         $testRequest->method('getAttribute')->willReturn(null);
 

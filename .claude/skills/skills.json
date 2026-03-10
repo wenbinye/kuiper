@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "skills": [
+    {
+      "name": "docs-to-tests",
+      "description": "从 Markdown 文档中提取代码示例并生成集成测试",
+      "file": "docs-to-tests/SKILL.md"
+    }
+  ]
+}

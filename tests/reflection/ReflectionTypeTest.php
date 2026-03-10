@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection;
+namespace kuiper\reflection;
 
 use kuiper\reflection\ReflectionType;
 use PHPUnit\Framework\TestCase;
@@ -19,7 +19,7 @@ class ReflectionTypeTest extends TestCase
 
     public function testParseArrayTypes(): void
     {
-        $type = ReflectionType::parse('string[]');
+        $type = ReflectionType::parse('array<string>');
         $this->assertTrue($type->isArray());
         $this->assertEquals('string[]', $type->getName());
     }
@@ -40,7 +40,7 @@ class ReflectionTypeTest extends TestCase
 
     public function testValidateArrayType(): void
     {
-        $type = ReflectionType::parse('int[]');
+        $type = ReflectionType::parse('array<int>');
         $this->assertTrue($type->isValid([1, 2, 3]));
         $this->assertFalse($type->isValid(['a', 'b']));
     }
@@ -63,21 +63,21 @@ class ReflectionTypeTest extends TestCase
 
     public function testSanitizeArrayType(): void
     {
-        $type = ReflectionType::parse('int[]');
+        $type = ReflectionType::parse('array<int>');
         $result = $type->sanitize(['1', '2', '3']);
         $this->assertEquals([1, 2, 3], $result);
     }
 
     public function testSanitizeArrayTypeWithNull(): void
     {
-        $type = ReflectionType::parse('int[]');
+        $type = ReflectionType::parse('array<int>');
         $result = $type->sanitize(null);
         $this->assertEquals([], $result);
     }
 
     public function testSanitizeInvalidArrayType(): void
     {
-        $type = ReflectionType::parse('int[]');
+        $type = ReflectionType::parse('array<int>');
 
         $this->expectException(\InvalidArgumentException::class);
         $type->sanitize('not an array');
@@ -106,7 +106,7 @@ class ReflectionTypeTest extends TestCase
 
     public function testParseMultiDimensionalArrayType(): void
     {
-        $type = ReflectionType::parse('string[][]');
+        $type = ReflectionType::parse('array<array<string>>');
         $this->assertTrue($type->isArray());
         $this->assertEquals(2, $type->getDimension());
         $this->assertEquals('string[][]', $type->getName());
@@ -114,24 +114,24 @@ class ReflectionTypeTest extends TestCase
 
     public function testValidateMultiDimensionalArray(): void
     {
-        $type = ReflectionType::parse('string[][]');
+        $type = ReflectionType::parse('array<array<string>>');
         $this->assertTrue($type->isValid([['a', 'b'], ['c', 'd']]));
         $this->assertFalse($type->isValid([['a', 1], ['c', 'd']]));
     }
 
     public function testSanitizeMultiDimensionalArray(): void
     {
-        $type = ReflectionType::parse('int[][]');
+        $type = ReflectionType::parse('array<array<int>>');
         $result = $type->sanitize([['1', '2'], ['3', '4']]);
         $this->assertEquals([[1, 2], [3, 4]], $result);
     }
 
     public function testExceedMaxRecursionDepth(): void
     {
-        // 创建 101 维数组类型
-        $typeString = 'string[]';
-        for ($i = 0; $i < 100; ++$i) {
-            $typeString .= '[]';
+        // 创建 101 维数组类型 - using array<array<...>> notation
+        $typeString = 'string';
+        for ($i = 0; $i < 101; ++$i) {
+            $typeString = 'array<' . $typeString . '>';
         }
 
         $type = ReflectionType::parse($typeString);
@@ -203,10 +203,10 @@ class ReflectionTypeTest extends TestCase
 
     public function testEqualsArrayTypes(): void
     {
-        $type1 = ReflectionType::parse('int[]');
-        $type2 = ReflectionType::parse('int[]');
-        $type3 = ReflectionType::parse('string[]');
-        $type4 = ReflectionType::parse('int[][]');
+        $type1 = ReflectionType::parse('array<int>');
+        $type2 = ReflectionType::parse('array<int>');
+        $type3 = ReflectionType::parse('array<string>');
+        $type4 = ReflectionType::parse('array<array<int>>');
 
         $this->assertTrue($type1->equals($type2));
         $this->assertFalse($type1->equals($type3));
@@ -215,8 +215,8 @@ class ReflectionTypeTest extends TestCase
 
     public function testEqualsMultiDimensionalArrayTypes(): void
     {
-        $type1 = ReflectionType::parse('string[][]');
-        $type2 = ReflectionType::parse('string[][]');
+        $type1 = ReflectionType::parse('array<array<string>>');
+        $type2 = ReflectionType::parse('array<array<string>>');
 
         $this->assertTrue($type1->equals($type2));
     }

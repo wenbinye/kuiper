@@ -16,19 +16,36 @@ namespace kuiper\di;
 use Composer\Autoload\ClassLoader;
 use kuiper\reflection\ReflectionClassInterface;
 use kuiper\reflection\ReflectionNamespace;
+use Psr\Cache\CacheItemPoolInterface;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Component\Console\Attribute\AsCommand;
 
-class ComponentScanner
+class ComponentScanner implements LoggerAwareInterface
 {
-    /**
-     * @var string[]
-     */
-    private array $excludeNamespaces = [];
+    use LoggerAwareTrait;
 
     private static array $COMPONENT_ATTRIBUTES = [
         attribute\Component::class,
         AsCommand::class,
     ];
+
+    /**
+     * @param string[] $namespacesToScan
+     * @param string[] $excludedNamespaces
+     */
+    public function __construct(
+        private readonly ClassLoader $classLoader,
+        private readonly ComponentCollection $componentCollection,
+        private readonly ?CacheItemPoolInterface $cache = null,
+        ?LoggerInterface $logger = null,
+        private array $namespacesToScan = [],
+        private array $excludedNamespaces = [],
+    ) {
+        $this->logger = $logger ?? new NullLogger();
+    }
 
     public static function register(string $componentClass): void
     {
@@ -37,26 +54,30 @@ class ComponentScanner
         }
     }
 
-    public function __construct(
-        private readonly ClassLoader $classLoader,
-    ) {
-    }
-
-    public function exclude(string $namespace): void
+    public function scan(): void
     {
-        $this->excludeNamespaces[] = $namespace;
-    }
-
-    public function scan(array $namespaces): void
-    {
-        $namespaces = array_reverse($namespaces);
-        $ns = new ReflectionNamespace($this->classLoader);
+        if (empty($this->namespacesToScan)) {
+            return;
+        }
+        $namespaces = array_reverse($this->namespacesToScan);
+        $this->logger->debug('Scanning components in namespaces', ['namespaces' => $namespaces]);
+        $ns = new ReflectionNamespace($this->classLoader, $this->cache, logger: $this->logger);
+        $scannedCount = 0;
+        $registeredCount = 0;
         foreach ($ns->getClasses($namespaces) as $className => $reflectionClass) {
+            ++$scannedCount;
             if ($this->shouldIgnore($className)) {
+                $this->logger->debug('Ignoring component', ['class' => $className]);
                 continue;
             }
             $this->registerComponent($className, $reflectionClass);
+            ++$registeredCount;
         }
+        $this->logger->debug('Component scan completed', [
+            'scanned' => $scannedCount,
+            'registered' => $registeredCount,
+            'namespaces' => $namespaces,
+        ]);
     }
 
     /**
@@ -72,7 +93,7 @@ class ComponentScanner
             try {
                 foreach ($reflectionClass->getAttributes($attributeClass, \ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
                     $component = new Component($attribute->newInstance(), $reflectionClass);
-                    ComponentCollection::register($component);
+                    $this->componentCollection->addComponent($component);
                 }
             } catch (\Throwable $e) {
                 throw new \RuntimeException(sprintf('Failed to register component %s with attribute %s: %s', $className, $attributeClass, $e->getMessage()), 0, $e);
@@ -82,8 +103,8 @@ class ComponentScanner
 
     private function shouldIgnore(string $className): bool
     {
-        foreach ($this->excludeNamespaces as $excludeNamespace) {
-            if (str_starts_with($className, $excludeNamespace)) {
+        foreach ($this->excludedNamespaces as $excludedNamespace) {
+            if (str_starts_with($className, $excludedNamespace)) {
                 return true;
             }
         }

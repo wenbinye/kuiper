@@ -16,8 +16,6 @@ namespace kuiper\serializer\compiler;
 use kuiper\reflection\ReflectionTypeInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
-use Psr\Log\LoggerInterface;
-use Psr\SimpleCache\CacheInterface;
 
 /**
  * 编译后的类型验证器.
@@ -37,11 +35,8 @@ class CompiledTypeValidator implements LoggerAwareInterface
 
     public function __construct(
         private readonly TypeValidationCodeGenerator $generator,
-        private readonly string $secretKey = 'default-secret-key', // ✅ 由 Configuration 层负责提供
-        private readonly ?CacheInterface $cache = null,
-        ?LoggerInterface $logger = null,
+        private readonly string $secretKey = 'default-secret-key',
     ) {
-        $this->logger = $logger;
         $this->tempDir = sys_get_temp_dir().'/'.self::TEMP_DIR;
         $this->ensureTempDirExists();
     }
@@ -61,46 +56,13 @@ class CompiledTypeValidator implements LoggerAwareInterface
             return $this->compiledValidators[$cacheKey];
         }
 
-        // 2. 检查持久化缓存
-        if ($this->cache) {
-            try {
-                $cachedData = $this->cache->get('compiled_validator_'.$cacheKey);
-                if (null !== $cachedData && is_array($cachedData)) {
-                    // 验证签名
-                    if ($this->verifyCodeSignature($cachedData['code'] ?? '', $cachedData['signature'] ?? '')) {
-                        return $this->compiledValidators[$cacheKey] = $this->compileValidator($cachedData['code']);
-                    }
-                    $this->logger?->warning('Invalid validator signature from cache', ['cache_key' => $cacheKey]);
-                }
-            } catch (\Exception $e) {
-                $this->logger?->warning('Failed to read validator from cache', [
-                    'exception' => $e->getMessage(),
-                    'cache_key' => $cacheKey,
-                ]);
-            }
-        }
-
-        // 3. 生成并编译验证器
+        // 2. 生成并编译验证器
         $code = $this->generator->generate($type);
         $this->validateGeneratedCode($code);
         $validator = $this->compileValidator($code);
 
-        // 4. 保存到缓存
+        // 3. 保存到内存缓存
         $this->compiledValidators[$cacheKey] = $validator;
-        if ($this->cache) {
-            try {
-                $signature = $this->generateCodeSignature($code);
-                $this->cache->set('compiled_validator_'.$cacheKey, [
-                    'code' => $code,
-                    'signature' => $signature,
-                ], 86400);
-            } catch (\Exception $e) {
-                $this->logger?->warning('Failed to cache validator', [
-                    'exception' => $e->getMessage(),
-                    'cache_key' => $cacheKey,
-                ]);
-            }
-        }
 
         return $validator;
     }
@@ -166,17 +128,5 @@ class CompiledTypeValidator implements LoggerAwareInterface
         if (!$isValid) {
             throw new \RuntimeException('Generated code contains unsafe patterns: '.$code);
         }
-    }
-
-    private function generateCodeSignature(string $code): string
-    {
-        return hash_hmac('sha256', $code, $this->secretKey);
-    }
-
-    private function verifyCodeSignature(string $code, string $signature): bool
-    {
-        $expected = $this->generateCodeSignature($code);
-
-        return hash_equals($expected, $signature);
     }
 }

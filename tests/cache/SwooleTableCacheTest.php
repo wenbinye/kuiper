@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace kuiper\cache;
 
 use kuiper\cache\SwooleTableCache;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
+#[RequiresPhpExtension('swoole')]
 class SwooleTableCacheTest extends TestCase
 {
     public function testSetAndGet(): void

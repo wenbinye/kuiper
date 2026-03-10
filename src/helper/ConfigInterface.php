@@ -17,6 +17,26 @@ interface ConfigInterface
     public function get(string $key, mixed $default = null): mixed;
 
     /**
+     * Gets an integer value from the configuration.
+     */
+    public function getInt(string $key, int $default = 0): int;
+
+    /**
+     * Gets a float value from the configuration.
+     */
+    public function getFloat(string $key, float $default = 0.0): float;
+
+    /**
+     * Gets a boolean value from the configuration.
+     */
+    public function getBool(string $key, bool $default = false): bool;
+
+    /**
+     * Gets a string value from the configuration.
+     */
+    public function getString(string $key, string $default = ''): string;
+
+    /**
      * Returns true if the entry exists.
      * Returns false otherwise.
      *

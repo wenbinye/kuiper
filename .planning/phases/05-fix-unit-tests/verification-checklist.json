@@ -1,0 +1,182 @@
+{
+  "phase": "05-fix-unit-tests",
+  "description": "Phase 05 单元测试修复验证清单",
+  "generated_at": "2026-03-04",
+  "checklist": [
+    {
+      "id": 1,
+      "name": "测试列表加载",
+      "type": "command",
+      "command": "./vendor/bin/phpunit --list-tests 2>&1 | head -30",
+      "expected_pattern": "OK",
+      "timeout": 60,
+      "source": "05-SUMMARY.md: 验证命令"
+    },
+    {
+      "id": 2,
+      "name": "phpspec/prophecy-phpunit 依赖检查",
+      "type": "command",
+      "command": "composer show phpspec/prophecy-phpunit 2>&1",
+      "expected_pattern": "phpspec/prophecy-phpunit",
+      "timeout": 30,
+      "source": "05-01-SUMMARY.md: Task 2 依赖安装"
+    },
+    {
+      "id": 3,
+      "name": "Documentation 命名空间测试",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/Documentation/ --no-coverage 2>&1",
+      "expected_exit_code": 0,
+      "timeout": 120,
+      "source": "05-01-SUMMARY.md: Task 1 命名空间修正"
+    },
+    {
+      "id": 4,
+      "name": "WebTestCase ProphecyTrait 检查",
+      "type": "command",
+      "command": "grep -q 'ProphecyTrait' tests/web/test/WebTestCase.php && echo 'OK' || echo 'MISSING'",
+      "expected_pattern": "OK",
+      "timeout": 10,
+      "source": "05-01-SUMMARY.md: Task 3 WebTestCase"
+    },
+    {
+      "id": 5,
+      "name": "ComponentScanner 无调试代码",
+      "type": "command",
+      "command": "grep -E 'print_r|var_dump' src/di/ComponentScanner.php && echo 'FOUND' || echo 'OK'",
+      "expected_pattern": "OK",
+      "timeout": 10,
+      "source": "05-02-SUMMARY.md: Task 1 调试代码移除"
+    },
+    {
+      "id": 6,
+      "name": "reflection 模块测试",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/reflection/ --no-coverage 2>&1",
+      "expected_exit_code": 0,
+      "timeout": 120,
+      "source": "05-03-SUMMARY.md: Task 1 Reflection 命名空间修复"
+    },
+    {
+      "id": 7,
+      "name": "cache 模块测试",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/cache/ --no-coverage 2>&1",
+      "expected_exit_code": 0,
+      "timeout": 120,
+      "source": "05-03-SUMMARY.md: Task 2 Cache 命名空间修复"
+    },
+    {
+      "id": 8,
+      "name": "serializer 模块测试",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/serializer/ --no-coverage 2>&1",
+      "expected_exit_code": 0,
+      "timeout": 120,
+      "source": "05-03-SUMMARY.md: Task 3 Serializer 命名空间修复"
+    },
+    {
+      "id": 9,
+      "name": "SwooleTableCacheTest 跳过逻辑",
+      "type": "command",
+      "command": "./vendor/bin/phpunit tests/cache/SwooleTableCacheTest.php --no-coverage 2>&1 | grep -E '(OK|Skipped|Requires)'",
+      "expected_pattern": "OK|Skipped|Requires",
+      "timeout": 30,
+      "source": "05-04-SUMMARY.md: Task 1 SwooleTableCacheTest"
+    },
+    {
+      "id": 10,
+      "name": "Swoole Coroutine 测试跳过逻辑",
+      "type": "command",
+      "command": "./vendor/bin/phpunit tests/swoole/CoroutineTest.php tests/swoole/SwooleHelperTest.php --no-coverage 2>&1 | grep -E '(OK|Skipped)'",
+      "expected_pattern": "OK|Skipped",
+      "timeout": 30,
+      "source": "05-04-SUMMARY.md: Task 2 Swoole coroutine tests"
+    },
+    {
+      "id": 11,
+      "name": "RPC Swoole transporter 测试",
+      "type": "command",
+      "command": "./vendor/bin/phpunit tests/rpc/transporter/SwooleTcpTransporterTest.php tests/rpc/transporter/SwooleCoroutineTcpTransporterTest.php --no-coverage 2>&1 | head -20",
+      "expected_pattern": "OK|Tests:|Skipped",
+      "timeout": 60,
+      "source": "05-04-SUMMARY.md: Task 3 RPC Swoole transporter"
+    },
+    {
+      "id": 12,
+      "name": "DI ComponentDefinitionSourceTest 断言修复",
+      "type": "command",
+      "command": "./vendor/bin/phpunit tests/di/ComponentDefinitionSourceTest.php --no-coverage 2>&1 | grep -E '(OK|Tests:|Error|Failure)'",
+      "expected_pattern": "OK|Tests:",
+      "timeout": 60,
+      "source": "05-05-SUMMARY.md: Task 3 DI 断言修复"
+    },
+    {
+      "id": 13,
+      "name": "GeneratedClass 类存在检查",
+      "type": "command",
+      "command": "test -f src/swoole/pool/GeneratedClass.php && echo 'OK' || echo 'MISSING'",
+      "expected_pattern": "OK",
+      "timeout": 10,
+      "source": "05-07-SUMMARY.md: Task 1 GeneratedClass"
+    },
+    {
+      "id": 14,
+      "name": "ClientSettings 类存在检查",
+      "type": "command",
+      "command": "test -f src/swoole/constants/ClientSettings.php && echo 'OK' || echo 'MISSING'",
+      "expected_pattern": "OK",
+      "timeout": 10,
+      "source": "05-07-SUMMARY.md: Task 2 ClientSettings"
+    },
+    {
+      "id": 15,
+      "name": "SwooleTableServiceEndpointCacheTest 格式修复",
+      "type": "command",
+      "command": "./vendor/bin/phpunit tests/rpc/servicediscovery/SwooleTableServiceEndpointCacheTest.php --no-coverage 2>&1 | grep -E '(OK|Tests:|Error|Failure)'",
+      "expected_pattern": "OK|Tests:",
+      "timeout": 60,
+      "source": "05-08-SUMMARY.md: Task 1 ServiceEndpoint 格式修复"
+    },
+    {
+      "id": 16,
+      "name": "完整测试套件运行",
+      "type": "test",
+      "command": "./vendor/bin/phpunit tests/ --no-coverage 2>&1",
+      "expected_exit_code": 0,
+      "timeout": 300,
+      "source": "05-SUMMARY.md: 验证命令 / 05-06-SUMMARY.md: 最终验证"
+    },
+    {
+      "id": 17,
+      "name": "无致命错误检查",
+      "type": "command",
+      "command": "./vendor/bin/phpunit tests/ --no-coverage 2>&1 | grep -i 'fatal' && echo 'FATAL FOUND' || echo 'NO FATAL ERRORS'",
+      "expected_pattern": "NO FATAL ERRORS",
+      "timeout": 300,
+      "source": "05-06-SUMMARY.md: 验证命令"
+    },
+    {
+      "id": 18,
+      "name": "命名空间一致性检查",
+      "type": "command",
+      "command": "grep -r 'namespace tests\\\\kuiper' tests/ --include='*Test.php' | wc -l",
+      "expected_pattern": "^0$",
+      "timeout": 30,
+      "source": "05-03-SUMMARY.md: 验证无命名空间错误"
+    }
+  ],
+  "metadata": {
+    "total_checks": 18,
+    "categories": {
+      "dependencies": [2],
+      "namespace_fixes": [3, 4, 6, 7, 8, 18],
+      "debug_code_removal": [5],
+      "swoole_skip_logic": [9, 10, 11],
+      "assertion_fixes": [12],
+      "missing_classes": [13, 14, 15],
+      "full_suite": [1, 16, 17]
+    },
+    "plans_covered": ["05-01", "05-02", "05-03", "05-04", "05-05", "05-06", "05-07", "05-08"]
+  }
+}

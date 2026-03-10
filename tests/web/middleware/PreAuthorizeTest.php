@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace kuiper\web\test\middleware;
 
-use kuiper\web\exception\HttpUnauthorizedException;
 use kuiper\web\middleware\PreAuthorize;
 use kuiper\web\security\AclInterface;
-use kuiper\web\security\PermissionEvaluator;
 use kuiper\web\security\SecurityContext;
 use kuiper\web\security\UserIdentity;
+use kuiper\web\session\EphemeralSession;
 use kuiper\web\test\WebTestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
-use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Exception\HttpForbiddenException;
+use Slim\Exception\HttpUnauthorizedException;
 
 /**
  * PreAuthorize 中间件单元测试.
@@ -27,22 +26,38 @@ class PreAuthorizeTest extends WebTestCase
     use ProphecyTrait;
 
     /**
+     * 创建带有用户会话的请求.
+     *
+     * @param UserIdentity|null $user 用户身份，null 表示未登录
+     */
+    private function createRequestWithUser(?UserIdentity $user): \Psr\Http\Message\ServerRequestInterface
+    {
+        $session = new EphemeralSession();
+        if (null !== $user) {
+            $session->set('auth', $user);
+        }
+
+        return $this->createServerRequest(
+            serverParams: ['REMOTE_ADDR' => '127.0.0.1'],
+            attributes: [SecurityContext::SESSION => $session]
+        );
+    }
+
+    /**
      * 测试已授权用户通过必需权限验证.
      */
     public function testProcessWithAuthorizedUserPassesRequiredAuthorities(): void
     {
         // Arrange
-        $request = $this->createServerRequest();
+        $user = $this->createMockUserIdentity(1, 'admin', ['admin']);
+        $request = $this->createRequestWithUser($user);
         $response = $this->createResponse();
         $handler = $this->createMock(RequestHandlerInterface::class);
         $handler->method('handle')->willReturn($response);
 
-        $user = $this->createMockUserIdentity(1, 'admin', ['admin']);
         $acl = $this->prophesize(AclInterface::class);
-        $securityContext = $this->prophesize(SecurityContext::class);
-
-        $securityContext->getIdentity($request)->willReturn($user);
-        $acl->isAllowed($user, ['admin'])->willReturn(true);
+        // PermissionEvaluator calls isAllowed with role and authority strings
+        $acl->isAllowed('admin', 'admin')->willReturn(true);
 
         $middleware = new PreAuthorize($acl->reveal(), ['admin'], []);
 
@@ -59,15 +74,13 @@ class PreAuthorizeTest extends WebTestCase
     public function testProcessWithUnauthorizedUserThrowsForbiddenException(): void
     {
         // Arrange
-        $request = $this->createServerRequest();
+        $user = $this->createMockUserIdentity(1, 'user', ['user']);
+        $request = $this->createRequestWithUser($user);
         $handler = $this->createMock(RequestHandlerInterface::class);
 
-        $user = $this->createMockUserIdentity(1, 'user', ['user']);
         $acl = $this->prophesize(AclInterface::class);
-        $securityContext = $this->prophesize(SecurityContext::class);
-
-        $securityContext->getIdentity($request)->willReturn($user);
-        $acl->isAllowed($user, ['admin'])->willReturn(false);
+        // PermissionEvaluator calls isAllowed with role and authority strings
+        $acl->isAllowed('user', 'admin')->willReturn(false);
 
         $middleware = new PreAuthorize($acl->reveal(), ['admin'], []);
 
@@ -82,13 +95,10 @@ class PreAuthorizeTest extends WebTestCase
     public function testProcessWithGuestUserThrowsUnauthorizedException(): void
     {
         // Arrange
-        $request = $this->createServerRequest();
+        $request = $this->createRequestWithUser(null);
         $handler = $this->createMock(RequestHandlerInterface::class);
 
         $acl = $this->prophesize(AclInterface::class);
-        $securityContext = $this->prophesize(SecurityContext::class);
-
-        $securityContext->getIdentity($request)->willReturn(null);
 
         $middleware = new PreAuthorize($acl->reveal(), ['admin'], []);
 
@@ -103,18 +113,18 @@ class PreAuthorizeTest extends WebTestCase
     public function testProcessWithAnyAuthoritiesOneMatchPasses(): void
     {
         // Arrange
-        $request = $this->createServerRequest();
+        $user = $this->createMockUserIdentity(1, 'editor', ['editor']);
+        $request = $this->createRequestWithUser($user);
         $response = $this->createResponse();
         $handler = $this->createMock(RequestHandlerInterface::class);
         $handler->method('handle')->willReturn($response);
 
-        $user = $this->createMockUserIdentity(1, 'editor', ['editor']);
         $acl = $this->prophesize(AclInterface::class);
-        $securityContext = $this->prophesize(SecurityContext::class);
-
-        $securityContext->getIdentity($request)->willReturn($user);
-        $acl->isAllowed($user, ['admin', 'editor'])->willReturn(false);
-        $acl->isAllowed($user, ['user', 'editor'])->willReturn(true);
+        // PermissionEvaluator calls isAllowed with role and authority strings
+        // For any authorities, it checks each authority until one matches
+        $acl->isAllowed('editor', 'admin')->willReturn(false);
+        $acl->isAllowed('editor', 'editor')->willReturn(true);
+        $acl->isAllowed('editor', 'user')->willReturn(false);
 
         $middleware = new PreAuthorize($acl->reveal(), [], ['admin', 'editor', 'user']);
 
@@ -131,16 +141,13 @@ class PreAuthorizeTest extends WebTestCase
     public function testProcessWithEmptyAuthoritiesSkipsValidation(): void
     {
         // Arrange
-        $request = $this->createServerRequest();
+        $user = $this->createMockUserIdentity();
+        $request = $this->createRequestWithUser($user);
         $response = $this->createResponse();
         $handler = $this->createMock(RequestHandlerInterface::class);
         $handler->method('handle')->willReturn($response);
 
-        $user = $this->createMockUserIdentity();
         $acl = $this->prophesize(AclInterface::class);
-        $securityContext = $this->prophesize(SecurityContext::class);
-
-        $securityContext->getIdentity($request)->willReturn($user);
 
         $middleware = new PreAuthorize($acl->reveal(), [], []);
 

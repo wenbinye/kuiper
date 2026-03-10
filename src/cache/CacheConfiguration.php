@@ -60,6 +60,11 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
                         'dir' => env('CACHE_FILE_DIR', sys_get_temp_dir().'/kuiper-cache'),
                         'ttl' => (int) env('CACHE_FILE_TTL', '3600'),
                     ],
+                    'metadata' => [
+                        'enabled' => 'true' === env('CACHE_METADATA_ENABLED', 'true'),
+                        'dir' => env('CACHE_METADATA_FILE_DIR', sys_get_temp_dir().'/kuiper-metadata-cache'),
+                        'ttl' => (int) env('CACHE_METADATA_FILE_TTL', '3600'),
+                    ],
                 ],
                 'redis' => [
                     'host' => env('REDIS_HOST', 'localhost'),
@@ -95,6 +100,19 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         return new CacheItemPool($driver);
     }
 
+    #[Bean('metadataCache')]
+    public function metadataCache(ContainerInterface $container): CacheItemPoolInterface
+    {
+        $options = $container->get('application.cache.metadata');
+
+        // 如果元数据缓存未启用，则返回内存缓存
+        if (!isset($options['enabled']) || !$options['enabled']) {
+            return $container->get('memoryCache');
+        }
+
+        return new CacheItemPool(new FileDriver($options));
+    }
+
     #[Bean]
     public function stashEphemeralDriver(#[Inject('application.cache.memory')] ?array $config): Ephemeral
     {
@@ -120,7 +138,7 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
     }
 
     #[Bean]
-    public function kuiperCacheItemPool(ContainerInterface $container): CacheItemPoolInterface
+    public function cacheItemPool(ContainerInterface $container): CacheItemPoolInterface
     {
         $options = $container->get('application.cache');
         $drivers = [];

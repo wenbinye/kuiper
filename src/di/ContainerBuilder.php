@@ -17,7 +17,9 @@ use DI\Proxy\ProxyFactory;
 use kuiper\di\attribute\Configuration;
 use kuiper\helper\ConfigAwareInterface;
 use kuiper\helper\ConfigInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * @psalm-template ContainerClass of Container
@@ -50,16 +52,6 @@ class ContainerBuilder implements ContainerBuilderInterface
     private array $definitionSources = [];
 
     /**
-     * @var string[]
-     */
-    private array $namespacesToScan = [];
-
-    /**
-     * @var string[]
-     */
-    private array $excludedNamespaces = [];
-
-    /**
      * Whether the container has already been built.
      */
     private bool $locked = false;
@@ -82,6 +74,11 @@ class ContainerBuilder implements ContainerBuilderInterface
      * @var array<string, true>
      */
     private array $configuringClasses = [];
+
+    /**
+     * Builder for creating ComponentScanner instances.
+     */
+    private ?ComponentScannerBuilder $scannerBuilder = null;
 
     /**
      * @param class-string<Container> $containerClass name of the container class, used to create the container
@@ -311,29 +308,77 @@ class ContainerBuilder implements ContainerBuilderInterface
         $this->configurations[get_class($configuration)] = $configuration;
     }
 
+    /**
+     * Get or create the ComponentScannerBuilder.
+     */
+    private function getScannerBuilder(): ComponentScannerBuilder
+    {
+        if (null === $this->scannerBuilder) {
+            $this->scannerBuilder = new ComponentScannerBuilder($this->classLoader);
+        }
+
+        return $this->scannerBuilder;
+    }
+
     public function componentScan(array $namespaces): self
     {
-        foreach ($namespaces as $namespace) {
-            $this->namespacesToScan[$namespace] = true;
-        }
+        $this->ensureNotLocked();
+        $this->getScannerBuilder()->addNamespaces($namespaces);
 
         return $this;
     }
 
     public function componentScanExclude(string $namespace): self
     {
-        $this->excludedNamespaces[$namespace] = true;
+        $this->ensureNotLocked();
+        $this->getScannerBuilder()->excludeNamespace($namespace);
+
+        return $this;
+    }
+
+    /**
+     * Set the PSR-6 cache for component scan file metadata caching.
+     *
+     * This cache is used to store file metadata (class names, attributes, etc.)
+     * to improve component scan performance. The cache is validated against
+     * file modification times to ensure freshness.
+     *
+     * @param CacheItemPoolInterface|null $cache PSR-6 cache instance, or null to disable caching
+     *
+     * @return $this
+     */
+    public function setComponentScanCache(?CacheItemPoolInterface $cache): self
+    {
+        $this->ensureNotLocked();
+        $this->getScannerBuilder()->withFileCache($cache);
+
+        return $this;
+    }
+
+    /**
+     * Set the logger for component scan debugging.
+     *
+     * This logger is passed to the ComponentScanner to enable logging
+     * of the component scan process for debugging purposes.
+     *
+     * @param LoggerInterface|null $logger Logger instance, or null to disable logging
+     *
+     * @return $this
+     */
+    public function setComponentScanLogger(?LoggerInterface $logger): self
+    {
+        $this->ensureNotLocked();
+        $this->getScannerBuilder()->withLogger($logger);
 
         return $this;
     }
 
     private function scanComponents(): void
     {
-        $scanner = new ComponentScanner($this->classLoader);
-        foreach ($this->excludedNamespaces as $excludedNamespace) {
-            $scanner->exclude($excludedNamespace);
+        if (null !== $this->scannerBuilder) {
+            $scanner = $this->scannerBuilder->build();
+            $scanner->scan();
         }
-        $scanner->scan(array_keys($this->namespacesToScan));
     }
 
     private function ensureNotLocked(): void
@@ -343,10 +388,10 @@ class ContainerBuilder implements ContainerBuilderInterface
         }
     }
 
-    private function registerConfigurations(): void
+    private function registerConfigurations(ComponentCollection $componentCollection): void
     {
-        foreach (ComponentCollection::getComponents(Configuration::class) as $configuration) {
-            $this->addConfiguration($configuration->getComponentClass()->newInstance());
+        foreach ($componentCollection->get(Configuration::class) as $configuration) {
+            $this->addConfiguration($configuration->getComponentClass()->toReflectionClass()->newInstance());
         }
         if (!empty($this->configurations)) {
             $definitionLoader = new ConfigurationDefinitionLoader();
@@ -359,7 +404,27 @@ class ContainerBuilder implements ContainerBuilderInterface
     public function build(): ContainerInterface
     {
         $this->scanComponents();
-        $this->registerConfigurations();
+
+        // Get ComponentCollection from scanner builder if available
+        $componentCollection = null !== $this->scannerBuilder
+            ? $this->scannerBuilder->getComponentCollection()
+            : new ComponentCollection();
+        ComponentCollection::setInstance($componentCollection);
+
+        $this->registerConfigurations($componentCollection);
+
+        // Add ComponentDefinitionSource if there are scanned components
+        if ($componentCollection->hasComponents()) {
+            $this->addDefinitions(new ComponentDefinitionSource($componentCollection));
+        }
+        $this->addDefinitions(new ConfigDefinitionSource($this->config));
+
+        // Register ComponentCollection in the container
+        $this->addDefinitions([
+            ConfigInterface::class => \DI\value($this->config),
+            ComponentCollection::class => \DI\value($componentCollection),
+        ]);
+
         $sources = array_reverse($this->definitionSources);
 
         if ($this->useAttributes) {

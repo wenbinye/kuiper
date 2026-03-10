@@ -16,6 +16,11 @@ class ComponentDefinitionSource implements DefinitionSource
 {
     private array $definitions = [];
 
+    public function __construct(
+        private readonly ComponentCollection $componentCollection,
+    ) {
+    }
+
     public function getDefinition(string $name): ?Definition
     {
         return $this->getDefinitions()[$name] ?? null;
@@ -24,7 +29,7 @@ class ComponentDefinitionSource implements DefinitionSource
     public function getDefinitions(): array
     {
         if (empty($this->definitions)) {
-            foreach (ComponentCollection::getComponents(ComponentAttribute::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
+            foreach ($this->componentCollection->get(ComponentAttribute::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
                 $componentClass = $component->getComponentClass();
                 $className = $componentClass->getName();
 
@@ -34,21 +39,17 @@ class ComponentDefinitionSource implements DefinitionSource
                 }
                 $attribute = $component->getComponentAttribute();
 
+                // 始终创建类本身的 AutowireDefinition
+                $this->definitions[$className] = new AutowireDefinition($className);
+
+                // 如果指定了 value，添加别名
                 if (!empty($attribute->value)) {
-                    $names = [$attribute->value];
+                    $this->definitions[$attribute->value] = new Reference($className);
                 } else {
-                    $names = $componentClass->getInterfaceNames();
-                    if (empty($names)) {
-                        $names = [$className];
+                    // 没有 value 时，使用接口名作为别名
+                    foreach ($componentClass->getInterfaceNames() as $interfaceName) {
+                        $this->definitions[$interfaceName] = new Reference($className);
                     }
-                }
-                foreach ($names as $name) {
-                    if ($name === $className) {
-                        $definition = new AutowireDefinition($className);
-                    } else {
-                        $definition = new Reference($className);
-                    }
-                    $this->definitions[$name] = $definition;
                 }
             }
         }

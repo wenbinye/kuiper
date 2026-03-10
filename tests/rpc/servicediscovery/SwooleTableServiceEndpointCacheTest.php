@@ -27,6 +27,11 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        if (!extension_loaded('swoole')) {
+            $this->markTestSkipped('Swoole extension is not loaded');
+        }
+
         $this->cache = new SwooleTableServiceEndpointCache();
     }
 
@@ -65,14 +70,12 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
     public function testSetAndGet(): void
     {
-        $endpoint = ServiceEndpoint::fromString('tcp://localhost:8080');
-
+        $endpoint = ServiceEndpoint::fromString('testService@tcp://localhost:8080');
         $this->cache->set('service1', $endpoint);
         $result = $this->cache->get('service1');
-
         $this->assertInstanceOf(ServiceEndpoint::class, $result);
-        $this->assertEquals('localhost', $result->getHost());
-        $this->assertEquals(8080, $result->getPort());
+        $this->assertEquals('localhost', $result->current()->getHost());
+        $this->assertEquals(8080, $result->current()->getPort());
     }
 
     public function testGetReturnsNullForNonExistentKey(): void
@@ -84,8 +87,7 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
     public function testDelete(): void
     {
-        $endpoint = ServiceEndpoint::fromString('tcp://127.0.0.1:9000');
-
+        $endpoint = ServiceEndpoint::fromString('testService@tcp://127.0.0.1:9000');
         $this->cache->set('service1', $endpoint);
         $this->assertNotNull($this->cache->get('service1'));
 
@@ -95,9 +97,8 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
     public function testClear(): void
     {
-        $endpoint1 = ServiceEndpoint::fromString('tcp://localhost:8080');
-        $endpoint2 = ServiceEndpoint::fromString('tcp://localhost:8081');
-
+        $endpoint1 = ServiceEndpoint::fromString('testService@tcp://localhost:8080');
+        $endpoint2 = ServiceEndpoint::fromString('testService@tcp://localhost:8081');
         $this->cache->set('service1', $endpoint1);
         $this->cache->set('service2', $endpoint2);
 
@@ -109,7 +110,7 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
     public function testHas(): void
     {
-        $endpoint = ServiceEndpoint::fromString('tcp://localhost:8080');
+        $endpoint = ServiceEndpoint::fromString('testService@tcp://localhost:8080');
 
         $this->assertFalse($this->cache->has('service1'));
 
@@ -120,9 +121,8 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
     public function testGetMultiple(): void
     {
-        $endpoint1 = ServiceEndpoint::fromString('tcp://localhost:8080');
-        $endpoint2 = ServiceEndpoint::fromString('tcp://localhost:8081');
-
+        $endpoint1 = ServiceEndpoint::fromString('testService@tcp://localhost:8080');
+        $endpoint2 = ServiceEndpoint::fromString('testService@tcp://localhost:8081');
         $this->cache->set('service1', $endpoint1);
         $this->cache->set('service2', $endpoint2);
 
@@ -140,8 +140,8 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
     public function testSetMultiple(): void
     {
         $endpoints = [
-            'service1' => ServiceEndpoint::fromString('tcp://localhost:8080'),
-            'service2' => ServiceEndpoint::fromString('tcp://localhost:8081'),
+            'service1' => ServiceEndpoint::fromString('testService@tcp://localhost:8080'),
+            'service2' => ServiceEndpoint::fromString('testService@tcp://localhost:8081'),
         ];
 
         $this->cache->setMultiple($endpoints);
@@ -152,9 +152,8 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
     public function testDeleteMultiple(): void
     {
-        $endpoint1 = ServiceEndpoint::fromString('tcp://localhost:8080');
-        $endpoint2 = ServiceEndpoint::fromString('tcp://localhost:8081');
-
+        $endpoint1 = ServiceEndpoint::fromString('testService@tcp://localhost:8080');
+        $endpoint2 = ServiceEndpoint::fromString('testService@tcp://localhost:8081');
         $this->cache->set('service1', $endpoint1);
         $this->cache->set('service2', $endpoint2);
 
@@ -166,7 +165,7 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
     public function testSerializeServiceEndpoint(): void
     {
-        $endpoint = ServiceEndpoint::fromString('tcp://192.168.1.1:9999');
+        $endpoint = ServiceEndpoint::fromString('testService@tcp://192.168.1.1:9999');
 
         // Use reflection to test protected serialize method
         $reflection = new \ReflectionClass($this->cache);
@@ -182,7 +181,7 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
     public function testUnserializeServiceEndpoint(): void
     {
-        $endpointString = 'tcp://192.168.1.1:9999';
+        $endpointString = 'testService@tcp://192.168.1.1:9999';
 
         // Use reflection to test protected unserialize method
         $reflection = new \ReflectionClass($this->cache);
@@ -192,27 +191,27 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
         $unserialized = $method->invoke($this->cache, $endpointString);
 
         $this->assertInstanceOf(ServiceEndpoint::class, $unserialized);
-        $this->assertEquals('192.168.1.1', $unserialized->getHost());
-        $this->assertEquals(9999, $unserialized->getPort());
+        $this->assertEquals('192.168.1.1', $unserialized->current()->getHost());
+        $this->assertEquals(9999, $unserialized->current()->getPort());
     }
 
     public function testRoundTripSerialization(): void
     {
-        $original = ServiceEndpoint::fromString('tcp://example.com:8080');
+        $original = ServiceEndpoint::fromString('testService@tcp://example.com:8080');
 
         $this->cache->set('test', $original);
         $retrieved = $this->cache->get('test');
 
-        $this->assertEquals($original->getHost(), $retrieved->getHost());
-        $this->assertEquals($original->getPort(), $retrieved->getPort());
+        $this->assertEquals($original->current()->getHost(), $retrieved->current()->getHost());
+        $this->assertEquals($original->current()->getPort(), $retrieved->current()->getPort());
     }
 
     public function testWithDifferentServiceEndpoints(): void
     {
         $endpoints = [
-            'tcp' => ServiceEndpoint::fromString('tcp://localhost:8080'),
-            'tcp2' => ServiceEndpoint::fromString('tcp://127.0.0.1:9000'),
-            'tcp3' => ServiceEndpoint::fromString('tcp://192.168.1.100:80'),
+            'tcp' => ServiceEndpoint::fromString('testService@tcp://localhost:8080'),
+            'tcp2' => ServiceEndpoint::fromString('testService@tcp://127.0.0.1:9000'),
+            'tcp3' => ServiceEndpoint::fromString('testService@tcp://192.168.1.100:80'),
         ];
 
         foreach ($endpoints as $key => $endpoint) {
@@ -221,8 +220,8 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
         foreach ($endpoints as $key => $original) {
             $retrieved = $this->cache->get($key);
-            $this->assertEquals($original->getHost(), $retrieved->getHost());
-            $this->assertEquals($original->getPort(), $retrieved->getPort());
+            $this->assertEquals($original->current()->getHost(), $retrieved->current()->getHost());
+            $this->assertEquals($original->current()->getPort(), $retrieved->current()->getPort());
         }
     }
 
@@ -246,7 +245,7 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
     {
         // The cache should have a default TTL
         // We can't easily test the actual TTL without waiting, but we can verify it works
-        $endpoint = ServiceEndpoint::fromString('tcp://localhost:8080');
+        $endpoint = ServiceEndpoint::fromString('testService@tcp://localhost:8080');
 
         $this->cache->set('test', $endpoint);
 
@@ -261,7 +260,7 @@ class SwooleTableServiceEndpointCacheTest extends TestCase
 
         for ($i = 0; $i < 10; $i++) {
             $port = 8000 + $i;
-            $endpoint = ServiceEndpoint::fromString("tcp://localhost:".$port);
+            $endpoint = ServiceEndpoint::fromString("service{$i}@tcp://localhost:{$port}");
             $cache->set("service{$i}", $endpoint);
         }
 

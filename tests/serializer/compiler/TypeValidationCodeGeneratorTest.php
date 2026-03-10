@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace kuiper\tests\serializer\compiler;
+namespace kuiper\serializer\compiler;
 
 use kuiper\reflection\parser\PhpstanTypeParser;
 use kuiper\serializer\compiler\TypeValidationCodeGenerator;

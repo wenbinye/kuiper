@@ -15,10 +15,17 @@ namespace kuiper\swoole;
 
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @requires extension swoole
+ */
 class SwooleHelperTest extends TestCase
 {
     protected function setUp(): void
     {
+        parent::setUp();
+        if (!extension_loaded('swoole')) {
+            $this->markTestSkipped('Swoole extension is not loaded');
+        }
         // 重置静态状态
         $this->resetSwooleHelperState();
     }

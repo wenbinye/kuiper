@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace kuiper\swoole\pool;
 
 use kuiper\swoole\pool\ConnectionProxyGenerator;
+use kuiper\swoole\pool\fixtures\TestClass;
+use kuiper\swoole\pool\fixtures\TestInterface;
 use kuiper\swoole\pool\PoolFactoryInterface;
 use kuiper\swoole\pool\PoolInterface;
 use PHPUnit\Framework\TestCase;
@@ -285,74 +287,5 @@ class ConnectionProxyGeneratorTest extends TestCase
 
         // Cleanup
         $generator2->clearCache();
-    }
-}
-
-// Test classes and interfaces for testing
-
-interface TestInterface
-{
-    public function interfaceMethod(string $param): string;
-}
-
-class TestClass
-{
-    public function getValue(): string
-    {
-        return 'test';
-    }
-
-    public function setValue(string $value): void
-    {
-        // Set value
-    }
-
-    public function getName(): ?string
-    {
-        return 'test';
-    }
-
-    public function process(string $str, int $num): array
-    {
-        return [$str, $num];
-    }
-
-    public function withNullable(?string $null): void
-    {
-        // Method with nullable parameter
-    }
-
-    public function withReference(string $input, &$result): void
-    {
-        $result = $input;
-    }
-
-    public function withVariadic(string ...$items): array
-    {
-        return $items;
-    }
-
-    public static function staticMethod(): void
-    {
-        // Static method
-    }
-
-    protected function protectedMethod(): void
-    {
-        // Protected method
-    }
-
-    private function privateMethod(): void
-    {
-        // Private method
-    }
-}
-
-namespace kuiper\swoole\pool;
-
-class TestNamespacedClass
-{
-    public function test(): void
-    {
     }
 }

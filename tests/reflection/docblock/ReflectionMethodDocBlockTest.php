@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace tests\kuiper\reflection\docblock;
+namespace kuiper\reflection\docblock;
 
 use kuiper\reflection\ReflectionMethodDocBlock;
 use kuiper\reflection\ReflectionMethodDocBlockInterface;
