@@ -948,6 +948,6 @@ class LoggingMiddleware implements MiddlewareInterface
 
 了解了配置系统后，您可以：
 
-- [ ] 🔄 [依赖注入](/concepts/dependency-injection.md) - 了解容器如何使用配置
-- [ ] 🏷️ [属性系统](/concepts/attributes.md) - 学习如何使用属性配置组件
-- [ ] 📚 [API 参考](/api/) - 查看所有可用配置选项
+- 🔄 [依赖注入](/concepts/dependency-injection.md) - 了解容器如何使用配置
+- 🏷️ [属性系统](/concepts/attributes.md) - 学习如何使用属性配置组件
+- 📚 [API 参考](/api/) - 查看所有可用配置选项

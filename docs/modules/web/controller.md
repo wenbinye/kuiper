@@ -6,7 +6,7 @@
 
 ### 基本控制器
 
-使用 `#[Controller]` 和 `#[Component]` 属性定义控制器：
+使用 `#[Controller]` 属性定义控制器（已继承 `#[Component]`）：
 
 ```php
 <?php
@@ -16,10 +16,8 @@ namespace App\controller;
 
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
 #[Controller]  // 标记为 Web 控制器
-#[Component]   // 注册到容器
 class HomeController
 {
     #[GetMapping("/")]
@@ -45,13 +43,10 @@ class HomeController
 
 | 属性 | 作用 | 必需 |
 |------|------|------|
-| `#[Controller]` | 标记为 Web 控制器 | 是 |
-| `#[Component]` | 注册到 DI 容器 | 是 |
+| `#[Controller]` | 标记为 Web 控制器（已继承 Component） | 是 |
 
-::: tip 为什么需要两个属性？
-- `#[Controller]` 告诉路由扫描器这是一个控制器类
-- `#[Component]` 将类注册到依赖注入容器
-- 分离两个属性使控制器可以被独立管理
+::: tip 提示
+`#[Controller]` 已继承自 `#[Component]`，因此只需使用 `#[Controller]` 即可同时完成控制器标记和容器注册。
 :::
 
 ## 控制器基类
@@ -105,10 +100,8 @@ namespace App\controller;
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
 use kuiper\web\controller\AbstractController;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class BaseController extends AbstractController
 {
     #[GetMapping("/")]
@@ -162,10 +155,8 @@ use App\service\UserService;
 use App\service\EmailService;
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class UserController
 {
     public function __construct(
@@ -197,7 +188,6 @@ class UserController
 ```php
 <?php
 #[Controller]
-#[Component]
 class OrderController
 {
     public function __construct(
@@ -513,10 +503,8 @@ use kuiper\web\attribute\PostMapping;
 use kuiper\web\attribute\PutMapping;
 use kuiper\web\attribute\DeleteMapping;
 use kuiper\web\controller\AbstractController;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class UserController extends AbstractController
 {
     public function __construct(
@@ -751,6 +739,6 @@ class ApiController extends AbstractController
 
 ## 下一步
 
-- [ ] 学习[中间件](middleware.md)以添加认证和授权
-- [ ] 了解[请求响应](request-response.md)以深入理解 HTTP 消息
-- [ ] 查看[错误处理](error-handling.md)以处理异常情况
+- 学习[中间件](middleware.md)以添加认证和授权
+- 了解[请求响应](request-response.md)以深入理解 HTTP 消息
+- 查看[错误处理](error-handling.md)以处理异常情况

@@ -60,7 +60,6 @@ class Serializer implements SerializerInterface
         if (null === $classMetadataFactory) {
             $classMetadataFactory = new ClassMetadataFactory(
                 new ReflectionDocBlockFactory(1000, new UseStatementCache()),
-                'default-secret-key'
             );
         }
 
@@ -161,8 +160,8 @@ class Serializer implements SerializerInterface
             return null;
         }
 
-        // 使用编译后的验证器进行类型检查
-        if ($this->typeValidator && !$this->typeValidator->validate($type, $value)) {
+        // 使用编译后的验证器进行类型检查（跳过类类型，由反序列化过程验证）
+        if ($this->typeValidator && !$type->isClass() && !$this->typeValidator->validate($type, $value)) {
             throw new TypeException('Value does not match type '.$type->getName());
         }
 

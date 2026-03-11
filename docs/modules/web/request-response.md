@@ -701,10 +701,8 @@ use kuiper\web\attribute\GetMapping;
 use kuiper\web\attribute\PostMapping;
 use kuiper\web\attribute\PutMapping;
 use kuiper\web\attribute\DeleteMapping;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class ApiUserController
 {
     public function __construct(
@@ -925,6 +923,6 @@ public function createOrder(ServerRequestInterface $request): ResponseInterface
 
 ## 下一步
 
-- [ ] 学习[视图集成](views.md)以渲染 HTML 页面
-- [ ] 查看[错误处理](error-handling.md)以处理异常
-- [ ] 了解[测试](testing.md)以编写测试用例
+- 学习[视图集成](views.md)以渲染 HTML 页面
+- 查看[错误处理](error-handling.md)以处理异常
+- 了解[测试](testing.md)以编写测试用例

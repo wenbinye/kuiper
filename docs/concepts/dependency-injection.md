@@ -553,6 +553,6 @@ class UserController
 
 理解了依赖注入后，您可以：
 
-- [ ] 🏷️ [属性系统](/concepts/attributes.md) - 学习 PHP 8 属性的使用
-- [ ] 🔄 [应用生命周期](/concepts/application-lifecycle.md) - 了解容器如何启动
-- [ ] ⚙️ [配置系统](/concepts/configuration.md) - 掌握高级配置技巧
+- 🏷️ [属性系统](/concepts/attributes.md) - 学习 PHP 8 属性的使用
+- 🔄 [应用生命周期](/concepts/application-lifecycle.md) - 了解容器如何启动
+- ⚙️ [配置系统](/concepts/configuration.md) - 掌握高级配置技巧

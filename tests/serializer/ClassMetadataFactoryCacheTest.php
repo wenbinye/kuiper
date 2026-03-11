@@ -26,7 +26,7 @@ class ClassMetadataFactoryCacheTest extends TestCase
     public function testCacheWithArrayCache()
     {
         $cache = new ArrayCachePool(new ArrayCache(60, 256));
-        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, 'test-secret-key', $cache);
+        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, $cache);
 
         // 第一次创建 - 应该解析类
         $metadata1 = $factory->create(TestClass::class);
@@ -50,7 +50,7 @@ class ClassMetadataFactoryCacheTest extends TestCase
     {
         $arrayCache = new ArrayCache(60, 256);
         $cache = new ArrayCachePool($arrayCache);
-        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, 'test-secret-key', $cache);
+        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, $cache);
 
         // 创建元数据
         $metadata = $factory->create(TestClass::class);
@@ -60,20 +60,17 @@ class ClassMetadataFactoryCacheTest extends TestCase
         $cachedData = $arrayCache->get($cacheKey);
 
         $this->assertIsArray($cachedData);
-        // 新格式: 包含 'data' 和 'signature'
-        $this->assertArrayHasKey('data', $cachedData);
-        $this->assertArrayHasKey('signature', $cachedData);
-        $this->assertArrayHasKey('className', $cachedData['data']);
-        $this->assertArrayHasKey('getters', $cachedData['data']);
-        $this->assertArrayHasKey('setters', $cachedData['data']);
-        $this->assertArrayHasKey('constructorArgs', $cachedData['data']);
-        $this->assertSame(TestClass::class, $cachedData['data']['className']);
+        $this->assertArrayHasKey('className', $cachedData);
+        $this->assertArrayHasKey('getters', $cachedData);
+        $this->assertArrayHasKey('setters', $cachedData);
+        $this->assertArrayHasKey('constructorArgs', $cachedData);
+        $this->assertSame(TestClass::class, $cachedData['className']);
 
     }
 
     public function testCacheWithoutCache()
     {
-        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, 'test-secret-key', null);
+        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, null);
 
         $metadata1 = $factory->create(TestClass::class);
         $metadata2 = $factory->create(TestClass::class);
@@ -85,7 +82,7 @@ class ClassMetadataFactoryCacheTest extends TestCase
     public function testClearSpecificClassCache()
     {
         $cache = new ArrayCachePool(new ArrayCache(60, 256));
-        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, 'test-secret-key', $cache);
+        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, $cache);
 
         $metadata1 = $factory->create(TestClass::class);
         $factory->clearCache(TestClass::class);
@@ -99,7 +96,7 @@ class ClassMetadataFactoryCacheTest extends TestCase
     public function testClearAllCache()
     {
         $cache = new ArrayCachePool(new ArrayCache(60, 256));
-        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, 'test-secret-key', $cache);
+        $factory = new ClassMetadataFactory($this->reflectionDocBlockFactory, $cache);
 
         $metadata1 = $factory->create(TestClass::class);
         $factory->clearCache();

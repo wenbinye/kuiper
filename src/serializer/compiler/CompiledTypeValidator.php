@@ -108,6 +108,7 @@ class CompiledTypeValidator implements LoggerAwareInterface
     {
         // 白名单验证：只允许安全的代码模式
         $allowedPatterns = [
+            '/^true$/',                                               // 字面量 true（用于 mixed/未知类型）
             '/^is_[a-z_]+\(\$value\)(?:\s*\|\|\s*[^\n]+)?$/',  // is_int(), is_string() 等
             '/^is_array\(\$value\)$/',                              // is_array()
             '/^is_bool\(\$value\)(?:\s*\|\|\s*[^\n]+)?$/',        // is_bool()

@@ -632,7 +632,6 @@ JSON-RPC 请求异常。
 
 ```php
 #[Controller]
-#[Component]
 class ErrorController
 {
     public function __construct(

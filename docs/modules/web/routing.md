@@ -21,10 +21,8 @@ use kuiper\web\attribute\DeleteMapping;
 use kuiper\web\attribute\PatchMapping;
 use kuiper\web\attribute\OptionsMapping;
 use kuiper\web\attribute\Controller;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class RouteController
 {
     #[GetMapping("/users")]
@@ -237,7 +235,6 @@ use kuiper\di\attribute\Component;
 
 #[Controller]
 #[RequestMapping("/api/v1")]  // 所有路由的前缀
-#[Component]
 class ApiV1Controller
 {
     #[GetMapping("/users")]
@@ -277,7 +274,6 @@ abstract class AdminController
 }
 
 #[Controller]
-#[Component]
 class AdminUserController extends AdminController
 {
     #[GetMapping("/users")]
@@ -357,7 +353,6 @@ use kuiper\di\attribute\Component;
 
 #[Controller]
 #[RequestMapping("/api/v1/users")]
-#[Component]
 class UserController
 {
     public function __construct(
@@ -488,7 +483,7 @@ rm -f runtime/router/*
 
 **解决方案**:
 ```bash
-# 检查控制器是否使用 #[Controller] 和 #[Component]
+# 检查控制器是否使用 #[Controller]
 # 检查 container.php 中的 component_scan 配置
 # 检查路由路径是否正确
 ```
@@ -525,6 +520,6 @@ public function getUserByName(string $name) {}
 
 ## 下一步
 
-- [ ] 学习[控制器](controller.md)以组织业务逻辑
-- [ ] 了解[中间件](middleware.md)以添加认证和授权
-- [ ] 查看[请求响应](request-response.md)以处理 HTTP 消息
+- 学习[控制器](controller.md)以组织业务逻辑
+- 了解[中间件](middleware.md)以添加认证和授权
+- 查看[请求响应](request-response.md)以处理 HTTP 消息

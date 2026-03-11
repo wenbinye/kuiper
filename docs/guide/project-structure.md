@@ -484,7 +484,7 @@ class UserServiceTest extends \PHPUnit\Framework\TestCase
 
 了解了项目结构后，您可以：
 
-- [ ] 💡 [依赖注入](/concepts/dependency-injection.md) - 深入理解 DI 容器
-- [ ] 🏷️ [属性系统](/concepts/attributes.md) - 学习 PHP 8 属性的使用
-- [ ] 🔄 [应用生命周期](/concepts/application-lifecycle.md) - 了解应用如何启动
-- [ ] ⚙️ [配置系统](/concepts/configuration.md) - 掌握高级配置技巧
+- 💡 [依赖注入](/concepts/dependency-injection.md) - 深入理解 DI 容器
+- 🏷️ [属性系统](/concepts/attributes.md) - 学习 PHP 8 属性的使用
+- 🔄 [应用生命周期](/concepts/application-lifecycle.md) - 了解应用如何启动
+- ⚙️ [配置系统](/concepts/configuration.md) - 掌握高级配置技巧

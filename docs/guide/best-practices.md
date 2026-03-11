@@ -482,7 +482,6 @@ class UserException extends BusinessException implements ErrorCodeInterface
 
 ```php
 #[Controller]
-#[Component]
 class ErrorHandlerController
 {
     public function __construct(

@@ -241,11 +241,9 @@ class SecureController
 <?php
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\LoginOnly;
-use kuiper\di\attribute\Component;
 
 #[Controller]
 #[LoginOnly]  // 所有方法都需要登录
-#[Component]
 class AdminPanelController
 {
     #[GetMapping("/admin")]
@@ -694,6 +692,6 @@ if ($response->getStatusCode() >= 400) {
 
 ## 下一步
 
-- [ ] 学习[请求响应](request-response.md)以深入理解 HTTP 消息
-- [ ] 查看[错误处理](error-handling.md)以处理异常情况
-- [ ] 了解[视图集成](views.md)以渲染模板
+- 学习[请求响应](request-response.md)以深入理解 HTTP 消息
+- 查看[错误处理](error-handling.md)以处理异常情况
+- 了解[视图集成](views.md)以渲染模板

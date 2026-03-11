@@ -456,12 +456,12 @@ composer require cuyz/valinor
 
 部署到生产环境前，请检查以下配置：
 
-- [ ] 设置了 `SERIALIZER_SECRET_KEY` 环境变量
-- [ ] 启用了元数据缓存（`CACHE_METADATA_ENABLED=true`）
-- [ ] 配置了合适的缓存目录（`CACHE_METADATA_FILE_DIR`）
-- [ ] 生产环境启用严格模式（`SERIALIZER_STRICT_MODE=true`）
-- [ ] 配置了允许反序列化的类白名单
-- [ ] 缓存目录有正确的读写权限
+- 设置了 `SERIALIZER_SECRET_KEY` 环境变量
+- 启用了元数据缓存（`CACHE_METADATA_ENABLED=true`）
+- 配置了合适的缓存目录（`CACHE_METADATA_FILE_DIR`）
+- 生产环境启用严格模式（`SERIALIZER_STRICT_MODE=true`）
+- 配置了允许反序列化的类白名单
+- 缓存目录有正确的读写权限
 
 ## 常见问题
 

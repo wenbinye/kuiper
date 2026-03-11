@@ -48,6 +48,7 @@
         "test:integration": "vendor/bin/phpunit --testsuite integration",
         "test:coverage": "vendor/bin/phpunit --coverage-html coverage",
         "test:without-swoole": "php -n -c tests/fixtures/php.ini vendor/bin/phpunit",
+        "fix": "vendor/bin/php-cs-fixer fix",
         "docs:api": "php scripts/generate-api-docs.php",
         "docs:dev": "cd docs && npm run dev",
         "docs:build": "cd docs && npm run build"

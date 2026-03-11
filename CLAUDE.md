@@ -241,10 +241,8 @@ class AppConfiguration
 ```php
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
-#[Controller]
-#[Component]
+#[Controller]  // 已继承 Component，只需使用这一个
 class UserController
 {
     #[GetMapping("/users")]
@@ -263,3 +261,12 @@ use kuiper\rpc\transporter\GuzzleHttpTransporter;
 $transporter = new GuzzleHttpTransporter('http://service-endpoint');
 $client = new RpcClient($transporter, $responseFactory);
 ```
+
+## 本地规则
+
+项目遵循 Claude Code 本地规则，位于 `~/.claude/rules/` 目录：
+
+- `common/` - 通用的编码规范、测试要求、性能优化等
+- `documentation.md` - 文档编写规范
+
+详细规则请参考对应目录下的 Markdown 文件。

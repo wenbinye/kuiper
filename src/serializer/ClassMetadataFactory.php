@@ -23,7 +23,6 @@ use kuiper\serializer\exception\NotSerializableException;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
-use Psr\Log\LoggerInterface;
 
 class ClassMetadataFactory implements LoggerAwareInterface
 {
@@ -36,12 +35,9 @@ class ClassMetadataFactory implements LoggerAwareInterface
 
     public function __construct(
         private readonly ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory,
-        private readonly string $secretKey = 'default-secret-key', // ✅ 由 Configuration 层负责提供
         private readonly ?CacheItemPoolInterface $cache = null,
         private readonly string $cacheKeyPrefix = 'class_metadata_',
-        ?LoggerInterface $logger = null,
     ) {
-        $this->logger = $logger;
     }
 
     /**
@@ -64,7 +60,7 @@ class ClassMetadataFactory implements LoggerAwareInterface
                 if ($item->isHit()) {
                     try {
                         $cachedData = $item->get();
-                        if (null !== $cachedData && is_array($cachedData)) {
+                        if (is_array($cachedData)) {
                             $metadata = $this->unserializeMetadata($cachedData);
 
                             return $this->save($className, $metadata);
@@ -98,12 +94,8 @@ class ClassMetadataFactory implements LoggerAwareInterface
             $cacheKey = $this->getCacheKey($className);
             try {
                 $serializedData = $this->serializeMetadata($metadata);
-                $signature = $this->generateMetadataSignature($serializedData);
                 $item = $this->cache->getItem($cacheKey);
-                $item->set([
-                    'data' => $serializedData,
-                    'signature' => $signature,
-                ]);
+                $item->set($serializedData);
                 $item->expiresAfter(3600);
                 $this->cache->save($item);
             } catch (\Exception $e) {
@@ -315,30 +307,21 @@ class ClassMetadataFactory implements LoggerAwareInterface
     private function unserializeMetadata(array $data): ClassMetadata
     {
         // 1. 验证数据结构
-        if (!isset($data['data']) || !is_array($data['data'])) {
-            throw new \InvalidArgumentException('Invalid metadata: missing data');
-        }
-
-        if (!isset($data['data']['className']) || !is_string($data['data']['className'])) {
+        if (!isset($data['className']) || !is_string($data['className'])) {
             throw new \InvalidArgumentException('Invalid metadata: missing className');
         }
 
-        $className = $data['data']['className'];
+        $className = $data['className'];
 
         // 2. 验证类存在
         if (!class_exists($className) && !interface_exists($className)) {
             throw new ClassNotFoundException("Class '{$className}' does not exist");
         }
 
-        // 3. 验证签名
-        if (!$this->verifyMetadataSignature($data['data'], $data['signature'] ?? '')) {
-            throw new \RuntimeException('Metadata signature verification failed for class: '.$className);
-        }
-
-        // 4. 验证字段数据
+        // 3. 验证字段数据
         foreach (['getters', 'setters', 'constructorArgs'] as $fieldType) {
-            if (isset($data['data'][$fieldType]) && is_array($data['data'][$fieldType])) {
-                foreach ($data['data'][$fieldType] as $field) {
+            if (isset($data[$fieldType]) && is_array($data[$fieldType])) {
+                foreach ($data[$fieldType] as $field) {
                     if (!$field instanceof Field) {
                         throw new \InvalidArgumentException('Invalid field type in '.$fieldType);
                     }
@@ -346,36 +329,20 @@ class ClassMetadataFactory implements LoggerAwareInterface
             }
         }
 
-        // 5. 创建元数据对象(不使用 __unserialize,因为 className 是 readonly)
+        // 4. 创建元数据对象
         $metadata = new ClassMetadata($className);
 
         // 手动设置字段
-        foreach ($data['data']['getters'] ?? [] as $field) {
+        foreach ($data['getters'] ?? [] as $field) {
             $metadata->addGetter($field);
         }
-        foreach ($data['data']['setters'] ?? [] as $field) {
+        foreach ($data['setters'] ?? [] as $field) {
             $metadata->addSetter($field);
         }
-        foreach ($data['data']['constructorArgs'] ?? [] as $field) {
+        foreach ($data['constructorArgs'] ?? [] as $field) {
             $metadata->addConstructorArg($field);
         }
 
         return $metadata;
-    }
-
-    private function generateMetadataSignature(array $data): string
-    {
-        return hash_hmac('sha256', json_encode($data), $this->secretKey);
-    }
-
-    private function verifyMetadataSignature(array $data, string $signature): bool
-    {
-        if (!$this->cache) {
-            return true;
-        }
-
-        $expected = $this->generateMetadataSignature($data);
-
-        return hash_equals($expected, $signature);
     }
 }

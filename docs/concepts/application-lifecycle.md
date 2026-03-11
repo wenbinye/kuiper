@@ -583,6 +583,6 @@ class IndexController
 
 了解了应用生命周期后，您可以：
 
-- [ ] ⚙️ [配置系统](/concepts/configuration.md) - 深入了解配置管理
-- [ ] 🏷️ [属性系统](/concepts/attributes.md) - 学习如何使用属性扩展功能
-- [ ] 📚 [Web 框架文档](/guide/web-framework.md) - 掌握 Web 开发技巧
+- ⚙️ [配置系统](/concepts/configuration.md) - 深入了解配置管理
+- 🏷️ [属性系统](/concepts/attributes.md) - 学习如何使用属性扩展功能
+- 📚 [Web 框架文档](/guide/web-framework.md) - 掌握 Web 开发技巧

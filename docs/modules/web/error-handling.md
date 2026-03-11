@@ -42,10 +42,8 @@ use App\exception\NotFoundException;
 use kuiper\web\attribute\ErrorHandler;
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 #[ErrorHandler(ValidationException::class)]
 class UserController
 {
@@ -520,10 +518,8 @@ use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
 use kuiper\web\attribute\PostMapping;
 use kuiper\web\attribute\ErrorHandler;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 #[ErrorHandler(UserNotFoundException::class)]
 #[ErrorHandler(ValidationException::class)]
 class UserController
@@ -757,6 +753,6 @@ public function onException(\Exception $e): ResponseInterface
 
 ## 下一步
 
-- [ ] 学习[测试](testing.md)以编写测试用例
-- [ ] 查看[请求响应](request-response.md)以深入理解 HTTP 消息
-- [ ] 了解[中间件](middleware.md)以添加横切关注点
+- 学习[测试](testing.md)以编写测试用例
+- 查看[请求响应](request-response.md)以深入理解 HTTP 消息
+- 了解[中间件](middleware.md)以添加横切关注点

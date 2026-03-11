@@ -71,7 +71,6 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
             NormalizerInterface::class => get(SerializerInterface::class),
             JsonSerializerInterface::class => get(SerializerInterface::class),
             ClassMetadataFactory::class => autowire(ClassMetadataFactory::class)
-            ->constructorParameter('secretKey', $this->getSecretKey())
             ->constructorParameter('cache', get('metadataCache')),
         ];
     }
@@ -123,7 +122,8 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     #[Bean]
     public function valinorMapperBuilder(#[Inject('application.serializer.valinor')] ?array $config): MapperBuilder
     {
-        $mapperBuilder = new MapperBuilder();
+        $mapperBuilder = (new MapperBuilder())
+            ->allowPermissiveTypes();
 
         // 配置缓存
         if ($config && $config['cache_enabled']) {
@@ -148,14 +148,10 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         array $normalizers,
         #[Inject('application.serializer.security')]
         ?array $securityConfig,
-        #[Inject('application.serializer.compilation.enabled')]
-        ?bool $enableCompilation = false,
     ): Serializer {
         // 解析安全配置
         $allowedClasses = [];
-        $typeValidator = $enableCompilation
-            ? new CompiledTypeValidator(new TypeValidationCodeGenerator(), $this->getSecretKey())
-            : null;
+        $typeValidator = new CompiledTypeValidator(new TypeValidationCodeGenerator(), $this->getSecretKey());
 
         if ($securityConfig) {
             $strictMode = $securityConfig['strict_mode'] ?? false;

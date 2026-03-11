@@ -16,7 +16,7 @@
 
 - [x] 安装了 PHP 8.1 或更高版本
 - [x] 安装了 Composer 2.x
-- [ ] （可选）已完成 [安装指南](/guide/installation.md)
+- （可选）已完成 [安装指南](/guide/installation.md)
 
 ::: tip 检查环境
 运行以下命令检查您的环境：
@@ -92,10 +92,8 @@ namespace App\controller;
 
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
-#[Controller]              // 标记为 Web 控制器
-#[Component]               // 注册为容器组件
+#[Controller]              // 标记为 Web 控制器（已继承 Component）
 class HelloController
 {
     #[GetMapping("/")]     // 定义路由：GET /
@@ -114,8 +112,7 @@ class HelloController
 
 ::: details 代码解释
 - `declare(strict_types=1)`: 启用严格类型模式
-- `#[Controller]`: 标记此类为 Web 控制器
-- `#[Component]`: 将此类注册到依赖注入容器
+- `#[Controller]`: 标记此类为 Web 控制器（已继承 Component）
 - `#[GetMapping("/")]`: 定义路由，响应 GET 请求
 - 路径参数 `{name}` 会自动注入到方法参数中
 :::
@@ -354,10 +351,10 @@ docker run -p 8080:8080 my-app
 
 恭喜您已成功创建并运行了第一个 Kuiper 应用！接下来您可以：
 
-- [ ] 📁 [项目结构](/guide/project-structure.md) - 深入了解项目组织
-- [ ] 💡 [依赖注入](/concepts/dependency-injection.md) - 理解 DI 容器原理
-- [ ] 🏷️ [属性系统](/concepts/attributes.md) - 学习 PHP 8 属性的使用
-- [ ] 🔄 [应用生命周期](/concepts/application-lifecycle.md) - 了解应用启动流程
+- 📁 [项目结构](/guide/project-structure.md) - 深入了解项目组织
+- 💡 [依赖注入](/concepts/dependency-injection.md) - 理解 DI 容器原理
+- 🏷️ [属性系统](/concepts/attributes.md) - 学习 PHP 8 属性的使用
+- 🔄 [应用生命周期](/concepts/application-lifecycle.md) - 了解应用启动流程
 
 ::: tip 学习建议
 建议按照以下顺序学习：
@@ -381,7 +378,7 @@ docker run -p 8080:8080 my-app
 cat src/container.php
 
 # 确保组件扫描包含控制器命名空间
-# 确保控制器使用了 #[Controller] 和 #[Component]
+# 确保控制器使用了 #[Controller]
 ```
 
 ### 问题：自动加载失败

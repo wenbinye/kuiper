@@ -152,9 +152,8 @@ Dotenv::createImmutable(__DIR__)->load();
 **解决方案**：
 
 ```php
-// 确保控制器有 @Component 和 @Controller
+// 确保控制器有 @Controller
 #[Controller]
-#[Component]  // 必须添加
 class UserController
 {
     // 路由路径以 / 开头
@@ -388,7 +387,6 @@ return [
 
 ```php
 #[Controller]
-#[Component]
 class ErrorController
 {
     #[ErrorHandler]

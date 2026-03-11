@@ -984,6 +984,6 @@ public static function userValidationProvider(): array
 
 ## 下一步
 
-- [ ] 学习[控制器](controller.md)以深入理解控制器模式
-- [ ] 查看[中间件](middleware.md)以了解横切关注点
-- [ ] 了解[错误处理](error-handling.md)以处理异常情况
+- 学习[控制器](controller.md)以深入理解控制器模式
+- 查看[中间件](middleware.md)以了解横切关注点
+- 了解[错误处理](error-handling.md)以处理异常情况

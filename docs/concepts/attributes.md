@@ -606,6 +606,6 @@ class UserController
 
 了解了属性系统后，您可以：
 
-- [ ] 🔄 [应用生命周期](/concepts/application-lifecycle.md) - 了解属性如何被框架处理
-- [ ] ⚙️ [配置系统](/concepts/configuration.md) - 掌握容器配置的高级用法
-- [ ] 📚 [API 参考](/api/) - 查看所有可用属性的详细文档
+- 🔄 [应用生命周期](/concepts/application-lifecycle.md) - 了解属性如何被框架处理
+- ⚙️ [配置系统](/concepts/configuration.md) - 掌握容器配置的高级用法
+- 📚 [API 参考](/api/) - 查看所有可用属性的详细文档

@@ -642,7 +642,6 @@ use kuiper\web\attribute\LoginOnly;
 use kuiper\web\attribute\RateLimit;
 
 #[Controller]
-#[Component]
 class UserController
 {
     #[GetMapping("/users/{id}")]

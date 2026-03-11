@@ -61,10 +61,8 @@ use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
 use kuiper\web\view\PhpView;
 use kuiper\web\view\ViewAwareTrait;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class HomeController
 {
     use ViewAwareTrait;
@@ -259,10 +257,8 @@ use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
 use kuiper\web\view\TwigView;
 use kuiper\web\view\ViewAwareTrait;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class TwigController
 {
     use ViewAwareTrait;
@@ -528,10 +524,8 @@ namespace App\controller;
 use kuiper\web\view\ViewInterface;
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class UserController
 {
     public function __construct(
@@ -651,6 +645,6 @@ public function index(): string
 
 ## 下一步
 
-- [ ] 学习[错误处理](error-handling.md)以处理异常
-- [ ] 查看[测试](testing.md)以编写测试用例
-- [ ] 了解[请求响应](request-response.md)以处理 HTTP 消息
+- 学习[错误处理](error-handling.md)以处理异常
+- 查看[测试](testing.md)以编写测试用例
+- 了解[请求响应](request-response.md)以处理 HTTP 消息

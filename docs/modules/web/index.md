@@ -27,10 +27,8 @@ namespace App\controller;
 
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
-#[Controller]  // 标记为 Web 控制器
-#[Component]   // 注册为容器组件
+#[Controller]  // 标记为 Web 控制器（已继承 Component）
 class HomeController
 {
     #[GetMapping("/")]  // 定义路由：GET /
@@ -62,10 +60,8 @@ namespace App\controller;
 use App\service\UserService;
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
 #[Controller]
-#[Component]
 class UserController
 {
     public function __construct(
@@ -200,10 +196,10 @@ ROUTER_CACHE_PATH=/path/to/cache
 
 ## 下一步
 
-- [ ] 学习[路由定义](routing.md)以创建灵活的 URL 结构
-- [ ] 了解[控制器](controller.md)以组织业务逻辑
-- [ ] 探索[中间件](middleware.md)以添加横切关注点
-- [ ] 查看[请求响应](request-response.md)以处理 HTTP 消息
+- 学习[路由定义](routing.md)以创建灵活的 URL 结构
+- 了解[控制器](controller.md)以组织业务逻辑
+- 探索[中间件](middleware.md)以添加横切关注点
+- 查看[请求响应](request-response.md)以处理 HTTP 消息
 
 ## 更多资源
 
