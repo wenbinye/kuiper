@@ -15,7 +15,7 @@ namespace kuiper\rpc\transporter;
 
 use kuiper\rpc\exception\CommunicationException;
 use kuiper\rpc\exception\InvalidRequestException;
-use Psr\Http\Message\RequestInterface;
+use kuiper\rpc\message\RpcRequestInterface;
 
 interface TransporterInterface extends Closable
 {
@@ -23,5 +23,5 @@ interface TransporterInterface extends Closable
      * @throws CommunicationException
      * @throws InvalidRequestException
      */
-    public function createSession(RequestInterface $request): SessionInterface;
+    public function createSession(RpcRequestInterface $request): SessionInterface;
 }
