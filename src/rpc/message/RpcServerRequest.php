@@ -1,7 +1,5 @@
 <?php
 
-/** @noinspection PhpMissingReturnTypeInspection */
-
 /*
  * This file is part of the Kuiper package.
  *
@@ -15,23 +13,29 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\message;
 
-use Psr\Http\Message\ServerRequestInterface;
-
 class RpcServerRequest extends RpcRequest implements RpcServerRequestInterface
 {
+    private array $serverParams = [];
+
     public function __construct(
-        ServerRequestInterface $httpRequest,
         RpcMethodInterface $rpcMethod,
         array $attributes = [],
+        array $parameters = [],
+        ?ServiceLocatorInterface $serviceLocator = null,
     ) {
-        parent::__construct($httpRequest, $rpcMethod, $attributes);
+        parent::__construct($rpcMethod, $attributes, $parameters, $serviceLocator);
     }
 
     public function getServerParams(): array
     {
-        /** @var ServerRequestInterface $request */
-        $request = $this->getHttpRequest();
+        return $this->serverParams;
+    }
 
-        return $request->getServerParams();
+    public function withServerParams(array $serverParams): static
+    {
+        $new = clone $this;
+        $new->serverParams = $serverParams;
+
+        return $new;
     }
 }

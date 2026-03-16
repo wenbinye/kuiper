@@ -18,10 +18,10 @@ use kuiper\rpc\client\RpcResponseFactoryInterface;
 use kuiper\rpc\exception\BadResponseException;
 use kuiper\rpc\exception\RequestIdMismatchException;
 use kuiper\rpc\exception\ServerException;
-use kuiper\rpc\RpcMethodInterface;
-use kuiper\rpc\RpcRequestInterface;
-use kuiper\rpc\RpcResponse;
-use kuiper\rpc\RpcResponseInterface;
+use kuiper\rpc\message\RpcMethodInterface;
+use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\message\RpcResponse;
+use kuiper\rpc\message\RpcResponseInterface;
 use Psr\Http\Message\ResponseInterface;
 use Webmozart\Assert\Assert;
 
@@ -64,12 +64,13 @@ class SimpleJsonRpcResponseFactory implements RpcResponseFactoryInterface
             return $this->handleError($request, (int) $result['error']['code'], (string) $result['error']['message'], $result['error']['data'] ?? null);
         }
         try {
-            $method = $request->getRpcMethod()->withResult($this->buildResult($request->getRpcMethod(), $result['result'] ?? [], $result));
+            $rpcResponse = new RpcResponse($request);
+            $rpcResponse = $rpcResponse->withResult($this->buildResult($request->getRpcMethod(), $result['result'] ?? [], $result));
         } catch (\InvalidArgumentException $e) {
             throw new BadResponseException('Parse result fail', $request, $response, $e);
         }
 
-        return new RpcResponse($request->withRpcMethod($method), $response);
+        return $rpcResponse;
     }
 
     /**

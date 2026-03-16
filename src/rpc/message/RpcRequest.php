@@ -1,7 +1,5 @@
 <?php
 
-/** @noinspection PhpMissingReturnTypeInspection */
-
 /*
  * This file is part of the Kuiper package.
  *
@@ -15,110 +13,62 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\message;
 
-use Psr\Http\Message\RequestInterface;
-use Psr\Http\Message\StreamInterface;
-use Psr\Http\Message\UriInterface;
+use kuiper\rpc\transporter\Endpoint;
 
 class RpcRequest implements RpcRequestInterface
 {
+    private ?Endpoint $endpoint = null;
+
     public function __construct(
-        private RequestInterface $httpRequest,
         private RpcMethodInterface $rpcMethod,
         private array $attributes = [],
+        private array $parameters = [],
+        private ?ServiceLocatorInterface $serviceLocator = null,
     ) {
     }
 
-    public function getProtocolVersion(): string
+    public function getRpcMethod(): RpcMethodInterface
     {
-        return $this->httpRequest->getProtocolVersion();
+        return $this->rpcMethod;
     }
 
-    private function withHttpRequest(RequestInterface $httpRequest): static
+    public function withRpcMethod(RpcMethodInterface $rpcMethod): static
     {
         $new = clone $this;
-        $new->httpRequest = $httpRequest;
+        $new->rpcMethod = $rpcMethod;
 
         return $new;
     }
 
-    public function withProtocolVersion(string $version): static
+    public function getEndpoint(): ?Endpoint
     {
-        return $this->withHttpRequest($this->httpRequest->withProtocolVersion($version));
+        return $this->endpoint;
     }
 
-    public function getHeaders(): array
+    public function withEndpoint(Endpoint $endpoint): static
     {
-        return $this->httpRequest->getHeaders();
+        $new = clone $this;
+        $new->endpoint = $endpoint;
+
+        return $new;
     }
 
-    public function hasHeader($name): bool
+    public function getServiceLocator(): ServiceLocatorInterface
     {
-        return $this->httpRequest->hasHeader($name);
+        return $this->serviceLocator ?? new ServiceLocator('', '', '1.0');
     }
 
-    public function getHeader($name): array
+    public function serialize(): string
     {
-        return $this->httpRequest->getHeader($name);
+        return json_encode([
+            'method' => (string) $this->rpcMethod,
+            'parameters' => $this->parameters,
+        ], JSON_THROW_ON_ERROR);
     }
 
-    public function getHeaderLine($name): string
+    public function getParameters(): array
     {
-        return $this->httpRequest->getHeaderLine($name);
-    }
-
-    public function withHeader($name, $value): static
-    {
-        return $this->withHttpRequest($this->httpRequest->withHeader($name, $value));
-    }
-
-    public function withAddedHeader($name, $value): static
-    {
-        return $this->withHttpRequest($this->httpRequest->withAddedHeader($name, $value));
-    }
-
-    public function withoutHeader($name): static
-    {
-        return $this->withHttpRequest($this->httpRequest->withoutHeader($name));
-    }
-
-    public function getBody(): StreamInterface
-    {
-        return $this->httpRequest->getBody();
-    }
-
-    public function withBody(StreamInterface $body): static
-    {
-        return $this->withHttpRequest($this->httpRequest->withBody($body));
-    }
-
-    public function getRequestTarget(): string
-    {
-        return $this->httpRequest->getRequestTarget();
-    }
-
-    public function withRequestTarget($requestTarget): static
-    {
-        return $this->withHttpRequest($this->httpRequest->withRequestTarget($requestTarget));
-    }
-
-    public function getMethod(): string
-    {
-        return $this->httpRequest->getMethod();
-    }
-
-    public function withMethod($method): static
-    {
-        return $this->withHttpRequest($this->httpRequest->withMethod($method));
-    }
-
-    public function getUri(): UriInterface
-    {
-        return $this->httpRequest->getUri();
-    }
-
-    public function withUri(UriInterface $uri, $preserveHost = false): static
-    {
-        return $this->withHttpRequest($this->httpRequest->withUri($uri, $preserveHost));
+        return $this->parameters;
     }
 
     public function getAttributes(): array
@@ -126,10 +76,7 @@ class RpcRequest implements RpcRequestInterface
         return $this->attributes;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    public function getAttribute(string $name, $default = null): mixed
+    public function getAttribute(string $name, mixed $default = null): mixed
     {
         if (false === array_key_exists($name, $this->attributes)) {
             return $default;
@@ -138,36 +85,12 @@ class RpcRequest implements RpcRequestInterface
         return $this->attributes[$name];
     }
 
-    /**
-     * {@inheritDoc}
-     */
     public function withAttribute(string $name, mixed $value): static
     {
         $new = clone $this;
         $attributes = $this->attributes;
         $attributes[$name] = $value;
         $new->attributes = $attributes;
-
-        return $new;
-    }
-
-    public function getHttpRequest(): RequestInterface
-    {
-        return $this->httpRequest;
-    }
-
-    public function getRpcMethod(): RpcMethodInterface
-    {
-        return $this->rpcMethod;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    public function withRpcMethod(RpcMethodInterface $rpcMethod): static
-    {
-        $new = clone $this;
-        $new->rpcMethod = $rpcMethod;
 
         return $new;
     }

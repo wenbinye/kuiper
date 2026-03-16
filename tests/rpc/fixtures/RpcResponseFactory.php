@@ -14,9 +14,9 @@ declare(strict_types=1);
 namespace kuiper\rpc\fixtures;
 
 use kuiper\rpc\client\RpcResponseFactoryInterface;
-use kuiper\rpc\RpcRequestInterface;
-use kuiper\rpc\RpcResponse;
-use kuiper\rpc\RpcResponseInterface;
+use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\message\RpcResponse;
+use kuiper\rpc\message\RpcResponseInterface;
 use Psr\Http\Message\ResponseInterface;
 
 class RpcResponseFactory implements RpcResponseFactoryInterface
@@ -30,8 +30,8 @@ class RpcResponseFactory implements RpcResponseFactoryInterface
 
     public function createResponse(RpcRequestInterface $request, ResponseInterface $response): RpcResponseInterface
     {
-        $request = $request->withRpcMethod($request->getRpcMethod()->withResult($this->result));
+        $rpcResponse = new RpcResponse($request);
 
-        return new RpcResponse($request, $response);
+        return $rpcResponse->withResult(['result' => $this->result]);
     }
 }

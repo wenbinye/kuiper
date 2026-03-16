@@ -14,20 +14,18 @@ declare(strict_types=1);
 namespace kuiper\jsonrpc\server;
 
 use kuiper\jsonrpc\core\JsonRpcRequestInterface;
-use kuiper\rpc\RpcMethodInterface;
-use kuiper\rpc\RpcServerRequest;
-use Psr\Http\Message\ServerRequestInterface;
+use kuiper\rpc\message\RpcMethodInterface;
+use kuiper\rpc\message\RpcServerRequest;
 
 class JsonRpcServerRequest extends RpcServerRequest implements JsonRpcRequestInterface
 {
     public function __construct(
-        ServerRequestInterface $httpRequest,
         RpcMethodInterface $rpcMethod,
         private readonly int $requestId,
         private readonly string $version,
         private readonly ?string $extendedVersion = null,
     ) {
-        parent::__construct($httpRequest, $rpcMethod);
+        parent::__construct($rpcMethod);
     }
 
     public function getRequestId(): int

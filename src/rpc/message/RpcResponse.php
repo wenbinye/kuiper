@@ -13,105 +13,56 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\message;
 
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\StreamInterface;
-
 class RpcResponse implements RpcResponseInterface
 {
+    private array $result = [];
+    private ?\Throwable $error = null;
+
     public function __construct(
         private readonly RpcRequestInterface $request,
-        private ResponseInterface $httpResponse,
     ) {
-    }
-
-    public function getProtocolVersion(): string
-    {
-        return $this->httpResponse->getProtocolVersion();
-    }
-
-    private function withResponse(ResponseInterface $response): static
-    {
-        $new = clone $this;
-        $new->httpResponse = $response;
-
-        return $new;
-    }
-
-    public function withProtocolVersion($version): static
-    {
-        return $this->withResponse($this->httpResponse->withProtocolVersion($version));
-    }
-
-    public function getHeaders(): array
-    {
-        return $this->httpResponse->getHeaders();
-    }
-
-    public function hasHeader($name): bool
-    {
-        return $this->httpResponse->hasHeader($name);
-    }
-
-    public function getHeader($name): array
-    {
-        return $this->httpResponse->getHeader($name);
-    }
-
-    public function getHeaderLine($name): string
-    {
-        return $this->httpResponse->getHeaderLine($name);
-    }
-
-    public function withHeader($name, $value): static
-    {
-        return $this->withResponse($this->httpResponse->withHeader($name, $value));
-    }
-
-    public function withAddedHeader($name, $value): static
-    {
-        return $this->withResponse($this->httpResponse->withAddedHeader($name, $value));
-    }
-
-    public function withoutHeader($name): static
-    {
-        return $this->withResponse($this->httpResponse->withoutHeader($name));
-    }
-
-    public function getBody(): StreamInterface
-    {
-        return $this->httpResponse->getBody();
-    }
-
-    public function withBody(StreamInterface $body): static
-    {
-        return $this->withResponse($this->httpResponse->withBody($body));
-    }
-
-    public function getStatusCode(): int
-    {
-        return $this->httpResponse->getStatusCode();
-    }
-
-    public function withStatus($code, $reasonPhrase = ''): static
-    {
-        return $this->withResponse($this->httpResponse->withStatus($code, $reasonPhrase));
-    }
-
-    public function getReasonPhrase(): string
-    {
-        return $this->httpResponse->getReasonPhrase();
-    }
-
-    /**
-     * @return ResponseInterface
-     */
-    public function getHttpResponse(): ResponseInterface
-    {
-        return $this->httpResponse;
     }
 
     public function getRequest(): RpcRequestInterface
     {
         return $this->request;
+    }
+
+    public function getResult(): array
+    {
+        return $this->result;
+    }
+
+    public function withResult(array $result): static
+    {
+        $new = clone $this;
+        $new->result = $result;
+
+        return $new;
+    }
+
+    public function getError(): ?\Throwable
+    {
+        return $this->error;
+    }
+
+    public function withError(\Throwable $error): static
+    {
+        $new = clone $this;
+        $new->error = $error;
+
+        return $new;
+    }
+
+    public function serialize(): string
+    {
+        return json_encode([
+            'result' => $this->result,
+            'error' => $this->error ? [
+                'class' => get_class($this->error),
+                'message' => $this->error->getMessage(),
+                'code' => $this->error->getCode(),
+            ] : null,
+        ], JSON_THROW_ON_ERROR);
     }
 }

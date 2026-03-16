@@ -20,9 +20,9 @@ use kuiper\jsonrpc\core\JsonRpcRequestInterface;
 use kuiper\jsonrpc\exception\JsonRpcRequestException;
 use kuiper\rpc\ErrorHandlerInterface;
 use kuiper\rpc\exception\ServerException;
-use kuiper\rpc\RpcRequestInterface;
-use kuiper\rpc\RpcResponse;
-use kuiper\rpc\RpcResponseInterface;
+use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\message\RpcResponse;
+use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\serializer\normalizer\ExceptionNormalizer;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -71,7 +71,7 @@ class ErrorHandler implements InvalidRequestHandlerInterface, ErrorHandlerInterf
         Assert::isInstanceOf($request, JsonRpcRequestInterface::class);
 
         /** @var JsonRpcRequestInterface|RpcRequestInterface $request */
-        return new RpcResponse($request, $this->createResponse($this->createErrorResponse($error, $request)));
+        return new RpcResponse($request);
     }
 
     private function createRequestErrorResponse(\Exception $e): string

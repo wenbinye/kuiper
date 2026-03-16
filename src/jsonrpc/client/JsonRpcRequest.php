@@ -15,9 +15,8 @@ namespace kuiper\jsonrpc\client;
 
 use kuiper\jsonrpc\core\JsonRpcProtocol;
 use kuiper\jsonrpc\core\JsonRpcRequestInterface;
-use kuiper\rpc\RpcMethodInterface;
-use kuiper\rpc\RpcRequest;
-use Psr\Http\Message\RequestInterface;
+use kuiper\rpc\message\RpcMethodInterface;
+use kuiper\rpc\message\RpcRequest;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
 
@@ -26,13 +25,12 @@ class JsonRpcRequest extends RpcRequest implements JsonRpcRequestInterface
     private ?StreamInterface $body = null;
 
     public function __construct(
-        RequestInterface $request,
         RpcMethodInterface $rpcMethod,
         private readonly StreamFactoryInterface $streamFactory,
         private readonly int $requestId,
         private readonly string $version,
     ) {
-        parent::__construct($request, $rpcMethod);
+        parent::__construct($rpcMethod);
     }
 
     public function getRequestId(): int

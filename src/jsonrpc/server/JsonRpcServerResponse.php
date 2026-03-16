@@ -14,12 +14,10 @@ declare(strict_types=1);
 namespace kuiper\jsonrpc\server;
 
 use kuiper\jsonrpc\core\JsonRpcProtocol;
-use kuiper\rpc\RpcRequestInterface;
-use kuiper\rpc\RpcResponse;
-use Psr\Http\Message\ResponseInterface;
+use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\message\RpcResponse;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\StreamInterface;
-use Webmozart\Assert\Assert;
 
 class JsonRpcServerResponse extends RpcResponse
 {
@@ -27,10 +25,9 @@ class JsonRpcServerResponse extends RpcResponse
 
     public function __construct(
         RpcRequestInterface $request,
-        ResponseInterface $httpResponse,
         private readonly StreamFactoryInterface $streamFactory,
     ) {
-        parent::__construct($request, $httpResponse);
+        parent::__construct($request);
     }
 
     public function withBody(StreamInterface $body): static
@@ -44,7 +41,6 @@ class JsonRpcServerResponse extends RpcResponse
     public function getBody(): StreamInterface
     {
         if (null === $this->body) {
-            Assert::isInstanceOf($this->getRequest(), JsonRpcServerRequest::class);
             if (JsonRpcProtocol::EXTENDED_VERSION === $this->getRequest()->getExtendedVersion()) {
                 $this->body = $this->streamFactory->createStream(JsonRpcProtocol::encode([
                     JsonRpcProtocol::EXTENDED => JsonRpcProtocol::EXTENDED_VERSION,

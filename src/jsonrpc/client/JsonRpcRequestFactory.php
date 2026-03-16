@@ -16,9 +16,9 @@ namespace kuiper\jsonrpc\client;
 use kuiper\jsonrpc\core\JsonRpcProtocol;
 use kuiper\rpc\client\RequestIdGeneratorInterface;
 use kuiper\rpc\client\RpcRequestFactoryInterface;
-use kuiper\rpc\RpcMethodFactoryInterface;
-use kuiper\rpc\RpcMethodInterface;
-use kuiper\rpc\RpcRequestInterface;
+use kuiper\rpc\message\RpcMethodFactoryInterface;
+use kuiper\rpc\message\RpcMethodInterface;
+use kuiper\rpc\message\RpcRequestInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 
@@ -36,9 +36,8 @@ class JsonRpcRequestFactory implements RpcRequestFactoryInterface
     public function createRequest(object $proxy, string $method, array $args): RpcRequestInterface
     {
         $invokingMethod = $this->rpcMethodFactory->create($proxy, $method, $args);
-        $request = $this->httpRequestFactory->createRequest('POST', $this->createUri($invokingMethod));
 
-        return new JsonRpcRequest($request, $invokingMethod, $this->streamFactory, $this->requestIdGenerator->next(), JsonRpcProtocol::VERSION);
+        return new JsonRpcRequest($invokingMethod, $this->streamFactory, $this->requestIdGenerator->next(), JsonRpcProtocol::VERSION);
     }
 
     protected function createUri(RpcMethodInterface $method): string

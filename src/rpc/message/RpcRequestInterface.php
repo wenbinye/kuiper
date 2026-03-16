@@ -13,19 +13,47 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\message;
 
-use Psr\Http\Message\RequestInterface;
+use kuiper\rpc\transporter\Endpoint;
 
-interface RpcRequestInterface extends RequestInterface
+/**
+ * RPC 请求接口，不依赖 PSR-7 HTTP Message.
+ */
+interface RpcRequestInterface
 {
     /**
-     * @return RpcMethodInterface
+     * 获取 RPC 方法.
      */
     public function getRpcMethod(): RpcMethodInterface;
 
     /**
-     * @return static
+     * 返回带有指定 RPC 方法的请求实例.
      */
-    public function withRpcMethod(RpcMethodInterface $rpcMethod);
+    public function withRpcMethod(RpcMethodInterface $rpcMethod): static;
+
+    /**
+     * 获取服务 endpoint.
+     */
+    public function getEndpoint(): ?Endpoint;
+
+    /**
+     * 返回带有指定 endpoint 的请求实例.
+     */
+    public function withEndpoint(Endpoint $endpoint): static;
+
+    /**
+     * 获取服务定位器.
+     */
+    public function getServiceLocator(): ServiceLocatorInterface;
+
+    /**
+     * 序列化请求体为 JSON.
+     */
+    public function serialize(): string;
+
+    /**
+     * 获取请求参数.
+     */
+    public function getParameters(): array;
 
     /**
      * Retrieve attributes derived from the request.
@@ -76,5 +104,5 @@ interface RpcRequestInterface extends RequestInterface
      *
      * @return static
      */
-    public function withAttribute(string $name, mixed $value);
+    public function withAttribute(string $name, mixed $value): static;
 }
