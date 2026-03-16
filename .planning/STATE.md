@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: RPC 消息接口已完成重构，不再依赖 PSR-7 HTTP Message
-stopped_at: Phase 07.2 planned
-last_updated: "2026-03-16T10:15:13.081Z"
+stopped_at: Phase 07.2.1 context gathered
+last_updated: "2026-03-16T11:28:34.726Z"
 last_activity: 2026-03-16 - RPC 消息接口重构：RpcRequestInterface 和 RpcResponseInterface 不再继承 PSR-7 接口
 progress:
-  total_phases: 11
+  total_phases: 12
   completed_phases: 7
   total_plans: 32
   completed_plans: 38
@@ -85,6 +85,7 @@ Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, 
 - Phase 7 added: 重构 rpc：Request，Response 消息模型不继承 http Message
 - Phase 7.1 inserted after Phase 7: 重构 rpc transporter: transporter 实现 rpc 数据发送和接受，数据编码和解码（rpc协议）需要再抽象一层 (URGENT)
 - Phase 7.2 inserted after Phase 7: codec 层要适配 http, tcp 等协议，并能支持扩展信息传递，比如 opentelemetry trace, http headers 等 (URGENT)
+- Phase 7.2.1 inserted after Phase 7.2: 设计 rpc client, server 各种实体关系，实体包括 client/service stub, generated class, transporter, codec encoder/decoder, rpc request/response, endpoint, service locator, rpc method (URGENT)
 
 ### Decisions
 
@@ -149,9 +150,9 @@ Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, 
 
 ## Session Continuity
 
-Last session: 2026-03-16T10:15:13.076Z
-Stopped at: Phase 07.2 planned
-Resume file: .planning/phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-01-PLAN.md
+Last session: 2026-03-16T11:28:34.721Z
+Stopped at: Phase 07.2.1 context gathered
+Resume file: .planning/phases/07.2.1-rpc-client-server-client-service-stub-generated-class-transporter-codec-encoder-decoder-rpc-request-response-endpoint-service-locator-rpc-method/07.2.1-CONTEXT.md
 
 ## Phase 6 Execution Summary
 
