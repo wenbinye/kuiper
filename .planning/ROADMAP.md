@@ -187,3 +187,13 @@ Plans:
 - [ ] 07.2-03: 实现 HTTP 协议扩展信息传递 - X-Rpc- 前缀 headers ([PLAN](phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-03-PLAN.md))
 - [ ] 07.2-04: 实现 TCP 协议扩展信息传递 - 包装 header ([PLAN](phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-04-PLAN.md))
 - [ ] 07.2-05: 实现 OpenTelemetry 集成 - W3C traceparent 支持 ([PLAN](phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-05-PLAN.md))
+
+### Phase 07.2.1: 设计 rpc client, server 各种实体关系，实体包括 client/service stub, generated class, transporter, codec encoder/decoder, rpc request/response, endpoint, service locator, rpc method (INSERTED)
+
+**Goal:** 设计 RPC Client/Server 的实体关系，明确各实体职责和交互方式
+**Requirements**: TBD
+**Depends on:** Phase 7.2
+**Plans:** 1/1 plans
+
+Plans:
+- [ ] 07.2.1-01: 创建 RPC 实体关系设计文档 ([PLAN](phases/07.2.1-rpc-client-server-client-service-stub-generated-class-transporter-codec-encoder-decoder-rpc-request-response-endpoint-service-locator-rpc-method/07.2.1-01-PLAN.md))
