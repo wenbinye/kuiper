@@ -17,6 +17,7 @@ use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\rpc\middleware\MiddlewareInterface;
 use kuiper\rpc\RpcRequestHandlerInterface;
+use kuiper\rpc\transporter\Endpoint;
 
 class NamespaceAsHost implements MiddlewareInterface
 {
@@ -28,15 +29,12 @@ class NamespaceAsHost implements MiddlewareInterface
 
     public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
-        $uri = $request->getUri();
-        if ('' === $uri->getHost()) {
+        $endpoint = $request->getEndpoint();
+        if (null === $endpoint || '' === $endpoint->getHost()) {
             $host = $request->getRpcMethod()->getServiceLocator()->getNamespace();
-            $newUri = $uri->withHost($host.$this->subDomain);
-            if (isset($this->port)) {
-                $newUri = $newUri->withPort($this->port);
-            }
+            $newEndpoint = new Endpoint('http', $host.$this->subDomain, $this->port ?? 0, null, null);
 
-            return $handler->handle($request->withUri($newUri));
+            return $handler->handle($request->withEndpoint($newEndpoint));
         }
 
         return $handler->handle($request);
