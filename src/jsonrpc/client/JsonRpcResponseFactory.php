@@ -16,8 +16,8 @@ namespace kuiper\jsonrpc\client;
 use kuiper\jsonrpc\core\JsonRpcProtocol;
 use kuiper\jsonrpc\core\JsonRpcRequestInterface;
 use kuiper\rpc\client\RpcResponseNormalizer;
-use kuiper\rpc\RpcMethodInterface;
-use kuiper\rpc\RpcResponseInterface;
+use kuiper\rpc\message\RpcMethodInterface;
+use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\serializer\normalizer\ExceptionNormalizer;
 
 class JsonRpcResponseFactory extends SimpleJsonRpcResponseFactory
