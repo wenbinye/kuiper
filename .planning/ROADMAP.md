@@ -174,3 +174,16 @@ Plans:
 
 Plans:
 - [x] 07.1-01: 创建 Codec 接口层并重构 Transporter ([PLAN](phases/07.1-rpc-transporter-transporter-rpc-rpc/07.1-01-PLAN.md))
+
+### Phase 07.2: codec 层要适配 http, tcp 等协议，并能支持扩展信息传递，比如 opentelemetry trace, http headers 等 (INSERTED)
+
+**Goal:** 为 Codec 层添加 HTTP/TCP 等协议的扩展信息传递支持，包括 HTTP headers、OpenTelemetry trace 等
+**Depends on:** Phase 7.1
+**Plans:** 5/5 plans
+
+Plans:
+- [ ] 07.2-01: 创建 RpcContext 接口层并实现扩展信息传递机制 ([PLAN](phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-01-PLAN.md))
+- [ ] 07.2-02: 修改 Codec 接口添加 Context 参数 ([PLAN](phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-02-PLAN.md))
+- [ ] 07.2-03: 实现 HTTP 协议扩展信息传递 - X-Rpc- 前缀 headers ([PLAN](phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-03-PLAN.md))
+- [ ] 07.2-04: 实现 TCP 协议扩展信息传递 - 包装 header ([PLAN](phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-04-PLAN.md))
+- [ ] 07.2-05: 实现 OpenTelemetry 集成 - W3C traceparent 支持 ([PLAN](phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-05-PLAN.md))
