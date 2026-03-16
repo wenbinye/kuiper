@@ -21,7 +21,7 @@ use kuiper\rpc\exception\ConnectionClosedException;
 use kuiper\rpc\exception\ConnectionException;
 use kuiper\rpc\exception\ErrorCode;
 use kuiper\rpc\exception\TimedOutException;
-use Psr\Http\Message\RequestInterface;
+use kuiper\rpc\message\RpcRequestInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerAwareInterface;
@@ -126,11 +126,11 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
         return $this->resource;
     }
 
-    public function createSession(RequestInterface $request): SessionInterface
+    public function createSession(RpcRequestInterface $request): SessionInterface
     {
-        $endpoint = Endpoint::fromUri($request->getUri());
-        $this->open($endpoint->getPort() > 0 ? $endpoint : null);
-        $this->doSend((string) $request->getBody());
+        $endpoint = $request->getEndpoint();
+        $this->open($endpoint && $endpoint->getPort() > 0 ? $endpoint : null);
+        $this->doSend($request->serialize());
 
         return new TcpSession($this);
     }
