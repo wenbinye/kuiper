@@ -153,3 +153,14 @@ Plans:
 
 Plans:
 - [ ] TBD (run /gsd:plan-phase 06.1 to break down)
+
+### Phase 7: 重构 rpc：Request，Response 消息模型不继承 http Message
+
+**Goal:** 重构 RPC 消息模型接口，使其不再继承 PSR-7 HTTP Message 接口
+**Requirements:** RPC-REFACTOR-01, RPC-REFACTOR-02, RPC-REFACTOR-03, RPC-REFACTOR-04, RPC-REFACTOR-05
+**Depends on:** Phase 6
+**Plans:** 2 plans
+
+Plans:
+- [ ] 07-01: 重构 RpcRequestInterface 和 RpcResponseInterface 为独立接口 ([PLAN](phases/07-rpc-request-response-http-message/07-01-PLAN.md))
+- [ ] 07-02: 适配 Transporter 层以使用新的消息接口 ([PLAN](phases/07-rpc-request-response-http-message/07-02-PLAN.md))
