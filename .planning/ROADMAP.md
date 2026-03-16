@@ -162,5 +162,5 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 07-01: 重构 RpcRequestInterface 和 RpcResponseInterface 为独立接口 ([PLAN](phases/07-rpc-request-response-http-message/07-01-PLAN.md))
+- [x] 07-01: 重构 RpcRequestInterface 和 RpcResponseInterface 为独立接口 ([PLAN](phases/07-rpc-request-response-http-message/07-01-PLAN.md)) - COMPLETED
 - [ ] 07-02: 适配 Transporter 层以使用新的消息接口 ([PLAN](phases/07-rpc-request-response-http-message/07-02-PLAN.md))

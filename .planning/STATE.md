@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: ComponentScanner 和 ContainerBuilder 已添加 ReflectionNamespace 文件缓存支持
-stopped_at: Phase 7 context gathered
-last_updated: "2026-03-16T03:26:16.573Z"
-last_activity: "2026-03-06 - Quick Task 8: tests/integration/swoole 目录下测试按测试环境分组，创建 swoole/、coroutine-enabled/、coroutine-disabled/ 子目录，每个测试添加 @requires 注解和 setUp() 运行时检测"
+status: RPC 消息接口已完成重构，不再依赖 PSR-7 HTTP Message
+stopped_at: Phase 7 Plan 1 completed
+last_updated: "2026-03-16T04:10:36.000Z"
+last_activity: "2026-03-16 - RPC 消息接口重构：RpcRequestInterface 和 RpcResponseInterface 不再继承 PSR-7 接口"
 progress:
   total_phases: 9
   completed_phases: 5
   total_plans: 24
-  completed_plans: 35
+  completed_plans: 36
   percent: 83
 ---
 
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 ## Current Position
 
-Phase: 6 of 8 (ReflectionNamespace 文件缓存配置) - **IN PROGRESS**
+Phase: 7 of 9 (RPC 消息接口重构) - **IN PROGRESS**
 Plan: 1 of 1 in current phase
-Status: ComponentScanner 和 ContainerBuilder 已添加 ReflectionNamespace 文件缓存支持
-Last activity: 2026-03-06 - Quick Task 8: tests/integration/swoole 目录下测试按测试环境分组，创建 swoole/、coroutine-enabled/、coroutine-disabled/ 子目录，每个测试添加 @requires 注解和 setUp() 运行时检测
+Status: RPC 消息接口已完成重构，不再依赖 PSR-7 HTTP Message
+Last activity: 2026-03-16 - RPC 消息接口重构：RpcRequestInterface 和 RpcResponseInterface 不再继承 PSR-7 接口
 
-Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, Phase 3 完成, Phase 4 完成, Phase 5 完成, Phase 6 进行中)
+Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, Phase 3 完成, Phase 4 完成, Phase 5 完成, Phase 6 完成, Phase 7 进行中)
 
 ## Performance Metrics
 
@@ -162,6 +162,21 @@ Resume file: .planning/phases/07-rpc-request-response-http-message/07-CONTEXT.md
 3. **完全向后兼容**: 所有新参数都有默认值 null，现有代码无需修改
 4. **PHPDoc 注释**: 为新增方法和参数添加完整文档说明
 5. **缓存传递链**: ComponentScanner → ReflectionNamespace → StaticClassAnalyzer 完整支持
+
+## Phase 7 Execution Summary
+
+### 已完成的计划
+
+- ✅ [07-01-SUMMARY](phases/07-rpc-request-response-http-message/07-01-SUMMARY.md): 重构 RPC 消息接口，移除 PSR-7 依赖
+
+### Phase 7 成果
+
+1. **RpcRequestInterface 独立接口**: 不再继承 PSR-7 RequestInterface，包含 RPC 特有方法
+2. **RpcResponseInterface 独立接口**: 不再继承 PSR-7 ResponseInterface，包含 RPC 特有方法
+3. **RpcRequest 实现**: 完全移除 PSR-7 委托方法
+4. **RpcResponse 实现**: 完全移除 PSR-7 委托方法
+5. **RpcServerRequest 实现**: 移除对 PSR-7 ServerRequestInterface 的依赖
+6. **jsonrpc 模块适配**: 更新所有相关类适配新的接口
 
 ## Phase 5 Execution Summary
 
