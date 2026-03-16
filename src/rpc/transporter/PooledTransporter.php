@@ -13,8 +13,8 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\transporter;
 
+use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\swoole\pool\PoolInterface;
-use Psr\Http\Message\RequestInterface;
 
 class PooledTransporter implements TransporterInterface
 {
@@ -27,7 +27,7 @@ class PooledTransporter implements TransporterInterface
         $this->pool->close();
     }
 
-    public function createSession(RequestInterface $request): SessionInterface
+    public function createSession(RpcRequestInterface $request): SessionInterface
     {
         $conn = $this->pool->take();
         $session = $conn->createSession($request);

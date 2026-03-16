@@ -13,12 +13,10 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\transporter;
 
-use kuiper\rpc\transporter\Endpoint;
-use kuiper\rpc\transporter\SwooleTcpTransporter;
+use kuiper\rpc\message\RpcRequestInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\StreamInterface;
 
 /**
  * @requires extension swoole
@@ -210,11 +208,9 @@ class SwooleTcpTransporterTest extends TestCase
             'endpoint' => 'tcp://localhost:8080',
         ]);
 
-        $stream = $this->createMock(StreamInterface::class);
-        $stream->method('__toString')->willReturn('test data');
-
-        $request = $this->createMock(\Psr\Http\Message\RequestInterface::class);
-        $request->method('getBody')->willReturn($stream);
+        $request = $this->createMock(RpcRequestInterface::class);
+        $request->method('getEndpoint')->willReturn(null);
+        $request->method('serialize')->willReturn('test data');
 
         $transporter->createSession($request);
     }
@@ -309,11 +305,9 @@ class SwooleTcpTransporterTest extends TestCase
             'connect_timeout' => 0.1,
         ]);
 
-        $stream = $this->createMock(StreamInterface::class);
-        $stream->method('__toString')->willReturn('test');
-
-        $request = $this->createMock(\Psr\Http\Message\RequestInterface::class);
-        $request->method('getBody')->willReturn($stream);
+        $request = $this->createMock(RpcRequestInterface::class);
+        $request->method('getEndpoint')->willReturn(null);
+        $request->method('serialize')->willReturn('test');
 
         // This should fail to connect
         $transporter->createSession($request);
