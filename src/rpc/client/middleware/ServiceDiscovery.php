@@ -48,23 +48,21 @@ class ServiceDiscovery implements MiddlewareInterface
 
     public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
-        $host = $request->getUri()->getHost();
+        $endpoint = $request->getEndpoint();
+        $host = $endpoint?->getHost();
         $serviceLocator = $request->getRpcMethod()->getServiceLocator();
         if (Text::isNotEmpty($host) && $host !== $serviceLocator->getName()) {
             return $handler->handle($request);
         }
         try {
             $serviceEndpoint = $this->getServiceEndpoint($serviceLocator);
-            $endpoint = $serviceEndpoint->getEndpoint($this->lb[(string) $serviceLocator]->select());
-            Assert::notNull($endpoint);
+            $selectedEndpoint = $serviceEndpoint->getEndpoint($this->lb[(string) $serviceLocator]->select());
+            Assert::notNull($selectedEndpoint);
         } catch (\InvalidArgumentException $e) {
             throw new ResolveAddressFailedException($request, $e->getMessage(), $e->getCode(), $e);
         }
 
-        return $handler->handle($request->withUri(
-            $request->getUri()->withHost($endpoint->getHost())
-                ->withPort($endpoint->getPort())
-        ));
+        return $handler->handle($request->withEndpoint($selectedEndpoint));
     }
 
     public function removeAddress(ServiceLocatorInterface $serviceLocator, string $address): void
