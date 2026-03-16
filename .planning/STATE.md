@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: RPC 消息接口已完成重构，不再依赖 PSR-7 HTTP Message
-stopped_at: Completed 07.1-01 plan
-last_updated: "2026-03-16T08:19:52.715Z"
+stopped_at: Phase 07.2 context gathered
+last_updated: "2026-03-16T10:05:17.487Z"
 last_activity: 2026-03-16 - RPC 消息接口重构：RpcRequestInterface 和 RpcResponseInterface 不再继承 PSR-7 接口
 progress:
-  total_phases: 10
+  total_phases: 11
   completed_phases: 7
   total_plans: 27
   completed_plans: 38
@@ -84,6 +84,7 @@ Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, 
 - Phase 6.1 inserted after Phase 6: 在 CacheConfiguration 中添加适合 UseStatementCache 中使用的专用缓存配置，可以根据项目配置启用或禁用，统一管理项目元信息缓存，符合 php 框架最佳实践。在 ReflectionConfiguration 中依赖 CacheConfiguration (URGENT)
 - Phase 7 added: 重构 rpc：Request，Response 消息模型不继承 http Message
 - Phase 7.1 inserted after Phase 7: 重构 rpc transporter: transporter 实现 rpc 数据发送和接受，数据编码和解码（rpc协议）需要再抽象一层 (URGENT)
+- Phase 7.2 inserted after Phase 7: codec 层要适配 http, tcp 等协议，并能支持扩展信息传递，比如 opentelemetry trace, http headers 等 (URGENT)
 
 ### Decisions
 
@@ -148,9 +149,9 @@ Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, 
 
 ## Session Continuity
 
-Last session: 2026-03-16T08:16:59.220Z
-Stopped at: Completed 07.1-01 plan
-Resume file: None
+Last session: 2026-03-16T10:05:17.484Z
+Stopped at: Phase 07.2 context gathered
+Resume file: .planning/phases/07.2-codec-http-tcp-opentelemetry-trace-http-headers/07.2-CONTEXT.md
 
 ## Phase 6 Execution Summary
 
