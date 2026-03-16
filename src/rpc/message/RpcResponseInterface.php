@@ -44,9 +44,4 @@ interface RpcResponseInterface
      * 返回带有指定错误的响应实例.
      */
     public function withError(\Throwable $error): static;
-
-    /**
-     * 序列化响应体为 JSON.
-     */
-    public function serialize(): string;
 }

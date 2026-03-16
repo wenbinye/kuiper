@@ -17,6 +17,7 @@ use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request;
+use kuiper\rpc\codec\CodecRegistry;
 use kuiper\rpc\exception\ConnectionException;
 use kuiper\rpc\exception\RequestException as RpcRequestException;
 use kuiper\rpc\exception\TimedOutException;
@@ -24,8 +25,13 @@ use kuiper\rpc\message\RpcRequestInterface;
 
 class GuzzleHttpTransporter implements TransporterInterface
 {
-    public function __construct(private readonly ClientInterface $httpClient)
-    {
+    private CodecRegistry $codecRegistry;
+
+    public function __construct(
+        private readonly ClientInterface $httpClient,
+        ?CodecRegistry $codecRegistry = null,
+    ) {
+        $this->codecRegistry = $codecRegistry ?? $this->createDefaultCodecRegistry();
     }
 
     public function close(): void
@@ -40,9 +46,13 @@ class GuzzleHttpTransporter implements TransporterInterface
             if ($endpoint->getPort() > 0) {
                 $uri .= ':'.$endpoint->getPort();
             }
-            $psr7Request = new Request('POST', $uri, [], $request->serialize());
 
-            return new SimpleSession($this->httpClient->send($psr7Request));
+            $encoder = $this->codecRegistry->getEncoder('jsonrpc');
+            $encodedData = $encoder->encode($request);
+
+            $psr7Request = new Request('POST', $uri, [], $encodedData);
+
+            return new SimpleSession($this->httpClient->send($psr7Request), $this->codecRegistry->getDecoder('jsonrpc'));
         } catch (ConnectException|RequestException $e) {
             if (str_contains($e->getMessage(), 'Operation timed out')) {
                 throw new TimedOutException($this, $e->getMessage(), $e->getCode(), $e);
@@ -53,5 +63,17 @@ class GuzzleHttpTransporter implements TransporterInterface
 
             throw new RpcRequestException($e->getMessage(), $e->getCode(), $e);
         }
+    }
+
+    private function createDefaultCodecRegistry(): CodecRegistry
+    {
+        $registry = new CodecRegistry();
+        $registry->register(
+            'jsonrpc',
+            new \kuiper\rpc\codec\JsonRpcEncoder(),
+            new \kuiper\rpc\codec\JsonRpcDecoder(),
+        );
+
+        return $registry;
     }
 }

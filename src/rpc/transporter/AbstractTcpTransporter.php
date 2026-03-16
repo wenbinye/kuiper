@@ -14,6 +14,9 @@ declare(strict_types=1);
 namespace kuiper\rpc\transporter;
 
 use kuiper\logger\Logger;
+use kuiper\rpc\codec\CodecRegistry;
+use kuiper\rpc\codec\JsonRpcDecoder;
+use kuiper\rpc\codec\JsonRpcEncoder;
 use kuiper\rpc\exception\CannotResolveEndpointException;
 use kuiper\rpc\exception\CommunicationException;
 use kuiper\rpc\exception\ConnectFailedException;
@@ -56,6 +59,8 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
      */
     private mixed $resource = null;
 
+    private CodecRegistry $codecRegistry;
+
     /**
      * AbstractTcpTransporter constructor.
      */
@@ -63,9 +68,11 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
         private readonly ResponseFactoryInterface $responseFactory,
         array $options = [],
         ?LoggerInterface $logger = null,
+        ?CodecRegistry $codecRegistry = null,
     ) {
         $this->setOptions($options);
         $this->setLogger($logger ?? Logger::nullLogger());
+        $this->codecRegistry = $codecRegistry ?? $this->createDefaultCodecRegistry();
     }
 
     public function getEndpoint(): Endpoint
@@ -130,9 +137,12 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
     {
         $endpoint = $request->getEndpoint();
         $this->open($endpoint && $endpoint->getPort() > 0 ? $endpoint : null);
-        $this->doSend($request->serialize());
 
-        return new TcpSession($this);
+        $encoder = $this->codecRegistry->getEncoder('jsonrpc');
+        $encodedData = $encoder->encode($request);
+        $this->doSend($encodedData);
+
+        return new TcpSession($this, $this->codecRegistry->getDecoder('jsonrpc'));
     }
 
     /**
@@ -187,6 +197,14 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
         }
 
         return $exception;
+    }
+
+    private function createDefaultCodecRegistry(): CodecRegistry
+    {
+        $registry = new CodecRegistry();
+        $registry->register('jsonrpc', new JsonRpcEncoder(), new JsonRpcDecoder());
+
+        return $registry;
     }
 
     /**

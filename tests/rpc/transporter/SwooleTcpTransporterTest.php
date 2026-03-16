@@ -210,7 +210,6 @@ class SwooleTcpTransporterTest extends TestCase
 
         $request = $this->createMock(RpcRequestInterface::class);
         $request->method('getEndpoint')->willReturn(null);
-        $request->method('serialize')->willReturn('test data');
 
         $transporter->createSession($request);
     }
@@ -307,7 +306,6 @@ class SwooleTcpTransporterTest extends TestCase
 
         $request = $this->createMock(RpcRequestInterface::class);
         $request->method('getEndpoint')->willReturn(null);
-        $request->method('serialize')->willReturn('test');
 
         // This should fail to connect
         $transporter->createSession($request);

@@ -46,11 +46,6 @@ interface RpcRequestInterface
     public function getServiceLocator(): ServiceLocatorInterface;
 
     /**
-     * 序列化请求体为 JSON.
-     */
-    public function serialize(): string;
-
-    /**
      * 获取请求参数.
      */
     public function getParameters(): array;

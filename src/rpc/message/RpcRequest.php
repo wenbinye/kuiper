@@ -58,14 +58,6 @@ class RpcRequest implements RpcRequestInterface
         return $this->serviceLocator ?? new ServiceLocator('', '', '1.0');
     }
 
-    public function serialize(): string
-    {
-        return json_encode([
-            'method' => (string) $this->rpcMethod,
-            'parameters' => $this->parameters,
-        ], JSON_THROW_ON_ERROR);
-    }
-
     public function getParameters(): array
     {
         return $this->parameters;

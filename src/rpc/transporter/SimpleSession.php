@@ -13,12 +13,19 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\transporter;
 
+use kuiper\rpc\codec\RpcDecoderInterface;
+use kuiper\rpc\message\RpcResponse;
+use kuiper\rpc\message\RpcResponseInterface;
 use Psr\Http\Message\ResponseInterface;
 
 class SimpleSession implements SessionInterface
 {
-    public function __construct(private readonly ResponseInterface $response)
-    {
+    private ?RpcResponseInterface $rpcResponse = null;
+
+    public function __construct(
+        private readonly ResponseInterface $response,
+        private ?RpcDecoderInterface $decoder = null,
+    ) {
     }
 
     public function close(): void
@@ -28,5 +35,26 @@ class SimpleSession implements SessionInterface
     public function recv(): ResponseInterface
     {
         return $this->response;
+    }
+
+    public function getRpcResponse(RpcResponseInterface $request): RpcResponseInterface
+    {
+        if (null === $this->rpcResponse) {
+            $body = (string) $this->response->getBody();
+            $rpcResponse = new RpcResponse($request);
+
+            if (null !== $this->decoder) {
+                $this->rpcResponse = $this->decoder->decode($body, $rpcResponse);
+            } else {
+                $data = json_decode($body, true);
+                if (isset($data['error'])) {
+                    $this->rpcResponse = $rpcResponse->withError(new \RuntimeException($data['error']['message'] ?? 'Unknown error'));
+                } else {
+                    $this->rpcResponse = $rpcResponse->withResult($data['result'] ?? []);
+                }
+            }
+        }
+
+        return $this->rpcResponse;
     }
 }

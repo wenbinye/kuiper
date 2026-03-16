@@ -53,16 +53,4 @@ class RpcResponse implements RpcResponseInterface
 
         return $new;
     }
-
-    public function serialize(): string
-    {
-        return json_encode([
-            'result' => $this->result,
-            'error' => $this->error ? [
-                'class' => get_class($this->error),
-                'message' => $this->error->getMessage(),
-                'code' => $this->error->getCode(),
-            ] : null,
-        ], JSON_THROW_ON_ERROR);
-    }
 }
