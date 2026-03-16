@@ -164,3 +164,13 @@ Plans:
 Plans:
 - [x] 07-01: 重构 RpcRequestInterface 和 RpcResponseInterface 为独立接口 ([PLAN](phases/07-rpc-request-response-http-message/07-01-PLAN.md)) - COMPLETED
 - [ ] 07-02: 适配 Transporter 层以使用新的消息接口 ([PLAN](phases/07-rpc-request-response-http-message/07-02-PLAN.md))
+
+### Phase 07.1: 重构 rpc transporter: 数据编码解码抽象层 (INSERTED)
+
+**Goal:** 将 Transporter 中的数据编码/解码逻辑抽象为独立的 Codec 层
+**Requirements**: RPC-CODEC-01, RPC-CODEC-02
+**Depends on:** Phase 7
+**Plans:** 1/1 plans
+
+Plans:
+- [x] 07.1-01: 创建 Codec 接口层并重构 Transporter ([PLAN](phases/07.1-rpc-transporter-transporter-rpc-rpc/07.1-01-PLAN.md))
