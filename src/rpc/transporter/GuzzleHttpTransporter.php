@@ -16,10 +16,11 @@ namespace kuiper\rpc\transporter;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\Request;
 use kuiper\rpc\exception\ConnectionException;
 use kuiper\rpc\exception\RequestException as RpcRequestException;
 use kuiper\rpc\exception\TimedOutException;
-use Psr\Http\Message\RequestInterface;
+use kuiper\rpc\message\RpcRequestInterface;
 
 class GuzzleHttpTransporter implements TransporterInterface
 {
@@ -31,10 +32,17 @@ class GuzzleHttpTransporter implements TransporterInterface
     {
     }
 
-    public function createSession(RequestInterface $request): SessionInterface
+    public function createSession(RpcRequestInterface $request): SessionInterface
     {
         try {
-            return new SimpleSession($this->httpClient->send($request));
+            $endpoint = $request->getEndpoint();
+            $uri = 'http://'.$endpoint->getHost();
+            if ($endpoint->getPort() > 0) {
+                $uri .= ':'.$endpoint->getPort();
+            }
+            $psr7Request = new Request('POST', $uri, [], $request->serialize());
+
+            return new SimpleSession($this->httpClient->send($psr7Request));
         } catch (ConnectException|RequestException $e) {
             if (str_contains($e->getMessage(), 'Operation timed out')) {
                 throw new TimedOutException($this, $e->getMessage(), $e->getCode(), $e);
