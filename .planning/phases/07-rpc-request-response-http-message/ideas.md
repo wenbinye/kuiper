@@ -22,10 +22,10 @@ classDiagram
           +getMetadata(): array
     }
 
-    HttpTransportRequest --|> TransportRequestInterface
-    HttpTransportResponse --|> TransportResponseInterface
-    TcpTransportRequest --|> TransportRequestInterface
-    TcpTransportResponse --|> TransportResponseInterface
+    HttpTransportRequest ..|> TransportRequestInterface
+    HttpTransportResponse ..|> TransportResponseInterface
+    TcpTransportRequest ..|> TransportRequestInterface
+    TcpTransportResponse ..|> TransportResponseInterface
 ```
 
 ```mermaid
@@ -34,5 +34,25 @@ classDiagram
           <<interface>>
           +send(TransportRequestInterface): TransportResponseInterface
     }
+    TransporterInterface <|.. SocketTcpTransporter
+    TransporterInterface <|.. SwooleTcpTransporter
+    TransporterInterface <|.. GuzzleHttpTransporter
 ```
 
+```mermaid
+classDiagram
+      class Proxy {
+
+      }
+
+      class RpcExecutorFactoryInterface {
+            <<interface>>
+            +call(object $proxy, string $method, array $args): array
+      }
+
+      Proxy ..> RpcRequestFactoryInterface
+      RpcExecutorFactoryInterface ..> RpcRequestFactoryInterface
+      Proxy ..> RpcExecutor
+      RpcExecutor ..> TransporterInterface
+      RpcExecutor ..> CodecInterface
+```

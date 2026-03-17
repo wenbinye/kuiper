@@ -18,7 +18,7 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * 速率限制键解析器接口.
  */
-interface KeyResolverInterface
+interface RequestKeyResolverInterface
 {
     /**
      * 从请求中解析速率限制键.

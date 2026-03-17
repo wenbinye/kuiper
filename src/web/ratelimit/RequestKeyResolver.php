@@ -18,7 +18,7 @@ use Psr\Http\Message\ServerRequestInterface;
 /**
  * 速率限制键解析器.
  */
-class KeyResolver implements KeyResolverInterface
+class RequestKeyResolver implements RequestKeyResolverInterface
 {
     public const STRATEGY_IP = 'ip';
     public const STRATEGY_USER = 'user';
