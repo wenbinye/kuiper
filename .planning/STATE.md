@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: 传输层抽象已完成，可进行 Phase 7.2 工作
-stopped_at: Phase 7.3 context gathered
-last_updated: "2026-03-17T01:58:08.195Z"
-last_activity: 2026-03-17 - 创建传输层 Request/Response 抽象
+status: TransporterInterface 重构完成
+stopped_at: Phase 7.4-01 completed
+last_updated: "2026-03-18T00:00:00.000Z"
+last_activity: 2026-03-18 - 重构 TransporterInterface: createSession() → send()
 progress:
   total_phases: 13
   completed_phases: 9
   total_plans: 34
-  completed_plans: 40
+  completed_plans: 41
   percent: 85
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-03)
 
 **Core value:** 文档完整性和可用性 — 只有当开发者能够轻松理解和使用框架时，框架才有价值
-**Current focus:** Phase 6 进行中，为 ComponentScanner 添加 ReflectionNamespace 文件缓存支持
+**Current focus:** Phase 7.4 进行中，重构 TransporterInterface
 
 ## Current Position
 
-Phase: 7.3 of 9 (传输层 Request/Response 抽象) - **COMPLETED**
+Phase: 7.4 of 9 (按此类关系和方法重构 rpc) - **IN PROGRESS**
 Plan: 1 of 1 in current phase
-Status: 传输层抽象已完成，可进行 Phase 7.2 工作
-Last activity: 2026-03-17 - 创建传输层 Request/Response 抽象
+Status: TransporterInterface 重构完成
+Last activity: 2026-03-18 - 重构 TransporterInterface: createSession() → send()
 
-Progress: [█████████░] 85% (Phase 1 完成, Phase 2 完成, Phase 3 完成, Phase 4 完成, Phase 5 完成, Phase 6 完成, Phase 7 完成, Phase 7.1 完成, Phase 7.2 进行中, Phase 7.3 完成)
+Progress: [█████████░] 85% (Phase 1 完成, Phase 2 完成, Phase 3 完成, Phase 4 完成, Phase 5 完成, Phase 6 完成, Phase 7 完成, Phase 7.1 完成, Phase 7.2 完成, Phase 7.3 完成, Phase 7.4 进行中)
 
 ## Performance Metrics
 
@@ -87,6 +87,7 @@ Progress: [█████████░] 85% (Phase 1 完成, Phase 2 完成, 
 - Phase 7.2 inserted after Phase 7: codec 层要适配 http, tcp 等协议，并能支持扩展信息传递，比如 opentelemetry trace, http headers 等 (URGENT)
 - Phase 7.2.1 inserted after Phase 7.2: 设计 rpc client, server 各种实体关系，实体包括 client/service stub, generated class, transporter, codec encoder/decoder, rpc request/response, endpoint, service locator, rpc method (URGENT)
 - Phase 7.3 inserted after Phase 7: 需要新增一个抽象为传输层的 request, response 对象。对于 http 协议，可以使用 psr-7 message 实现；对于 tcp 要创建。SessionInterface send 方法参数为传输层的 request, receive 方法返回值为传输层 response。在 codec 中 encode 将 rpc request 转换成传输层 request, decode 将传输层 response 转换成 rpc response (URGENT)
+- Phase 7.4 inserted after Phase 7: 按此类关系和方法重构 rpc (URGENT)
 
 ### Decisions
 
@@ -123,6 +124,7 @@ Progress: [█████████░] 85% (Phase 1 完成, Phase 2 完成, 
 - [Phase quick-5]: 移除单例模式，强制显式依赖注入
 - [Phase 07]: Transporter 层适配新的 RpcRequestInterface 接口
 - [Phase 07.3]: 传输层 Request/Response 抽象使用 withMetadata() 不可变方法模式
+- [Phase 07.4]: TransporterInterface 简化为 send() 方法，SessionInterface 标记为 @deprecated
 
 ### Pending Todos
 
@@ -196,6 +198,26 @@ Resume file: .planning/phases/07.3-request-response-http-psr-7-message-tcp-sessi
 1. **传输层请求接口**: TransportRequestInterface 包含 getContent()、getMetadata()、withMetadata() 方法
 2. **传输层响应接口**: TransportResponseInterface 包含 getContent()、getMetadata()、withMetadata() 方法
 3. **HTTP 传输层实现**: HttpTransportRequest、HttpTransportResponse 包装 PSR-7 Message
+4. **TCP 传输层实现**: TcpTransportRequest、TcpTransportResponse 包装字符串内容
+5. **统一 CodecInterface**: 新的编解码器接口
+6. **SessionInterface 更新**: 添加 send() 方法，recv() 返回 TransportResponseInterface
+
+## Phase 7.4 Execution Summary
+
+### 已完成的计划
+
+- ✅ [07.4-01-SUMMARY](phases/07.4-rpc/07.4-01-SUMMARY.md): 重构 TransporterInterface: createSession() → send()
+
+### Phase 7.4 成果
+
+1. **TransporterInterface 重构**: 从 createSession() 方法改为 send(TransportRequestInterface): TransportResponseInterface
+2. **SessionInterface 废弃**: 添加 @deprecated 注释，计划在 2.0 版本移除
+3. **AbstractTcpTransporter**: 实现新的 send() 方法，从 metadata 获取 endpoint
+4. **GuzzleHttpTransporter**: 实现新的 send() 方法，从 metadata 获取 endpoint
+5. **PooledTransporter**: 实现新的 send() 方法，从连接池获取连接
+6. **RpcClient 更新**: 添加 CodecInterface 依赖，使用新的编码-发送-响应流程
+7. **RpcResponseFactoryInterface**: 接受 TransportResponseInterface 而非 PSR-7 ResponseInterface
+8. **JsonRpcEncoder 更新**: 在 metadata 中包含 endpoint 信息
 4. **TCP 传输层实现**: TcpTransportRequest、TcpTransportResponse 包装字符串内容
 5. **统一 CodecInterface**: 新的编解码器接口
 6. **SessionInterface 更新**: 添加 send() 方法，recv() 返回 TransportResponseInterface
