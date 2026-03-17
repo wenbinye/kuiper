@@ -165,6 +165,16 @@ Plans:
 - [x] 07-01: 重构 RpcRequestInterface 和 RpcResponseInterface 为独立接口 ([PLAN](phases/07-rpc-request-response-http-message/07-01-PLAN.md)) - COMPLETED
 - [ ] 07-02: 适配 Transporter 层以使用新的消息接口 ([PLAN](phases/07-rpc-request-response-http-message/07-02-PLAN.md))
 
+### Phase 07.3: 需要新增一个抽象为传输层的 request, response 对象。对于 http 协议，可以使用 psr-7 message 实现；对于 tcp 要创建。SessionInterface send 方法参数为 传输层的 request, receive 方法 返回值为传输层 response。在 codec 中 encode 将 rpc request转换成传输层 request ， decode 将传输层 response 转换成 rpc response (INSERTED)
+
+**Goal:** 为 RPC 框架新增传输层 Request/Response 抽象，创建独立的传输层消息接口
+**Requirements**: RPC-TRANSPORT-01, RPC-TRANSPORT-02
+**Depends on:** Phase 7
+**Plans:** 1/1 plans
+
+Plans:
+- [x] 07.3-01: 创建传输层 Request/Response 接口和实现 ([PLAN](phases/07.3-request-response-http-psr-7-message-tcp-sessioninterface-send-request-receive-response-codec-encode-rpc-request-request-decode-response-rpc-response/07.3-01-PLAN.md))
+
 ### Phase 07.1: 重构 rpc transporter: 数据编码解码抽象层 (INSERTED)
 
 **Goal:** 将 Transporter 中的数据编码/解码逻辑抽象为独立的 Codec 层
