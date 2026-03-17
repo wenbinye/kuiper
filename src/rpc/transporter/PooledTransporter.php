@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace kuiper\rpc\transporter;
 
 use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\transporter\message\TransportRequestInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 use kuiper\swoole\pool\PoolInterface;
 
 class PooledTransporter implements TransporterInterface
@@ -33,5 +35,15 @@ class PooledTransporter implements TransporterInterface
         $session = $conn->createSession($request);
 
         return new PooledSession($this->pool, $conn, $session);
+    }
+
+    public function send(TransportRequestInterface $request): TransportResponseInterface
+    {
+        $conn = $this->pool->take();
+        try {
+            return $conn->send($request);
+        } finally {
+            $this->pool->release($conn);
+        }
     }
 }

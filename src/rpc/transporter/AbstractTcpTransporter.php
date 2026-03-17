@@ -25,6 +25,9 @@ use kuiper\rpc\exception\ConnectionException;
 use kuiper\rpc\exception\ErrorCode;
 use kuiper\rpc\exception\TimedOutException;
 use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\transporter\message\TcpTransportResponse;
+use kuiper\rpc\transporter\message\TransportRequestInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerAwareInterface;
@@ -143,6 +146,31 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
         $this->doSend($transportRequest->getContent());
 
         return new TcpSession($this, $this->codecRegistry->getDecoder('jsonrpc'));
+    }
+
+    /**
+     * @throws CommunicationException
+     */
+    public function send(TransportRequestInterface $transportRequest): TransportResponseInterface
+    {
+        // Resolve endpoint from metadata
+        $metadata = $transportRequest->getMetadata();
+        $endpoint = null;
+        if (isset($metadata['endpoint'])) {
+            $endpoint = $metadata['endpoint'];
+            if (is_string($endpoint)) {
+                $endpoint = Endpoint::fromString($endpoint);
+            }
+        }
+        $this->resolveEndpoint($endpoint && $endpoint->getPort() > 0 ? $endpoint : null);
+        if (!$this->isOpen()) {
+            $this->resource = $this->createResource();
+        }
+
+        $this->doSend($transportRequest->getContent());
+        $response = $this->recv();
+
+        return new TcpTransportResponse((string) $response->getBody());
     }
 
     /**

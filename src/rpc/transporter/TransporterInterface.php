@@ -15,13 +15,16 @@ namespace kuiper\rpc\transporter;
 
 use kuiper\rpc\exception\CommunicationException;
 use kuiper\rpc\exception\InvalidRequestException;
-use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\transporter\message\TransportRequestInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 interface TransporterInterface extends Closable
 {
     /**
+     * 发送传输层请求并返回传输层响应.
+     *
      * @throws CommunicationException
      * @throws InvalidRequestException
      */
-    public function createSession(RpcRequestInterface $request): SessionInterface;
+    public function send(TransportRequestInterface $request): TransportResponseInterface;
 }

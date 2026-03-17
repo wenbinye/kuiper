@@ -22,7 +22,7 @@ use kuiper\rpc\message\RpcMethodInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
-use Psr\Http\Message\ResponseInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 use Webmozart\Assert\Assert;
 
 class SimpleJsonRpcResponseFactory implements RpcResponseFactoryInterface
@@ -30,7 +30,7 @@ class SimpleJsonRpcResponseFactory implements RpcResponseFactoryInterface
     /**
      * {@inheritDoc}
      */
-    public function createResponse(RpcRequestInterface $request, ResponseInterface $response): RpcResponseInterface
+    public function createResponse(RpcRequestInterface $request, TransportResponseInterface $transportResponse): RpcResponseInterface
     {
         Assert::isInstanceOf(
             $request,
@@ -38,18 +38,18 @@ class SimpleJsonRpcResponseFactory implements RpcResponseFactoryInterface
             'request should implements '.JsonRpcRequestInterface::class
         );
         try {
-            $result = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+            $result = json_decode($transportResponse->getContent(), true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
-            throw new BadResponseException('Json parse failed', $request, $response, $e);
+            throw new BadResponseException('Json parse failed', $request, $transportResponse->getContent(), $e);
         }
         if (!isset($result['jsonrpc'])) {
-            throw new BadResponseException('jsonrpc version is missing', $request, $response);
+            throw new BadResponseException('jsonrpc version is missing', $request, $transportResponse->getContent());
         }
         if (!in_array($result['jsonrpc'], ['1.0', '2.0'], true)) {
-            throw new BadResponseException('jsonrpc version not match, expected 2.0, got '.$response['jsonrpc'], $request, $response);
+            throw new BadResponseException('jsonrpc version not match, expected 2.0, got '.$result['jsonrpc'], $request, $transportResponse->getContent());
         }
         if (!array_key_exists('id', $result)) {
-            throw new BadResponseException('jsonrpc request id is missing', $request, $response);
+            throw new BadResponseException('jsonrpc request id is missing', $request, $transportResponse->getContent());
         }
         /** @var JsonRpcRequestInterface|RpcRequestInterface $request */
         if (null !== $result['id'] && $result['id'] !== $request->getRequestId()) {
@@ -57,7 +57,7 @@ class SimpleJsonRpcResponseFactory implements RpcResponseFactoryInterface
         }
         if (isset($result['error'])) {
             if (!isset($result['error']['code'], $result['error']['message'])) {
-                throw new BadResponseException('jsonrpc error message is missing', $request, $response);
+                throw new BadResponseException('jsonrpc error message is missing', $request, $transportResponse->getContent());
             }
 
             // todo: 错误处理
@@ -67,7 +67,7 @@ class SimpleJsonRpcResponseFactory implements RpcResponseFactoryInterface
             $rpcResponse = new RpcResponse($request);
             $rpcResponse = $rpcResponse->withResult($this->buildResult($request->getRpcMethod(), $result['result'] ?? [], $result));
         } catch (\InvalidArgumentException $e) {
-            throw new BadResponseException('Parse result fail', $request, $response, $e);
+            throw new BadResponseException('Parse result fail', $request, $transportResponse->getContent(), $e);
         }
 
         return $rpcResponse;

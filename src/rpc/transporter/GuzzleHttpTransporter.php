@@ -23,6 +23,8 @@ use kuiper\rpc\exception\RequestException as RpcRequestException;
 use kuiper\rpc\exception\TimedOutException;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\transporter\message\HttpTransportResponse;
+use kuiper\rpc\transporter\message\TransportRequestInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 class GuzzleHttpTransporter implements TransporterInterface
 {
@@ -70,6 +72,48 @@ class GuzzleHttpTransporter implements TransporterInterface
 
             throw new RpcRequestException($e->getMessage(), $e->getCode(), $e);
         }
+    }
+
+    public function send(TransportRequestInterface $transportRequest): TransportResponseInterface
+    {
+        try {
+            $endpoint = $this->resolveEndpointFromMetadata($transportRequest->getMetadata());
+            $uri = 'http://'.$endpoint->getHost();
+            if ($endpoint->getPort() > 0) {
+                $uri .= ':'.$endpoint->getPort();
+            }
+
+            // Convert transport request to PSR-7 request
+            $psr7Request = new Request('POST', $uri, [], $transportRequest->getContent());
+
+            $psr7Response = $this->httpClient->send($psr7Request);
+
+            // Wrap PSR-7 response in transport response
+            return new HttpTransportResponse($psr7Response);
+        } catch (ConnectException|RequestException $e) {
+            if (str_contains($e->getMessage(), 'Operation timed out')) {
+                throw new TimedOutException($this, $e->getMessage(), $e->getCode(), $e);
+            }
+            if ($e instanceof ConnectException) {
+                throw new ConnectionException($this, $e->getMessage(), $e->getCode(), $e);
+            }
+
+            throw new RpcRequestException($e->getMessage(), $e->getCode(), $e);
+        }
+    }
+
+    private function resolveEndpointFromMetadata(array $metadata): Endpoint
+    {
+        if (isset($metadata['endpoint'])) {
+            $endpoint = $metadata['endpoint'];
+            if ($endpoint instanceof Endpoint) {
+                return $endpoint;
+            }
+            if (is_string($endpoint)) {
+                return Endpoint::fromString($endpoint);
+            }
+        }
+        throw new \RuntimeException('Endpoint not found in transport request metadata');
     }
 
     private function createDefaultCodecRegistry(): CodecRegistry

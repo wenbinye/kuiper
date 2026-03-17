@@ -15,6 +15,7 @@ namespace kuiper\rpc\codec;
 
 use kuiper\rpc\HasRequestIdInterface;
 use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\transporter\Endpoint;
 use kuiper\rpc\transporter\message\TcpTransportRequest;
 use kuiper\rpc\transporter\message\TransportRequestInterface;
 
@@ -47,6 +48,14 @@ class JsonRpcEncoder implements RpcEncoderInterface
             'id' => $requestId,
         ];
 
-        return new TcpTransportRequest(json_encode($data, JSON_THROW_ON_ERROR));
+        $transportRequest = new TcpTransportRequest(json_encode($data, JSON_THROW_ON_ERROR));
+
+        // Include endpoint in metadata for transporter
+        $endpoint = $request->getEndpoint();
+        if (null !== $endpoint) {
+            $transportRequest = $transportRequest->withMetadata(['endpoint' => (string) $endpoint]);
+        }
+
+        return $transportRequest;
     }
 }

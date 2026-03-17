@@ -17,7 +17,7 @@ use kuiper\rpc\client\RpcResponseFactoryInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
-use Psr\Http\Message\ResponseInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 class RpcResponseFactory implements RpcResponseFactoryInterface
 {
@@ -28,7 +28,7 @@ class RpcResponseFactory implements RpcResponseFactoryInterface
         $this->result = $result;
     }
 
-    public function createResponse(RpcRequestInterface $request, ResponseInterface $response): RpcResponseInterface
+    public function createResponse(RpcRequestInterface $request, TransportResponseInterface $response): RpcResponseInterface
     {
         $rpcResponse = new RpcResponse($request);
 

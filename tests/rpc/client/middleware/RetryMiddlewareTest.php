@@ -27,11 +27,13 @@ use kuiper\rpc\client\RpcExecutorFactory;
 use kuiper\rpc\fixtures\HelloService;
 use kuiper\rpc\fixtures\RpcRequestFactory;
 use kuiper\rpc\fixtures\RpcResponseFactory;
+use kuiper\rpc\transporter\message\TcpTransportResponse;
+use kuiper\rpc\codec\CodecInterface;
 use kuiper\TestCase;
-use kuiper\rpc\transporter\SimpleSession;
 use kuiper\rpc\transporter\TransporterInterface;
 use kuiper\swoole\pool\PoolFactory;
 use kuiper\swoole\pool\PoolFactoryInterface;
+use Mockery;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 class RetryMiddlewareTest extends TestCase
@@ -44,17 +46,22 @@ class RetryMiddlewareTest extends TestCase
         $className = $class->getClassName();
         $transporter = \Mockery::mock(TransporterInterface::class);
         $c = 1;
-        $transporter->shouldReceive('createSession')
-            ->andReturnUsing(function ($req) use (&$c) {
+        $transporter->shouldReceive('send')
+            ->andReturnUsing(function ($transportRequest) use (&$c) {
                 error_log('send request');
                 if ($c++ < 2) {
                     throw new \InvalidArgumentException('fail');
                 }
 
-                return new SimpleSession(new Response());
+                return new TcpTransportResponse(json_encode(['jsonrpc' => '2.0', 'id' => 1, 'result' => 'ok']));
             });
+        $codec = Mockery::mock(CodecInterface::class);
+        $codec->shouldReceive('encode')->andReturnUsing(function ($request) {
+            $encoder = new \kuiper\rpc\codec\JsonRpcEncoder();
+            return $encoder->encode($request);
+        });
         $responseFactory = new RpcResponseFactory();
-        $rpcClient = new RpcClient($transporter, $responseFactory);
+        $rpcClient = new RpcClient($transporter, $responseFactory, $codec);
         $executorFactory = new RpcExecutorFactory(new RpcRequestFactory(), $rpcClient);
         $builder = new ContainerBuilder();
         $builder->addConfiguration(new ResilienceConfiguration());

@@ -20,7 +20,7 @@ use kuiper\rpc\message\RpcMethodInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
-use Psr\Http\Message\ResponseInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 class HttpJsonResponseFactory implements RpcResponseFactoryInterface
 {
@@ -33,22 +33,23 @@ class HttpJsonResponseFactory implements RpcResponseFactoryInterface
     ) {
     }
 
-    public function createResponse(RpcRequestInterface $request, ResponseInterface $response): RpcResponseInterface
+    public function createResponse(RpcRequestInterface $request, TransportResponseInterface $transportResponse): RpcResponseInterface
     {
         try {
-            $method = $request->getRpcMethod()->withResult($this->buildResult($request->getRpcMethod(), $response));
+            $method = $request->getRpcMethod()->withResult($this->buildResult($request->getRpcMethod(), $transportResponse));
         } catch (\InvalidArgumentException $e) {
-            throw new BadResponseException('Parse response result fail', $request, $response, $e);
+            throw new BadResponseException('Parse response result fail', $request, $transportResponse->getContent(), $e);
         }
 
-        return new RpcResponse($request->withRpcMethod($method), $response);
+        return new RpcResponse($request->withRpcMethod($method));
     }
 
-    protected function buildResult(RpcMethodInterface $method, ResponseInterface $response): array
+    protected function buildResult(RpcMethodInterface $method, TransportResponseInterface $transportResponse): array
     {
-        $contentType = $response->getHeaderLine('content-type');
+        $metadata = $transportResponse->getMetadata();
+        $contentType = $metadata['headers']['content-type'] ?? $metadata['headers']['Content-Type'] ?? '';
         if (false !== stripos($contentType, 'application/json')) {
-            $data = json_decode((string) $response->getBody(), true);
+            $data = json_decode($transportResponse->getContent(), true);
 
             return $this->parse($method, $data);
         }

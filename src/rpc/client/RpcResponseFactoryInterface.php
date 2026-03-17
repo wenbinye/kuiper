@@ -15,14 +15,14 @@ namespace kuiper\rpc\client;
 
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
-use Psr\Http\Message\ResponseInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 interface RpcResponseFactoryInterface
 {
     /**
-     * Creates the rpc response from http response.
+     * Creates the rpc response from transport response.
      *
      * @throws \Exception
      */
-    public function createResponse(RpcRequestInterface $request, ResponseInterface $response): RpcResponseInterface;
+    public function createResponse(RpcRequestInterface $request, TransportResponseInterface $response): RpcResponseInterface;
 }

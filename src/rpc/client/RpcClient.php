@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client;
 
+use kuiper\rpc\codec\CodecInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\rpc\RpcRequestHandlerInterface;
 use kuiper\rpc\transporter\Closable;
-use kuiper\rpc\transporter\SessionInterface;
 use kuiper\rpc\transporter\TransporterInterface;
 
 class RpcClient implements RpcRequestHandlerInterface, Closable
@@ -25,6 +25,7 @@ class RpcClient implements RpcRequestHandlerInterface, Closable
     public function __construct(
         private readonly TransporterInterface $transporter,
         private readonly RpcResponseFactoryInterface $responseFactory,
+        private readonly CodecInterface $codec,
     ) {
     }
 
@@ -54,16 +55,9 @@ class RpcClient implements RpcRequestHandlerInterface, Closable
      */
     public function handle(RpcRequestInterface $request): RpcResponseInterface
     {
-        $session = $this->transporter->createSession($request);
-        try {
-            return $this->createResponse($request, $session);
-        } finally {
-            $session->close();
-        }
-    }
+        $transportRequest = $this->codec->encode($request);
+        $transportResponse = $this->transporter->send($transportRequest);
 
-    protected function createResponse(RpcRequestInterface $request, SessionInterface $session): RpcResponseInterface
-    {
-        return $this->responseFactory->createResponse($request, $session->recv());
+        return $this->responseFactory->createResponse($request, $transportResponse);
     }
 }

@@ -16,6 +16,9 @@ namespace kuiper\rpc\transporter;
 use kuiper\rpc\transporter\message\TransportRequestInterface;
 use kuiper\rpc\transporter\message\TransportResponseInterface;
 
+/**
+ * @deprecated 将在 2.0 版本移除，请直接使用 TransporterInterface::send()
+ */
 interface SessionInterface extends Closable
 {
     /**

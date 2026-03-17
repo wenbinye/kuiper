@@ -29,8 +29,10 @@ use kuiper\rpc\client\RpcExecutorFactory;
 use kuiper\rpc\fixtures\HelloService;
 use kuiper\rpc\fixtures\RpcRequestFactory;
 use kuiper\rpc\fixtures\RpcResponseFactory;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
+use kuiper\rpc\transporter\message\TcpTransportResponse;
+use kuiper\rpc\codec\CodecInterface;
 use kuiper\TestCase;
-use kuiper\rpc\transporter\SimpleSession;
 use kuiper\rpc\transporter\TransporterInterface;
 use kuiper\swoole\pool\PoolFactory;
 use kuiper\swoole\pool\PoolFactoryInterface;
@@ -47,21 +49,26 @@ class CircuitBreakerMiddlewareTest extends TestCase
         $class->eval();
         $className = $class->getClassName();
         $transporter = Mockery::mock(TransporterInterface::class);
-        $transporter->shouldReceive('createSession')
-            ->andReturnUsing(function (RequestInterface $req) use (&$c) {
+        $transporter->shouldReceive('send')
+            ->andReturnUsing(function ($transportRequest) use (&$c) {
                 static $c = [];
                 error_log('send request');
-                $args = json_decode((string) $req->getBody(), true);
-                $count = $c[$args[0]] ?? 0;
-                $c[$args[0]] = $count + 1;
-                if ($args[0] % 2 && $count < 2) {
-                    throw new InvalidArgumentException("invalid arg $args[0]");
+                $args = json_decode($transportRequest->getContent(), true);
+                $count = $c[$args['params'][0]] ?? 0;
+                $c[$args['params'][0]] = $count + 1;
+                if ($args['params'][0] % 2 && $count < 2) {
+                    throw new InvalidArgumentException("invalid arg {$args['params'][0]}");
                 }
 
-                return new SimpleSession(new Response());
+                return new TcpTransportResponse(json_encode(['jsonrpc' => '2.0', 'id' => $args['id'], 'result' => 'ok']));
             });
+        $codec = Mockery::mock(CodecInterface::class);
+        $codec->shouldReceive('encode')->andReturnUsing(function ($request) {
+            $encoder = new \kuiper\rpc\codec\JsonRpcEncoder();
+            return $encoder->encode($request);
+        });
         $responseFactory = new RpcResponseFactory();
-        $rpcClient = new RpcClient($transporter, $responseFactory);
+        $rpcClient = new RpcClient($transporter, $responseFactory, $codec);
         $executorFactory = new RpcExecutorFactory(new RpcRequestFactory(), $rpcClient);
         $builder = new ContainerBuilder();
         $builder->addConfiguration(new ResilienceConfiguration());
