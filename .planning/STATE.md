@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: RPC 消息接口已完成重构，不再依赖 PSR-7 HTTP Message
-stopped_at: Phase 07.2.1 planned
-last_updated: "2026-03-16T11:34:14.703Z"
-last_activity: 2026-03-16 - RPC 消息接口重构：RpcRequestInterface 和 RpcResponseInterface 不再继承 PSR-7 接口
+status: Phase 7.3 传输层 Request/Response 抽象已完成
+stopped_at: Phase 7.3-01 completed
+last_updated: "2026-03-17T01:58:00Z"
+last_activity: 2026-03-17 - 创建传输层 Request/Response 抽象：TransportRequestInterface、TransportResponseInterface、HTTP/TCP 实现
 progress:
-  total_phases: 12
-  completed_phases: 7
+  total_phases: 13
+  completed_phases: 9
   total_plans: 33
-  completed_plans: 38
-  percent: 83
+  completed_plans: 40
+  percent: 85
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-03-03)
 
 ## Current Position
 
-Phase: 7 of 9 (RPC 消息接口重构) - **IN PROGRESS**
+Phase: 7.3 of 9 (传输层 Request/Response 抽象) - **COMPLETED**
 Plan: 1 of 1 in current phase
-Status: RPC 消息接口已完成重构，不再依赖 PSR-7 HTTP Message
-Last activity: 2026-03-16 - RPC 消息接口重构：RpcRequestInterface 和 RpcResponseInterface 不再继承 PSR-7 接口
+Status: 传输层抽象已完成，可进行 Phase 7.2 工作
+Last activity: 2026-03-17 - 创建传输层 Request/Response 抽象
 
-Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, Phase 3 完成, Phase 4 完成, Phase 5 完成, Phase 6 完成, Phase 7 进行中)
+Progress: [█████████░] 85% (Phase 1 完成, Phase 2 完成, Phase 3 完成, Phase 4 完成, Phase 5 完成, Phase 6 完成, Phase 7 完成, Phase 7.1 完成, Phase 7.2 进行中, Phase 7.3 完成)
 
 ## Performance Metrics
 
@@ -86,6 +86,7 @@ Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, 
 - Phase 7.1 inserted after Phase 7: 重构 rpc transporter: transporter 实现 rpc 数据发送和接受，数据编码和解码（rpc协议）需要再抽象一层 (URGENT)
 - Phase 7.2 inserted after Phase 7: codec 层要适配 http, tcp 等协议，并能支持扩展信息传递，比如 opentelemetry trace, http headers 等 (URGENT)
 - Phase 7.2.1 inserted after Phase 7.2: 设计 rpc client, server 各种实体关系，实体包括 client/service stub, generated class, transporter, codec encoder/decoder, rpc request/response, endpoint, service locator, rpc method (URGENT)
+- Phase 7.3 inserted after Phase 7: 需要新增一个抽象为传输层的 request, response 对象。对于 http 协议，可以使用 psr-7 message 实现；对于 tcp 要创建。SessionInterface send 方法参数为传输层的 request, receive 方法返回值为传输层 response。在 codec 中 encode 将 rpc request 转换成传输层 request, decode 将传输层 response 转换成 rpc response (URGENT)
 
 ### Decisions
 
@@ -121,6 +122,7 @@ Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, 
 - [Phase 06]: ComponentScanner 和 ContainerBuilder 添加 ReflectionNamespace 文件缓存支持，使用 PSR-6 CacheItemPoolInterface ✅
 - [Phase quick-5]: 移除单例模式，强制显式依赖注入
 - [Phase 07]: Transporter 层适配新的 RpcRequestInterface 接口
+- [Phase 07.3]: 传输层 Request/Response 抽象使用 withMetadata() 不可变方法模式
 
 ### Pending Todos
 
@@ -150,9 +152,9 @@ Progress: [████████░░] 83% (Phase 1 完成, Phase 2 完成, 
 
 ## Session Continuity
 
-Last session: 2026-03-16T11:34:14.699Z
-Stopped at: Phase 07.2.1 planned
-Resume file: .planning/phases/07.2.1-rpc-client-server-client-service-stub-generated-class-transporter-codec-encoder-decoder-rpc-request-response-endpoint-service-locator-rpc-method/07.2.1-01-PLAN.md
+Last session: 2026-03-17T01:39:34.056Z
+Stopped at: Phase 7.3 context gathered
+Resume file: .planning/phases/07.3-request-response-http-psr-7-message-tcp-sessioninterface-send-request-receive-response-codec-encode-rpc-request-request-decode-response-rpc-response/07.3-CONTEXT.md
 
 ## Phase 6 Execution Summary
 
@@ -182,6 +184,22 @@ Resume file: .planning/phases/07.2.1-rpc-client-server-client-service-stub-gener
 4. **RpcResponse 实现**: 完全移除 PSR-7 委托方法
 5. **RpcServerRequest 实现**: 移除对 PSR-7 ServerRequestInterface 的依赖
 6. **jsonrpc 模块适配**: 更新所有相关类适配新的接口
+
+## Phase 7.3 Execution Summary
+
+### 已完成的计划
+
+- ✅ [07.3-01-SUMMARY](phases/07.3-request-response-http-psr-7-message-tcp-sessioninterface-send-request-receive-response-codec-encode-rpc-request-request-decode-response-rpc-response/07.3-01-SUMMARY.md): 创建传输层 Request/Response 抽象
+
+### Phase 7.3 成果
+
+1. **传输层请求接口**: TransportRequestInterface 包含 getContent()、getMetadata()、withMetadata() 方法
+2. **传输层响应接口**: TransportResponseInterface 包含 getContent()、getMetadata()、withMetadata() 方法
+3. **HTTP 传输层实现**: HttpTransportRequest、HttpTransportResponse 包装 PSR-7 Message
+4. **TCP 传输层实现**: TcpTransportRequest、TcpTransportResponse 包装字符串内容
+5. **统一 CodecInterface**: 新的编解码器接口
+6. **SessionInterface 更新**: 添加 send() 方法，recv() 返回 TransportResponseInterface
+7. **实现类更新**: SimpleSession、TcpSession、GuzzleHttpTransporter 适配新接口
 
 ## Phase 5 Execution Summary
 
