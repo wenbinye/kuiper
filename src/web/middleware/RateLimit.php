@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\web\middleware;
 
-use kuiper\web\ratelimit\KeyResolverInterface;
+use kuiper\web\exception\HttpRateLimitExceededException;
 use kuiper\web\ratelimit\RateLimiterInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -31,19 +31,15 @@ class RateLimit implements MiddlewareInterface
 
     public function __construct(
         private readonly RateLimiterInterface $limiter,
-        private readonly KeyResolverInterface $keyResolver,
-        private readonly int $limit = 100,
-        private readonly int $window = 60,
     ) {
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $key = $this->keyResolver->resolve($request);
-        $info = $this->limiter->limit($request, $key, $this->limit, $this->window);
+        $info = $this->limiter->limit($request);
 
         if (!$info->isAllowed()) {
-            throw new \kuiper\web\exception\HttpRateLimitExceededException($request, 'Rate limit exceeded', $info->getReset());
+            throw new HttpRateLimitExceededException($request, 'Rate limit exceeded', $info->getReset());
         }
 
         $response = $handler->handle($request);

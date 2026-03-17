@@ -14,8 +14,9 @@ declare(strict_types=1);
 namespace kuiper\web\attribute;
 
 use kuiper\web\middleware\AbstractMiddlewareFactory;
-use kuiper\web\middleware\RateLimit;
-use kuiper\web\ratelimit\KeyResolver;
+use kuiper\web\middleware\RateLimit as RateLimitMiddleware;
+use kuiper\web\ratelimit\RequestKeyResolver;
+use kuiper\web\ratelimit\RequestKeyResolverInterface;
 use kuiper\web\ratelimit\RateLimiterInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -24,21 +25,14 @@ use Psr\Http\Server\MiddlewareInterface;
 class RateLimit extends AbstractMiddlewareFactory
 {
     public function __construct(
-        private readonly int $limit = 100,
-        private readonly int $window = 60,
-        private readonly string $strategy = KeyResolver::STRATEGY_IP,
-        private readonly bool $includeMethod = false,
+        private readonly string $
+        int $priority = 512,
     ) {
-        parent::__construct(512);
+        parent::__construct($priority);
     }
 
     public function create(ContainerInterface $container): MiddlewareInterface
     {
-        return new RateLimit(
-            $container->get(RateLimiterInterface::class),
-            new KeyResolver($this->strategy, $this->includeMethod),
-            $this->limit,
-            $this->window
-        );
+        return new RateLimitMiddleware( $container->get(RateLimiterInterface::class) );
     }
 }

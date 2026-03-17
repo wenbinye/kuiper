@@ -24,9 +24,6 @@ interface RateLimiterInterface
      * 检查请求是否超过速率限制.
      *
      * @param ServerRequestInterface $request HTTP 请求
-     * @param string                 $key     限制键（如 IP 地址、用户 ID）
-     * @param int                    $limit   时间窗口内允许的最大请求数
-     * @param int                    $window  时间窗口大小（秒）
      */
-    public function limit(ServerRequestInterface $request, string $key, int $limit, int $window): RateLimitInfo;
+    public function limit(ServerRequestInterface $request): RateLimitInfo;
 }

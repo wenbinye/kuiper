@@ -73,6 +73,9 @@ final class Config extends \ArrayIterator implements ConfigInterface
         return $value ?? $default;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function set(string $key, mixed $value): void
     {
         $this->setValue($key, $value);

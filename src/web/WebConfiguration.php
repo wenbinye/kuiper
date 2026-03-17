@@ -20,6 +20,7 @@ use function DI\factory;
 use function DI\get;
 
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\Configuration;
 use kuiper\di\ComponentCollection;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
@@ -29,7 +30,7 @@ use function kuiper\helper\env;
 
 use kuiper\logger\LoggerConfiguration;
 use kuiper\logger\LoggerFactoryInterface;
-use kuiper\serializer\Serializer;
+use kuiper\serializer\SerializerInterface;
 use kuiper\web\exception\RedirectException;
 use kuiper\web\exception\UnauthorizedException;
 use kuiper\web\handler\DefaultLoginUrlBuilder;
@@ -46,6 +47,7 @@ use kuiper\web\middleware\AccessLog;
 use kuiper\web\middleware\HealthyStatus;
 use kuiper\web\middleware\Session;
 use kuiper\web\ratelimit\RateLimiterInterface;
+use kuiper\web\ratelimit\RequestKeyResolver;
 use kuiper\web\ratelimit\SlidingWindowRateLimiter;
 use kuiper\web\ratelimit\Storage\CacheRateLimitStorage;
 use kuiper\web\security\Acl;
@@ -58,15 +60,9 @@ use kuiper\web\session\SessionFactoryInterface;
 use kuiper\web\view\PhpView;
 use kuiper\web\view\TwigView;
 use kuiper\web\view\ViewInterface;
-use Laminas\Diactoros\ResponseFactory;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
-use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\ServerRequestFactoryInterface;
-use Psr\Http\Message\StreamFactoryInterface;
-use Psr\Http\Message\UploadedFileFactoryInterface;
-use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\App;
 use Slim\Error\Renderers\HtmlErrorRenderer;
@@ -83,6 +79,7 @@ use Slim\Middleware\ErrorMiddleware;
 use Twig\Environment as Twig;
 use Twig\Loader\FilesystemLoader;
 
+#[Configuration(dependsOn: [HttpMessageFactoryConfiguration::class])]
 class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ConfigAwareTrait;
@@ -170,6 +167,12 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
                         'cookie_name' => env('WEB_SESSION_COOKIE_NAME'),
                         'cookie_lifetime' => (int) env('WEB_SESSION_COOKIE_LIFETIME', '1800'),
                     ],
+                    'rate_limit' => [
+                        'enabled' => 'true' === env('WEB_RATE_LIMIT_ENABLED'),
+                        'request_key' => env('WEB_RATE_LIMIT_REQUEST_KEY', 'ip'),
+                        'window' => (int) env('WEB_RATE_LIMIT_WINDOW', '60'),
+                        'limit' => (int) env('WEB_RATE_LIMIT_LIMIT', '100'),
+                    ],
                 ],
                 'logging' => [
                     'loggers' => [
@@ -199,7 +202,6 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
             $definitions[ViewInterface::class] = factory([$this, 'phpView'])
                 ->parameter('options', get('application.web.view'));
         }
-        $definitions += $this->psr7Factory();
 
         return $definitions;
     }
@@ -244,11 +246,16 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     }
 
     #[Bean]
-    public function rateLimiter(CacheItemPoolInterface $cache): RateLimiterInterface
+    public function rateLimiter(CacheItemPoolInterface $cache, #[Inject('application.web.rate_limit')] ?array $rateLimitConfig): RateLimiterInterface
     {
         $storage = new CacheRateLimitStorage($cache);
 
-        return new SlidingWindowRateLimiter($storage);
+        return new SlidingWindowRateLimiter(
+            $storage,
+            new RequestKeyResolver($rateLimitConfig['request_key'], true),
+            $rateLimitConfig['window'],
+            $rateLimitConfig['limit']
+        );
     }
 
     #[Bean]
@@ -287,9 +294,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         foreach ($errorHandlers as $type => $errorHandler) {
             $errorMiddleware->setErrorHandler($type, $container->get($errorHandler));
         }
-        foreach (ComponentCollection::getComponents(attribute\ErrorHandler::class) as $attribute) {
-            $errorHandler = $container->get($attribute->getComponentClass()->getName());
-            foreach ($attribute->getExceptions() as $type) {
+        foreach (ComponentCollection::getComponents(attribute\ErrorHandler::class) as $component) {
+            $errorHandler = $container->get($component->getComponentClass()->getName());
+            foreach ($component->getComponentAttribute()->getExceptions() as $type) {
                 $errorMiddleware->setErrorHandler($type, $errorHandler);
             }
         }
@@ -480,116 +487,8 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         $this->config->set('application.web.middleware', $middlewares);
     }
 
-    private function psr7Factory(): array
-    {
-        $factories = [
-            'slim' => [
-                'class' => \Slim\Psr7\Factory\ResponseFactory::class,
-                'separate' => true,
-            ],
-            'nyholm' => [
-                'class' => \Nyholm\Psr7\Factory\Psr17Factory::class,
-                'separate' => false,
-            ],
-            'laminas-diactoros' => [
-                'class' => ResponseFactory::class,
-                'separate' => true,
-            ],
-        ];
-
-        $preferred = $this->config->getString('application.web.http_factory');
-
-        // 如果没有指定偏好,尝试自动检测
-        if ('' === $preferred) {
-            return $this->autoDetectPsr7Factory($factories);
-        }
-
-        return $this->useSpecificPsr7Factory($factories, $preferred);
-    }
-
-    /**
-     * 自动检测可用的 PSR-7 工厂实现.
-     *
-     * @param array $factories 工厂配置数组
-     *
-     * @return array PSR-7 工厂定义
-     *
-     * @throws \InvalidArgumentException 如果没有找到任何可用的实现
-     */
-    private function autoDetectPsr7Factory(array $factories): array
-    {
-        foreach ($factories as $name => $config) {
-            if (class_exists($config['class'])) {
-                return $this->createFactoryDefinitions($config);
-            }
-        }
-
-        throw new \InvalidArgumentException('Could not detect any PSR-7 factory implementations. Please install one of: slim/psr7, nyholm/psr7, or laminas/laminas-diactoros');
-    }
-
-    /**
-     * 使用指定的 PSR-7 工厂实现.
-     *
-     * @param array  $factories 工厂配置数组
-     * @param string $preferred 首选工厂名称
-     *
-     * @return array PSR-7 工厂定义
-     *
-     * @throws \InvalidArgumentException 如果指定的工厂不存在或类未安装
-     */
-    private function useSpecificPsr7Factory(array $factories, string $preferred): array
-    {
-        if (!isset($factories[$preferred])) {
-            throw new \InvalidArgumentException("Unknown PSR-7 factory '{$preferred}'. Available options: ".implode(', ', array_keys($factories)));
-        }
-
-        $config = $factories[$preferred];
-        if (!class_exists($config['class'])) {
-            throw new \InvalidArgumentException("PSR-7 factory class '{$config['class']}' not found. Please install the required package for '{$preferred}'");
-        }
-
-        return $this->createFactoryDefinitions($config);
-    }
-
-    /**
-     * 创建 PSR-7 工厂定义.
-     *
-     * @param array $config 工厂配置
-     *
-     * @return array 工厂定义数组
-     */
-    private function createFactoryDefinitions(array $config): array
-    {
-        if ($config['separate']) {
-            // 每个接口有独立的工厂类
-            $baseClass = $config['class'];
-            $namespace = substr($baseClass, 0, strrpos($baseClass, '\\'));
-
-            return [
-                RequestFactoryInterface::class => get($namespace.'\RequestFactory'),
-                ResponseFactoryInterface::class => get($namespace.'\ResponseFactory'),
-                StreamFactoryInterface::class => get($namespace.'\StreamFactory'),
-                UriFactoryInterface::class => get($namespace.'\UriFactory'),
-                UploadedFileFactoryInterface::class => get($namespace.'\UploadedFileFactory'),
-                ServerRequestFactoryInterface::class => get($namespace.'\ServerRequestFactory'),
-            ];
-        }
-
-        // 单一工厂类实现所有接口
-        $def = get($config['class']);
-
-        return [
-            RequestFactoryInterface::class => $def,
-            ResponseFactoryInterface::class => $def,
-            StreamFactoryInterface::class => $def,
-            UriFactoryInterface::class => $def,
-            UploadedFileFactoryInterface::class => $def,
-            ServerRequestFactoryInterface::class => $def,
-        ];
-    }
-
     #[Bean]
-    public function userIdentityNormalizer(Serializer $serializer): UserIdentityNormalizerInterface
+    public function userIdentityNormalizer(SerializerInterface $serializer): UserIdentityNormalizerInterface
     {
         return new UserIdentityNormalizer($serializer);
     }

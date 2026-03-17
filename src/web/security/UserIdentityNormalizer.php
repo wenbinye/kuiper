@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\web\security;
 
-use kuiper\serializer\Serializer;
+use kuiper\serializer\SerializerInterface;
 
 /**
  * 使用 Serializer 进行 UserIdentity 序列化.
@@ -21,7 +21,7 @@ use kuiper\serializer\Serializer;
 class UserIdentityNormalizer implements UserIdentityNormalizerInterface
 {
     public function __construct(
-        private readonly Serializer $serializer,
+        private readonly SerializerInterface $serializer,
     ) {
     }
 

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\serializer;
 
+use CuyZ\Valinor\Cache\FileSystemCache;
 use CuyZ\Valinor\MapperBuilder;
 use CuyZ\Valinor\NormalizerBuilder;
 use DI\Attribute\Inject;
@@ -127,7 +128,7 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
 
         // 配置缓存
         if ($config && $config['cache_enabled']) {
-            $mapperBuilder = $mapperBuilder->withCache(new \CuyZ\Valinor\Cache\FileSystemCache($config['cache_dir']));
+            $mapperBuilder = $mapperBuilder->withCache(new FileSystemCache($config['cache_dir']));
         }
 
         return $mapperBuilder;

@@ -6,7 +6,7 @@ namespace kuiper\web\test\ratelimit;
 
 use kuiper\cache\stash\CacheItemPool;
 use kuiper\cache\stash\driver\Ephemeral;
-use kuiper\web\ratelimit\KeyResolver;
+use kuiper\web\ratelimit\RequestKeyResolver;
 use kuiper\web\ratelimit\RateLimitInfo;
 use kuiper\web\ratelimit\SlidingWindowRateLimiter;
 use kuiper\web\ratelimit\Storage\CacheRateLimitStorage;
@@ -66,7 +66,7 @@ class RateLimitTest extends TestCase
 
     public function testKeyResolverIpStrategy(): void
     {
-        $resolver = new KeyResolver(KeyResolver::STRATEGY_IP);
+        $resolver = new RequestKeyResolver(RequestKeyResolver::STRATEGY_IP);
         $request = $this->createRequestWithServerParams([
             'REMOTE_ADDR' => '192.168.1.100',
         ]);
@@ -77,7 +77,7 @@ class RateLimitTest extends TestCase
 
     public function testKeyResolverUserStrategy(): void
     {
-        $resolver = new KeyResolver(KeyResolver::STRATEGY_USER);
+        $resolver = new RequestKeyResolver(RequestKeyResolver::STRATEGY_USER);
         $request = (new Psr17Factory())
             ->createServerRequest('GET', '/')
             ->withAttribute('userIdentity', $this->createMockUser(123));
@@ -88,7 +88,7 @@ class RateLimitTest extends TestCase
 
     public function testKeyResolverPathStrategy(): void
     {
-        $resolver = new KeyResolver(KeyResolver::STRATEGY_PATH);
+        $resolver = new RequestKeyResolver(RequestKeyResolver::STRATEGY_PATH);
         $request = (new Psr17Factory())
             ->createServerRequest('GET', '/api/users');
 

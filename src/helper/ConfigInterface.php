@@ -17,6 +17,14 @@ interface ConfigInterface
     public function get(string $key, mixed $default = null): mixed;
 
     /**
+     * Set a value.
+     *
+     * @param string $key   identifier of the entry to set
+     * @param mixed  $value the value to set
+     */
+    public function set(string $key, mixed $value): void;
+
+    /**
      * Gets an integer value from the configuration.
      */
     public function getInt(string $key, int $default = 0): int;
