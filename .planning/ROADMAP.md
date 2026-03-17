@@ -170,10 +170,11 @@ Plans:
 **Goal:** 重构 TransporterInterface，从 createSession() 方法改为 send() 方法
 **Requirements**: TBD
 **Depends on:** Phase 7.3
-**Plans:** 1/1 plans
+**Plans:** 2/2 plans
 
 Plans:
 - [x] 07.4-01: 重构 TransporterInterface: createSession() → send() ([SUMMARY](phases/07.4-rpc/07.4-01-SUMMARY.md)) - COMPLETED
+- [x] 07.4-02: 更新连接池和会话实现 ([SUMMARY](phases/07.4-rpc/07.4-02-SUMMARY.md)) - COMPLETED
 
 ### Phase 07.3: 需要新增一个抽象为传输层的 request, response 对象。对于 http 协议，可以使用 psr-7 message 实现；对于 tcp 要创建。SessionInterface send 方法参数为 传输层的 request, receive 方法 返回值为传输层 response。在 codec 中 encode 将 rpc request转换成传输层 request ， decode 将传输层 response 转换成 rpc response (INSERTED)
 
