@@ -29,6 +29,9 @@ class PooledTransporter implements TransporterInterface
         $this->pool->close();
     }
 
+    /**
+     * @deprecated 使用 send() 方法代替，将在 2.0 版本移除
+     */
     public function createSession(RpcRequestInterface $request): SessionInterface
     {
         $conn = $this->pool->take();
