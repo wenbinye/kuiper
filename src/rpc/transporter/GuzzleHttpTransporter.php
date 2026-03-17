@@ -22,6 +22,7 @@ use kuiper\rpc\exception\ConnectionException;
 use kuiper\rpc\exception\RequestException as RpcRequestException;
 use kuiper\rpc\exception\TimedOutException;
 use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\transporter\message\HttpTransportResponse;
 
 class GuzzleHttpTransporter implements TransporterInterface
 {
@@ -48,11 +49,17 @@ class GuzzleHttpTransporter implements TransporterInterface
             }
 
             $encoder = $this->codecRegistry->getEncoder('jsonrpc');
-            $encodedData = $encoder->encode($request);
+            $transportRequest = $encoder->encode($request);
 
-            $psr7Request = new Request('POST', $uri, [], $encodedData);
+            // Convert transport request to PSR-7 request
+            $psr7Request = new Request('POST', $uri, [], $transportRequest->getContent());
 
-            return new SimpleSession($this->httpClient->send($psr7Request), $this->codecRegistry->getDecoder('jsonrpc'));
+            $psr7Response = $this->httpClient->send($psr7Request);
+
+            // Wrap PSR-7 response in transport response
+            $transportResponse = new HttpTransportResponse($psr7Response);
+
+            return new SimpleSession($transportResponse, $this->codecRegistry->getDecoder('jsonrpc'));
         } catch (ConnectException|RequestException $e) {
             if (str_contains($e->getMessage(), 'Operation timed out')) {
                 throw new TimedOutException($this, $e->getMessage(), $e->getCode(), $e);

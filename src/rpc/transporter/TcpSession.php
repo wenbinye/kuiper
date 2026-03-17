@@ -16,11 +16,15 @@ namespace kuiper\rpc\transporter;
 use kuiper\rpc\codec\RpcDecoderInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
-use Psr\Http\Message\ResponseInterface;
+use kuiper\rpc\transporter\message\TcpTransportResponse;
+use kuiper\rpc\transporter\message\TransportRequestInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 class TcpSession implements SessionInterface
 {
     private ?RpcResponseInterface $rpcResponse = null;
+
+    private ?TransportRequestInterface $lastRequest = null;
 
     public function __construct(
         private readonly AbstractTcpTransporter $transporter,
@@ -32,22 +36,29 @@ class TcpSession implements SessionInterface
     {
     }
 
-    public function recv(): ResponseInterface
+    public function send(TransportRequestInterface $request): void
     {
-        return $this->transporter->recv();
+        $this->lastRequest = $request;
+        $this->transporter->doSend($request->getContent());
+    }
+
+    public function recv(): TransportResponseInterface
+    {
+        $response = $this->transporter->recv();
+
+        return new TcpTransportResponse((string) $response->getBody());
     }
 
     public function getRpcResponse(RpcResponseInterface $request): RpcResponseInterface
     {
         if (null === $this->rpcResponse) {
-            $response = $this->recv();
-            $body = (string) $response->getBody();
+            $transportResponse = $this->recv();
             $rpcResponse = new RpcResponse($request);
 
             if (null !== $this->decoder) {
-                $this->rpcResponse = $this->decoder->decode($body, $rpcResponse);
+                $this->rpcResponse = $this->decoder->decode($transportResponse, $rpcResponse);
             } else {
-                $data = json_decode($body, true);
+                $data = json_decode($transportResponse->getContent(), true);
                 if (isset($data['error'])) {
                     $this->rpcResponse = $rpcResponse->withError(new \RuntimeException($data['error']['message'] ?? 'Unknown error'));
                 } else {

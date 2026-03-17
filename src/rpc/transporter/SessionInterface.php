@@ -13,9 +13,18 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\transporter;
 
-use Psr\Http\Message\ResponseInterface;
+use kuiper\rpc\transporter\message\TransportRequestInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 interface SessionInterface extends Closable
 {
-    public function recv(): ResponseInterface;
+    /**
+     * 发送传输层请求.
+     */
+    public function send(TransportRequestInterface $request): void;
+
+    /**
+     * 接收传输层响应.
+     */
+    public function recv(): TransportResponseInterface;
 }

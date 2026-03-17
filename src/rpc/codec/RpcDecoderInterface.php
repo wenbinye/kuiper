@@ -14,19 +14,22 @@ declare(strict_types=1);
 namespace kuiper\rpc\codec;
 
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 /**
  * RPC 响应解码器接口.
+ *
+ * @deprecated 使用 CodecInterface 替代
  */
 interface RpcDecoderInterface
 {
     /**
-     * 解码 RPC 响应数据.
+     * 解码传输层响应为 RPC 响应.
      *
-     * @param string               $data     响应数据字符串
-     * @param RpcResponseInterface $response RPC 响应对象
+     * @param TransportResponseInterface $response    传输层响应对象
+     * @param RpcResponseInterface       $rpcResponse RPC 响应对象
      *
      * @return RpcResponseInterface 解码后的响应对象
      */
-    public function decode(string $data, RpcResponseInterface $response): RpcResponseInterface;
+    public function decode(TransportResponseInterface $response, RpcResponseInterface $rpcResponse): RpcResponseInterface;
 }

@@ -21,6 +21,8 @@ use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\rpc\message\ServiceLocator;
+use kuiper\rpc\transporter\message\TcpTransportRequest;
+use kuiper\rpc\transporter\message\TcpTransportResponse;
 use PHPUnit\Framework\TestCase;
 
 class JsonRpcCodecTest extends TestCase
@@ -45,7 +47,7 @@ class JsonRpcCodecTest extends TestCase
         $request = new RpcRequest($method, [], ['arg1', 'arg2']);
 
         $encoded = $this->encoder->encode($request);
-        $decoded = json_decode($encoded, true);
+        $decoded = json_decode($encoded->getContent(), true);
 
         $this->assertEquals('2.0', $decoded['jsonrpc']);
         $this->assertEquals('testService.testMethod', $decoded['method']);
@@ -60,7 +62,8 @@ class JsonRpcCodecTest extends TestCase
         $response = new RpcResponse($request);
 
         $data = '{"jsonrpc":"2.0","id":1,"result":{"status":"ok"}}';
-        $result = $this->decoder->decode($data, $response);
+        $transportResponse = new TcpTransportResponse($data);
+        $result = $this->decoder->decode($transportResponse, $response);
 
         $this->assertEquals(['status' => 'ok'], $result->getResult());
         $this->assertNull($result->getError());
@@ -73,7 +76,8 @@ class JsonRpcCodecTest extends TestCase
         $response = new RpcResponse($request);
 
         $data = '{"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid Request"}}';
-        $result = $this->decoder->decode($data, $response);
+        $transportResponse = new TcpTransportResponse($data);
+        $result = $this->decoder->decode($transportResponse, $response);
 
         $this->assertNotNull($result->getError());
     }

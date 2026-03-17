@@ -15,6 +15,8 @@ namespace kuiper\rpc\codec;
 
 use kuiper\rpc\HasRequestIdInterface;
 use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\transporter\message\TcpTransportRequest;
+use kuiper\rpc\transporter\message\TransportRequestInterface;
 
 /**
  * JSON-RPC 2.0 协议编码器.
@@ -28,7 +30,7 @@ class JsonRpcEncoder implements RpcEncoderInterface
         $this->defaultRequestId = $requestId;
     }
 
-    public function encode(RpcRequestInterface $request): string
+    public function encode(RpcRequestInterface $request): TransportRequestInterface
     {
         $method = $request->getRpcMethod();
         $serviceLocator = $method->getServiceLocator();
@@ -45,6 +47,6 @@ class JsonRpcEncoder implements RpcEncoderInterface
             'id' => $requestId,
         ];
 
-        return json_encode($data, JSON_THROW_ON_ERROR);
+        return new TcpTransportRequest(json_encode($data, JSON_THROW_ON_ERROR));
     }
 }

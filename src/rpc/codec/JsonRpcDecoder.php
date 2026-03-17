@@ -14,18 +14,20 @@ declare(strict_types=1);
 namespace kuiper\rpc\codec;
 
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 /**
  * JSON-RPC 2.0 协议解码器.
  */
 class JsonRpcDecoder implements RpcDecoderInterface
 {
-    public function decode(string $data, RpcResponseInterface $response): RpcResponseInterface
+    public function decode(TransportResponseInterface $response, RpcResponseInterface $rpcResponse): RpcResponseInterface
     {
+        $data = $response->getContent();
         $decoded = json_decode($data, true);
 
         if (JSON_ERROR_NONE !== json_last_error()) {
-            return $response->withError(new \RuntimeException('Invalid JSON: '.json_last_error_msg()));
+            return $rpcResponse->withError(new \RuntimeException('Invalid JSON: '.json_last_error_msg()));
         }
 
         if (isset($decoded['error'])) {
@@ -35,13 +37,13 @@ class JsonRpcDecoder implements RpcDecoderInterface
                 $error['code'] ?? -32000,
             );
 
-            return $response->withError($exception);
+            return $rpcResponse->withError($exception);
         }
 
         if (isset($decoded['result'])) {
-            return $response->withResult($decoded['result']);
+            return $rpcResponse->withResult($decoded['result']);
         }
 
-        return $response->withError(new \RuntimeException('Invalid JSON-RPC response: missing result or error'));
+        return $rpcResponse->withError(new \RuntimeException('Invalid JSON-RPC response: missing result or error'));
     }
 }
