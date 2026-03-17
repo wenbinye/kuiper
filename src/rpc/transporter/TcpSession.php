@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace kuiper\rpc\transporter;
 
 use kuiper\rpc\codec\RpcDecoderInterface;
+use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\rpc\transporter\message\TcpTransportResponse;
@@ -49,7 +50,7 @@ class TcpSession implements SessionInterface
         return new TcpTransportResponse((string) $response->getBody());
     }
 
-    public function getRpcResponse(RpcResponseInterface $request): RpcResponseInterface
+    public function getRpcResponse(RpcRequestInterface $request): RpcResponseInterface
     {
         if (null === $this->rpcResponse) {
             $transportResponse = $this->recv();

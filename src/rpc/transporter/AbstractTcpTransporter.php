@@ -139,8 +139,8 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
         $this->open($endpoint && $endpoint->getPort() > 0 ? $endpoint : null);
 
         $encoder = $this->codecRegistry->getEncoder('jsonrpc');
-        $encodedData = $encoder->encode($request);
-        $this->doSend($encodedData);
+        $transportRequest = $encoder->encode($request);
+        $this->doSend($transportRequest->getContent());
 
         return new TcpSession($this, $this->codecRegistry->getDecoder('jsonrpc'));
     }
