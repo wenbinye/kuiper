@@ -13,90 +13,43 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client;
 
+use kuiper\rpc\codec\CodecInterface;
 use kuiper\rpc\codec\CodecRegistry;
-use kuiper\rpc\codec\RpcDecoderInterface;
-use kuiper\rpc\codec\RpcEncoderInterface;
-use kuiper\rpc\message\RpcMethodInterface;
-use kuiper\rpc\message\RpcRequest;
-use kuiper\rpc\message\RpcRequestInterface;
-use kuiper\rpc\message\RpcResponse;
-use kuiper\rpc\message\RpcResponseInterface;
-use kuiper\rpc\message\ServiceLocator;
-use kuiper\rpc\transporter\message\TcpTransportRequest;
-use kuiper\rpc\transporter\message\TcpTransportResponse;
+use kuiper\rpc\codec\TcpJsonRpcCodec;
 use PHPUnit\Framework\TestCase;
 
 class CodecRegistryTest extends TestCase
 {
-    public function testEncoderInterface(): void
-    {
-        $encoder = $this->createMock(RpcEncoderInterface::class);
-        $this->assertInstanceOf(RpcEncoderInterface::class, $encoder);
-    }
-
-    public function testDecoderInterface(): void
-    {
-        $decoder = $this->createMock(RpcDecoderInterface::class);
-        $this->assertInstanceOf(RpcDecoderInterface::class, $decoder);
-    }
-
     public function testRegistry(): void
     {
         $registry = new CodecRegistry();
-        $encoder = $this->createMock(RpcEncoderInterface::class);
-        $decoder = $this->createMock(RpcDecoderInterface::class);
+        $codec = new TcpJsonRpcCodec();
 
-        $registry->register('jsonrpc', $encoder, $decoder);
+        $registry->register('jsonrpc', $codec);
 
-        $this->assertSame($encoder, $registry->getEncoder('jsonrpc'));
-        $this->assertSame($decoder, $registry->getDecoder('jsonrpc'));
+        $this->assertSame($codec, $registry->getCodec('jsonrpc'));
+        $this->assertTrue($registry->has('jsonrpc'));
     }
 
-    public function testEncoderEncode(): void
+    public function testHasReturnsFalseForUnregistered(): void
     {
-        $encoder = new class implements RpcEncoderInterface {
-            public function encode(RpcRequestInterface $request): \kuiper\rpc\transporter\message\TransportRequestInterface
-            {
-                return new TcpTransportRequest(json_encode([
-                    'method' => (string) $request->getRpcMethod(),
-                    'params' => $request->getParameters(),
-                ]));
-            }
-        };
+        $registry = new CodecRegistry();
 
-        $method = $this->createMock(RpcMethodInterface::class);
-        $method->method('__toString')->willReturn('test.method');
-        $request = new RpcRequest($method, [], ['arg1', 'arg2']);
-
-        $encoded = $encoder->encode($request);
-        $decoded = json_decode($encoded->getContent(), true);
-
-        $this->assertEquals('test.method', $decoded['method']);
-        $this->assertEquals(['arg1', 'arg2'], $decoded['params']);
+        $this->assertFalse($registry->has('unknown'));
     }
 
-    public function testDecoderDecode(): void
+    public function testGetCodecThrowsException(): void
     {
-        $decoder = new class implements RpcDecoderInterface {
-            public function decode(\kuiper\rpc\transporter\message\TransportResponseInterface $response, RpcResponseInterface $rpcResponse): RpcResponseInterface
-            {
-                $decoded = json_decode($response->getContent(), true);
-                if (isset($decoded['error'])) {
-                    return $rpcResponse->withError(new \Exception($decoded['error']['message']));
-                }
+        $registry = new CodecRegistry();
 
-                return $rpcResponse->withResult($decoded['result'] ?? []);
-            }
-        };
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Codec for protocol 'unknown' not registered");
+        $registry->getCodec('unknown');
+    }
 
-        $method = $this->createMock(RpcMethodInterface::class);
-        $request = new RpcRequest($method, [], []);
-        $response = new RpcResponse($request);
-
-        $data = '{"result":{"status":"ok"}}';
-        $transportResponse = new TcpTransportResponse($data);
-        $result = $decoder->decode($transportResponse, $response);
-
-        $this->assertEquals(['status' => 'ok'], $result->getResult());
+    public function testCodecInterfaceMock(): void
+    {
+        $codec = $this->createMock(CodecInterface::class);
+        $this->assertInstanceOf(CodecInterface::class, $codec);
     }
 }
