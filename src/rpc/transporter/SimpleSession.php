@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\transporter;
 
-use kuiper\rpc\codec\RpcDecoderInterface;
+use kuiper\rpc\codec\CodecInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
@@ -28,7 +28,7 @@ class SimpleSession implements SessionInterface
 
     public function __construct(
         private readonly TransportResponseInterface $response,
-        private ?RpcDecoderInterface $decoder = null,
+        private ?CodecInterface $codec = null,
     ) {
     }
 
@@ -51,8 +51,8 @@ class SimpleSession implements SessionInterface
         if (null === $this->rpcResponse) {
             $rpcResponse = new RpcResponse($request);
 
-            if (null !== $this->decoder) {
-                $this->rpcResponse = $this->decoder->decode($this->response, $rpcResponse);
+            if (null !== $this->codec) {
+                $this->rpcResponse = $this->codec->decode($this->response, $rpcResponse);
             } else {
                 $data = json_decode($this->response->getContent(), true);
                 if (isset($data['error'])) {
