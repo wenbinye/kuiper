@@ -14,70 +14,44 @@ declare(strict_types=1);
 namespace kuiper\rpc\codec;
 
 /**
- * Codec 注册表，管理协议的编码器和解码器.
+ * Codec 注册表.
+ *
+ * 管理不同协议的 Codec 实例
  */
 class CodecRegistry
 {
     /**
-     * @var array<string, RpcEncoderInterface>
+     * @var array<string, CodecInterface>
      */
-    private array $encoders = [];
+    private array $codecs = [];
 
     /**
-     * @var array<string, RpcDecoderInterface>
+     * 注册 Codec.
      */
-    private array $decoders = [];
-
-    /**
-     * 注册指定协议的编码器和解码器.
-     */
-    public function register(string $protocolId, RpcEncoderInterface $encoder, RpcDecoderInterface $decoder): void
+    public function register(string $protocol, CodecInterface $codec): void
     {
-        $this->encoders[$protocolId] = $encoder;
-        $this->decoders[$protocolId] = $decoder;
+        $this->codecs[$protocol] = $codec;
     }
 
     /**
-     * 获取指定协议的编码器.
+     * 获取 Codec.
      *
      * @throws \InvalidArgumentException 如果协议未注册
      */
-    public function getEncoder(string $protocolId): RpcEncoderInterface
+    public function getCodec(string $protocol): CodecInterface
     {
-        if (!isset($this->encoders[$protocolId])) {
-            throw new \InvalidArgumentException("Encoder not found for protocol: {$protocolId}");
+        if (!isset($this->codecs[$protocol])) {
+            throw new \InvalidArgumentException("Codec for protocol '{$protocol}' not registered");
         }
 
-        return $this->encoders[$protocolId];
+        return $this->codecs[$protocol];
     }
 
     /**
-     * 获取指定协议的解码器.
-     *
-     * @throws \InvalidArgumentException 如果协议未注册
+     * 检查协议是否已注册.
      */
-    public function getDecoder(string $protocolId): RpcDecoderInterface
+    public function has(string $protocol): bool
     {
-        if (!isset($this->decoders[$protocolId])) {
-            throw new \InvalidArgumentException("Decoder not found for protocol: {$protocolId}");
-        }
-
-        return $this->decoders[$protocolId];
-    }
-
-    /**
-     * 检查指定协议的编码器是否已注册.
-     */
-    public function hasEncoder(string $protocolId): bool
-    {
-        return isset($this->encoders[$protocolId]);
-    }
-
-    /**
-     * 检查指定协议的解码器是否已注册.
-     */
-    public function hasDecoder(string $protocolId): bool
-    {
-        return isset($this->decoders[$protocolId]);
+        return isset($this->codecs[$protocol]);
     }
 }
