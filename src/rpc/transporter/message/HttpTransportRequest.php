@@ -20,7 +20,7 @@ use Psr\Http\Message\RequestInterface;
  *
  * 包装 PSR-7 RequestInterface 为传输层请求
  */
-class HttpTransportRequest implements TransportRequestInterface
+class HttpTransportRequest implements HttpTransportRequestInterface
 {
     private array $metadata;
 
@@ -51,7 +51,7 @@ class HttpTransportRequest implements TransportRequestInterface
     /**
      * 获取原始 PSR-7 请求对象.
      */
-    public function getRequest(): RequestInterface
+    public function getHttpRequest(): RequestInterface
     {
         return $this->request;
     }

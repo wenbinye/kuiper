@@ -51,7 +51,7 @@ class HttpTransportResponse implements TransportResponseInterface
     /**
      * 获取原始 PSR-7 响应对象.
      */
-    public function getResponse(): ResponseInterface
+    public function getHttpResponse(): ResponseInterface
     {
         return $this->response;
     }
