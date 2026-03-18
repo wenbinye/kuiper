@@ -15,8 +15,7 @@ namespace kuiper\rpc\transporter;
 
 use kuiper\logger\Logger;
 use kuiper\rpc\codec\CodecRegistry;
-use kuiper\rpc\codec\JsonRpcDecoder;
-use kuiper\rpc\codec\JsonRpcEncoder;
+use kuiper\rpc\codec\TcpJsonRpcCodec;
 use kuiper\rpc\exception\CannotResolveEndpointException;
 use kuiper\rpc\exception\CommunicationException;
 use kuiper\rpc\exception\ConnectFailedException;
@@ -141,11 +140,11 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
         $endpoint = $request->getEndpoint();
         $this->open($endpoint && $endpoint->getPort() > 0 ? $endpoint : null);
 
-        $encoder = $this->codecRegistry->getEncoder('jsonrpc');
-        $transportRequest = $encoder->encode($request);
+        $codec = $this->codecRegistry->getCodec('jsonrpc');
+        $transportRequest = $codec->encode($request);
         $this->doSend($transportRequest->getContent());
 
-        return new TcpSession($this, $this->codecRegistry->getDecoder('jsonrpc'));
+        return new TcpSession($this, $codec);
     }
 
     /**
@@ -230,7 +229,7 @@ abstract class AbstractTcpTransporter implements TransporterInterface, LoggerAwa
     private function createDefaultCodecRegistry(): CodecRegistry
     {
         $registry = new CodecRegistry();
-        $registry->register('jsonrpc', new JsonRpcEncoder(), new JsonRpcDecoder());
+        $registry->register('jsonrpc', new TcpJsonRpcCodec());
 
         return $registry;
     }

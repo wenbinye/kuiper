@@ -57,7 +57,7 @@ class RetryMiddlewareTest extends TestCase
             });
         $codec = Mockery::mock(CodecInterface::class);
         $codec->shouldReceive('encode')->andReturnUsing(function ($request) {
-            $encoder = new \kuiper\rpc\codec\JsonRpcEncoder();
+            $encoder = new \kuiper\rpc\codec\TcpJsonRpcCodec();
             return $encoder->encode($request);
         });
         $responseFactory = new RpcResponseFactory();
