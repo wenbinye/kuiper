@@ -165,6 +165,16 @@ Plans:
 - [x] 07-01: 重构 RpcRequestInterface 和 RpcResponseInterface 为独立接口 ([PLAN](phases/07-rpc-request-response-http-message/07-01-PLAN.md)) - COMPLETED
 - [ ] 07-02: 适配 Transporter 层以使用新的消息接口 ([PLAN](phases/07-rpc-request-response-http-message/07-02-PLAN.md))
 
+### Phase 07.5: 实现 HttpJsonRpcCodec 和 TcpJsonRpcCodec (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 7
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 07.5 to break down)
+
 ### Phase 07.4: 按此类关系和方法重构 rpc (INSERTED)
 
 **Goal:** 重构 TransporterInterface，从 createSession() 方法改为 send() 方法
