@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\transporter;
 
-use kuiper\rpc\codec\RpcDecoderInterface;
+use kuiper\rpc\codec\CodecInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
@@ -35,7 +35,7 @@ class PooledSession implements SessionInterface, LoggerAwareInterface
         private readonly PoolInterface $pool,
         private readonly TransporterInterface $transporter,
         private readonly SessionInterface $session,
-        private ?RpcDecoderInterface $decoder = null,
+        private ?CodecInterface $codec = null,
     ) {
         $this->logger = new NullLogger();
     }
@@ -96,8 +96,8 @@ class PooledSession implements SessionInterface, LoggerAwareInterface
             $transportResponse = $this->recv();
             $rpcResponse = new RpcResponse($request);
 
-            if (null !== $this->decoder) {
-                $this->rpcResponse = $this->decoder->decode($transportResponse, $rpcResponse);
+            if (null !== $this->codec) {
+                $this->rpcResponse = $this->codec->decode($transportResponse, $rpcResponse);
             } else {
                 $data = json_decode($transportResponse->getContent(), true);
                 if (isset($data['error'])) {
