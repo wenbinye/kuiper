@@ -6,7 +6,7 @@
 
 ## Phases
 
-**阶段编号说明：**
+**阶段编号说明:**
 - 整数阶段 (1, 2, 3): 计划的里程碑工作
 - 小数阶段 (2.1, 2.2): 紧急插入工作（标记为 INSERTED）
 
@@ -167,13 +167,14 @@ Plans:
 
 ### Phase 07.5: 实现 HttpJsonRpcCodec 和 TcpJsonRpcCodec (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
+**Goal:** 创建 HttpJsonRpcCodec 和 TcpJsonRpcCodec 实现，桥接传输层（HTTP/TCP）与 RPC 协议层（JSON-RPC）
 **Requirements**: TBD
 **Depends on:** Phase 7
-**Plans:** 0 plans
+**Plans:** 2/2 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 07.5 to break down)
+- [x] 07.5-01: 创建 AbstractJsonRpcCodec 和 HttpJsonRpcCodec/TcpJsonRpcCodec 实现 ([SUMMARY](phases/07.5-httpjsonrpccodec-tcpjsonrpccodec/07.5-01-SUMMARY.md)) - COMPLETED
+- [ ] 07.5-02: 更新测试和兼容性接口 ([PLAN](phases/07.5-httpjsonrpccodec-tcpjsonrpccodec/07.5-02-PLAN.md))
 
 ### Phase 07.4: 按此类关系和方法重构 rpc (INSERTED)
 
@@ -186,7 +187,7 @@ Plans:
 - [x] 07.4-01: 重构 TransporterInterface: createSession() → send() ([SUMMARY](phases/07.4-rpc/07.4-01-SUMMARY.md)) - COMPLETED
 - [x] 07.4-02: 更新连接池和会话实现 ([SUMMARY](phases/07.4-rpc/07.4-02-SUMMARY.md)) - COMPLETED
 
-### Phase 07.3: 需要新增一个抽象为传输层的 request, response 对象。对于 http 协议，可以使用 psr-7 message 实现；对于 tcp 要创建。SessionInterface send 方法参数为 传输层的 request, receive 方法 返回值为传输层 response。在 codec 中 encode 将 rpc request转换成传输层 request ， decode 将传输层 response 转换成 rpc response (INSERTED)
+### Phase 07.3: 需要新增一个抽象为传输层的 request, response 对象。对于 http 协议，可以使用 psr-7 message 实现；对于 tcp 要创建。 SessionInterface send 方法参数为 传输层的 request, receive 方法 返回值为传输层 response。在 codec 中 encode 将 rpc request转换成传输层 request ， decode 将传输层 response 转换成 rpc response (INSERTED)
 
 **Goal:** 为 RPC 框架新增传输层 Request/Response 抽象，创建独立的传输层消息接口
 **Requirements**: RPC-TRANSPORT-01, RPC-TRANSPORT-02
