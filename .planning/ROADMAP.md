@@ -170,11 +170,11 @@ Plans:
 **Goal:** 创建 HttpJsonRpcCodec 和 TcpJsonRpcCodec 实现，桥接传输层（HTTP/TCP）与 RPC 协议层（JSON-RPC）
 **Requirements**: TBD
 **Depends on:** Phase 7
-**Plans:** 2/2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 - [x] 07.5-01: 创建 AbstractJsonRpcCodec 和 HttpJsonRpcCodec/TcpJsonRpcCodec 实现 ([SUMMARY](phases/07.5-httpjsonrpccodec-tcpjsonrpccodec/07.5-01-SUMMARY.md)) - COMPLETED
-- [ ] 07.5-02: 更新测试和兼容性接口 ([PLAN](phases/07.5-httpjsonrpccodec-tcpjsonrpccodec/07.5-02-PLAN.md))
+- [x] 07.5-02: 更新 CodecRegistry 和 Session 类使用 CodecInterface ([SUMMARY](phases/07.5-httpjsonrpccodec-tcpjsonrpccodec/07.5-02-SUMMARY.md)) - COMPLETED
 
 ### Phase 07.4: 按此类关系和方法重构 rpc (INSERTED)
 
