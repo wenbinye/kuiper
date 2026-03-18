@@ -56,3 +56,19 @@ classDiagram
       RpcExecutor ..> TransporterInterface
       RpcExecutor ..> CodecInterface
 ```
+
+```mermaid
+classDiagram
+
+      class RpcRequestInterface {
+            <<interface>>
+            +getRpcMethod(): RpcMethodInterface
+      }
+
+      class RpcMethodInterface {
+            +getTarget(): objet|string
+            +getMethodName(): string
+            +getArguments(): array
+            +getResult(): array
+      }
+```
