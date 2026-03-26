@@ -1,3 +1,4 @@
+## class diagram
 ```mermaid
 classDiagram
       class CodecInterface {
@@ -63,12 +64,67 @@ classDiagram
       class RpcRequestInterface {
             <<interface>>
             +getRpcMethod(): RpcMethodInterface
+            +getMetadata(): RpcMetadata
       }
 
       class RpcMethodInterface {
+            <<interface>>
             +getTarget(): objet|string
             +getMethodName(): string
             +getArguments(): array
             +getResult(): array
       }
+
+      class RpcMetadata {
+            +ns: string
+            +service: string
+            +version: string
+            +serialization: string
+            +protocol: string
+            +endpoint: string
+      }
+      
+      class RpcResponseInterface {
+            +getResult(): array
+      }
+      class RpcRequestHandlerInterface {
+            <<interface>>
+            +handle(RpcRequestInterface): RpcResponseInterface
+      }
+```
+
+## 元信息配置
+
+使用类似 Dubbo 3.0 + Triple 协议（Java/Go 生态）的核心元信息模型（官方标准）
+
+Dubbo 3.0 使用 **Interface + Version + Group** 作为服务唯一标识的三元组 ：
+
+```php
+[
+    'application' => [
+        'rpc' => [
+            'default' => [
+                'protocol' => 'http',
+                'services' => [
+                    'OrderService' => [
+                        'service' => 'order.OrderService',
+                        'version' => '2.1.0',
+                        'serialization' => 'jsonrpc',
+                        'group' => 'stable'
+                    ]
+                ]
+            ]
+        ]
+    ]
+]
+```
+
+## Service Stub
+
+```php
+#[RpcClient(ns:'default', service: 'order.OrderService', version: '2.1.0')]
+interface OrderService
+{
+
+}
 ```
