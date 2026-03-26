@@ -1,230 +1,202 @@
 # 代码结构
 
-**分析日期:** 2026-03-03
+**分析日期:** 2026-03-27
 
 ## 目录布局
 
 ```
 kuiper-v9/
-├── demo/                          # 示例应用
-│   ├── src/                      # 示例源代码
-│   │   ├── config.php             # 应用配置
-│   │   ├── container.php          # 容器配置
-│   │   ├── FooCommand.php         # 控制台命令示例
-│   │   └── IndexController.php    # Web 控制器示例
-│   ├── public/                   # Web 根目录
-│   ├── logs/                     # 应用日志
-│   ├── bin/                      # 二进制文件
-│   └── .vscode/                  # VSCode 配置
-├── src/                          # 框架源代码
-│   ├── Application.php           # 应用入口（已移动？）
-│   ├── di/                       # 依赖注入
-│   ├── web/                      # Web 框架
-│   ├── rpc/                      # RPC 框架
-│   ├── cache/                    # 缓存系统
-│   ├── logger/                   # 日志系统
-│   ├── reflection/               # 反射工具
-│   ├── swoole/                  # Swoole 集成
-│   ├── serializer/               # 序列化
-│   ├── console/                  # 控制台应用
-│   ├── db/                      # 数据库工具
-│   ├── event/                   # 事件系统
-│   ├── helper/                  # 辅助工具
-│   ├── http/                    # HTTP 客户端
-│   ├── jsonrpc/                 # JSON-RPC
-│   ├── resilience/              # 弹性模式
-│   └── runtime/                 # 运行时支持
-├── tests/                       # 测试套件
-│   ├── di/                     # DI 模块测试
-│   ├── web/                     # Web 模块测试
-│   ├── rpc/                     # RPC 模块测试
-│   ├── cache/                   # 缓存测试
-│   ├── logger/                  # Logger 测试
-│   ├── reflection/              # 反射测试
-│   ├── swoole/                 # Swoole 测试
-│   ├── serializer/              # 序列化器测试
-│   └── helper/                  # Helper 测试
-└── .claude/                     # Claude Code 配置
-    └── settings.local.json       # 本地设置
+├── src/                          # 框架核心源码
+├── tests/                        # 单元测试和集成测试
+├── demo/                         # 示例应用
+├── docs/                         # 文档
+├── scripts/                      # 构建脚本
+├── .planning/codebase/            # 本文档所在位置
+├── composer.json
+└── phpunit.xml.dist
 ```
 
-## 目录用途
+## 源码目录结构 (src/)
 
-**src/di/**:
-- 用途: 依赖注入容器管理
-- 包含: 容器构建器、组件扫描器、属性定义
-- 关键文件: `ContainerBuilder.php`、`ComponentDefinitionSource.php`
-- 类型: 配置类、容器工具
+```
+src/
+├── cache/           # 缓存系统 (PSR-6/PSR-16)
+├── console/         # 控制台命令
+├── db/              # 数据库 ORM 层
+├── di/              # 依赖注入核心
+├── event/           # 事件分发
+├── helper/          # 工具类和辅助函数
+├── http/            # HTTP 客户端 (RPC)
+├── logger/          # 日志系统
+├── reflection/      # 反射和类型解析
+├── resilience/      # 弹性模式 (重试、断路器)
+├── runtime/         # 运行时集成
+├── serializer/      # 序列化器
+├── swoole/          # Swoole 集成
+└── web/             # Web 框架
+```
 
-**src/web/**:
-- 用途: 基于 Slim 4 的 HTTP Web 框架
-- 包含: 控制器、中间件、路由、HTTP 处理
-- 关键文件: `WebConfiguration.php`、`AbstractController.php`
-- 类型: 控制器、中间件、处理器、异常
+## 目录用途详解
 
-**src/rpc/**:
-- 用途: RPC 通信框架
-- 包含: 客户端/服务端实现、传输器
-- 关键文件: `RpcClient.php`、`TransporterInterface.php`
-- 类型: 客户端、服务端、传输器、中间件
+**`src/di/` - 依赖注入核心:**
+- 核心文件: `ContainerBuilder.php`, `Container.php`, `ComponentScanner.php`
+- 属性: `src/di/attribute/Component.php`, `Bean.php`, `Configuration.php`, `Service.php`
+- 定义加载: `ComponentDefinitionSource.php`, `ConfigDefinitionSource.php`, `ConfigurationDefinitionLoader.php`
+- 集合: `ComponentCollection.php` (存储所有已扫描组件)
 
-**src/cache/**:
-- 用途: 多级缓存系统
-- 包含: PSR-6/PSR-16 实现
-- 关键文件: `CacheConfiguration.php`、`ChainCache.php`
-- 类型: 缓存池、驱动器、存储
+**`src/web/` - Web 框架:**
+- 属性: `src/web/attribute/` - Controller, GetMapping, PostMapping 等
+- 控制器: `src/web/controller/` - AbstractController, ControllerTrait
+- 中间件: `src/web/middleware/` - Session, CsrfToken, PreAuthorize, RateLimit 等
+- 视图: `src/web/view/` - PhpView, TwigView
+- 安全: `src/web/security/` - Acl, Auth, CsrfToken, UserIdentity
+- 会话: `src/web/session/` - PhpSession, CacheStoreSession 等
+- 限流: `src/web/ratelimit/` - SlidingWindowRateLimiter, Storage
+- 处理器: `src/web/handler/` - ErrorHandler, HttpRedirectHandler
+- 配置: `WebConfiguration.php` - 核心配置类
 
-**src/logger/**:
-- 用途: 结构化日志系统
-- 包含: 日志处理器、格式化器
-- 关键文件: `LoggerConfiguration.php`、`LogFormatterInterface.php`
-- 类型: 处理器、格式化器、处理器
+**`src/db/` - 数据库层:**
+- 核心: `AbstractCrudRepository.php`, `Criteria.php`, `Connection.php`
+- 连接池: `ConnectionPool.php`, `SingleConnectionPool.php`, `PooledTransactionManager.php`
+- 属性: `src/db/attribute/` - Entity, Table, Column, Id, Repository 等
+- 转换器: `src/db/converter/` - PrimitiveConverter, EnumConverter, DateTimeConverter 等
+- 元模型: `src/db/metadata/` - MetaModel, MetaModelFactory
+- 事件: `src/db/event/` - SqlExecutedEvent, BeforePersistEvent 等
+- 异常: `src/db/exception/` - DataAccessException 及子类
+- 查询: `src/db/criteria/` - ExpressionClause, AndClause, OrClause 等
 
-**src/reflection/**:
-- 用途: 类型解析和反射工具
-- 包含: 类型解析器、DocBlock 处理器
-- 关键文件: `ReflectionType.php`、`ReflectionDocBlockFactory.php`
-- 类型: 解析器、解析器、分析器
+**`src/serializer/` - 序列化:**
+- 核心: `Serializer.php`, `SerializerInterface.php`
+- 元数据: `ClassMetadataFactory.php`, `ClassMetadata.php`
+- 标准化器: `src/serializer/normalizer/ObjectNormalizer.php`
+- 适配器: `src/serializer/adapter/` - Valinor 适配器
+- 编译器: `src/serializer/compiler/CompiledTypeValidator.php`
 
-**src/swoole/**:
-- 用途: Swoole 集成实现高性能
-- 包含: 连接池、协程支持
-- 关键文件: `ConnectionPool.php`、`Coroutine.php`
-- 类型: 池、协程、代理
+**`src/http/client/` - HTTP 客户端:**
+- 工厂: `HttpClientFactory.php`, `HttpClientConfiguration.php`
+- 请求: `src/http/client/request/Request.php`, `File.php`
+- 属性: `src/http/client/attribute/HttpClient.php`, `GetMapping.php`, `PostMapping.php` 等
 
-**demo/src/**:
-- 用途: 展示框架功能的示例应用
-- 包含: 示例控制器、命令、配置
-- 关键文件: `IndexController.php`、`FooCommand.php`
-- 类型: 控制器、命令、配置
+**`src/cache/` - 缓存:**
+- 实现: `ArrayCache.php`, `RedisCache.php`, `SwooleTableCache.php`, `ChainedCache.php`
+- PSR-6 实现: `src/cache/stash/CacheItemPool.php`, `src/cache/stash/driver/`
 
-**tests/**:
-- 用途: 综合测试套件
-- 包含: 单元、集成和基准测试
-- 结构: 按模块组织，包含 fixtures
-- 类型: 测试类、fixtures、基准测试
+**`src/resilience/` - 弹性模式:**
+- 重试: `src/resilience/retry/` - RetryPolicy, BackoffPolicy
+- 断路器: `src/resilience/circuitbreaker/` - CircuitBreaker, CircuitBreakerState
+- 核心: `src/resilience/core/` - ServiceLevelControl
+
+**`src/reflection/` - 反射:**
+- 类型: `ReflectionType.php`, `ReflectionTypeInterface.php`
+- 解析: `PhpstanTypeParser.php`, `ReflectionDocBlockFactory.php`
+- 命名空间: `ReflectionNamespace.php` (组件扫描用)
+- 分析: `src/reflection/analysis/ClassNodeVisitor.php`
+
+**`src/swoole/` - Swoole 集成:**
+- 连接池: `src/swoole/pool/DefaultConnectionPool.php`, `ConnectionProxyGenerator.php`
+- 协程: `src/swoole/coroutine/`
+
+**`src/event/` - 事件:**
+- `EventDispatcher.php` - 基于 Symfony EventDispatcher
+
+**`src/logger/` - 日志:**
+- `LoggerFactory.php`, `LoggerConfiguration.php`
+- `src/logger/processor/`
+
+**`src/helper/` - 工具:**
+- `Config.php` - 点号分隔配置访问
+- `Arrays.php`, `Text.php`, `EnumHelper.php`
+- `functions.php` - 辅助函数文件
+- `ComposerJson.php` - composer.json 解析
 
 ## 关键文件位置
 
-**入口点:**
-- `demo/src/config.php`: 应用配置
-- `demo/src/container.php`: 容器设置
-- `demo/src/IndexController.php`: Web 控制器示例
-- `demo/src/FooCommand.php`: 控制台命令示例
+**入口配置:**
+- `src/di/ContainerBuilder.php` - 容器构建器
+- `src/web/WebConfiguration.php` - Web 配置 (依赖 HttpMessageFactoryConfiguration)
+- `src/db/DbConfiguration.php` - 数据库配置
+- `src/logger/LoggerConfiguration.php` - 日志配置
 
-**配置:**
-- `src/di/ContainerBuilder.php`: DI 容器构建逻辑
-- `src/web/WebConfiguration.php`: Web 模块配置
-- `src/cache/CacheConfiguration.php`: 缓存配置
-- `src/logger/LoggerConfiguration.php`: Logger 配置
+**核心应用文件 (项目级，通常在应用中使用):**
+- `Application::create()` - 应用入口
+- 配置文件: `config.php`, `container.php`
 
-**核心逻辑:**
-- `src/di/ContainerBuilder.php`: 依赖注入核心
-- `src/web/controller/AbstractController.php`: Web 控制器基类
-- `src/rpc/client/RpcClient.php`: RPC 客户端实现
-- `src/cache/ChainCache.php`: 多级缓存
-
-**测试:**
-- `tests/di/`: 依赖注入测试
-- `tests/web/`: Web 框架测试
-- `tests/rpc/`: RPC 通信测试
-- `tests/cache/`: 缓存系统测试
-
-## 命名规范
+## 命名约定
 
 **文件:**
-- 配置: `*Configuration.php`（如 `WebConfiguration.php`）
-- 属性: `*.php`，使用类名（如 `Controller.php`）
-- 异常: `*Exception.php`（如 `UnauthorizedException.php`）
-- 接口: `*Interface.php`（如 `CacheInterface.php`）
-- 测试: `*Test.php`（如 `CacheTest.php`）
+- 类文件: 帕斯卡命名，如 `ContainerBuilder.php`, `WebConfiguration.php`
+- Trait 文件: 帕斯卡命名 + Trait 后缀，如 `ConfigAwareTrait.php`
+- 接口文件: 帕斯卡命名，如 `SerializerInterface.php`
+- 异常文件: Exception 后缀，如 `DataAccessException.php`
 
-**类:**
-- 抽象类: `Abstract*`（如 `AbstractController`）
-- 组件基类: `Component`（属性的基类）
-- 实现: 与接口匹配的普通名称
-- 配置: `*Configuration`，实现 `DefinitionConfiguration`
+**类名:**
+- 普通类: 帕斯卡命名，如 `ComponentScanner`
+- 异常: `XxxException`
+- 接口: `XxxInterface`
+- Trait: `XxxTrait`
+- 属性 (Attribute): 无后缀，如 `Component`, `Bean`, `Entity`
+- 配置类: `XxxConfiguration`
 
 **方法:**
-- Bean 定义: `*Bean()`（如 `loggerBean()`）
-- Getter/Setter: `get*()` / `set*()`（如 `getRequest()`）
-- 工厂方法: `create*()`（如 `createCache()`）
-- 测试方法: `test*()`（如 `testGetUser()`）
+- 驼峰命名，如 `build()`, `addDefinitions()`, `componentScan()`
 
-**属性:**
-- 组件: `#[Component]`
-- 配置: `#[Configuration]`
-- 控制器: `#[Controller]`
-- 路由: `#[GetMapping]`、`#[PostMapping]` 等
-- Bean: `#[Bean]`
+**目录:**
+- 全小写，下划线分隔，如 `ratelimit`, `stash`, `converter`
 
-## 添加新代码的位置
+## 新增代码放置位置
 
-**新功能模块:**
-- 主要代码: `src/[feature]/`
-- 配置: `src/[feature]/[Feature]Configuration.php`
-- 测试: `tests/[feature]/`
-- 属性: `src/[feature]/attribute/`
+**新增 DI 组件属性:**
+- 文件: `src/di/attribute/Xxx.php`
+- 模式: `#[\Attribute]` 注解，`#[Attribute::TARGET_CLASS|TARGET_METHOD]`
 
-**新控制器:**
-- 实现: `demo/src/` 或特定应用
-- 模式: 继承 `AbstractController`
-- 注解: `#[Controller]` 和路由属性
-- 依赖: 通过构造函数注入
+**新增 Web 属性:**
+- 文件: `src/web/attribute/XxxMapping.php`
+- 模式: 继承或实现 `RequestMappingInterface`
 
-**新中间件:**
-- 位置: `src/web/middleware/`
-- 接口: 实现中间件接口
-- 配置: 添加到 `WebConfiguration`
-- 用法: 应用到路由或全局
+**新增数据库属性:**
+- 文件: `src/db/attribute/Xxx.php`
+- 模式: `#[\Attribute(\Attribute::TARGET_CLASS|\Attribute::TARGET_PROPERTY)]`
 
-**新传输器:**
-- 位置: `src/rpc/transporter/`
-- 接口: 实现 `TransporterInterface`
-- 配置: 在 RPC 配置中注册
-- 用法: 可用于 RPC 客户端
+**新增中间件:**
+- 文件: `src/web/middleware/Xxx.php`
+- 实现: `MiddlewareFactory` Attribute 或 PSR-15 Middleware
 
-**新缓存实现:**
-- 位置: `src/cache/`
-- 接口: 实现 PSR-6/PSR-16
-- 配置: 添加到 `CacheConfiguration`
-- 用法: 通过容器注入可用
+**新增数据库转换器:**
+- 文件: `src/db/converter/XxxConverter.php`
+- 实现: `AttributeConverterInterface`
 
-**新配置类:**
-- 位置: 应用或模块特定
-- 接口: 实现 `DefinitionConfiguration`
-- 属性: 使用 `#[Configuration]`
-- 注册: 添加到容器配置
+**新增序列化标准化器:**
+- 文件: `src/serializer/normalizer/XxxNormalizer.php`
+- 实现: `NormalizerInterface`
 
-**新测试:**
-- 位置: `tests/[module]/`
-- 基类: 继承 `kuiper\TestCase`
-- 模式: Arrange-Act-Assert 结构
-- Fixtures: 使用 `tests/[module]/fixtures/`
+**新增 Resilience 策略:**
+- 重试: `src/resilience/retry/XxxRetryPolicy.php`
+- 断路器: `src/resilience/circuitbreaker/XxxState.php`
+
+**新增测试:**
+- 单元测试: `tests/XxxTest.php`
+- 集成测试: `tests/integration/XxxTest.php`
+- 遵循 PHPUnit 约定
 
 ## 特殊目录
 
-**demo/**:
-- 用途: 展示框架用法的示例应用
-- 生成: 否
-- 提交: 是（框架的一部分）
+**`src/helper/functions.php`:**
+- 用途: 全局辅助函数 (如 `kuiper\helper\env()`)
+- 加载: `composer.json` 的 `files` autoload
 
-**tests/**:
-- 用途: 综合测试套件
-- 生成: 否
-- 提交: 是
-- 结构: 与 src/ 组织结构镜像
+**`src/cache/stash/`:**
+- 用途: PSR-6 缓存规范的自包含实现
+- 内部驱动: `src/cache/stash/driver/Ephemeral.php` 等
 
-**vendor/**:
-- 用途: Composer 依赖
-- 生成: 是
-- 提交: 否（在 .gitignore 中）
+**`src/db/criteria/`:**
+- 用途: 查询构造器 DSL (ExpressionClause, AndClause, OrClause 等)
 
-**logs/** (demo/):
-- 用途: 应用运行时日志
-- 生成: 是
-- 提交: 否（在 .gitignore 中）
+**`src/serializer/adapter/valinor/`:**
+- 用途: Valinor 库集成适配器
+
+**`src/http/client/attribute/`:**
+- 用途: HTTP 客户端方法注解 (`#[GetMapping]`, `#[PostMapping]` 等)
 
 ---
 
-*结构分析: 2026-03-03*
+*结构分析: 2026-03-27*

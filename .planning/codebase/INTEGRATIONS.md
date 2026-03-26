@@ -1,101 +1,141 @@
-# 外部集成
+# External Integrations
 
-**分析日期:** 2026-03-03
+**Analysis Date:** 2026-03-27
 
-## API 和外部服务
+## Data Storage
 
-**HTTP 客户端:**
-- GuzzleHTTP ^7.10 - 用于 RPC 客户端 HTTP 请求
-  - SDK/客户端: Guzzle\Http\Client
-  - 认证: 支持自定义认证头
+**Redis:**
+- Client: PHP `redis` extension (preferred) or `predis/predis` (via Composer, no native extension needed)
+- Used for: Cache (`RedisDriver`), resilience (rate limiting counter, circuit breaker state)
+- DSN format: `redis://[password@]host:port/database`
+- Files: `src/cache/stash/driver/RedisDriver.php`, `src/cache/RedisFactory.php`, `src/resilience/core/RedisCounterFactory.php`, `src/resilience/circuitbreaker/RedisStateStore.php`
+- Config keys: `application.redis.host`, `application.redis.port`, `application.redis.password`, `application.redis.database`
 
-**RPC 服务:**
-- JSON-RPC 协议支持
-- TCP 传输，使用 EOF 分割
-- 基于 Web 的 RPC 调用的 HTTP 传输
-- 协议灵活性: 通过 JSONRPC_CLIENT_PROTOCOL 配置
+**File Storage:**
+- Local filesystem only (no cloud storage SDK)
+- File cache driver: `src/cache/stash/driver/FileDriver.php`
+- Path configurable via env: `CACHE_FILE_DIR` (default `sys_get_temp_dir()/kuiper-cache`)
 
-## 数据存储
+**Database:**
+- No ORM bundled; `aura/sqlquery` dev dependency available for query building
+- DB module (`src/db/`) provides query builder, sharding rules, metadata, event listeners
+- No specific database driver enforced (PDO-compatible)
 
-**数据库:**
-- 未检测到内置数据库支持
-- 框架无关 - 通过 PHP-DI 集成支持任何数据库
+## HTTP & External APIs
 
-**文件存储:**
-- 仅本地文件系统
-- 未检测到云存储 SDK
+**HTTP Client:**
+- `HttpClientFactory` (`src/http/client/HttpClientFactory.php`) creates Guzzle HTTP clients
+- Configurable via `application.http_client` config with defaults from env vars
+- Supports: timeout, connect timeout, retry middleware, logging middleware, custom middleware stack
+- Env vars: `HTTP_CLIENT_TIMEOUT`, `HTTP_CLIENT_LOGGING`, `HTTP_CLIENT_LOG_FORMAT`, `HTTP_CLIENT_RETRY`
+- Connection pooling via `ConnectionProxyGenerator` from Swoole pool module
 
-**缓存:**
-- Redis（可选）- 通过 ext-redis 扩展和 PHPRedis
-  - 连接: 环境变量 REDIS_SERVER、REDIS_PORT、REDIS_DATABASE
-  - 客户端: 自定义 RedisFactory 用于连接管理
-- 数组缓存（内存）
-- 链式缓存实现，用于多级缓存
+**Template Rendering:**
+- Twig v3 (optional, dev dependency) - `src/web/view/TwigView.php`
+- PHP native views - `src/web/view/PhpView.php`
 
-## 认证和身份
+## Authentication & Security
 
-**认证提供者:**
-- 通过 web/security/Auth 的自定义认证系统
-- 通过 Session 中间件的基于会话的认证
-- ACL（访问控制列表）实现，通过 Acl/AclInterface
-- 通过 UserIdentityNormalizerInterface 的自定义用户身份规范化
+**Auth (Custom):**
+- No external auth provider bundled
+- `src/web/security/` - Custom auth interfaces: `AuthInterface`, `UserIdentity`, `GenericUserIdentity`, `Acl`, `PermissionEvaluator`, `CsrfToken`
+- Session: Cache-backed (`CacheStoreSessionFactory` with `CacheSessionHandler`)
+- Encryption: Custom session encryption with `encryption_key` and `signing_key` config
 
-**实现:**
-- @PreAuthorize 属性用于方法级安全
-- @LoginOnly 中间件用于受保护路由
-- 通过 CsrfToken 中间件进行 CSRF 保护
-- 通过 PermissionEvaluator 进行自定义权限评估
+**CSRF Protection:**
+- `src/web/security/CsrfToken.php` - Custom CSRF token generation/validation
 
-## 监控和可观察性
+**Rate Limiting:**
+- `SlidingWindowRateLimiter` backed by `CacheItemPoolInterface` (can be Redis, file, or memory)
+- Env vars: `WEB_RATE_LIMIT_ENABLED`, `WEB_RATE_LIMIT_REQUEST_KEY`, `WEB_RATE_LIMIT_WINDOW`, `WEB_RATE_LIMIT_LIMIT`
 
-**错误跟踪:**
-- 自定义错误处理器
-- Monolog 集成，用于结构化日志记录
-- 多种错误渲染器（JSON、XML、HTML、纯文本）
+## Caching
 
-**日志:**
-- Monolog ^3.9，带有各种处理器
-- 通过 web/logging/AccessLog 进行访问日志记录
-- JSON-RPC 服务器的请求/响应日志记录
-- 可配置的日志采样率
-- 结构化 JSON 日志支持
+**Multi-level Cache (L1/L2/L3):**
+- L1: In-memory (`Ephemeral` driver) - process-scoped
+- L2: File cache (`FileDriver`) - persistent local
+- L3: Redis (`RedisDriver`) - distributed
+- `src/cache/CacheConfiguration.php` wires the composite cache chain
 
-## CI/CD 和部署
+**Cache Namespace:**
+- `CACHE_NAMESPACE`, `CACHE_LIFETIME`, `CACHE_MEMORY_ENABLED`, `CACHE_MEMORY_LIFETIME`, `CACHE_MEMORY_MAX_ITEMS`
 
-**托管:**
-- 没有特定的托管平台依赖
-- Swoole 支持用于高性能部署
-- 支持传统 PHP-FPM 部署
+## Swoole (Optional)
 
-**CI 流水线:**
-- 用于测试和代码质量的 PHP 脚本
-- 用于测试执行的 Composer 脚本
+**Extensions:**
+- `swoole` extension - Required for coroutine support
+- `runtime/swoole` Composer package
+- Used for: coroutine-aware logging (`CoroutineIdProcessor`), connection pooling (`PoolFactoryInterface`, `ConnectionProxyGenerator`), coroutine-safe HTTP client
 
-## 环境配置
+**Pool Management:**
+- `src/swoole/pool/` - Connection pool abstraction (TCP health check, connection proxy generation)
+- `src/swoole/coroutine/` - Coroutine detection and helpers
+- `src/swoole/concurrency/` - Concurrency utilities
 
-**必需的环境变量:**
-- APP_ENV - 应用环境
-- APP_NAME - 应用名称
-- JSONRPC_CLIENT_PROTOCOL - RPC 协议（默认: http）
-- REDIS_SERVER、REDIS_PORT、REDIS_DATABASE - Redis 配置
-- WEB_* - Web 应用配置标志
+## Resilience
 
-**密钥位置:**
-- 通过 Symfony/Dotenv 支持 .env 文件
-- 未检测到硬编码密钥
+**Retry:**
+- Guzzle retry middleware (built into `HttpClientFactory`)
+- `src/resilience/retry/` - Retry policies and event listeners
 
-## Webhook 和回调
+**Circuit Breaker:**
+- `src/resilience/circuitbreaker/` - State store backed by Redis or in-memory
+- `RedisStateStore` for distributed circuit breaker state
 
-**传入:**
-- JSON-RPC 端点支持
-- 通过 Slim 4 进行 HTTP 请求处理
-- 多种传输协议（TCP、HTTP）
+## Monitoring & Observability
 
-**传出:**
-- 带有可配置传输器的 RPC 客户端
-- 通过 Guzzle 进行外部 API 调用的 HTTP 客户端
-- 支持重试和熔断器模式
+**Logging:**
+- Monolog with file and stream handlers
+- Access log: `AccessLog` middleware writes to configurable log file
+- Error log: `ErrorHandler` with per-media-type renderers (JSON, HTML, XML, plain text)
+- Log path configurable via `LOGGING_PATH` env (default `logs/`)
+- Levels: via `LOGGING_LEVEL` env
+
+**No External APM/Error Tracking:**
+- No Datadog, Sentry, or similar error tracking integration
+- Error handling done via Slim ErrorMiddleware with configurable renderers
+
+## CI/CD & Deployment
+
+**Hosting:**
+- Library/framework (published to Packagist)
+- Documentation: GitHub Pages (VitePress)
+- Deployment: `.github/workflows/docs-deploy.yml` - GitHub Actions Pages deployment
+
+**CI Pipelines (GitHub Actions):**
+- `test.yml` - PHPUnit unit tests (PHP 8.2), documentation tests
+- `docs.yml` - VitePress build check
+- `api-docs.yml` - API docs sync check
+- `docs-deploy.yml` - VitePress build and GitHub Pages deploy
+
+## Environment Configuration
+
+**Required env vars (for full features):**
+- `APP_ENV` - Environment (dev/prod)
+- `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` / `REDIS_DATABASE` - Redis connection
+- `LOGGING_PATH` - Log directory
+- `WEB_SESSION_ENABLED` - Session feature toggle
+- `WEB_SESSION_COOKIE_LIFETIME` - Session TTL
+
+**Optional env vars:**
+- `COMPONENT_SCAN_CACHE_ENABLED` / `COMPONENT_SCAN_CACHE_TYPE` / `COMPONENT_SCAN_CACHE_DIR` - Component scan caching
+- `CACHE_*` vars for cache tuning
+- `HTTP_CLIENT_*` vars for HTTP client tuning
+- `WEB_RATE_LIMIT_*` vars for rate limiting
+
+**Secrets location:**
+- `.env` files via `symfony/dotenv` (not committed)
+- No secret manager integration
+
+## Webhooks & Callbacks
+
+**Incoming:**
+- None built-in; handled via Slim routes (`#[GetMapping]`, `#[PostMapping]`, etc.)
+
+**Outgoing:**
+- HTTP client configurable for any external API calls
+- No built-in webhook delivery system
 
 ---
 
-*集成审计: 2026-03-03*
+*Integration audit: 2026-03-27*

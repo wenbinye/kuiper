@@ -1,183 +1,191 @@
 # 架构设计
 
-**分析日期:** 2026-03-03
+**分析日期:** 2026-03-27
 
-## 模式概览
+## 模式概述
 
-**总体:** 模块化微服务框架，配备依赖注入容器
+**总体架构:** Spring Boot 风格框架，基于 PHP 8 Attribute 注解驱动配置
 
-**核心特征:**
-- 基于属性（Attribute）的配置和组件扫描
-- 遵循 PSR 标准（HTTP、Cache、Logging）
-- RPC 通信的灵活传输层
-- Swoole 集成实现高性能异步操作
-- 通过 DI 容器管理组件生命周期
+**核心特性:**
+- 依赖注入: 基于 PHP-DI，组件扫描 + Attribute 注解配置
+- Web 框架: Slim 4，路由通过 Attribute 声明
+- ORM 层: 基于 Attribute 的实体映射，类似 JPA 风格
+- 序列化: 基于反射 + ObjectNormalizer，支持类型校验
+- 事件驱动: Symfony EventDispatcher 封装
+- 弹性模式: 重试 + 断路器模式
+- Swoole 支持: 连接池、协程
 
-## 分层架构
+## 层次结构
 
-**核心框架层:**
-- 用途: 所有应用功能的基础
-- 位置: `src/`
-- 包含: DI 容器、属性系统、配置管理
-- 依赖: PHP-DI 容器、PSR 接口
-- 被使用: 所有框架模块
-
-**依赖注入层:**
-- 用途: 管理组件生命周期和依赖关系
+**核心层 (DI):**
+- 定位: 整个框架的基础，所有其他模块都通过 DI 容器管理
 - 位置: `src/di/`
-- 包含: ContainerBuilder、属性定义、组件扫描
-- 依赖: PHP-DI、Reflection
-- 被使用: 应用引导、配置类
+- 包含: ContainerBuilder、ComponentScanner、ComponentCollection、属性注解
+- 依赖: PHP-DI、laminas/laminas-code (代码生成)
+- 被使用: 所有模块
 
 **Web 层:**
-- 用途: HTTP 请求处理和响应生成
+- 定位: HTTP 请求处理，基于 Slim 4
 - 位置: `src/web/`
-- 包含: 控制器、中间件、路由、HTTP 处理
-- 依赖: Slim 4、PSR-7、DI 容器
-- 被使用: Web 应用、基于 HTTP 的服务
+- 包含: 控制器、路由、中间件、会话、视图、安全
+- 依赖: Slim 4, Twig (可选)
+- 入口: `WebConfiguration` 创建 App，`AttributeProcessor` 注册路由
 
-**RPC 层:**
-- 用途: 远程过程调用通信
-- 位置: `src/rpc/`
-- 包含: 客户端/服务端实现、传输器、中间件
-- 依赖: PSR 接口、传输实现
-- 被使用: 微服务通信
+**HTTP Client 层:**
+- 定位: RPC 客户端，通过 Attribute 声明远程调用
+- 位置: `src/http/client/`
+- 包含: HttpClientFactory、HttpRpcRequestFactory、请求属性注解
+- 依赖: Guzzle HTTP
+- 使用: `#[HttpClient]` Attribute 标记接口，自动生成代理
+
+**数据库层:**
+- 定位: ORM 风格实体管理，CRUD Repository 模式
+- 位置: `src/db/`
+- 包含: 实体映射、元模型、QueryBuilder、事务管理、事件监听
+- 依赖: PDO (各类驱动)
+- 入口: `DbConfiguration`
+
+**序列化层:**
+- 定位: 对象与 JSON/数组互相转换
+- 位置: `src/serializer/`
+- 包含: Serializer、ClassMetadataFactory、Normalizer、TypeValidator
+- 依赖: phpdocumentor/reflection-docblock、nikic/php-parser
+- 入口: `Serializer`
 
 **缓存层:**
-- 用途: 数据缓存和性能优化
+- 定位: PSR-6/PSR-16 缓存接口实现
 - 位置: `src/cache/`
-- 包含: PSR-6/PSR-16 实现、多级缓存
-- 依赖: 缓存驱动、DI 容器
-- 被使用: 所有应用组件
+- 包含: RedisCache、ArrayCache、SwooleTableCache、ChainedCache
+- 入口: 各缓存工厂方法
 
 **日志层:**
-- 用途: 结构化日志和监控
+- 定位: 基于 Monolog 的日志系统
 - 位置: `src/logger/`
-- 包含: 日志处理器、格式化器、处理器
-- 依赖: Monolog、PSR-3
-- 被使用: 所有框架组件
+- 入口: `LoggerConfiguration`
+
+**事件层:**
+- 定位: 事件分发，基于 Symfony EventDispatcher
+- 位置: `src/event/`
+- 入口: `EventDispatcher`
+
+**弹性层:**
+- 定位: 重试和断路器模式
+- 位置: `src/resilience/`
+- 包含: retry、circuitbreaker 子模块
 
 **反射层:**
-- 用途: 类型解析和反射工具
+- 定位: PHP 类型解析、DocBlock 解析
 - 位置: `src/reflection/`
-- 包含: 类型解析器、DocBlock 处理器
-- 依赖: PHP Reflection
-- 被使用: DI 容器、序列化
+- 依赖: nikic/php-parser
 
-**Swoole 集成:**
-- 用途: 高性能异步操作
+**Swoole 层:**
+- 定位: Swoole 扩展集成
 - 位置: `src/swoole/`
 - 包含: 连接池、协程支持
-- 依赖: Swoole 扩展
-- 被使用: 性能关键组件
 
 ## 数据流
 
-**应用引导流程:**
+**请求处理流:**
+1. 入口: Slim App (`src/web/WebConfiguration.php`)
+2. `AttributeProcessor` 扫描所有 `#[Controller]` 类，注册路由
+3. 路由匹配到控制器方法，方法参数通过 DI 自动注入
+4. 控制器返回数据，视图层渲染或直接 JSON 响应
+5. 中间件在请求前后执行
 
-1. 从 `config.php` 和 `container.php` 加载容器配置
-2. 组件扫描注册所有 `#[Component]` 类
-3. 处理带有 `#[Configuration]` 的配置类
-4. 从 `#[Bean]` 方法注册 Bean 定义
-5. 构建容器并解析所有依赖
+**DI 容器构建流:**
+1. `ContainerBuilder` 扫描组件 (`componentScan`)
+2. `ComponentScanner` 遍历命名空间，收集带 `#[Component]` 的类
+3. 加载 `#[Configuration]` 类，执行 `#[Bean]` 方法注册 Bean
+4. 最终构建 PHP-DI Container
 
-**请求处理流程 (Web):**
+**数据库操作流:**
+1. 实体类标记 `#[Entity]`，字段标记 `#[Column]`
+2. `MetaModelFactory` 构建元模型
+3. `AbstractCrudRepository` 提供 CRUD 方法
+4. `Connection` / `ConnectionPool` 管理 PDO 连接
+5. 事件 (`SqlExecutedEvent`, `BeforePersistEvent` 等) 贯穿执行过程
 
-1. 接收 HTTP 请求
-2. 路由匹配将路由映射到控制器方法
-3. 控制器实例化并从容器注入依赖
-4. 中间件链在控制器之前执行
-5. 使用请求/响应调用控制器方法
-6. 响应由中间件链处理
-7. 发送 HTTP 响应给客户端
-
-**RPC 通信流程:**
-
-1. 客户端创建包含方法和参数的请求
-2. 请求被序列化并通过传输器发送
-3. 中间件链处理请求（重试、熔断器）
-4. 服务端接收请求并路由到服务
-5. 使用依赖执行服务方法
-6. 响应被序列化并返回给客户端
-
-**状态管理:**
-- 容器管理单例组件实例
-- 每个请求创建请求作用域组件
-- 缓存层维护共享状态
-- 会话状态由 Web 中间件处理
+**序列化流:**
+1. `Serializer.normalize()` -> `ObjectNormalizer` 遍历属性
+2. `Serializer.denormalize()` -> 解析类型，递归构建对象
+3. `ClassMetadataFactory` 读取 DocBlock 获取元数据
+4. `CompilerTypeValidator` (编译期验证)
 
 ## 核心抽象
 
-**依赖注入:**
-- `ContainerInterface`: PSR-11 容器接口
-- `DefinitionConfiguration`: 框架配置接口
-- `Component`: 标记可注入类的属性
+**Component 属性:**
+- 用途: 标记类为 DI 组件，自动注册到容器
+- 文件: `src/di/attribute/Component.php`
+- 模式: `#[Component]` 直接使用，或被其他 Attribute 继承
 
-**Web 框架:**
-- `ControllerInterface`: 控制器契约
-- `AbstractController`: 支持请求/响应的基础控制器
-- `@Controller`、`@GetMapping` 等: 路由定义
+**Configuration 属性:**
+- 用途: 标记配置类，包含 `#[Bean]` 工厂方法
+- 文件: `src/di/attribute/Configuration.php`
+- 依赖: `#[Configuration(dependsOn: [...])]` 声明配置依赖顺序
 
-**RPC 框架:**
-- `RpcClient`: 远程服务调用客户端
-- `TransporterInterface`: 传输抽象
-- `ServiceDiscoveryInterface`: 服务发现契约
+**Bean 属性:**
+- 用途: 标记配置类的方法为 Bean 工厂
+- 文件: `src/di/attribute/Bean.php`
+- 模式: `#[Bean]` 或 `#[Bean("name")]`
 
-**缓存:**
-- `CacheItemPoolInterface`: PSR-6 缓存池
-- `CacheInterface`: PSR-16 简单缓存
-- `ChainCache`: 多级缓存实现
+**Controller 属性:**
+- 用途: 标记 Web 控制器类 (继承自 `#[Component]`)
+- 文件: `src/web/attribute/Controller.php`
+- 方法路由: `#[GetMapping]`, `#[PostMapping]` 等
+
+**Entity/Table/Column 属性:**
+- 用途: 标记数据库实体和字段映射
+- 文件: `src/db/attribute/Entity.php`, `Table.php`, `Column.php`
+
+**Repository 属性:**
+- 用途: 标记 DAO 类
+- 文件: `src/db/attribute/Repository.php`
+
+**HttpClient 属性:**
+- 用途: 标记 RPC 客户端接口
+- 文件: `src/http/client/attribute/HttpClient.php`
 
 ## 入口点
 
-**控制台应用:**
-- 位置: `demo/src/`
-- 入口: Symfony Console 应用，使用 `#[AsCommand]`
-- 组件: `FooCommand` 示例命令
+**组件扫描入口:**
+- 文件: `src/di/ContainerBuilder.php`
+- 触发: `->componentScan(['App\\'])` 调用
+- 职责: 扫描命名空间，注册组件，构建容器
 
-**Web 应用:**
-- 位置: `demo/src/`
-- 入口: `IndexController`，带有 `#[Controller]` 和 `#[GetMapping]`
-- 路由: `/` 端点
-- 依赖: Logger、响应处理
+**Web 应用入口:**
+- 文件: `src/web/WebConfiguration.php`
+- 触发: `#[Bean] slimApp()`
+- 职责: 创建 Slim App，注册中间件、错误处理、视图
 
-**配置:**
-- 位置: `demo/src/config.php` 和 `demo/src/container.php`
-- 用途: 应用配置和容器设置
-- 组件: 组件扫描、配置类
+**路由注册入口:**
+- 文件: `src/web/AttributeProcessor.php`
+- 触发: `#[Bean] requestHandler()` -> `process()`
+- 职责: 遍历 `#[Controller]`，注册路由和中间件
 
-**测试套件:**
-- 位置: `tests/`
-- 结构: 按模块组织（di、web、rpc、cache 等）
-- 入口: PHPUnit，使用自定义 TestCase 基类
+**HTTP Client 入口:**
+- 文件: `src/http/client/HttpClientFactory.php`
+- 触发: `#[HttpClient]` 接口注入
+- 职责: 为标记接口生成动态代理
 
 ## 错误处理
 
-**策略:** 通过中间件进行集中式错误处理
+**策略:** 分层处理
+- Web 层: Slim ErrorMiddleware，错误渲染器 (JSON/HTML/Text)
+- 数据库层: 异常层次 (DataAccessException -> NonTransientDataAccessException / TransientDataAccessException)
+- 序列化层: SerializeException, TypeException, UnexpectedValueException
+- 框架层: ConfigurationException
 
-**模式:**
-- Web: 带有自定义异常处理器的错误处理中间件
-- RPC: 重试和熔断器中间件
-- 容器: 依赖解析的异常处理
-- 验证: 系统边界的输入验证
+**路由处理:**
+- `src/web/exception/` 包含业务异常 (RedirectException, UnauthorizedException)
+- `src/web/handler/` 包含错误处理策略 (HttpRedirectHandler, UnauthorizedErrorHandler)
 
 ## 横切关注点
 
-**日志:**
-- 基于 Monolog，带有自定义格式化器
-- 使用 PSR-3 的结构化日志
-- 控制器中的上下文感知日志
-
-**验证:**
-- 中间件级别的输入验证
-- 支持基于模式的验证
-- 使用清晰的错误消息快速失败
-
-**认证:**
-- `@PreAuthorize` 属性用于方法级安全
-- `@LoginOnly` 中间件用于受保护端点
-- 与外部认证提供者集成
+**日志:** Monolog，通过 `LoggerConfiguration` 配置，支持多 logger
+**验证:** 输入验证在 Serializer、HTTP Client、DB 层都有体现
+**安全:** ACL (`src/web/security/Acl.php`)、CSRF Token、LoginOnly 中间件
+**缓存:** PSR-6/PSR-16 多实现，支持 Redis、SwooleTable、内存
 
 ---
 
-*架构分析: 2026-03-03*
+*架构分析: 2026-03-27*

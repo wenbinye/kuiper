@@ -1,189 +1,176 @@
-# 编码规范
+# Coding Conventions
 
-**分析日期:** 2026-03-03
+**Analysis Date:** 2026-03-27
 
-## 命名模式
+## Naming Patterns
 
-**文件:**
-- 类: PascalCase（如 `ContainerBuilder.php`、`SwooleTableCache.php`）
-- 测试文件: `*Test.php` 后缀（如 `ConfigurationTest.php`、`FileDriverTest.php`）
-- Fixtures: `fixtures/` 目录，使用有意义的名称
-- 配置: 项目根目录的 `config.php` 和 `container.php`
+**Files:**
+- Classes: `PascalCase.php` (e.g., `ContainerBuilder.php`, `BeanAwareInjection.php`)
+- Attributes: PascalCase with `Attribute` suffix (e.g., `Component.php`, `Bean.php`)
+- Test files: `{ClassName}Test.php` (e.g., `ConfigurationTest.php`)
+- Test fixtures: `{ClassName}.php` in `tests/*/fixtures/` directories
+- Integration test fixtures: in `tests/integration/{module}/fixtures/`
 
-**函数/方法:**
-- 公共方法: camelCase（如 `testSetAndGet()`、`createBuilder()`）
-- 保护/私有方法: camelCase（如 `initialize()`、`setUp()`、`tearDown()`）
-- 工具函数: camelCase（如 `storeData()`、`getData()`）
-- 测试方法: `test*` 前缀或描述性 camelCase
+**Functions:**
+- Methods: `camelCase()` (e.g., `build()`, `createContainer()`, `setUp()`)
+- Helper functions: snake_case in `src/helper/functions.php` (e.g., `env()`)
+- Private utility methods: `_camelCase()` with underscore prefix (e.g., `_parseDependencies()`)
 
-**变量:**
-- 局部变量: camelCase（如 `$classLoader`、`$container`、`$cacheDir`）
-- 实例属性: 带可见性修饰符的 camelCase（如 `protected ?ServerRequestInterface $request = null;`）
-- 常量: UPPER_SNAKE_CASE（如 `TTL`、`MAX_SIZE`）
-- 静态属性: camelCase（如 `$configurations`）
+**Variables:**
+- Local variables: `$camelCase` (e.g., `$classLoader`, `$componentAttribute`)
+- Private/protected properties: `$camelCase` (e.g., `$containerClass`, `$autowiring`)
+- Constants: `UPPER_SNAKE_CASE` (e.g., `MAX_RECURSION_DEPTH`, `MAX_JSON_SIZE`)
+- Type-hinted properties with union: `$LoggerInterface|MockObject`
 
-**类型:**
-- 接口: PascalCase 带有 `Interface` 后缀（如 `ControllerInterface`、`ContainerInterface`）
-- 异常: PascalCase 带有 `Exception` 后缀（如 `ReflectionException`、`InvalidAttribute`）
-- 属性: PascalCase（如 `Controller`、`Component`、`Configuration`）
-- 枚举: PascalCase（如 `Status`）
+**Types:**
+- Interfaces: `PascalCase` with `Interface` suffix (e.g., `ContainerInterface`, `NormalizerInterface`)
+- Abstract classes: `Abstract` prefix (e.g., `AbstractController`, `AbstractCrudRepository`)
+- Exception classes: `Exception` suffix (e.g., `SerializeException`, `PoolException`)
+- Traits: `Trait` suffix (e.g., `ComponentTrait`, `PoolStatisticsTrait`)
 
-## 代码风格
+## Code Style
 
-**格式化:**
-- 工具: PHP CS Fixer
-- 标准: Symfony 编码标准（`@Symfony`）
-- 强制执行的关键规则:
-  - 所有文件中包含 `declare(strict_types=1)`
-  - 短数组语法: `[]` 而非 `array()`
-  - 单行字符串: 优先使用单引号
-  - 多行字符串: 双引号
-  - 多行数组/参数中的尾随逗号
-  - 不使用 Yoda 条件
+**Formatting:**
+- Tool: PHP-CS-Fixer (Symfony ruleset)
+- Config: `.php-cs-fixer.dist.php`
+- Short array syntax: `[]` not `array()`
+- Strict types: `declare(strict_types=1);` on ALL files
+- Multiline method arguments: `ensure_fully_multiline` mode
 
-**文件组织:**
-- 包含版权声明和许可证的文件头
-- 在 `<?php` 之后的第一行声明严格类型
-- 命名空间声明
-- 按字母顺序排序的 use 语句
-- 命名空间后的空行
-- 带有 PHPDoc 块的类声明
-- 类开始大括号后的空行
-- 方法之间用空行分隔
-- 语句的 1 级缩进（4 个空格）
+**Linting:**
+- Rules: `@Symfony` + `strict_param`, `declare_strict_types`, `ordered_imports`
+- `no_unused_imports: true`
+- `no_superfluous_phpdoc_tags: false` (allows descriptive PHPDoc without forcing removal)
+- `phpdoc_to_comment: false` (PHPDoc optional)
 
-**PHPDoc 标准:**
-- 始终包含以下内容的 PHPDoc:
-  - 公共方法
-  - 不明显的类属性
-  - 常量
-  - 复杂逻辑块
-- 格式:
-  ```php
-  /**
-   * 描述方法的功能。
-   *
-   * @param Type $param 描述
-   * @return Type 描述
-   */
-  ```
-- 使用 `@psalm-*` 注解表示 Psalm 特定类型
-- 包含异常的 `@throws` 注解
-- 使用 `@deprecated` 表示已弃用的方法
+**Import Organization:**
+1. `use` statements for classes/interfaces
+2. `use function` for functions
+3. `use const` for constants
+4. Sorted alphabetically (enforced by `ordered_imports`)
+5. Grouped by: vendor, framework, project, local
 
-## 导入组织
+## PHP Language Features
 
-**顺序:**
-1. 外部 vendor 导入（不在 `kuiper\` 命名空间中）
-2. 框架导入（`kuiper\*`）
-3. 本地应用导入（`App\*` 或 `Demo\*`）
-4. 相对导入（尽可能避免）
+**Required PHP Version:** 8.1+
 
-**路径别名:**
-- 未配置自定义别名
-- 仅使用绝对导入
-- PSR-4 自动加载，`kuiper\` → `src/`
+**Used Features:**
+- PHP 8 Attributes (`#[\Attribute]`) for annotations - PRIMARY configuration mechanism
+- Constructor property promotion: `public function __construct(private readonly ?string $name = null)`
+- Named arguments: `new Serializer(normalizers: [...])`
+- Union types: `string|int`, `?string`
+- Intersection types: `LoggerInterface|MockObject`
+- First-class callables: `[$object, 'method']` → `$object->method(...)` closure
+- Enums: `BackedEnum` for status types
+- Match expressions: `match ($type) { ... }`
+- Nullsafe operator: `$obj?->method()`
+- `mixed` type for truly dynamic values
 
-**规则:**
-- 按命名空间分组导入
-- 组内按字母顺序排序
-- 无未使用的导入（由 `no_unused_imports` 强制）
-- 移除别名导入（框架禁用 `no_alias_functions`）
+**Class Modifiers:**
+- `final` for attributes and value objects
+- `readonly` for immutable properties and classes
+- `abstract` for base classes that are not meant to be instantiated directly
 
-## 错误处理
+## Error Handling
 
-**模式:**
-- 自定义异常层次:
-  - `kuiper\exception\Exception`（基类）
-  - `kuiper\di\exception\InvalidAttribute`
-  - `kuiper\serializer\exception\SerializeException`
-- 对预期失败使用 try-catch 块
-- 需要时使用上下文重新抛出异常
-- 保留先前异常的异常链
-- 永远不要静默忽略异常（特定 teardown 场景除外）
+**Exception Strategy:**
+- Domain-specific exceptions in `src/{module}/exception/` directories
+- Base exceptions extend `\Exception` or `\RuntimeException`
+- All exception classes use `final class` modifier
+- Custom exceptions for: serialization, DI, web, database, cache, resilience patterns
 
-**异常测试:**
-- 在测试中使用 `expectException()` 和 `expectExceptionMessage()`
-- 测试成功和失败场景
-- 验证错误消息对用户友好
+**Exception Hierarchy:**
+```
+Exception (or RuntimeException)
+├── SerializeException (serializer/)
+├── ReflectionException (reflection/)
+├── PoolException (swoole/)
+├── HttpCsrfTokenException (web/)
+├── DataAccessException (db/)
+└── CallNotPermittedException (circuit breaker)
+```
 
-**输入验证:**
-- 在系统边界验证:
-  - 来自 HTTP 请求的用户输入
-  - API 参数
-  - 配置值
-  - 文件操作
-- 使用描述性消息快速失败
-- 对无效参数使用 `InvalidArgumentException`
+**Error Patterns:**
+```php
+// Domain validation with custom exceptions
+$this->expectException(TypeException::class);
+$this->expectExceptionMessage('does not allow null value');
 
-## 注释
+// Invalid argument checks
+throw new \InvalidArgumentException('Interface NonExistentInterface does not exist');
 
-**何时注释:**
-- 复杂的业务逻辑
-- 性能关键代码
-- 带有开发者名称/日期的 TODO 项目
-- 框架限制的变通方法
-- 复杂的数据库查询
-- 安全敏感操作
+// Runtime errors with context
+throw new SerializeException('Maximum recursion depth exceeded');
+```
 
-**JSDoc/TSDoc:**
-- 所有公共 API 必须包含
-- 包含参数、返回类型、异常
-- 使用清晰、简洁的描述
-- 复杂时提供示例:
-  ```php
-  /**
-   * 使用指定配置创建新容器构建器。
-   *
-   * @param ClassLoader $classLoader 自动加载器实例
-   * @param ConfigInterface $config 应用配置
-   * @return ContainerBuilder 容器构建器实例
-   * @throws ConfigurationException 如果配置无效
-   *
-   * @example
-   * $builder = ContainerBuilder::create($loader, $config);
-   * $builder->addConfiguration(new AppConfiguration());
-   */
-  ```
+## Logging
 
-## 函数设计
+**Framework:** Monolog (PSR-3)
 
-**大小:**
-- 方法通常少于 50 行
-- 将复杂逻辑提取到辅助方法
-- 每个方法最多 100 行
-- 每个方法的单一职责
+**Log Levels Used:**
+- `LogLevel::DEBUG` - Detailed debugging info
+- `LogLevel::INFO` - Normal operation events
+- `LogLevel::WARNING` - Recoverable issues
+- `LogLevel::ERROR` - Errors that need attention
 
-**参数:**
-- 理想情况 3-5 个参数
-- 对 >3 个参数使用参数对象
-- 可选参数放在最后
-- 为所有参数使用类型提示
+**Patterns:**
+```php
+use Psr\Log\LogLevel;
 
-**返回值:**
-- 每个方法单一返回类型
-- 使用 `null` 表示缺失，而非 false（除非是布尔值）
-- 优先使用不可变返回值
-- 始终在签名中指定返回类型
+class Logger implements LoggerInterface
+{
+    public function log($level, string|\Stringable $message, array $context = []): void
+    {
+        // Map PSR levels to Monolog levels
+    }
+}
+```
 
-## 模块设计
+## Comments
 
-**导出:**
-- 类是主要的"导出"机制
-- 使用接口表示契约
-- 除框架辅助函数外无全局函数
-- 私有方法作为实现细节
+**When to Comment:**
+- Explain WHY not WHAT
+- Document complex type logic with PHPDoc when type inference is insufficient
+- Mark non-obvious workarounds with `// Workaround for ...`
+- Document known limitations: `// TODO: support X when Y is available`
 
-**桶文件:**
-- 此代码库中未使用
-- 每个类单独导入
+**PHPDoc Usage:**
+- Optional (not enforced by php-cs-fixer)
+- Use when beneficial for IDE autocomplete or complex generics
+- `@param` and `@return` for complex type hints
+- `@throws` for methods that throw documented exceptions
 
-**依赖注入:**
-- 使用 `#[Component]` 属性标记服务
-- 使用 `#[Bean]` 属性标记配置方法
-- 优先使用构造函数注入
-- 接口注入以提高可测试性
+**Chinese Comments:**
+- Some tests and integration fixtures use Chinese comments for clarity
+- Format: `// 功能描述` or `/** 描述 */`
+
+## Function Design
+
+**Size:** Small and focused, typically 10-50 lines
+**Parameters:** Max 5 parameters, prefer configuration objects for more
+**Return Values:** Always typed with union types if needed
+
+## Module Design
+
+**Exports:**
+- Attributes exported from `src/{module}/attribute/`
+- Classes exported from `src/{module}/` root
+- Interfaces exported from root with `Interface` suffix
+- Configuration classes in dedicated directories
+
+**Namespace Convention:**
+```
+kuiper\{module}              # Core classes
+kuiper\{module}\attribute    # PHP 8 Attributes
+kuiper\{module}\exception    # Domain exceptions
+kuiper\{module}\{submodule} # Sub-modules
+```
+
+**Container Configuration:**
+- `src/container.php` for project-level container config
+- `src/config.php` for project-level configuration
+- Environment variable substitution: `ENV.VAR_NAME`
 
 ---
 
-*规范分析: 2026-03-03*
+*Convention analysis: 2026-03-27*

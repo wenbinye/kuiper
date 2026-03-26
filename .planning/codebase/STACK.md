@@ -1,77 +1,98 @@
-# 技术栈
+# Technology Stack
 
-**分析日期:** 2026-03-03
+**Analysis Date:** 2026-03-27
 
-## 编程语言
+## Languages
 
-**主要语言:**
-- PHP 8.1+ - 框架和应用的主要编程语言
+**Primary:**
+- PHP 8.1+ - All framework source code, library implementation
 
-**次要语言:**
-- 无（PHP 是唯一的实现语言）
+## Runtime
 
-## 运行时
+**Environment:**
+- Standard PHP (cli/fpm) or Swoole extension (optional, for coroutine support)
+- No external runtime required; standard PHP process model
 
-**环境:**
-- PHP 8.1+ 运行时环境
-- 支持 Swoole 扩展（高性能异步框架）
+**Package Manager:**
+- Composer 2.x
+- Lockfile: `composer.lock` (present in repo)
 
-**包管理器:**
-- Composer（PHP 包管理器）
-- 锁文件: 存在 composer.lock
+## Frameworks
 
-## 框架
+**Core:**
+- PHP-DI v7.1 - Dependency injection container
+- Slim v4.15 - Web framework foundation
+- laminas-code v4.16 - Code generation (PHP attribute/annotation parsing)
+- symfony/console v7.3 - CLI commands
+- symfony/dotenv v7.3 - Environment variable loading
 
-**核心:**
-- Kuiper - 自定义 PHP 微服务框架（类似 Spring Boot）
-- PHP-DI - 依赖注入容器
-- Slim 4 - Web 组件的 HTTP 微框架
+**Serialization:**
+- phpdocumentor/reflection-docblock v5.6 - DocBlock parsing
+- nikic/php-parser v5.3 - PHP code parsing
+- cuyz/valinor v2.3 - Type normalization/validation
+- twig/twig v3.21 - Template engine (optional view layer)
 
-**测试:**
-- PHPUnit 11 - 单元和集成测试框架
+**HTTP Client:**
+- Guzzle v7.10 - HTTP client used by `HttpClientFactory`
+- guzzlehttp/psr7 v2.8 - PSR-7 HTTP message implementation
 
-**构建/开发:**
-- Symfony Console - CLI 框架
-- PHP-CS-Fixer - 代码格式化和样式修复
-- Composer PHP-CS-Plugin - 代码质量插件集成
+**Logging:**
+- Monolog v3.9 - PSR-3 logging
 
-## 关键依赖
+**Testing:**
+- PHPUnit v11.0 - Test framework
+- Prophecy v2.0 (via phpspec/prophecy-phpunit) - Mocking
+- Mockery v1.6 - Alternative mocking
 
-**关键:**
-- PHP-DI ^7.1 - 依赖注入容器核心
-- GuzzleHTTP ^7.10 - RPC 调用的 HTTP 客户端
-- Monolog ^3.9 - 日志框架
-- nikic/php-parser ^5.3.0 - PHP 代码解析
-- PHPDocumentor/Reflection-Docblock ^5.6 - DocBlock 反射
+**Code Quality:**
+- PHP-CS-Fixer v3.x (via winwin/composer-phpcs-plugin) - Code style fixing
+- ide-helper packages (swoole/ide-helper) - IDE autocompletion
 
-**基础设施:**
-- PSR 标准（PSR-7、PSR-12、PSR-17、PSR-18）
-- PSR-Simple-Cache ^3.0 - 缓存接口
-- PSR-Cache ^3.0 - 缓存互操作性
-- Laminas/Laminas-Code ^4.16 - 代码生成和反射
+**Swoole Integration (Optional):**
+- swoole/ide-helper v6.0 - Swoole IDE support
+- runtime/swoole v0.4 - Swoole runtime integration
 
-## 配置
+## Key Dependencies
 
-**环境:**
-- 通过 Symfony/Dotenv 支持环境变量
-- 配置解析器支持环境变量替换（ENV.APP_NAME）
-- 支持多个配置文件: src/config.php、src/container.php
+**Critical:**
+- `php-di/php-di` - Core DI container, underpins all component wiring
+- `slim/slim` - Web request/response pipeline and routing
+- `guzzlehttp/guzzle` - HTTP client transport for `HttpClientFactory`
+- `monolog/monolog` - Logging pipeline
 
-**构建:**
-- PSR-4 自动加载
-- 基于文件的自动加载（src/helper/functions.php）
+**Infrastructure:**
+- `psr/cache` / `psr/simple-cache` - Cache abstractions (Redis, file, memory)
+- `laminas/laminas-code` - ReflectionAttributes and class metadata generation
+- `nikic/php-parser` - Dynamic PHP parsing (route annotation processing)
+- `symfony/dotenv` - Environment variable loading from `.env`
 
-## 平台要求
+## Configuration
 
-**开发:**
-- PHP 8.1+ 开发环境
-- Composer 用于包管理
-- PHP-CS-Fixer 用于代码格式化
+**Environment:**
+- Via `symfony/dotenv` - loads `.env` files
+- Key env vars: `APP_ENV`, `APP_NAME`, `APP_DEBUG`, `LOGGING_PATH`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_DATABASE`
+- Component scan caching: `COMPONENT_SCAN_CACHE_ENABLED`, `COMPONENT_SCAN_CACHE_TYPE`, `COMPONENT_SCAN_CACHE_DIR`
 
-**生产:**
-- PHP 8.1+ 运行时，带 Swoole 扩展（可选，用于高性能）
-- Redis 用于缓存和会话存储（可选）
+**Build:**
+- `.php-cs-fixer.dist.php` - PHP-CS-Fixer rules (Symfony style, strict_param, declare_strict_types, short arrays)
+- `phpunit.xml.dist` - PHPUnit configuration (unit/integration test suites)
+- GitHub Actions CI (4 workflows)
+
+**API Docs:**
+- `scripts/generate-api-docs.php` - Custom doc generation script
+- GitHub Pages deployment via VitePress
+
+## Platform Requirements
+
+**Development:**
+- PHP 8.1+
+- Composer 2.x
+- Git
+
+**Production:**
+- PHP 8.1+ with extensions: `redis` (optional, for Redis driver), `swoole` (optional, for coroutine support)
+- Web server (Nginx/Apache) with PHP-FPM, or Swoole server
 
 ---
 
-*栈分析: 2026-03-03*
+*Stack analysis: 2026-03-27*
