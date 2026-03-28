@@ -153,3 +153,18 @@ Plans:
 
 Plans:
 - [ ] TBD (run /gsd:plan-phase 06.1 to break down)
+
+### Phase 7: 按 rpc.md 实施 rpc 模块
+
+**Goal:** 在 kuiper-v9 中完整实现 RPC 模块（约 65 个文件），包括 Message 层、Transporter 层、Codec 层、Client 核心、Middleware 基础设施、Server 层和 ProxyGenerator，参考 kuiper-php8 生产验证设计，遵循 v9 的关键设计决策（移除 PSR-7 依赖、引入独立编解码层）
+**Requirements**: RPC-01, RPC-02, RPC-03, RPC-04, RPC-05, RPC-06
+**Depends on:** Phase 6
+**Plans:** 6 plans in 3 waves
+
+Plans:
+- [ ] 07-01: Message 层补全 + 传输层消息接口 ([PLAN](phases/07-rpc-md-rpc/07-01-PLAN.md)) [Wave 1]
+- [ ] 07-02: Transporter 接口 + 测试基础设施 ([PLAN](phases/07-rpc-md-rpc/07-02-PLAN.md)) [Wave 1]
+- [ ] 07-03: Transporter 实现 + Codec 层 ([PLAN](phases/07-rpc-md-rpc/07-03-PLAN.md)) [Wave 2]
+- [ ] 07-04: Client 核心 + MiddlewareStack ([PLAN](phases/07-rpc-md-rpc/07-04-PLAN.md)) [Wave 2]
+- [ ] 07-05: Client 中间件 + Swoole Transporter ([PLAN](phases/07-rpc-md-rpc/07-05-PLAN.md)) [Wave 3]
+- [ ] 07-06: Server 层 + ProxyGenerator + RpcClient 属性 ([PLAN](phases/07-rpc-md-rpc/07-06-PLAN.md)) [Wave 3]
