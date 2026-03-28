@@ -27,16 +27,27 @@
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|-----------|------------------|-------------|--------|
-| 07-01-01 | 01 | 1 | REQ-01 Message Layer | unit | `php -l src/rpc/message/*.php` | N/A | ⬜ pending |
-| 07-02-01 | 02 | 1 | REQ-02 Transport Messages | unit | `php -l src/rpc/transporter/message/*.php` | N/A | ⬜ pending |
-| 07-03-01 | 03 | 2 | REQ-03 Codec + Transporter | unit | `./vendor/bin/phpunit tests/rpc/codec/` | N/A | ⬜ pending |
-| 07-04-01 | 04 | 2 | REQ-04 Client Core | unit | `./vendor/bin/phpunit tests/rpc/client/` | N/A | ⬜ pending |
-| 07-05-01 | 05 | 3 | REQ-05 Middleware + Server | unit | `./vendor/bin/phpunit tests/rpc/middleware/ && tests/rpc/server/` | N/A | ⬜ pending |
-| 07-06-01 | 06 | 3 | REQ-06 Integration | integration | `./vendor/bin/phpunit tests/rpc/` | N/A | ⬜ pending |
+| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | Status |
+|---------|------|------|-------------|-----------|-------------------|--------|
+| 07-01-01 | 01 | 1 | RPC-01 Message Layer | unit | `php -l src/rpc/message/RpcRequest.php && php -l src/rpc/message/RpcResponse.php && php -l src/rpc/message/RpcMethod.php && php -l src/rpc/message/ServiceLocatorImpl.php && php -l src/rpc/message/RpcContext.php && echo "OK"` | pending |
+| 07-01-02 | 01 | 1 | RPC-01 Message Layer | unit | `./vendor/bin/phpunit tests/rpc/message/` | pending |
+| 07-02-01 | 02 | 1 | RPC-02 Transporter Messages | unit | `php -l src/rpc/transporter/TransporterInterface.php && php -l src/rpc/transporter/Closable.php && php -l src/rpc/transporter/TransporterFactoryInterface.php && php -l src/rpc/exception/ConnectionException.php && php -l src/rpc/exception/RequestException.php && php -l src/rpc/exception/TimedOutException.php && echo "OK"` | pending |
+| 07-02-02 | 02 | 1 | RPC-02 Transporter Messages | unit | `./vendor/bin/phpunit tests/rpc/message/ && ./vendor/bin/phpunit tests/rpc/transporter/EndpointTest.php && ./vendor/bin/phpunit tests/rpc/transporter/TransportRequestTest.php && ./vendor/bin/phpunit tests/rpc/transporter/TransportResponseTest.php && echo "OK"` | pending |
+| 07-03-01 | 03 | 2 | RPC-03 Codec + Transporter | unit | `php -l src/rpc/codec/CodecInterface.php && php -l src/rpc/codec/SerializerInterface.php && php -l src/rpc/codec/JsonRpcCodec.php && echo "OK"` | pending |
+| 07-03-02 | 03 | 2 | RPC-03 Codec + Transporter | unit | `php -l src/rpc/transporter/GuzzleHttpTransporter.php && php -l src/rpc/transporter/SocketTcpTransporter.php && php -l src/rpc/transporter/PooledTransporter.php && echo "OK"` | pending |
+| 07-03-03 | 03 | 2 | RPC-03 Codec + Transporter | unit | `php -l src/rpc/codec/CodecRegistry.php && ./vendor/bin/phpunit tests/rpc/codec/` | pending |
+| 07-03-04 | 03 | 2 | RPC-03 Codec + Transporter | unit | `./vendor/bin/phpunit tests/rpc/transporter/GuzzleHttpTransporterTest.php && ./vendor/bin/phpunit tests/rpc/transporter/SocketTcpTransporterTest.php && echo "OK"` | pending |
+| 07-04-01 | 04 | 2 | RPC-01 Client Core | unit | `php -l src/rpc/client/RpcExecutorInterface.php && php -l src/rpc/client/DefaultRpcRequestHandler.php && php -l src/rpc/client/RpcExecutor.php && php -l src/rpc/client/RpcExecutorFactoryInterface.php && php -l src/rpc/client/RpcExecutorFactory.php && php -l src/rpc/client/RpcRequestFactoryInterface.php && php -l src/rpc/client/RpcResponseFactoryInterface.php && php -l src/rpc/client/RpcResponseNormalizer.php && echo "OK"` | pending |
+| 07-04-02 | 04 | 2 | RPC-03 Middleware Infrastructure | unit | `php -l src/rpc/middleware/MiddlewareStack.php && php -l src/rpc/middleware/DelegateRequestHandler.php && php -l src/rpc/middleware/MiddlewareSupport.php && php -l src/rpc/middleware/MiddlewareFactoryInterface.php && php -l src/rpc/middleware/AbstractMiddlewareFactory.php && echo "OK"` | pending |
+| 07-04-03 | 04 | 2 | RPC-01 Client Core | unit | `./vendor/bin/phpunit tests/rpc/client/DefaultRpcRequestHandlerTest.php && ./vendor/bin/phpunit tests/rpc/client/RpcExecutorTest.php && ./vendor/bin/phpunit tests/rpc/middleware/MiddlewareStackTest.php && echo "OK"` | pending |
+| 07-05-01 | 05 | 3 | RPC-03 Middleware | unit | `php -l src/rpc/client/middleware/RetryMiddleware.php && php -l src/rpc/client/middleware/CircuitBreakerMiddleware.php && php -l src/rpc/di/RpcClientFactory.php && echo "OK"` | pending |
+| 07-05-02 | 05 | 3 | RPC-06 DI Integration | unit | `php -l src/rpc/di/RpcClientConfiguration.php && echo "OK"` | pending |
+| 07-05-03 | 05 | 3 | RPC-03 Middleware | unit | `./vendor/bin/phpunit tests/rpc/client/middleware/ && echo "OK"` | pending |
+| 07-06-01 | 06 | 3 | RPC-04 Server Layer | unit | `php -l src/rpc/server/ServerRequestHandlerInterface.php && php -l src/rpc/server/ServiceRegistryInterface.php && php -l src/rpc/server/Service.php && php -l src/rpc/server/RpcServerResponseFactoryInterface.php && php -l src/rpc/server/RpcServerRpcRequestHandler.php && php -l src/rpc/server/RpcServer.php && echo "OK"` | pending |
+| 07-06-02 | 06 | 3 | RPC-01 ProxyGenerator | unit | `php -l src/rpc/attribute/RpcClient.php && php -l src/rpc/attribute/RpcService.php && php -l src/rpc/client/ProxyGeneratorInterface.php && php -l src/rpc/client/ProxyGenerator.php && echo "OK"` | pending |
+| 07-06-03 | 06 | 3 | RPC-04 Server Layer | unit | `./vendor/bin/phpunit tests/rpc/server/ServiceRegistryTest.php && ./vendor/bin/phpunit tests/rpc/server/RpcServerRpcRequestHandlerTest.php && ./vendor/bin/phpunit tests/rpc/client/ProxyGeneratorTest.php && echo "OK"` | pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+*Status: pending / green / red*
 
 ---
 
