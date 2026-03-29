@@ -1,0 +1,115 @@
+<?php
+
+/*
+ * This file is part of the Kuiper package.
+ *
+ * (c) Ye Wenbin <wenbinye@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace kuiper\rpc\transporter;
+
+final class Endpoint
+{
+    public function __construct(
+        private readonly string $protocol,
+        private readonly string $host,
+        private readonly int $port,
+        private readonly ?float $connectTimeout = null,
+        private readonly ?float $receiveTimeout = null,
+        private readonly array $options = [],
+    ) {
+    }
+
+    public function getProtocol(): string
+    {
+        return $this->protocol;
+    }
+
+    public function getHost(): string
+    {
+        return $this->host;
+    }
+
+    public function getPort(): int
+    {
+        return $this->port;
+    }
+
+    public function getConnectTimeout(): ?float
+    {
+        return $this->connectTimeout;
+    }
+
+    public function getReceiveTimeout(): ?float
+    {
+        return $this->receiveTimeout;
+    }
+
+    public function getOptions(): array
+    {
+        return $this->options;
+    }
+
+    public function getOption(string $name): mixed
+    {
+        return $this->options[$name] ?? null;
+    }
+
+    public function getAddress(): string
+    {
+        return $this->host.':'.$this->port;
+    }
+
+    public function equals(self $other): bool
+    {
+        return $this->protocol === $other->protocol
+            && $this->host === $other->host
+            && $this->port === $other->port
+            && $this->connectTimeout === $other->connectTimeout
+            && $this->receiveTimeout === $other->receiveTimeout
+            && $this->options === $other->options;
+    }
+
+    public function __toString(): string
+    {
+        $query = http_build_query($this->options);
+
+        return sprintf(
+            '%s://%s:%d%s',
+            $this->protocol,
+            $this->host,
+            $this->port,
+            $query ? '?'.$query : ''
+        );
+    }
+
+    public static function fromAddress(string $address): self
+    {
+        if (!str_contains($address, ':')) {
+            throw new \InvalidArgumentException("invalid server address '$address'");
+        }
+        [$host, $port] = explode(':', $address);
+
+        return new self('tcp', $host, (int) $port);
+    }
+
+    public static function fromString(string $uri): self
+    {
+        $parts = parse_url($uri);
+        $options = [];
+        if (isset($parts['query'])) {
+            parse_str($parts['query'], $options);
+        }
+
+        $scheme = $parts['scheme'] ?? '';
+        $host = $parts['host'] ?? '';
+        $port = $parts['port'] ?? 0;
+
+        return new self($scheme, $host, $port, null, null, $options);
+    }
+}

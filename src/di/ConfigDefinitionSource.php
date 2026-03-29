@@ -16,12 +16,12 @@ namespace kuiper\di;
 use DI\Definition\Definition;
 use DI\Definition\Source\DefinitionSource;
 use DI\Definition\ValueDefinition;
-use kuiper\helper\Config;
+use kuiper\helper\ConfigInterface;
 
 class ConfigDefinitionSource implements DefinitionSource
 {
     public function __construct(
-        private readonly Config $config,
+        private readonly ConfigInterface $config,
         private readonly string $prefix = 'application.',
     ) {
     }

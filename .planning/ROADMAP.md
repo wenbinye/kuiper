@@ -112,6 +112,7 @@ Plans:
 | 3. 核心模块文档 | 3/3 | 已完成 | 2026-03-03 |
 | 4. 支撑模块和发布准备 | 5/5 | 已完成 | 2026-03-03 |
 | 5. 修复单元测试 | 14/13 | Complete   | 2026-03-04 |
+| 7. 按 rpc.md 实施 rpc 模块 | 6/6 | ✅ 已完成 | 2026-03-28 |
 
 ### Phase 5: 修复所有单元测试，确保所有模块单元测试都能通过
 
@@ -160,11 +161,12 @@ Plans:
 **Requirements**: RPC-01, RPC-02, RPC-03, RPC-04, RPC-05, RPC-06
 **Depends on:** Phase 6
 **Plans:** 6 plans in 3 waves
+**Status**: ✅ 已完成 (2026-03-28)
 
 Plans:
-- [ ] 07-01: Message 层补全 + 传输层消息接口 ([PLAN](phases/07-rpc-md-rpc/07-01-PLAN.md)) [Wave 1]
-- [ ] 07-02: Transporter 接口 + 测试基础设施 ([PLAN](phases/07-rpc-md-rpc/07-02-PLAN.md)) [Wave 1]
-- [ ] 07-03: Transporter 实现 + Codec 层 ([PLAN](phases/07-rpc-md-rpc/07-03-PLAN.md)) [Wave 2]
-- [ ] 07-04: Client 核心 + MiddlewareStack ([PLAN](phases/07-rpc-md-rpc/07-04-PLAN.md)) [Wave 2]
-- [ ] 07-05: Client 中间件 + Swoole Transporter ([PLAN](phases/07-rpc-md-rpc/07-05-PLAN.md)) [Wave 3]
-- [ ] 07-06: Server 层 + ProxyGenerator + RpcClient 属性 ([PLAN](phases/07-rpc-md-rpc/07-06-PLAN.md)) [Wave 3]
+- [x] 07-01: Message 层补全 + 传输层消息接口 ([PLAN](phases/07-rpc-md-rpc/07-01-PLAN.md)) [Wave 1] ✅
+- [x] 07-02: Transporter 接口 + 测试基础设施 ([PLAN](phases/07-rpc-md-rpc/07-02-PLAN.md)) [Wave 1] ✅
+- [x] 07-03: Transporter 实现 + Codec 层 ([PLAN](phases/07-rpc-md-rpc/07-03-PLAN.md)) [Wave 2] ✅
+- [x] 07-04: Client 核心 + MiddlewareStack ([PLAN](phases/07-rpc-md-rpc/07-04-PLAN.md)) [Wave 2] ✅
+- [x] 07-05: Client 中间件 + Swoole Transporter ([PLAN](phases/07-rpc-md-rpc/07-05-PLAN.md)) [Wave 3] ✅
+- [x] 07-06: Server 层 + ProxyGenerator + RpcClient 属性 ([PLAN](phases/07-rpc-md-rpc/07-06-PLAN.md)) [Wave 3] ✅

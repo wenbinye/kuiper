@@ -41,10 +41,6 @@ class BeanAwareInjection
      */
     private function validateMethodInjectionFactory(callable $factory): void
     {
-        if (!is_callable($factory, true)) {
-            throw new \InvalidArgumentException('Method injection factory must be callable');
-        }
-
         // Additional safety check for array callables [class, method]
         if (is_array($factory)) {
             [$class, $method] = $factory;

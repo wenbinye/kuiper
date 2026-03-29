@@ -1,0 +1,40 @@
+<?php
+
+/*
+ * This file is part of the Kuiper package.
+ *
+ * (c) Ye Wenbin <wenbinye@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace kuiper\rpc\attribute;
+
+#[\Attribute(\Attribute::TARGET_CLASS)]
+class RpcService
+{
+    public function __construct(
+        private readonly string $ns = '',
+        private readonly string $service = '',
+        private readonly string $version = '',
+    ) {
+    }
+
+    public function getNs(): string
+    {
+        return $this->ns;
+    }
+
+    public function getService(): string
+    {
+        return $this->service;
+    }
+
+    public function getVersion(): string
+    {
+        return $this->version;
+    }
+}

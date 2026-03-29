@@ -84,8 +84,10 @@ class ConfigurationDefinitionLoader
     /**
      * Resolve method-level Inject attribute.
      *
-     * @param \ReflectionMethod    $method     The method to process
-     * @param array<string, mixed> $parameters Parameters array to populate (passed by reference)
+     * @param \ReflectionMethod    $method
+     * @param array<string, mixed> &$parameters Parameters array to populate
+     *
+     * @param-out array<string, mixed> $parameters
      *
      * @return void
      */
@@ -98,7 +100,9 @@ class ConfigurationDefinitionLoader
 
         /** @var Inject $inject */
         $inject = $attributes[0]->newInstance();
+        // @phpstan-ignore paramOut.type
         foreach ($inject->getParameters() as $key => $parameterName) {
+            // @phpstan-ignore paramOut.type
             $parameters[$key] = get($parameterName);
         }
     }
@@ -108,6 +112,8 @@ class ConfigurationDefinitionLoader
      *
      * @param \ReflectionMethod    $method     The method to process
      * @param array<string, mixed> $parameters Parameters array to populate (passed by reference)
+     *
+     * @param-out array<string, mixed> $parameters
      *
      * @return void
      */

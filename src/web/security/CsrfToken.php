@@ -106,7 +106,11 @@ class CsrfToken implements CsrfTokenInterface
             throw new \RuntimeException('openssl extension must be loaded');
         }
         $randBytes = openssl_random_pseudo_bytes($bytes, $strong);
-        if (!$strong || false === $randBytes) {
+        if (!$strong) {
+            throw new \RuntimeException('Failed to generate secure random bytes');
+        }
+        // @phpstan-ignore identical.alwaysFalse
+        if (false === $randBytes) {
             throw new \RuntimeException('Failed to generate secure random bytes');
         }
 

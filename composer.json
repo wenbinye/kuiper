@@ -43,11 +43,12 @@
         "symfony/dotenv": "^7.3"
     },
     "scripts": {
-        "test": "vendor/bin/phpunit",
+        "test": ["@lint", "vendor/bin/phpunit"],
         "test:unit": "vendor/bin/phpunit --testsuite unit",
         "test:integration": "vendor/bin/phpunit --testsuite integration",
         "test:coverage": "vendor/bin/phpunit --coverage-html coverage",
         "test:without-swoole": "php -n -c tests/fixtures/php.ini vendor/bin/phpunit",
+        "lint": "vendor/bin/phpstan analyse",
         "fix": "vendor/bin/php-cs-fixer fix",
         "docs:api": "php scripts/generate-api-docs.php",
         "docs:dev": "cd docs && npm run dev",
@@ -73,6 +74,8 @@
         "twig/twig": "^3.21",
         "winwin/composer-phpcs-plugin": "^0.4.3",
         "phpspec/prophecy-phpunit": "^2.0",
-        "mockery/mockery": "^1.6"
+        "mockery/mockery": "^1.6",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0"
     }
 }

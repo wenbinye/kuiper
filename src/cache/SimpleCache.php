@@ -87,8 +87,7 @@ class SimpleCache implements CacheInterface
      */
     public function setMultiple($values, $ttl = null): bool
     {
-        $valuesIsArray = \is_array($values);
-        if (!$valuesIsArray && !$values instanceof \Traversable) {
+        if (!\is_array($values) && !$values instanceof \Traversable) {
             throw new \InvalidArgumentException(sprintf('Cache values must be array or Traversable, "%s" given.', get_debug_type($values)));
         }
         $ok = true;
@@ -135,7 +134,9 @@ class SimpleCache implements CacheInterface
     {
         if ($keys instanceof \Traversable) {
             $keys = iterator_to_array($keys, false);
-        } elseif (!\is_array($keys)) {
+        }
+        // @phpstan-ignore function.alreadyNarrowedType
+        elseif (!\is_array($keys)) {
             throw new \InvalidArgumentException(sprintf('Cache keys must be array or Traversable, "%s" given.', get_debug_type($keys)));
         }
 

@@ -147,7 +147,9 @@ class Serializer implements SerializerInterface
         if (!isset($value)) {
             // For composite types, check if null is one of the allowed types
             if ($type->isComposite()) {
-                foreach ($type->getTypes() as $subtype) {
+                /** @var CompositeType $type */
+                $compositeType = $type;
+                foreach ($compositeType->getTypes() as $subtype) {
                     if ($subtype->isNull()) {
                         return null;
                     }

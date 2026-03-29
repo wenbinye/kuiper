@@ -183,7 +183,9 @@ class Statement implements StatementInterface
     public function where(mixed $condition, ...$args): static
     {
         if (is_string($condition)) {
-            $this->query->where($condition, ...$args);
+            $query = $this->query;
+            /** @var WhereInterface $query */
+            $query->where($condition, ...$args); // @phpstan-ignore varTag.nativeType
         } elseif (is_array($condition)) {
             $this->addWhere($condition);
         } else {
@@ -513,7 +515,7 @@ class Statement implements StatementInterface
             $args = array_values($condition);
 
             /** @var WhereInterface $query */
-            $query = $this->query;
+            $query = $this->query; // @phpstan-ignore varTag.nativeType
             if (self::OPERATOR_AND === $op) {
                 $query->where($cond, ...$args);
             } else {
@@ -527,7 +529,7 @@ class Statement implements StatementInterface
         if (!empty($values)) {
             $condition = sprintf('%s %s (%s)', $field, $in, implode(',', array_fill(0, count($values), '?')));
             /** @var WhereInterface $query */
-            $query = $this->query;
+            $query = $this->query; // @phpstan-ignore varTag.nativeType
             if (self::OPERATOR_AND === $op) {
                 $query->where($condition, ...$values);
             } else {

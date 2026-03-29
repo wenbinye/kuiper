@@ -35,6 +35,7 @@ final class FallbackLock implements LockInterface
 
     public function trylock(): bool
     {
+        // @phpstan-ignore booleanAnd.rightAlwaysTrue
         return !$this->locked && ($this->locked = true);
     }
 }

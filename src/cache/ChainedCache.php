@@ -86,7 +86,7 @@ class ChainedCache implements CacheInterface
     {
         $values = [];
         foreach ($keys as $key) {
-            $values[] = $this->get($key, $default);
+            $values[$key] = $this->get((string) $key, $default);
         }
 
         return $values;

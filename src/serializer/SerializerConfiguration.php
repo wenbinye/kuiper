@@ -95,7 +95,7 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
 
         // 回退到应用密钥
         $appSecret = env('APP_SECRET_KEY') ?: env('SECRET_KEY');
-        if (false !== $appSecret && '' !== $appSecret) {
+        if ($appSecret) {
             return hash('sha256', 'serializer:'.$appSecret);
         }
 

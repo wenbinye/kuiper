@@ -29,7 +29,7 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
     private readonly LRUCache $lruCache;
 
     public function __construct(
-        private readonly int $cacheMaxSize,
+        int $cacheMaxSize,
         private readonly UseStatementCache $useStatementCache,
     ) {
         $this->lruCache = new LRUCache($cacheMaxSize);
@@ -100,10 +100,7 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
                 }
                 if ($parameterTypes[$name]->isUnknown()) {
                     // if type is unknown, parse from doc block param tag
-                    $docType = $this->parseType($matches[1][$index], $declaringClass);
-                    if (null !== $docType) {
-                        $parameterTypes[$name] = $docType;
-                    }
+                    $parameterTypes[$name] = $this->parseType($matches[1][$index], $declaringClass);
                 }
             }
         }
@@ -160,8 +157,10 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 
     /**
      * Parses the type.
+     *
+     * @return ReflectionTypeInterface
      */
-    private function parseType(string $type, \ReflectionClass $declaringClass): ?ReflectionTypeInterface
+    private function parseType(string $type, \ReflectionClass $declaringClass): ReflectionTypeInterface
     {
         if (empty($type)) {
             throw new \InvalidArgumentException('Type cannot be empty');
@@ -170,13 +169,8 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
             return ReflectionType::parse($declaringClass->getName());
         }
         $reflectionType = ReflectionType::parse($type);
-        try {
-            return $this->resolveFqcn($reflectionType, $declaringClass);
-        } catch (\ReflectionException $e) {
-            trigger_error('Parse type error: '.$e->getMessage());
 
-            return null;
-        }
+        return $this->resolveFqcn($reflectionType, $declaringClass);
     }
 
     /**
@@ -211,7 +205,8 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
             if ('\\' !== $name[0]) {
                 // Use UseStatementCache to resolve class name from use statements
                 $filePath = $declaringClass->getFileName();
-                if (false !== $filePath && null !== $this->useStatementCache) {
+                if (false !== $filePath) {
+                    /** @var string $filePath */
                     $useStatementMap = $this->useStatementCache->getUseStatements($filePath);
                     $fqcn = $useStatementMap->resolveClass($name);
                     if (class_exists($fqcn) || interface_exists($fqcn)) {

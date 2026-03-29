@@ -22,6 +22,7 @@ use kuiper\reflection\type\ObjectShapeType;
 use kuiper\reflection\type\ShapedArrayType;
 use kuiper\reflection\TypeParserInterface;
 use PHPStan\PhpDocParser\Ast\Type\ArrayShapeNode;
+use PHPStan\PhpDocParser\Ast\Type\ArrayTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
@@ -51,7 +52,7 @@ class PhpstanTypeParser implements TypeParserInterface
         );
         $this->typeLexer = new Lexer($config);
         $constExprParser = new ConstExprParser($config);
-        $this->typeParser = new TypeParser($config, $constExprParser, true);
+        $this->typeParser = new TypeParser($config, $constExprParser);
         $this->simpleTypeParser = new SimpleTypeParser();
         $this->logger = $logger ?? new NullLogger();
         $this->fallbackToSimpleParser = $fallbackToSimpleParser;
@@ -196,9 +197,9 @@ class PhpstanTypeParser implements TypeParserInterface
      *
      * @param mixed $keyName
      *
-     * @return string|int
+     * @return string
      */
-    private function parseKeyName($keyName): string|int
+    private function parseKeyName($keyName): string
     {
         if ($keyName instanceof IdentifierTypeNode) {
             return $keyName->name;

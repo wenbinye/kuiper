@@ -23,7 +23,7 @@ use kuiper\reflection\ReflectionTypeInterface;
 
 class Column implements ColumnInterface
 {
-    private ?string $generateStrategy;
+    private string $generateStrategy = '';
 
     public function __construct(
         private readonly string $name,
@@ -84,7 +84,7 @@ class Column implements ColumnInterface
 
     public function isGeneratedValue(): bool
     {
-        return isset($this->generateStrategy);
+        return '' !== $this->generateStrategy;
     }
 
     public function isNaturalId(): bool

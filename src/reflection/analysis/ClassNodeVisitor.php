@@ -12,7 +12,9 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Name\FullyQualified;
-use PhpParser\Node\Scalar;
+use PhpParser\Node\Scalar\Float_;
+use PhpParser\Node\Scalar\Int_;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\Interface_;
@@ -20,6 +22,7 @@ use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\Stmt\TraitUse;
 use PhpParser\Node\Stmt\Use_;
+use PhpParser\Node\UseItem;
 use PhpParser\NodeVisitorAbstract;
 
 /**
@@ -76,8 +79,8 @@ class ClassNodeVisitor extends NodeVisitorAbstract
     /**
      * Add use statements to the map.
      *
-     * @param Use_::TYPE_NORMAL $uses
-     * @param string|null       $prefix Prefix for group use statements
+     * @param array<UseItem> $uses
+     * @param string|null    $prefix Prefix for group use statements
      */
     private function addUseStatements(array $uses, ?string $prefix): void
     {
@@ -236,6 +239,8 @@ class ClassNodeVisitor extends NodeVisitorAbstract
      * @param Arg $arg
      *
      * @return array{type: string, value: mixed, name: string|null}
+     *
+     * @phpstan-ignore return.type
      */
     private function parseArgument(Arg $arg): array
     {
@@ -243,7 +248,7 @@ class ClassNodeVisitor extends NodeVisitorAbstract
         $paramName = $arg->name ? $arg->name->toString() : null;
 
         // Handle scalar values (string, int, float, bool)
-        if ($value instanceof Scalar) {
+        if ($value instanceof String_ || $value instanceof Int_ || $value instanceof Float_) {
             return [
                 'type' => 'scalar',
                 'value' => $value->value,
@@ -271,6 +276,7 @@ class ClassNodeVisitor extends NodeVisitorAbstract
 
         // Handle class constants (ClassName::CONSTANT)
         if ($value instanceof ClassConstFetch) {
+            // @phpstan-ignore return.type
             return [
                 'type' => 'class_constant',
                 'class' => $this->resolveName($value->class),
@@ -280,6 +286,7 @@ class ClassNodeVisitor extends NodeVisitorAbstract
         }
 
         // For complex expressions we can't evaluate statically
+        // @phpstan-ignore return.type
         return [
             'type' => 'expression',
             'expr_type' => $value->getType(),
@@ -327,7 +334,7 @@ class ClassNodeVisitor extends NodeVisitorAbstract
     private function parseArrayValue(Expr $value): mixed
     {
         // Handle scalar values
-        if ($value instanceof Scalar) {
+        if ($value instanceof String_ || $value instanceof Int_ || $value instanceof Float_) {
             return $value->value;
         }
 

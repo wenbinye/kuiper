@@ -19,7 +19,8 @@ RPC 框架采用分层架构，从上到下分为四层：
                             ↓
 ┌─────────────────────────────────────────────────────────┐
 │                    编解码层                               │
-│  CodecInterface (HttpJsonRpcCodec / TcpJsonRpcCodec)    │
+│  RequestCodecInterface / ResponseCodecInterface          │
+│  (HttpJsonRpcCodec / TcpJsonRpcCodec)                   │
 │  （由 Handler 内部调用）                                  │
 └─────────────────────────────────────────────────────────┘
                             ↓
@@ -67,27 +68,7 @@ classDiagram
 - `SwooleCoroutineTcpTransporter` — Swoole 协程 TCP
 - `GuzzleHttpTransporter` — 基于 Guzzle 的 HTTP 传输
 
-#### 2.1.1 连接池
-
-`PooledTransporter` 是 Transporter 的装饰器封装，用于管理多个底层 Transporter 实例的连接池：
-
-```mermaid
-classDiagram
-    class PooledTransporter {
-        +send(TransportRequestInterface): TransportResponseInterface
-        +close(): void
-        -pool: TransporterInterface[]
-        -factory: TransporterFactoryInterface
-    }
-    PooledTransporter ..|> TransporterInterface
-    PooledTransporter o-- "1..*" TransporterInterface
-```
-
-- 持有多个底层 Transporter 实例，从池中获取可用连接
-- 支持连接复用和自动回收
-- 连接池大小、超时等参数由 `Endpoint` 中的 `options` 配置
-
-#### 2.1.2 超时配置
+#### 2.1.1 超时配置
 
 超时配置通过 `Endpoint` 传递，Transporter 在发起请求时从 Endpoint 读取：
 
@@ -137,17 +118,43 @@ classDiagram
 
 ## 3. 编解码层
 
-### 3.1 CodecInterface
+### 3.1 编解码器接口
 
-Codec 负责将 `RpcRequest` 编码为 `TransportRequest`，以及将 `TransportResponse` 解码为 `RpcResponse`。Codec 按 **serialization（序列化方式）** 区分，如 `HttpJsonRpcCodec`、`TcpJsonRpcCodec`。
+Codec 负责 RPC 消息层与传输层消息之间的相互转换：
+- **Request 方向**：`RpcRequest` → `TransportRequest`，以及 `TransportRequest` → `RpcRequest`
+- **Response 方向**：`RpcResponse` → `TransportResponse`，以及 `TransportResponse` → `RpcResponse`
+
+编解码按 **serialization（序列化方式）** 区分，如 `HttpJsonRpcCodec`、`TcpJsonRpcCodec`。
+
+由于请求和响应的编解码操作相互独立，接口拆分为两个：
 
 ```mermaid
 classDiagram
+    class RequestCodecInterface {
+        <<interface>>
+        +supports(string $protocol, string $serialization): bool
+        +encodeRequest(RpcRequestInterface): TransportRequestInterface
+        +decodeRequest(TransportRequestInterface): RpcRequestInterface
+    }
+
+    class ResponseCodecInterface {
+        <<interface>>
+        +supports(string $protocol, string $serialization): bool
+        +encodeResponse(RpcResponseInterface): TransportResponseInterface
+        +decodeResponse(TransportResponseInterface, ?RpcRequestInterface): RpcResponseInterface
+    }
+
     class CodecInterface {
         <<interface>>
-        +encode(RpcRequestInterface): TransportRequestInterface
-        +decode(TransportResponseInterface): RpcResponseInterface
+        +supports(string $protocol, string $serialization): bool
+        +encodeRequest(RpcRequestInterface): TransportRequestInterface
+        +decodeRequest(TransportRequestInterface): RpcRequestInterface
+        +encodeResponse(RpcResponseInterface): TransportResponseInterface
+        +decodeResponse(TransportResponseInterface, ?RpcRequestInterface): RpcResponseInterface
     }
+
+    CodecInterface --|> RequestCodecInterface
+    CodecInterface --|> ResponseCodecInterface
 ```
 
 **职责分离：**
@@ -161,57 +168,61 @@ JSON-RPC 编解码的抽象基类，共享 JSON-RPC 协议的数据构建和解�
 
 ```mermaid
 classDiagram
-    class CodecInterface {
-        <<interface>>
-        +encode(RpcRequestInterface): TransportRequestInterface
-        +decode(TransportResponseInterface): RpcResponseInterface
-        +supports(string $protocol, string $serialization): bool
-    }
-
     class AbstractJsonRpcCodec {
         <<abstract>>
+        +supports(string $protocol, string $serialization): bool
+        +encodeRequest(RpcRequestInterface): TransportRequestInterface
+        +decodeRequest(TransportRequestInterface): RpcRequestInterface
+        +decodeResponse(TransportResponseInterface, ?RpcRequestInterface): RpcResponseInterface
         #buildJsonRpcData(RpcRequestInterface): array
+        #parseJsonRpcRequest(array): RpcRequestInterface
         #parseJsonRpcResponse(array): RpcResponseInterface
-        #supports(string $protocol, string $serialization): bool
+        #createTransportRequest(string): TransportRequestInterface
     }
 
     class HttpJsonRpcCodec {
-        +encode(RpcRequestInterface): TransportRequestInterface
-        +decode(TransportResponseInterface): RpcResponseInterface
         +supports('http', 'jsonrpc'): bool
+        +encodeRequest(RpcRequestInterface): TransportRequestInterface
+        +encodeResponse(RpcResponseInterface): TransportResponseInterface
+        +decodeRequest(TransportRequestInterface): RpcRequestInterface
+        #createTransportRequest(string): TransportRequestInterface
     }
 
     class TcpJsonRpcCodec {
-        +encode(RpcRequestInterface): TransportRequestInterface
-        +decode(TransportResponseInterface): RpcResponseInterface
         +supports('tcp', 'jsonrpc'): bool
+        +encodeResponse(RpcResponseInterface): TransportResponseInterface
+        +decodeRequest(TransportRequestInterface): RpcRequestInterface
+        #createTransportRequest(string): TransportRequestInterface
     }
 
-    CodecInterface <|.. AbstractJsonRpcCodec
     AbstractJsonRpcCodec <|-- HttpJsonRpcCodec
     AbstractJsonRpcCodec <|-- TcpJsonRpcCodec
 ```
 
 **两个子类的差异：**
-- `HttpJsonRpcCodec::encode()` 创建 `HttpTransportRequest`（包装 PSR-7 Request）
-- `TcpJsonRpcCodec::encode()` 创建 `TcpTransportRequest`（包装 JSON 字符串）
-- TCP 使用纯 JSON 字符串，不做额外包装（无长度前缀、无换行符分隔）
+- `HttpJsonRpcCodec::encodeRequest()` 使用请求的 Endpoint 构建 URI
+- `TcpJsonRpcCodec::encodeRequest()` 通过父类模板方法使用 `createTransportRequest` 工厂
+- `HttpJsonRpcCodec::encodeResponse()` 返回 200 状态码的 `HttpTransportResponse`
+- `TcpJsonRpcCodec::encodeResponse()` 返回纯 JSON 字符串的 `TcpTransportResponse`
 
 ### 3.3 CodecRegistry
 
-Codec 注册表，`DefaultRpcRequestHandler` 持有 CodecRegistry 通过 `supports()` 方法查找匹配的 Codec。
+Codec 注册表，通过 `supports()` 方法查找匹配的 Codec。
 
 ```mermaid
 classDiagram
     class CodecRegistry {
         +register(CodecInterface $codec): self
         +get(string $protocol, string $serialization): ?CodecInterface
-        -codecs: CodecInterface[]
+        +getRequestCodec(string $protocol, string $serialization): ?RequestCodecInterface
+        +getResponseCodec(string $protocol, string $serialization): ?ResponseCodecInterface
     }
-    CodecRegistry o-- "0..*" CodecInterface
+    CodecRegistry o-- "0..*" RequestCodecInterface&ResponseCodecInterface
 ```
 
-每个 Codec 通过 `supports($protocol, $serialization)` 方法声明自己支持的组合，Registry 遍历已注册的 Codec 找到第一个匹配的返回。
+- `DefaultRpcRequestHandler` 使用 `getRequestCodec()` 获取请求编解码器
+- `RpcServer` 使用 `getRequestCodec()` 获取请求解码器，用 `encodeResponse()` 编码响应
+
 
 ---
 
@@ -276,22 +287,27 @@ classDiagram
 
 ### 4.3 RpcContext
 
-**RpcContext：** 携带扩展信息（HTTP headers、trace 等）
+`RpcContext` 是一个工具类，用于从 `RpcRequest.getAttributes()` 中提取 RPC 上下文信息，本身不持有数据。
 
 ```mermaid
 classDiagram
-    class RpcContextInterface {
-        <<interface>>
-        +get(string $key): mixed
-        +set(string $key, mixed $value): RpcContextInterface
+    class RpcContext {
+        <<final class>>
+        +TRACE_ID: "rpc.trace_id"
+        +SPAN_ID: "rpc.span_id"
+        +fromAttributes(array): RpcContext
+        +withTrace(array, traceId, ?spanId): array
         +getTraceId(): ?string
         +getSpanId(): ?string
     }
 ```
 
-**RpcContext 传递机制：** `RpcContext` 通过 `RpcRequest.getAttributes()` 传递，上下文信息以 key-value 形式挂载在请求属性中，供中间件和业务代码读写。Trace 信息（traceId、spanId）由中间件（如 AddRequestRefererMiddleware）从 Context 读取后写入 HTTP headers 或 TCP header。
-
-**ServiceLocatorInterface：** 服务定位器，标识服务身份（ns + service + version），不持有 Endpoint
+**设计要点：**
+- `RpcRequest.getAttributes()` 是唯一的上下文存储，`RpcContext` 不作为独立接口
+- trace 信息以约定 key（`rpc.trace_id`、`rpc.span_id`）存储在 attributes 中
+- 中间件通过 `RpcContext::withTrace($attrs, $traceId, $spanId)` 写入 trace 信息
+- 业务代码通过 `RpcContext::fromAttributes($request->getAttributes())->getTraceId()` 读取
+- `ServiceLocatorInterface` 标识服务身份（ns + service + version），不持有 Endpoint
 
 ```mermaid
 classDiagram
@@ -417,13 +433,13 @@ sequenceDiagram
     F->>E: new RpcExecutor(rpcRequest)
     E->>E: MiddlewareStack.handle(request)
     E->>H: handle(rpcRequest)
-    H->>Co: Codec.encode(RpcRequest)
+    H->>Co: Codec.encodeRequest(RpcRequest)
     Co-->>H: TransportRequest
     H->>T: Transporter.send(TransportRequest)
     T->>N: HTTP/TCP 请求
     N-->>T: HTTP/TCP 响应
     T-->>H: TransportResponse
-    H->>Co: Codec.decode(TransportResponse)
+    H->>Co: Codec.decodeResponse(TransportResponse)
     Co-->>H: RpcResponse
     H-->>E: RpcResponse
     E-->>P: result
@@ -521,7 +537,7 @@ sequenceDiagram
     participant I as ServiceImpl
 
     N->>S: TransportRequest
-    S->>Co: Codec.decode(TransportRequest)
+    S->>Co: Codec.decodeRequest(TransportRequest)
     Co-->>S: RpcRequest
     S->>H: handle(RpcRequest)
     H->>M: apply middlewares
@@ -533,7 +549,7 @@ sequenceDiagram
     H-->>M: RpcResponse
     M-->>H: RpcResponse
     H-->>S: RpcResponse
-    S->>Co: Codec.encode(RpcResponse)
+    S->>Co: Codec.encodeResponse(RpcResponse)
     Co-->>S: TransportResponse
     S-->>N: TransportResponse
 ```
@@ -574,13 +590,14 @@ RpcRequest
     'application' => [
         'rpc' => [
             'default' => [
-                'services' => [
-                    'OrderService' => [
-                        'protocol' => 'http',        "传输协议：http、tcp、swoole"
-                        'serialization' => 'jsonrpc', "数据序列化方式：jsonrpc、hessian、protobuf"
+                'protocol' => 'http',
+                'serialization' => 'jsonrpc'
+            ],
+            'services' => [
+                    [
+                        'ns' => 'order', 
                         'service' => 'order.OrderService',
                         'version' => '2.1.0',
-                        'group' => 'stable'
                     ]
                 ]
             ]
@@ -592,7 +609,7 @@ RpcRequest
 ### 7.2 Service Stub
 
 ```php
-#[RpcClient(ns: 'default', service: 'order.OrderService', version: '2.1.0', serialization: 'jsonrpc')]
+#[RpcClient(ns: 'order', service: 'order.OrderService', version: '2.1.0', serialization: 'jsonrpc')]
 interface OrderService
 {
     public function createOrder(array $items): Order;
@@ -765,7 +782,7 @@ class Retry implements MiddlewareInterface
 
 #### ServiceDiscoveryMiddleware
 
-服务发现中间件，根据 `ServiceLocator` 解析服务地址并选择负载均衡节点。
+服务发现中间件，根据 `ServiceLocator` 解析服务地址并选择负载均衡节点。解析出的 `Endpoint` 通过 `RpcRequest.withEndpoint()` 写入请求，后续中间件（如 AccessLogMiddleware）可直接通过 `RpcRequest.getEndpoint()` 获取目标地址。
 
 ```mermaid
 classDiagram
@@ -774,6 +791,7 @@ classDiagram
         -cache: CacheInterface
         -loadBalance: LoadBalanceAlgorithm
         +process(RpcRequestInterface, RequestHandlerInterface): RpcResponseInterface
+        +resolve(ServiceLocatorInterface): Endpoint
         +removeAddress(ServiceLocatorInterface, string): void
     }
 
@@ -803,7 +821,7 @@ classDiagram
 
 #### AddRequestRefererMiddleware
 
-在请求 header 中添加调用方信息（referer）。
+在请求 header 中添加调用方信息（referer）。中间件从 `RpcRequest.getAttributes()` 中读取 trace 信息，写入 HTTP headers 或 TCP header。
 
 ### 8.5 中间件工厂
 
@@ -889,6 +907,8 @@ traceparent: 00-<trace-id>-<span-id>-01
 src/rpc/
 ├── codec/
 │   ├── CodecInterface.php
+│   ├── RequestCodecInterface.php
+│   ├── ResponseCodecInterface.php
 │   ├── AbstractJsonRpcCodec.php
 │   ├── HttpJsonRpcCodec.php
 │   ├── TcpJsonRpcCodec.php

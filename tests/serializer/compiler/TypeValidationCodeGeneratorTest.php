@@ -124,14 +124,16 @@ class TypeValidationCodeGeneratorTest extends TestCase
         $type = $this->parser->parse('int[]');
         $code = $this->generator->generate($type);
 
-        // 注意: int[] 在当前解析器实现中可能被解析为 mixed
-        // 这里测试验证当无法确定元素类型时的行为
+        // 验证生成的代码包含数组和元素类型检查
         $this->assertNotEmpty($code);
+        $this->assertStringContainsString('is_array($value)', $code);
+        $this->assertStringContainsString('is_int($item)', $code);
 
         $validator = $this->compileValidator($code);
-        // 至少应该验证是数组
+        // int[] 验证器应该正确验证每个元素都是整数
         $this->assertTrue($validator([1, 2, 3]));
-        $this->assertTrue($validator(['a', 'b'])); // 如果没有元素类型验证,这也应该通过
+        $this->assertFalse($validator(['a', 'b']));
+        $this->assertTrue($validator([]));
     }
 
     public function testGenerateUnionTypeValidator()

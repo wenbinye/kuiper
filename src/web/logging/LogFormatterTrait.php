@@ -39,12 +39,13 @@ trait LogFormatterTrait
     }
 
     /**
-     * 初始化默认字段处理器.
-     * 必须在子类构造函数中调用以启用模板变量替换.
+     * 初始化字段处理器.
+     *
+     * @param string[]|null $fieldNames 要初始化的字段名列表，null 表示使用所有默认字段
      */
-    protected function initializeDefaultFields(): void
+    protected function initializeDefaultFields(?array $fieldNames = null): void
     {
-        $this->fields = [
+        $defaults = [
             'remote_addr' => [$this, 'getRemoteAddress'],
             'remote_user' => [$this, 'getRemoteUser'],
             'time_local' => [$this, 'getTimeLocal'],
@@ -60,6 +61,17 @@ trait LogFormatterTrait
             'request_time' => [$this, 'getRequestTime'],
             'extra' => [$this, 'getExtra'],
         ];
+        if (null === $fieldNames) {
+            foreach ($defaults as $k => $v) {
+                $this->fields[$k] = $v;
+            }
+        } else {
+            foreach ($fieldNames as $name) {
+                if (isset($defaults[$name])) {
+                    $this->fields[$name] = $defaults[$name];
+                }
+            }
+        }
     }
 
     /**

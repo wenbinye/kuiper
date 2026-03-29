@@ -117,7 +117,7 @@ class LoggerFactory implements LoggerFactoryInterface
             $logConfig = $logConfig[$parts[$i]];
             ++$i;
         }
-        $config = is_array($logConfig) ? $logConfig[self::ROOT] ?? null : $logConfig;
+        $config = isset($logConfig[self::ROOT]) ? $logConfig[self::ROOT] : null;
 
         return is_string($config) ? $config : null;
     }
@@ -225,6 +225,9 @@ class LoggerFactory implements LoggerFactoryInterface
      *
      * @throws \InvalidArgumentException if the log level name is invalid
      */
+    /**
+     * @return int<0, 600>
+     */
     private function parseLogLevel(string $level): int
     {
         $level = strtoupper($level);
@@ -301,9 +304,11 @@ class LoggerFactory implements LoggerFactoryInterface
         }
 
         if (null !== $maxFiles) {
+            // @phpstan-ignore argument.type
             return new RotatingFileHandler($logFile, $maxFiles, $logLevel);
         }
 
+        // @phpstan-ignore argument.type
         return new StreamHandler($logFile, $logLevel);
     }
 

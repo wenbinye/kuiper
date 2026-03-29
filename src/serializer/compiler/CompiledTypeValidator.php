@@ -35,6 +35,7 @@ class CompiledTypeValidator implements LoggerAwareInterface
 
     public function __construct(
         private readonly TypeValidationCodeGenerator $generator,
+        /** @phpstan-ignore property.onlyWritten */
         private readonly string $secretKey = 'default-secret-key',
     ) {
         $this->tempDir = sys_get_temp_dir().'/'.self::TEMP_DIR;

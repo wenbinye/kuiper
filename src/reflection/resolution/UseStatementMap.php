@@ -37,10 +37,9 @@ class UseStatementMap
     }
 
     /**
-     * Resolves a class name to FQCN, optionally with namespace fallback.
+     * Resolves a class name to FQCN without namespace fallback.
      *
-     * @param string $className             The class name to resolve (can be relative or fully qualified)
-     * @param bool   $withFallbackNamespace Whether to prepend current namespace if not found
+     * @param string $className The class name to resolve (can be relative or fully qualified)
      *
      * @return string Fully qualified class name
      */

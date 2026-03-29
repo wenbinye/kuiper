@@ -115,10 +115,8 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
             $this->logger->info(static::TAG.'create connection', ['pool' => $this->poolName, 'id' => $id]);
             $factory = $this->connectionFactory;
             $ret = \call_user_func_array($factory, [$id, &$conn]);
-            if (null === $conn) {
-                $conn = $ret;
-            }
-
+            // Factory may set $conn by reference, otherwise use return value
+            $conn = $conn ?? $ret;
             if (null === $conn) {
                 throw new ConnectionException("Connection factory returned null for pool '{$this->poolName}'");
             }

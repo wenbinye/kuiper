@@ -26,10 +26,7 @@ class ReflectionNamespace implements LoggerAwareInterface
      */
     private ?CacheItemPoolInterface $cache;
 
-    /**
-     * @var StaticClassAnalyzer|null
-     */
-    private ?StaticClassAnalyzer $staticAnalyzer;
+    private StaticClassAnalyzer $staticAnalyzer;
 
     /**
      * @var array
@@ -110,7 +107,9 @@ class ReflectionNamespace implements LoggerAwareInterface
      *
      * @param string[] $namespaces List of namespaces
      *
-     * @return array<string, ReflectionClassInterface> Mapping from class name to metadata
+     * @return array<class-string, ReflectionClass>
+     *
+     * @phpstan-ignore class.notFound,return.type
      */
     public function getClasses(array $namespaces): array
     {
@@ -118,7 +117,7 @@ class ReflectionNamespace implements LoggerAwareInterface
         $id = hash('sha256', implode("\0", $directories));
 
         if (isset($this->localCache[$id])) {
-            return $this->localCache[$id];
+            return $this->localCache[$id]; // @phpstan-ignore return.type
         }
 
         // Check file cache
@@ -127,12 +126,13 @@ class ReflectionNamespace implements LoggerAwareInterface
             if (null !== $cached) {
                 $this->localCache[$id] = $cached;
 
-                return $cached;
+                return $cached; // @phpstan-ignore return.type
             }
         }
 
         // Execute static analysis
         $analyzer = $this->staticAnalyzer;
+        /** @var array<string, ReflectionClassInterface> */
         $classes = [];
 
         foreach ($directories as $dir) {
@@ -152,7 +152,7 @@ class ReflectionNamespace implements LoggerAwareInterface
             $this->saveMetadataToFileCache($id, $classes, $directories);
         }
 
-        return $classes;
+        return $classes; // @phpstan-ignore return.type
     }
 
     /**

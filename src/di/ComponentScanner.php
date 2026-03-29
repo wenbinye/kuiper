@@ -70,6 +70,7 @@ class ComponentScanner implements LoggerAwareInterface
                 $this->logger->debug('Ignoring component', ['class' => $className]);
                 continue;
             }
+            /** @var ReflectionClassInterface $reflectionClass */
             $this->registerComponent($className, $reflectionClass);
             ++$registeredCount;
         }

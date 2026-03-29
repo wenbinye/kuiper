@@ -225,21 +225,23 @@ class Arrays
     {
         $ret = [];
         if (is_object($arr)) {
-            foreach ($includedKeys as $name) {
-                $method = 'get'.$name;
-                if (method_exists($arr, $method)) {
-                    $ret[$name] = $arr->$method();
+            if ($arr instanceof \ArrayAccess) {
+                foreach ($includedKeys as $key) {
+                    if ($arr->offsetExists($key)) {
+                        $ret[$key] = $arr[$key];
+                    }
                 }
-            }
-        } elseif ($arr instanceof \ArrayAccess) {
-            foreach ($includedKeys as $key) {
-                if ($arr->offsetExists($key)) {
-                    $ret[$key] = $arr[$key];
+            } else {
+                foreach ($includedKeys as $name) {
+                    $method = 'get'.$name;
+                    if (method_exists($arr, $method)) {
+                        $ret[$name] = $arr->$method();
+                    }
                 }
             }
         } else {
             foreach ($includedKeys as $key) {
-                if (array_key_exists($key, $arr)) {
+                if (is_array($arr) && array_key_exists($key, $arr)) {
                     $ret[$key] = $arr[$key];
                 }
             }

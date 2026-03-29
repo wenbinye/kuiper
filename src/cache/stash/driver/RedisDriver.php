@@ -54,9 +54,6 @@ class RedisDriver extends AbstractDriver
     {
         try {
             $store = serialize(['data' => $data, 'expiration' => $expiration]);
-            if (is_null($expiration)) {
-                return $this->redis->set($this->makeKeyString($key), $store);
-            }
             $ttl = $expiration - time();
 
             // Prevent us from even passing a negative ttl'd item to redis,

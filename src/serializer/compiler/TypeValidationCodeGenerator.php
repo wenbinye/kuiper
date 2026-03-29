@@ -59,16 +59,17 @@ class TypeValidationCodeGenerator
         };
     }
 
-    private function generateArrayValidator(ArrayType $type): string
+    /**
+     * @param ReflectionTypeInterface $type
+     */
+    private function generateArrayValidator(ReflectionTypeInterface $type): string
     {
-        // 检查是否有 getValueType 方法(仅 ArrayType 和 MapType 有)
-        if (!method_exists($type, 'getValueType')) {
-            return 'is_array($value)';
-        }
-
+        assert($type instanceof ArrayType);
         $elementType = $type->getValueType();
-        if ($elementType && !$elementType->isUnknown()) {
+        if (!$elementType->isUnknown()) {
             $elementValidator = $this->generate($elementType);
+            // Replace $value with $item for use inside the array_reduce closure
+            $elementValidator = str_replace('$value', '$item', $elementValidator);
 
             // 生成内联的数组元素验证代码
             return 'is_array($value) && array_reduce($value, function($carry, $item) { return $carry && ('.$elementValidator.'); }, true)';
@@ -77,8 +78,12 @@ class TypeValidationCodeGenerator
         return 'is_array($value)';
     }
 
-    private function generateCompositeValidator(CompositeType $type): string
+    /**
+     * @param ReflectionTypeInterface $type
+     */
+    private function generateCompositeValidator(ReflectionTypeInterface $type): string
     {
+        assert($type instanceof CompositeType);
         $validators = [];
         foreach ($type->getTypes() as $subType) {
             $validators[] = $this->generate($subType);
@@ -87,8 +92,13 @@ class TypeValidationCodeGenerator
         return implode(' || ', $validators);
     }
 
-    private function generateClassValidator(ClassType $type): string
+    /**
+     * @param ReflectionTypeInterface $type
+     */
+    private function generateClassValidator(ReflectionTypeInterface $type): string
     {
+        assert($type instanceof ClassType);
+
         return '$value instanceof \\'.$type->getName();
     }
 }

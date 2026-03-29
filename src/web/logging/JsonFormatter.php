@@ -22,13 +22,18 @@ class JsonFormatter implements LogFormatterInterface
         'http_user_agent', 'http_x_forwarded_for', 'request_time', 'extra', ];
 
     public function __construct(
-        private readonly array $fields = self::MAIN,
+        private readonly array $fieldNames = self::MAIN,
         array $extra = ['query', 'body', 'pid'],
         string|callable $dateFormat = 'Y-m-d\TH:i:s.v',
     ) {
         $this->setExtra($extra);
         $this->dateFormatter = self::createDateFormatter($dateFormat);
-        $this->initializeDefaultFields();
+        $this->initializeDefaultFields($this->fieldNames);
+    }
+
+    public function getFields(): array
+    {
+        return $this->fieldNames;
     }
 
     /**
@@ -38,7 +43,7 @@ class JsonFormatter implements LogFormatterInterface
     {
         $messageContext = $this->createLogRecord($context);
 
-        return [self::jsonEncode(Arrays::select($messageContext, $this->fields))];
+        return [self::jsonEncode(Arrays::select($messageContext, $this->fieldNames))];
     }
 
     public static function jsonEncode(array $fields): string

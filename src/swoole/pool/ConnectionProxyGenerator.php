@@ -39,7 +39,7 @@ class ConnectionProxyGenerator
      * @param class-string<T>      $className
      * @param callable             $connectionFactory
      *
-     * @return T
+     * @return object
      */
     public static function create(
         PoolFactoryInterface $poolFactory,

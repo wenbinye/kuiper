@@ -27,6 +27,7 @@ use Slim\App;
  * @method ResponseInterface      getResponse()
  * @method ServerRequestInterface getRequest()
  */
+// @phpstan-ignore trait.unused
 trait ControllerTrait
 {
     use ViewAwareTrait;

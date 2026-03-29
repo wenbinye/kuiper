@@ -26,6 +26,7 @@ class FileDriver extends AbstractDriver
     private const CACHE_FILE_VERSION = 'v1';
 
     private string $cacheDir;
+    /** @phpstan-ignore property.onlyWritten */
     private int $defaultTtl;
 
     protected function setOptions(array $options = []): void

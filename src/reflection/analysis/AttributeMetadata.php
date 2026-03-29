@@ -156,7 +156,7 @@ class AttributeMetadata implements ReflectionAttributeInterface
                 'null', 'NULL' => null,
                 default => $arg['value'],
             },
-            'class_constant' => constant($arg['class'].'::'.$arg['constant']),
+            'class_constant' => constant($arg['value']['class'].'::'.$arg['value']['constant']),
             default => $arg['value'],
         };
     }
