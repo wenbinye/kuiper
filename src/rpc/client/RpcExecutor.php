@@ -80,7 +80,7 @@ class RpcExecutor implements RpcExecutorInterface
             return $this->denormalizeArray($value, $returnType);
         }
 
-        // 复合类型 (Order|null) → 逐类型尝试
+        // 复合类型 (Order|null, Order[]|null) → 逐类型尝试
         if ($returnType->isComposite()) {
             return $this->denormalizeComposite($value, $returnType);
         }
@@ -150,6 +150,9 @@ class RpcExecutor implements RpcExecutorInterface
         foreach ($compositeType->getTypes() as $subType) {
             if ($subType->isNull() && null === $value) {
                 return null;
+            }
+            if ($subType->isArray() && null !== $value) {
+                return $this->denormalizeArray($value, $subType);
             }
             if ($subType->isClass() && null !== $value) {
                 return $serializer->denormalize($value, $subType->getName());
