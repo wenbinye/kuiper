@@ -41,7 +41,7 @@ class OrderController {
 容器初始化:
   ComponentCollection 扫描 #[RpcClient] 属性
     → RpcClientConfiguration.createRpcClientProxy()
-      → 读取 application.rpc_client.{service} 配置
+      → 读取 application.rpc.{service} 配置
       → 创建 GuzzleHttpTransporter(endpoint)
       → 创建 RpcExecutorFactory(transporter, serializer, reflectionFactory)
       → 创建 ProxyGenerator 生成代理类
@@ -67,10 +67,10 @@ class RpcClient extends Component
 }
 ```
 
-#### `application.rpc_client` 配置
+#### `application.rpc` 配置
 
 ```php
-// application.rpc_client 配置结构
+// application.rpc 配置结构
 [
     'default' => [
         'host' => 'localhost',    // 默认主机
@@ -88,9 +88,9 @@ class RpcClient extends Component
 ]
 ```
 
-**Env 覆盖**：格式 `HTTP_RPC_CLIENT_{SERVICE}__{KEY}`（SERVICE 中的 `.` 和 `\` 会被替换为 `_`）
-- `HTTP_RPC_CLIENT_ORDERSERVICE__HOST=staging-order.internal`
-- `HTTP_RPC_CLIENT_PRODUCTSERVICE__PATH=/api/v2/rpc`
+**Env 覆盖**：格式 `HTTP_RPC_{SERVICE}__{KEY}`（SERVICE 中的 `.` 和 `\` 会被替换为 `_`）
+- `HTTP_RPC_ORDERSERVICE__HOST=staging-order.internal`
+- `HTTP_RPC_PRODUCTSERVICE__PATH=/api/v2/rpc`
 
 ### 组件职责
 
@@ -144,7 +144,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     {
         $this->config->mergeWhenAbsent([
             'application' => [
-                'rpc_client' => [
+                'rpc' => [
                     'default' => [
                         'host' => 'localhost',
                         'port' => 8080,
@@ -184,7 +184,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         string $interfaceName,
         RpcClient $rpcClient
     ): RpcExecutorFactory {
-        $rpcConfig = $this->config->get('application.rpc_client', []);
+        $rpcConfig = $this->config->get('application.rpc', []);
         $defaultConfig = $rpcConfig['default'] ?? [];
         $serviceName = $rpcClient->getService() ?: $interfaceName;
         $serviceConfig = $rpcConfig[$serviceName] ?? [];
@@ -238,7 +238,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
     private function envOptions(string $serviceName): array
     {
-        $prefix = 'HTTP_RPC_CLIENT_' . str_replace(['.', '\\'], '_', strtoupper($serviceName)) . '__';
+        $prefix = 'HTTP_RPC_' . str_replace(['.', '\\'], '_', strtoupper($serviceName)) . '__';
         $options = [];
         foreach ($_ENV as $key => $value) {
             if (str_starts_with($key, $prefix)) {
@@ -300,7 +300,7 @@ class OrderController
 // src/config.php
 return [
     'application' => [
-        'rpc_client' => [
+        'rpc' => [
             'default' => [
                 'host' => 'localhost',
                 'port' => 8080,
