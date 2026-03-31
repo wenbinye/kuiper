@@ -99,8 +99,13 @@ class RpcClient extends Component
 1. `#[RpcClient]` 属性的 `ns` + `service` + `version` 与 `services` 数组条目匹配
 2. 匹配到的 service 条目覆盖 `default` 中的字段
 3. 未匹配到 service 条目时使用 `default` 配置
+4. **版本匹配优先级**：精确版本匹配优先于空版本（`version: ''` 匹配所有）。多条目匹配时，非空 version 条目优先
 
-**Env 覆盖**：格式 `RPC_{SERVICE}__{KEY}`（SERVICE 中的 `.` 和 `\` 会被替换为 `_`）
+> **注**：架构文档 `docs/ideas/rpc.md` §7.1 中 `services` 仅定义 `ns/service/version` 元信息。
+> 本设计在 v1 中扩展了 `host/port/path` 字段用于直连 endpoint（无服务发现）。
+> 后续引入 ServiceDiscoveryMiddleware 后，这些字段将由服务发现自动填充。
+
+**Env 覆盖**：格式 `RPC_{NS}_{SERVICE}__{KEY}`（NS 和 SERVICE 中的 `.` 和 `\` 会被替换为 `_`）
 - `RPC_ORDER_ORDERSERVICE__HOST=staging-order.internal`
 - `RPC_ORDER_ORDERSERVICE__PORT=9090`
 
@@ -210,12 +215,18 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         $envOptions = $this->envOptions($rpcClient);
         $config = array_merge($defaultConfig, $serviceConfig, $envOptions);
 
-        // 构建 endpoint URL
+        // 构建 endpoint（使用 protocol 配置）
+        $protocol = $config['protocol'] ?? 'http';
         $host = $config['host'] ?? 'localhost';
         $port = $config['port'] ?? 8080;
         $path = $config['path'] ?? '/rpc';
-        $protocol = ($port === 443) ? 'https' : 'http';
-        $endpoint = "{$protocol}://{$host}:{$port}{$path}";
+
+        if ($protocol !== 'http') {
+            throw new \InvalidArgumentException("Unsupported RPC protocol: {$protocol}. v1 only supports 'http'.");
+        }
+
+        $scheme = (($config['tls'] ?? false) || 443 === $port) ? 'https' : 'http';
+        $endpoint = "{$scheme}://{$host}:{$port}{$path}";
 
         // 创建 transporter
         $httpClient = new Client(['base_uri' => $endpoint]);
@@ -254,23 +265,34 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     }
 
     /**
-     * 从 services 数组中匹配配置（匹配 ns + service + version）
+     * 从 services 数组中匹配配置（匹配 ns + service，version 精确匹配优先）
+     *
+     * 优先级：精确 version 匹配 > 空 version（通配）> 不匹配
      */
     private function matchServiceConfig(array $services, RpcClient $rpcClient): array
     {
+        $wildcardMatch = [];
         foreach ($services as $serviceConfig) {
             $ns = $serviceConfig['ns'] ?? '';
             $service = $serviceConfig['service'] ?? '';
             $version = $serviceConfig['version'] ?? '';
 
-            if ($ns === $rpcClient->getNs()
-                && $service === $rpcClient->getService()
-                && ($version === '' || $version === $rpcClient->getVersion())) {
+            if ($ns !== $rpcClient->getNs() || $service !== $rpcClient->getService()) {
+                continue;
+            }
+
+            // 精确版本匹配，立即返回
+            if ('' !== $version && $version === $rpcClient->getVersion()) {
                 return $serviceConfig;
+            }
+
+            // 空 version = 通配，记录但继续查找精确匹配
+            if ('' === $version) {
+                $wildcardMatch = $serviceConfig;
             }
         }
 
-        return [];
+        return $wildcardMatch;
     }
 
     private function envOptions(RpcClient $rpcClient): array
