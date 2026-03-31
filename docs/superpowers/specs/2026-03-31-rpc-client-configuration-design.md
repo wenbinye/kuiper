@@ -60,7 +60,7 @@ class RpcClient extends Component
     public function __construct(
         private readonly string $ns = '',      // 命名空间
         private readonly string $service = '',  // 服务名
-        private readonly string $version = '',  // 版本
+        private readonly string $version = '',  // 版本（预留，后续支持版本路由）
         private readonly string $serialization = 'jsonrpc',
         private readonly ?string $name = null,
     ) {}
@@ -88,7 +88,7 @@ class RpcClient extends Component
 ]
 ```
 
-**Env 覆盖**：格式 `HTTP_RPC_CLIENT_{SERVICE}__{KEY}`
+**Env 覆盖**：格式 `HTTP_RPC_CLIENT_{SERVICE}__{KEY}`（SERVICE 中的 `.` 和 `\` 会被替换为 `_`）
 - `HTTP_RPC_CLIENT_ORDERSERVICE__HOST=staging-order.internal`
 - `HTTP_RPC_CLIENT_PRODUCTSERVICE__PATH=/api/v2/rpc`
 
