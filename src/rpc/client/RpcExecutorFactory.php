@@ -13,7 +13,10 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client;
 
+use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\rpc\middleware\MiddlewareInterface;
+use kuiper\serializer\Serializer;
+use kuiper\serializer\SerializerInterface;
 
 class RpcExecutorFactory implements RpcExecutorFactoryInterface
 {
@@ -24,17 +27,24 @@ class RpcExecutorFactory implements RpcExecutorFactoryInterface
         private readonly RequestHandlerInterface $handler,
         private readonly array $middlewares = [],
         private readonly ?RpcRequestFactoryInterface $rpcRequestFactory = null,
+        private readonly ?SerializerInterface $serializer = null,
+        private readonly ?ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory = null,
     ) {
     }
 
     public function createExecutor(object $proxy, string $method, array $args): RpcExecutorInterface
     {
-        $factory = $this->rpcRequestFactory ?? new RpcRequestFactory();
+        $serializer = $this->serializer ?? new Serializer();
+
+        $factory = $this->rpcRequestFactory
+            ?? new RpcRequestFactory($serializer, $this->reflectionDocBlockFactory);
 
         return new RpcExecutor(
             $this->handler,
             $factory->createRequest($proxy, $method, $args),
-            $this->middlewares
+            $this->middlewares,
+            $serializer,
+            $this->reflectionDocBlockFactory,
         );
     }
 }
