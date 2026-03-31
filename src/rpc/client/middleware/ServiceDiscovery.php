@@ -24,7 +24,7 @@ use Psr\SimpleCache\CacheInterface;
 
 class ServiceDiscovery implements MiddlewareInterface
 {
-    private array $endpoints = [];
+    private array $roundRobinIndexes = [];
 
     public function __construct(
         private readonly ServiceResolverInterface $serviceResolver,
@@ -69,23 +69,23 @@ class ServiceDiscovery implements MiddlewareInterface
         }
 
         // 负载均衡选择
-        $selected = $this->selectEndpoint($endpoints);
-        $this->endpoints[$key] = $selected;
-
-        return $selected;
+        return $this->selectEndpoint($endpoints, $key);
     }
 
     /**
      * @param Endpoint[] $endpoints
      */
-    private function selectEndpoint(array $endpoints): Endpoint
+    private function selectEndpoint(array $endpoints, string $locatorKey): Endpoint
     {
         if ('random' === $this->loadBalance) {
             return $endpoints[array_rand($endpoints)];
         }
-        // 默认 round_robin，使用简单计数
-        static $index = 0;
+        // round_robin，每个 service locator 维护独立的计数索引
+        if (!isset($this->roundRobinIndexes[$locatorKey])) {
+            $this->roundRobinIndexes[$locatorKey] = 0;
+        }
+        $index = $this->roundRobinIndexes[$locatorKey]++;
 
-        return $endpoints[$index++ % count($endpoints)];
+        return $endpoints[$index % count($endpoints)];
     }
 }

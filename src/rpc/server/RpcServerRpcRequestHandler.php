@@ -55,11 +55,68 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface
 
         try {
             $reflectionMethod = new \ReflectionMethod($serviceObj, $methodName);
+            $this->validateArguments($reflectionMethod, $arguments);
             $result = $reflectionMethod->invokeArgs($serviceObj, $arguments);
 
             return $this->responseFactory->createResponse($request, $result);
         } catch (\Throwable $error) {
             return $this->responseFactory->createErrorResponse($request, $error);
+        }
+    }
+
+    /**
+     * Validate RPC arguments against method parameter types to prevent silent coercion.
+     * Supports both positional (numeric keys) and named (string keys) argument arrays,
+     * matching the behavior of ReflectionMethod::invokeArgs().
+     *
+     * @param \ReflectionMethod $method
+     * @param array             $arguments
+     *
+     * @throws \TypeError
+     */
+    private function validateArguments(\ReflectionMethod $method, array $arguments): void
+    {
+        $params = $method->getParameters();
+
+        // Detect whether arguments use positional (int keys) or named (string keys) mapping
+        $keys = array_keys($arguments);
+        $usesPositionalKeys = isset($keys[0]) && is_int($keys[0]);
+
+        foreach ($params as $index => $param) {
+            // Resolve the argument value: named mapping by param name, or positional by index
+            if (!$usesPositionalKeys) {
+                $arg = $arguments[$param->getName()] ?? null;
+            } else {
+                $arg = $arguments[$index] ?? null;
+            }
+
+            if (null === $arg) {
+                if (!$param->isDefaultValueAvailable()) {
+                    throw new \TypeError(sprintf('Missing required parameter $%s for method %s::%s()', $param->getName(), $method->getDeclaringClass()->getName(), $method->getName()));
+                }
+                continue;
+            }
+
+            $type = $param->getType();
+            if (null === $type || ($type->allowsNull() && null === $arg)) {
+                continue;
+            }
+            if ($type instanceof \ReflectionNamedType) {
+                $typeName = $type->getName();
+                $actualType = gettype($arg);
+                $expectedType = match ($typeName) {
+                    'int' => 'integer',
+                    'float' => 'double',
+                    'bool' => 'boolean',
+                    'string' => 'string',
+                    'array' => 'array',
+                    'object' => 'object',
+                    default => $typeName,
+                };
+                if ($actualType !== $expectedType && !($arg instanceof $typeName)) {
+                    throw new \TypeError(sprintf('Argument $%s passed to %s::%s() must be of type %s, %s given', $param->getName(), $method->getDeclaringClass()->getName(), $method->getName(), $typeName, $actualType));
+                }
+            }
         }
     }
 }

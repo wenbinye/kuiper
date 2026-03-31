@@ -26,14 +26,25 @@ use kuiper\rpc\message\RpcResponseInterface;
  */
 class Retry implements MiddlewareInterface
 {
+    /**
+     * @param int   $maxAttempts        Maximum retry attempts
+     * @param int   $waitMs             Base wait time in milliseconds (exponential backoff: waitMs * attempt)
+     * @param array $idempotentPatterns Method name patterns to retry. Use ['*'] for all, or specific names/wildcards e.g. ['get*', 'find']
+     *                                  Empty array means no method is retried.
+     */
     public function __construct(
         private readonly int $maxAttempts = 3,
         private readonly int $waitMs = 100,
+        private readonly array $idempotentPatterns = ['*'],
     ) {
     }
 
     public function process(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface
     {
+        if (!$this->isRetryable($request)) {
+            return $handler->handle($request);
+        }
+
         $lastException = null;
         for ($attempt = 1; $attempt <= $this->maxAttempts; ++$attempt) {
             try {
@@ -41,11 +52,31 @@ class Retry implements MiddlewareInterface
             } catch (ConnectionException|RequestException $e) {
                 $lastException = $e;
                 if ($attempt < $this->maxAttempts) {
-                    usleep($this->waitMs * 1000);
+                    usleep($this->waitMs * 1000 * $attempt);
                     continue;
                 }
             }
         }
         throw $lastException ?? new \RuntimeException('Retry exhausted');
+    }
+
+    private function isRetryable(RpcRequestInterface $request): bool
+    {
+        $method = $request->getRpcMethod();
+        $methodName = $method->getMethodName();
+
+        foreach ($this->idempotentPatterns as $pattern) {
+            if ('*' === $pattern || $pattern === $methodName) {
+                return true;
+            }
+            if (false !== strpos($pattern, '*')) {
+                $regex = '/^'.str_replace('\*', '.*', preg_quote($pattern, '/')).'$/';
+                if (preg_match($regex, $methodName)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

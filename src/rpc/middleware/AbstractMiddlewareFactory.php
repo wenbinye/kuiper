@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\middleware;
 
-use kuiper\rpc\client\middleware\MiddlewareInterface;
 use Psr\Container\ContainerInterface;
 
 abstract class AbstractMiddlewareFactory implements MiddlewareFactoryInterface

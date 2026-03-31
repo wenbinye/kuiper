@@ -13,11 +13,12 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\codec;
 
+use kuiper\rpc\exception\RpcResponseException;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
 
-abstract class AbstractJsonRpcCodec implements CodecInterface
+abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCodecInterface
 {
     public function supports(string $protocol, string $serialization): bool
     {
@@ -63,14 +64,17 @@ abstract class AbstractJsonRpcCodec implements CodecInterface
             'jsonrpc' => '2.0',
             'method' => $method->getServiceLocator()->getName().'.'.$method->getMethodName(),
             'params' => $method->getArguments(),
-            'id' => 1,
+            'id' => uniqid('kuiper_rpc_', true),
         ];
     }
 
     protected function parseJsonRpcResponse(array $data, RpcRequestInterface $request): RpcResponseInterface
     {
         if (isset($data['error'])) {
-            $error = new \Exception($data['error']['message'] ?? 'Unknown error');
+            $errorMessage = $data['error']['message'] ?? 'Unknown error';
+            $errorCode = $data['error']['code'] ?? -32603;
+            $errorData = $data['error']['data'] ?? null;
+            $error = new RpcResponseException($errorCode, $errorData, $errorMessage, $errorCode);
 
             return new RpcResponse($request, [], $error);
         }

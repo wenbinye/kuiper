@@ -82,7 +82,7 @@ class DefaultRpcRequestHandlerTest extends TestCase
         $request = new RpcRequest($rpcMethod, ['serialization' => 'unknown'], new Endpoint('http', 'localhost', 8080));
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage("No codec found");
+        $this->expectExceptionMessage("No request codec found");
 
         $handler = new DefaultRpcRequestHandler(
             $this->createMock(TransporterInterface::class),

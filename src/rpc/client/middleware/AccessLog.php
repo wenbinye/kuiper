@@ -19,6 +19,17 @@ use kuiper\rpc\message\RpcResponseInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 
+/**
+ * Logs RPC request start, end (duration), and outcome.
+ *
+ * Duration semantics:
+ *   - If this middleware is the LAST in the chain (closest to transport), duration
+ *     reflects transport + codec + reflection overhead.
+ *   - If other middlewares are added after this one, those middlewares' processing
+ *     time is included in the duration.
+ *
+ * For pure transport timing, place AccessLog as the last middleware.
+ */
 class AccessLog implements MiddlewareInterface, LoggerAwareInterface
 {
     use LoggerAwareTrait;
@@ -43,7 +54,7 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
                 'endpoint' => $endpoint ? $endpoint->getAddress() : 'unknown',
                 'service' => $serviceLocator->getName(),
                 'method' => $method->getMethodName(),
-                'duration_ms' => round($duration, 2),
+                'total_duration_ms' => round($duration, 2),
                 'success' => null === $response->getError(),
             ]);
 
@@ -55,7 +66,7 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
                 'endpoint' => $endpoint ? $endpoint->getAddress() : 'unknown',
                 'service' => $serviceLocator->getName(),
                 'method' => $method->getMethodName(),
-                'duration_ms' => round($duration, 2),
+                'total_duration_ms' => round($duration, 2),
                 'error' => $error->getMessage(),
             ]);
 

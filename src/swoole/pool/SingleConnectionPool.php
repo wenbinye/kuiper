@@ -135,6 +135,15 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
     {
     }
 
+    public function discard(mixed $connection): void
+    {
+        if (isset($this->connection) && $this->connection->getResource() === $connection) {
+            $this->connection->close();
+            unset($this->connection);
+            $this->logger->info(static::TAG.'Connection discarded', ['pool' => $this->poolName]);
+        }
+    }
+
     public function getName(): string
     {
         return $this->poolName;

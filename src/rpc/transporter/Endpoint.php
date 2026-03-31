@@ -88,6 +88,12 @@ final class Endpoint
         );
     }
 
+    /**
+     * Parse a simple host:port address (always uses TCP protocol).
+     * Use this for raw TCP addresses like "127.0.0.1:8080".
+     *
+     * For full URIs with scheme and query parameters, use fromString().
+     */
     public static function fromAddress(string $address): self
     {
         if (!str_contains($address, ':')) {
@@ -109,6 +115,15 @@ final class Endpoint
         $scheme = $parts['scheme'] ?? '';
         $host = $parts['host'] ?? '';
         $port = $parts['port'] ?? 0;
+
+        // Apply default ports for well-known protocols when port is not specified
+        if (0 === $port) {
+            $port = match ($scheme) {
+                'http' => 80,
+                'https' => 443,
+                default => 0,
+            };
+        }
 
         return new self($scheme, $host, $port, null, null, $options);
     }

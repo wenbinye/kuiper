@@ -22,9 +22,13 @@ use kuiper\swoole\pool\PoolInterface;
  */
 class PooledTransporter implements TransporterInterface
 {
+    /**
+     * @param callable|null $healthCheck called before releasing connection; return false to discard, true to keep
+     */
     public function __construct(
         private readonly PoolInterface $pool,
         private readonly TransporterInterface $delegate,
+        private mixed $healthCheck = null,
     ) {
     }
 
@@ -43,12 +47,21 @@ class PooledTransporter implements TransporterInterface
         $connection = $this->pool->take();
         try {
             $response = $this->delegate->sendDirect($connection, $request);
-            $this->pool->release($connection);
+            $this->releaseConnection($connection);
 
             return $response;
         } catch (\Throwable $e) {
-            $this->pool->release($connection);
+            $this->pool->discard($connection);
             throw $e;
+        }
+    }
+
+    private function releaseConnection(mixed $connection): void
+    {
+        if (null !== $this->healthCheck && !($this->healthCheck)($connection)) {
+            $this->pool->discard($connection);
+        } else {
+            $this->pool->release($connection);
         }
     }
 }

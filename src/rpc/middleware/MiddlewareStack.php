@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\middleware;
 
-use kuiper\rpc\client\middleware\MiddlewareInterface;
 use kuiper\rpc\client\RequestHandlerInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;

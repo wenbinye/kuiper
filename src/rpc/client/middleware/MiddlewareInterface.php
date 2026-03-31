@@ -13,11 +13,12 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
-use kuiper\rpc\message\RpcRequestInterface;
-use kuiper\rpc\message\RpcResponseInterface;
-
-interface MiddlewareInterface
+/**
+ * @internal type alias for kuiper\rpc\middleware\MiddlewareInterface
+ *
+ * This file exists for backward compatibility.
+ * Use kuiper\rpc\middleware\MiddlewareInterface instead.
+ */
+interface MiddlewareInterface extends \kuiper\rpc\middleware\MiddlewareInterface
 {
-    public function process(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface;
 }

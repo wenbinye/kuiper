@@ -21,12 +21,12 @@ use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 /**
  * TCP transporter using native socket functions with 4-byte big-endian length prefix protocol.
+ *
+ * When used with PooledTransporter, connection pooling is handled entirely by the wrapper.
+ * This transporter focuses on wire protocol and delegates connection lifecycle to the pool.
  */
 class SocketTcpTransporter implements TransporterInterface
 {
-    /** @var resource|null */
-    private mixed $socket = null;
-
     public function __construct(
         private readonly Endpoint $endpoint,
     ) {
@@ -34,10 +34,7 @@ class SocketTcpTransporter implements TransporterInterface
 
     public function close(): void
     {
-        if (null !== $this->socket) {
-            socket_close($this->socket);
-            $this->socket = null;
-        }
+        // No persistent socket to close — connection lifecycle managed by pool or caller
     }
 
     public function send(TransportRequestInterface $request): TransportResponseInterface
@@ -46,11 +43,13 @@ class SocketTcpTransporter implements TransporterInterface
             throw new \InvalidArgumentException('SocketTcpTransporter requires TcpTransportRequest');
         }
 
-        if (null === $this->socket) {
-            $this->connect();
-        }
+        $socket = $this->connect();
 
-        return $this->sendDirect($this->socket, $request);
+        try {
+            return $this->sendDirect($socket, $request);
+        } finally {
+            socket_close($socket);
+        }
     }
 
     /**
@@ -72,24 +71,31 @@ class SocketTcpTransporter implements TransporterInterface
         return new TcpTransportResponse($responseBody);
     }
 
-    private function connect(): void
+    /**
+     * @return resource
+     */
+    private function connect(): mixed
     {
         $socket = @socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
         if (false === $socket) {
             throw new ConnectionException($this, 'Failed to create socket');
         }
 
-        $timeout = $this->endpoint->getConnectTimeout() ?? 5.0;
-        socket_set_option($socket, SOL_SOCKET, SO_SNDTIMEO, ['sec' => (int) $timeout, 'usec' => (int) (($timeout - (int) $timeout) * 1000000)]);
-        socket_set_option($socket, SOL_SOCKET, SO_RCVTIMEO, ['sec' => (int) $timeout, 'usec' => (int) (($timeout - (int) $timeout) * 1000000)]);
+        try {
+            $timeout = $this->endpoint->getConnectTimeout() ?? 5.0;
+            socket_set_option($socket, SOL_SOCKET, SO_SNDTIMEO, ['sec' => (int) $timeout, 'usec' => (int) (($timeout - (int) $timeout) * 1000000)]);
+            socket_set_option($socket, SOL_SOCKET, SO_RCVTIMEO, ['sec' => (int) $timeout, 'usec' => (int) (($timeout - (int) $timeout) * 1000000)]);
 
-        if (!@socket_connect($socket, $this->endpoint->getHost(), $this->endpoint->getPort())) {
-            $error = socket_last_error($socket);
+            if (!@socket_connect($socket, $this->endpoint->getHost(), $this->endpoint->getPort())) {
+                $error = socket_last_error($socket);
+                throw new ConnectionException($this, "Failed to connect to {$this->endpoint->getHost()}:{$this->endpoint->getPort()}, error code: {$error}");
+            }
+
+            return $socket;
+        } catch (\Throwable $e) {
             socket_close($socket);
-            throw new ConnectionException($this, "Failed to connect to {$this->endpoint->getHost()}:{$this->endpoint->getPort()}, error code: {$error}");
+            throw $e;
         }
-
-        $this->socket = $socket;
     }
 
     /**

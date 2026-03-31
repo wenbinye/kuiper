@@ -297,6 +297,32 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         }
     }
 
+    public function discard(mixed $connection): void
+    {
+        $coroutineId = $this->getCoroutineId();
+        $coroutineConnections = $this->getCoroutineConnectionsArray();
+        if (isset($coroutineConnections[$coroutineId])) {
+            foreach ($coroutineConnections[$coroutineId] as $i => $conn) {
+                if ($conn->getResource() === $connection) {
+                    unset($coroutineConnections[$coroutineId][$i]);
+                    $coroutineConnections[$coroutineId] = array_values($coroutineConnections[$coroutineId]);
+                    $this->setCoroutineConnectionsArray($coroutineConnections);
+                    $this->cleanupConnection($conn);
+                    $this->logger->warning(self::TAG.'Connection discarded', [
+                        'pool' => $this->poolName,
+                        'connection_id' => $conn->getId(),
+                    ]);
+
+                    return;
+                }
+            }
+        }
+        // Connection not found in coroutine local list — try to find and close it
+        $this->logger->warning(self::TAG.'Discarded connection not in coroutine list', [
+            'pool' => $this->poolName,
+        ]);
+    }
+
     public function getConnections(): array
     {
         $list = [];

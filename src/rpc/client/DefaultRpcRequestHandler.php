@@ -33,13 +33,17 @@ class DefaultRpcRequestHandler implements RequestHandlerInterface
         $serialization = $request->getAttribute('serialization', 'jsonrpc');
 
         $codec = $this->codecRegistry->getRequestCodec($protocol, $serialization);
+        $responseCodec = $this->codecRegistry->getResponseCodec($protocol, $serialization);
         if (null === $codec) {
-            throw new \RuntimeException("No codec found for protocol '{$protocol}' and serialization '{$serialization}'");
+            throw new \RuntimeException("No request codec found for protocol '{$protocol}' and serialization '{$serialization}'");
+        }
+        if (null === $responseCodec) {
+            throw new \RuntimeException("No response codec found for protocol '{$protocol}' and serialization '{$serialization}'");
         }
 
         $transportRequest = $codec->encodeRequest($request);
         $transportResponse = $this->transporter->send($transportRequest);
 
-        return $codec->decodeResponse($transportResponse, $request);
+        return $responseCodec->decodeResponse($transportResponse, $request);
     }
 }

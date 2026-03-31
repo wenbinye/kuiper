@@ -64,14 +64,6 @@ class GuzzleHttpTransporter implements TransporterInterface
         } catch (ConnectException $e) {
             throw new ConnectionException($this, 'Connection failed: '.$e->getMessage(), 0, $e);
         } catch (RequestException $e) {
-            $response = $e->getResponse();
-            if ($response) {
-                return new HttpTransportResponse(
-                    $response->getStatusCode(),
-                    (string) $response->getBody(),
-                    $response->getHeaders()
-                );
-            }
             throw new \kuiper\rpc\exception\RequestException($this, $e->getMessage(), $e->getCode(), $e);
         }
     }

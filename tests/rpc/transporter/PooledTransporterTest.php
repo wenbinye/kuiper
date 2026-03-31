@@ -57,7 +57,8 @@ class PooledTransporterTest extends TestCase
         $this->delegate->expects($this->once())
             ->method('sendDirect')
             ->willThrowException(new ConnectionException($this->delegate, 'Connection failed'));
-        $this->pool->expects($this->once())->method('release')->with($connection);
+        // On error, the broken connection is discarded (not returned to pool)
+        $this->pool->expects($this->once())->method('discard')->with($connection);
 
         $this->expectException(ConnectionException::class);
         $this->transporter->send($request);

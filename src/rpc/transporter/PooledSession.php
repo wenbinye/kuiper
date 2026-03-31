@@ -40,7 +40,7 @@ class PooledSession implements TransportResponseInterface
 
             return $this->response;
         } catch (\Throwable $e) {
-            $this->pool->release($this->connection);
+            $this->pool->discard($this->connection);
             throw $e;
         }
     }
