@@ -41,7 +41,8 @@ class OrderController {
 容器初始化:
   ComponentCollection 扫描 #[RpcClient] 属性
     → RpcClientConfiguration.createRpcClientProxy()
-      → 读取 application.rpc.{service} 配置
+      → 读取 application.rpc 配置（default + services）
+      → 从 services 中匹配 ns/service/version → 获取 endpoint
       → 创建 GuzzleHttpTransporter(endpoint)
       → 创建 RpcExecutorFactory(transporter, serializer, reflectionFactory)
       → 创建 ProxyGenerator 生成代理类
@@ -69,39 +70,51 @@ class RpcClient extends Component
 
 #### `application.rpc` 配置
 
+对齐架构文档（`docs/ideas/rpc.md` §7.1）的配置结构：
+
 ```php
 // application.rpc 配置结构
 [
     'default' => [
-        'host' => 'localhost',    // 默认主机
-        'port' => 8080,          // 默认端口
-        'path' => '/rpc',        // 默认路径
+        'protocol' => 'http',         // 传输协议：http（v1 仅支持 http）
+        'serialization' => 'jsonrpc', // 序列化方式：jsonrpc
+        'host' => 'localhost',        // 默认主机
+        'port' => 8080,               // 默认端口
+        'path' => '/rpc',             // 默认路径
     ],
-    'OrderService' => [
-        'host' => 'order-service.internal',
-        'port' => 8080,
-        'path' => '/api/v1/rpc',
-    ],
-    'ProductService' => [
-        // 未指定的字段继承 default
+    'services' => [
+        [
+            'ns' => 'order',                      // 命名空间（匹配 #[RpcClient(ns:)]）
+            'service' => 'order.OrderService',     // 服务名（匹配 #[RpcClient(service:)]）
+            'version' => '2.1.0',                  // 版本（匹配 #[RpcClient(version:)]）
+            'host' => 'order-service.internal',    // 覆盖 default.host
+            'port' => 8080,                        // 覆盖 default.port
+            'path' => '/api/v1/rpc',               // 覆盖 default.path
+        ],
     ],
 ]
 ```
 
-**Env 覆盖**：格式 `HTTP_RPC_{SERVICE}__{KEY}`（SERVICE 中的 `.` 和 `\` 会被替换为 `_`）
-- `HTTP_RPC_ORDERSERVICE__HOST=staging-order.internal`
-- `HTTP_RPC_PRODUCTSERVICE__PATH=/api/v2/rpc`
+**配置匹配规则**：
+1. `#[RpcClient]` 属性的 `ns` + `service` + `version` 与 `services` 数组条目匹配
+2. 匹配到的 service 条目覆盖 `default` 中的字段
+3. 未匹配到 service 条目时使用 `default` 配置
+
+**Env 覆盖**：格式 `RPC_{SERVICE}__{KEY}`（SERVICE 中的 `.` 和 `\` 会被替换为 `_`）
+- `RPC_ORDER_ORDERSERVICE__HOST=staging-order.internal`
+- `RPC_ORDER_ORDERSERVICE__PORT=9090`
 
 ### 组件职责
 
 | 组件 | 职责 |
 |------|------|
-| `RpcClientConfiguration` | 扫描 `#[RpcClient]` 接口，注册代理工厂到容器 |
+| `RpcClientConfiguration` | 扫描 `#[RpcClient]` 接口，匹配 `application.rpc.services` 配置，注册代理工厂到容器 |
 | `RpcExecutorFactory` | 已有 — 创建 RpcExecutor |
 | `RpcRequestFactory` | 已有 — 构建 RPC 请求，序列化 DTO 参数 |
-| `RpcExecutor` | 已有 — 执行 RPC，**反序列化返回值** |
+| `RpcExecutor` | 已有 — 执行 RPC，反序列化返回值 |
 | `ProxyGenerator` | 已有 — 生成代理类 |
 | `GuzzleHttpTransporter` | 已有 — HTTP 传输 |
+| `Endpoint` | 已有 — 传输层端点（protocol/host/port/timeout） |
 
 ## 详细设计
 
@@ -146,10 +159,13 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
             'application' => [
                 'rpc' => [
                     'default' => [
+                        'protocol' => 'http',
+                        'serialization' => 'jsonrpc',
                         'host' => 'localhost',
                         'port' => 8080,
                         'path' => '/rpc',
                     ],
+                    'services' => [],
                 ],
             ],
         ]);
@@ -186,11 +202,12 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     ): RpcExecutorFactory {
         $rpcConfig = $this->config->get('application.rpc', []);
         $defaultConfig = $rpcConfig['default'] ?? [];
-        $serviceName = $rpcClient->getService() ?: $interfaceName;
-        $serviceConfig = $rpcConfig[$serviceName] ?? [];
+
+        // 从 services 数组中匹配配置
+        $serviceConfig = $this->matchServiceConfig($rpcConfig['services'] ?? [], $rpcClient);
 
         // Env 覆盖（Env > serviceConfig > default）
-        $envOptions = $this->envOptions($serviceName);
+        $envOptions = $this->envOptions($rpcClient);
         $config = array_merge($defaultConfig, $serviceConfig, $envOptions);
 
         // 构建 endpoint URL
@@ -236,9 +253,31 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         };
     }
 
-    private function envOptions(string $serviceName): array
+    /**
+     * 从 services 数组中匹配配置（匹配 ns + service + version）
+     */
+    private function matchServiceConfig(array $services, RpcClient $rpcClient): array
     {
-        $prefix = 'HTTP_RPC_' . str_replace(['.', '\\'], '_', strtoupper($serviceName)) . '__';
+        foreach ($services as $serviceConfig) {
+            $ns = $serviceConfig['ns'] ?? '';
+            $service = $serviceConfig['service'] ?? '';
+            $version = $serviceConfig['version'] ?? '';
+
+            if ($ns === $rpcClient->getNs()
+                && $service === $rpcClient->getService()
+                && ($version === '' || $version === $rpcClient->getVersion())) {
+                return $serviceConfig;
+            }
+        }
+
+        return [];
+    }
+
+    private function envOptions(RpcClient $rpcClient): array
+    {
+        // 格式: RPC_{NS}_{SERVICE}__{KEY}
+        $parts = array_filter([$rpcClient->getNs(), $rpcClient->getService()]);
+        $prefix = 'RPC_' . str_replace(['.', '\\'], '_', strtoupper(implode('_', $parts))) . '__';
         $options = [];
         foreach ($_ENV as $key => $value) {
             if (str_starts_with($key, $prefix)) {
@@ -302,14 +341,21 @@ return [
     'application' => [
         'rpc' => [
             'default' => [
+                'protocol' => 'http',
+                'serialization' => 'jsonrpc',
                 'host' => 'localhost',
                 'port' => 8080,
                 'path' => '/rpc',
             ],
-            'OrderService' => [
-                'host' => 'order-service.prod.svc',
-                'port' => 8080,
-                'path' => '/api/v1/rpc',
+            'services' => [
+                [
+                    'ns' => 'App\\Services',
+                    'service' => 'OrderService',
+                    'version' => '1.0',
+                    'host' => 'order-service.prod.svc',
+                    'port' => 8080,
+                    'path' => '/api/v1/rpc',
+                ],
             ],
         ],
     ],
@@ -320,11 +366,12 @@ return [
 
 | 场景 | 处理方式 |
 |------|---------|
-| `#[RpcClient]` 接口无对应配置 | 使用 `default` 配置 |
-| `default` 配置也缺失 | 使用 `localhost:8080/rpc` |
+| `#[RpcClient]` 在 `services` 数组中无匹配 | 使用 `default` 配置 |
+| `default` 配置缺失 | 使用框架默认值 `localhost:8080/rpc` |
 | `Serializer` 未注册 | 容器从 `SerializerConfiguration` 自动获取 |
 | `ReflectionDocBlockFactory` 未注册 | 容器从 `ReflectionConfiguration` 自动获取 |
 | 接口无 `#[RpcClient]` 属性 | 不注册，由用户手动创建 |
+| `version` 匹配规则 | 空版本匹配所有；非空版本精确匹配 |
 
 ## 依赖关系
 
@@ -349,6 +396,9 @@ RpcClientConfiguration
 
 ## 实现注意事项
 
+- **配置路径对齐**：使用 `application.rpc` 而非 `application.rpc_client`，与架构文档保持一致
+- **配置结构对齐**：`default` + `services` 数组结构，与 `docs/ideas/rpc.md` §7.1 一致
+- **服务匹配逻辑**：通过 `ns` + `service` + `version` 三元组匹配 `services` 数组条目
 - **第一版仅支持 GuzzleHttpTransporter**：其他传输器（Socket/Swoole）后续扩展
 - **不使用 TransporterFactory**：避免引入额外接口依赖
 - **不修改现有 `#[RpcClient]` 属性**：元数据完整，现有代码兼容
