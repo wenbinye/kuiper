@@ -39,7 +39,23 @@ class GeneratedClass
     public function eval(): void
     {
         if (!class_exists($this->className, false)) {
-            eval($this->code);
+            // Strip <?php opening tag since eval() cannot accept it
+            $code = preg_replace('/^<\?php\s*/', '', $this->code);
+            // Extract namespace from the code and wrap in curly braces for eval
+            // (namespace declarations cannot be used inside eval)
+            // Use \n as anchor to avoid matching "namespace" inside "declare"
+            if (preg_match('/\n\s*namespace\s+([\w\\\\]+);/', $code, $matches)) {
+                $namespace = ltrim($matches[1], '\\');
+                $code = preg_replace('/\n\s*namespace\s+[\w\\\\]+;\s*/', "\n", $code);
+                // Keep declare statements before namespace block
+                $declare = '';
+                if (preg_match('/^\s*declare\s*\([^)]+\);/', $code, $dMatch)) {
+                    $declare = $dMatch[0]."\n";
+                    $code = substr($code, strlen($dMatch[0]));
+                }
+                $code = $declare."namespace $namespace { ".trim($code).' }';
+            }
+            eval($code);
         }
     }
 }

@@ -37,7 +37,7 @@ class RpcExecutor implements RpcExecutorInterface
             throw $error;
         }
 
-        $result = $response->getRequest()->getRpcMethod()->getResult();
+        $result = $response->getResult();
 
         return $result[0] ?? null;
     }
