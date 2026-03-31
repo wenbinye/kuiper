@@ -9,10 +9,11 @@ use GuzzleHttp\Psr7\Response;
 use kuiper\rpc\client\DefaultRpcRequestHandler;
 use kuiper\rpc\client\ProxyGenerator;
 use kuiper\rpc\client\RpcExecutorFactory;
-use kuiper\rpc\client\RpcRequestFactory;
 use kuiper\rpc\codec\CodecRegistry;
 use kuiper\rpc\codec\HttpJsonRpcCodec;
 use kuiper\rpc\transporter\GuzzleHttpTransporter;
+use kuiper\serializer\normalizer\DateTimeNormalizer;
+use kuiper\serializer\Serializer;
 use PHPUnit\Framework\TestCase;
 
 class RpcClientIntegrationTest extends TestCase
@@ -38,7 +39,8 @@ class RpcClientIntegrationTest extends TestCase
         // 2. 构造完整调用链（必须注册 HttpJsonRpcCodec）
         $transporter = new GuzzleHttpTransporter($httpClient);
         $handler = new DefaultRpcRequestHandler($transporter, new CodecRegistry([new HttpJsonRpcCodec()]));
-        $executorFactory = new RpcExecutorFactory($handler, [], new RpcRequestFactory());
+        $serializer = new Serializer(null, [\DateTimeImmutable::class => new DateTimeNormalizer()]);
+        $executorFactory = new RpcExecutorFactory($handler, [], null, $serializer, null);
         $proxyGenerator = new ProxyGenerator($executorFactory);
         $generated = $proxyGenerator->generate(\kuiper\rpc\client\tests\fixtures\OrderServiceInterface::class);
 
@@ -48,12 +50,11 @@ class RpcClientIntegrationTest extends TestCase
         $proxy = new $proxyClass($executorFactory);
         $result = $proxy->getOrder('ORD-001');
 
-        // 4. Assert
-        $this->assertIsArray($result);
-        $order = \kuiper\rpc\client\tests\fixtures\Order::fromArray($result);
-        $this->assertEquals('ORD-001', $order->orderId);
-        $this->assertEquals('completed', $order->status);
-        $this->assertEquals(99.99, $order->amount);
+        // 4. Assert - Order is auto-deserialized by framework
+        $this->assertInstanceOf(\kuiper\rpc\client\tests\fixtures\Order::class, $result);
+        $this->assertEquals('ORD-001', $result->orderId);
+        $this->assertEquals('completed', $result->status);
+        $this->assertEquals(99.99, $result->amount);
     }
 
     public function testCreateOrderEndToEnd(): void
@@ -71,7 +72,8 @@ class RpcClientIntegrationTest extends TestCase
 
         $transporter = new GuzzleHttpTransporter($httpClient);
         $handler = new DefaultRpcRequestHandler($transporter, new CodecRegistry([new HttpJsonRpcCodec()]));
-        $executorFactory = new RpcExecutorFactory($handler, [], new RpcRequestFactory());
+        $serializer = new Serializer(null, [\DateTimeImmutable::class => new DateTimeNormalizer()]);
+        $executorFactory = new RpcExecutorFactory($handler, [], null, $serializer, null);
         $proxyGenerator = new ProxyGenerator($executorFactory);
         $generated = $proxyGenerator->generate(\kuiper\rpc\client\tests\fixtures\OrderServiceInterface::class);
 
@@ -99,7 +101,8 @@ class RpcClientIntegrationTest extends TestCase
 
         $transporter = new GuzzleHttpTransporter($httpClient);
         $handler = new DefaultRpcRequestHandler($transporter, new CodecRegistry([new HttpJsonRpcCodec()]));
-        $executorFactory = new RpcExecutorFactory($handler, [], new RpcRequestFactory());
+        $serializer = new Serializer(null, [\DateTimeImmutable::class => new DateTimeNormalizer()]);
+        $executorFactory = new RpcExecutorFactory($handler, [], null, $serializer, null);
         $proxyGenerator = new ProxyGenerator($executorFactory);
         $generated = $proxyGenerator->generate(\kuiper\rpc\client\tests\fixtures\OrderServiceInterface::class);
 
