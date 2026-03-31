@@ -125,6 +125,7 @@ use kuiper\rpc\attribute\RpcClient;
 use kuiper\rpc\client\DefaultRpcRequestHandler;
 use kuiper\rpc\client\ProxyGenerator;
 use kuiper\rpc\client\RpcExecutorFactory;
+use kuiper\rpc\codec\CodecInterface;
 use kuiper\rpc\codec\CodecRegistry;
 use kuiper\rpc\codec\HttpJsonRpcCodec;
 use kuiper\rpc\transporter\GuzzleHttpTransporter;
@@ -162,9 +163,10 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         $definitions = [];
         foreach (ComponentCollection::getComponents(RpcClient::class) as $component) {
             $interfaceName = $component->getComponentClass()->getName();
+            $rpcClientAttribute = $component->getComponentAttribute();
             $definitions[$interfaceName] = factory(
-                function (ContainerInterface $container) use ($self, $interfaceName) {
-                    $executorFactory = $self->createExecutorFactory($container, $interfaceName);
+                function (ContainerInterface $container) use ($self, $interfaceName, $rpcClientAttribute) {
+                    $executorFactory = $self->createExecutorFactory($container, $interfaceName, $rpcClientAttribute);
                     $proxyGenerator = new ProxyGenerator($executorFactory);
                     $generated = $proxyGenerator->generate($interfaceName);
                     $generated->eval();
@@ -179,14 +181,16 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
     private function createExecutorFactory(
         ContainerInterface $container,
-        string $interfaceName
+        string $interfaceName,
+        RpcClient $rpcClient
     ): RpcExecutorFactory {
         $rpcConfig = $this->config->get('application.rpc_client', []);
         $defaultConfig = $rpcConfig['default'] ?? [];
-        $serviceConfig = $rpcConfig[$this->getServiceName($interfaceName)] ?? [];
+        $serviceName = $rpcClient->getService() ?: $interfaceName;
+        $serviceConfig = $rpcConfig[$serviceName] ?? [];
 
-        // Env 覆盖
-        $envOptions = $this->envOptions($this->getServiceName($interfaceName));
+        // Env 覆盖（Env > serviceConfig > default）
+        $envOptions = $this->envOptions($serviceName);
         $config = array_merge($defaultConfig, $serviceConfig, $envOptions);
 
         // 构建 endpoint URL
@@ -200,8 +204,8 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         $httpClient = new Client(['base_uri' => $endpoint]);
         $transporter = new GuzzleHttpTransporter($httpClient);
 
-        // 创建 handler
-        $codecRegistry = new CodecRegistry([new HttpJsonRpcCodec()]);
+        // 创建 handler（支持序列化类型）
+        $codecRegistry = new CodecRegistry($this->createCodecs($rpcClient));
         $handler = new DefaultRpcRequestHandler($transporter, $codecRegistry);
 
         // 获取依赖
@@ -217,23 +221,26 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         );
     }
 
-    private function getServiceName(string $interfaceName): string
+    /**
+     * @return CodecInterface[]
+     */
+    private function createCodecs(RpcClient $rpcClient): array
     {
-        $refClass = new \ReflectionClass($interfaceName);
-        $attributes = $refClass->getAttributes(RpcClient::class, \ReflectionAttribute::IS_INSTANCEOF);
-        if (empty($attributes)) {
-            return $interfaceName;
-        }
-        $rpcClient = $attributes[0]->newInstance();
+        $codecs = [];
+        $serialization = $rpcClient->getSerialization() ?: 'jsonrpc';
 
-        return $rpcClient->getService() ?: $interfaceName;
+        return match ($serialization) {
+            'jsonrpc' => [new HttpJsonRpcCodec()],
+            // 其他序列化类型（如 protobuf）可在此扩展
+            default => [new HttpJsonRpcCodec()],
+        };
     }
 
     private function envOptions(string $serviceName): array
     {
         $prefix = 'HTTP_RPC_CLIENT_' . str_replace(['.', '\\'], '_', strtoupper($serviceName)) . '__';
         $options = [];
-        foreach ($_ENV as $key => $value) {
+        foreach (env() as $key => $value) {
             if (str_starts_with($key, $prefix)) {
                 $name = strtolower(substr($key, strlen($prefix)));
                 $options[$name] = $value;
