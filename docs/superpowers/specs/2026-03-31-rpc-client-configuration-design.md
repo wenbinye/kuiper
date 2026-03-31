@@ -240,7 +240,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     {
         $prefix = 'HTTP_RPC_CLIENT_' . str_replace(['.', '\\'], '_', strtoupper($serviceName)) . '__';
         $options = [];
-        foreach (env() as $key => $value) {
+        foreach ($_ENV as $key => $value) {
             if (str_starts_with($key, $prefix)) {
                 $name = strtolower(substr($key, strlen($prefix)));
                 $options[$name] = $value;
@@ -255,18 +255,6 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
 ### 2. `#[RpcClient]` 属性（保持不变）
 
 当前 `#[RpcClient]` 属性已支持 `ns`、`service`、`version`、`serialization`，无需修改。
-
-### 3. 服务名解析
-
-```php
-private function getServiceName(string $interfaceName): string
-{
-    $refClass = new \ReflectionClass($interfaceName);
-    $attributes = $refClass->getAttributes(RpcClient::class, ...);
-    // 优先用 RpcClient.service，其次用接口名
-    return $rpcClient->getService() ?: $interfaceName;
-}
-```
 
 ## 使用示例
 
