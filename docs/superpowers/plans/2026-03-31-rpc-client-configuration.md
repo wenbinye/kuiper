@@ -227,7 +227,7 @@ creates GuzzleHttpTransporter and registers proxy factories in DI container."
 
 ## Task 2: 创建集成测试
 
-创建 `tests/rpc/RpcClientConfigurationTest.php`，验证配置匹配、代理生成和 endpoint 构建。
+创建 `tests/rpc/RpcClientConfigurationTest.php`，验证配置匹配逻辑。
 
 ### Step 1: 创建测试文件
 
@@ -240,144 +240,119 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\tests;
 
-use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\Response;
-use kuiper\di\ComponentCollection;
-use kuiper\di\ContainerBuilder;
 use kuiper\helper\Config;
-use kuiper\helper\ConfigInterface;
 use kuiper\rpc\attribute\RpcClient;
 use kuiper\rpc\RpcClientConfiguration;
-use kuiper\serializer\SerializerConfiguration;
-use kuiper\reflection\ReflectionConfiguration;
-use kuiper\rpc\codec\HttpJsonRpcCodec;
-use kuiper\serializer\normalizer\DateTimeNormalizer;
-use kuiper\serializer\Serializer;
 use PHPUnit\Framework\TestCase;
-
-#[RpcClient(service: 'ConfigTestService', ns: 'test', version: '1.0')]
-interface ConfigTestServiceInterface
-{
-    public function ping(string $message): string;
-}
 
 class RpcClientConfigurationTest extends TestCase
 {
-    private function createContainer(array $config = []): \DI\Container
+    private RpcClientConfiguration $configuration;
+
+    protected function setUp(): void
     {
-        // 注册 #[RpcClient] 组件
-        $refClass = new \ReflectionClass(ConfigTestServiceInterface::class);
-        $attr = $refClass->getAttributes(RpcClient::class)[0]->newInstance();
-        ComponentCollection::register(
-            new \kuiper\di\Component($attr, new \kuiper\reflection\ReflectionClass($refClass))
-        );
-
-        $configImpl = new Config($config);
-
-        $builder = new ContainerBuilder();
-        $builder->addConfiguration(new SerializerConfiguration());
-        $builder->addConfiguration(new ReflectionConfiguration());
-        $builder->addConfiguration(new RpcClientConfiguration());
-
-        $container = $builder->setConfig($configImpl)->build();
-
-        return $container;
+        $this->configuration = new RpcClientConfiguration();
+        $this->configuration->setConfig(Config::create());
     }
 
-    public function testDefaultConfig(): void
+    // --- matchServiceConfig 测试 ---
+
+    public function testExactVersionMatch(): void
     {
-        $container = $this->createContainer([
-            'application' => [
-                'rpc' => [
-                    'default' => [
-                        'host' => 'rpc-test.local',
-                        'port' => 9090,
-                        'path' => '/api/rpc',
-                    ],
-                ],
-            ],
-        ]);
+        $rpcClient = new RpcClient(ns: 'order', service: 'OrderService', version: '1.0');
+        $services = [
+            ['ns' => 'order', 'service' => 'OrderService', 'version' => '', 'host' => 'wildcard'],
+            ['ns' => 'order', 'service' => 'OrderService', 'version' => '1.0', 'host' => 'exact'],
+        ];
 
-        $this->assertTrue($container->has(ConfigTestServiceInterface::class));
-        $this->assertInstanceOf(ConfigTestServiceInterface::class, $container->get(ConfigTestServiceInterface::class));
-    }
-
-    public function testServiceConfigMatch(): void
-    {
-        $container = $this->createContainer([
-            'application' => [
-                'rpc' => [
-                    'default' => [
-                        'host' => 'default-host',
-                        'port' => 8080,
-                        'path' => '/rpc',
-                    ],
-                    'services' => [
-                        [
-                            'ns' => 'test',
-                            'service' => 'ConfigTestService',
-                            'version' => '1.0',
-                            'host' => 'matched-host',
-                            'port' => 9999,
-                            'path' => '/custom/rpc',
-                        ],
-                    ],
-                ],
-            ],
-        ]);
-
-        $this->assertTrue($container->has(ConfigTestServiceInterface::class));
+        $result = $this->invokeMethod($this->configuration, 'matchServiceConfig', [$services, $rpcClient]);
+        $this->assertSame('exact', $result['host']);
     }
 
     public function testWildcardVersionMatch(): void
     {
-        $container = $this->createContainer([
-            'application' => [
-                'rpc' => [
-                    'services' => [
-                        [
-                            'ns' => 'test',
-                            'service' => 'ConfigTestService',
-                            'version' => '',
-                            'host' => 'wildcard-host',
-                        ],
-                    ],
-                ],
-            ],
-        ]);
+        $rpcClient = new RpcClient(ns: 'order', service: 'OrderService', version: '2.0');
+        $services = [
+            ['ns' => 'order', 'service' => 'OrderService', 'version' => '', 'host' => 'wildcard'],
+        ];
 
-        $this->assertTrue($container->has(ConfigTestServiceInterface::class));
+        $result = $this->invokeMethod($this->configuration, 'matchServiceConfig', [$services, $rpcClient]);
+        $this->assertSame('wildcard', $result['host']);
     }
 
-    public function testNoServiceConfigUsesDefault(): void
+    public function testNoMatchReturnsEmpty(): void
     {
-        $container = $this->createContainer([
-            'application' => [
-                'rpc' => [
-                    'default' => [
-                        'host' => 'fallback-host',
-                    ],
-                ],
-            ],
-        ]);
+        $rpcClient = new RpcClient(ns: 'user', service: 'UserService', version: '1.0');
+        $services = [
+            ['ns' => 'order', 'service' => 'OrderService', 'version' => '', 'host' => 'wildcard'],
+        ];
 
-        $this->assertTrue($container->has(ConfigTestServiceInterface::class));
+        $result = $this->invokeMethod($this->configuration, 'matchServiceConfig', [$services, $rpcClient]);
+        $this->assertSame([], $result);
     }
 
-    public function testUnsupportedProtocolThrows(): void
+    public function testNsMismatchNoMatch(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported RPC protocol');
+        $rpcClient = new RpcClient(ns: 'user', service: 'OrderService', version: '');
+        $services = [
+            ['ns' => 'order', 'service' => 'OrderService', 'version' => '', 'host' => 'matched'],
+        ];
 
-        $this->createContainer([
-            'application' => [
-                'rpc' => [
-                    'default' => [
-                        'protocol' => 'tcp',
-                    ],
-                ],
-            ],
-        ]);
+        $result = $this->invokeMethod($this->configuration, 'matchServiceConfig', [$services, $rpcClient]);
+        $this->assertSame([], $result);
+    }
+
+    // --- envOptions 测试 ---
+
+    public function testEnvOptionsWithNs(): void
+    {
+        $_ENV['RPC_ORDER_ORDERSERVICE__HOST'] = 'env-host';
+        $_ENV['RPC_ORDER_ORDERSERVICE__PORT'] = '9999';
+
+        $rpcClient = new RpcClient(ns: 'order', service: 'OrderService');
+        $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient]);
+
+        $this->assertSame('env-host', $result['host']);
+        $this->assertSame('9999', $result['port']);
+
+        unset($_ENV['RPC_ORDER_ORDERSERVICE__HOST'], $_ENV['RPC_ORDER_ORDERSERVICE__PORT']);
+    }
+
+    public function testEnvOptionsWithoutNs(): void
+    {
+        $_ENV['RPC_ORDERSERVICE__HOST'] = 'no-ns-host';
+
+        $rpcClient = new RpcClient(service: 'OrderService');
+        $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient]);
+
+        $this->assertSame('no-ns-host', $result['host']);
+
+        unset($_ENV['RPC_ORDERSERVICE__HOST']);
+    }
+
+    // --- getDefinitions 默认配置测试 ---
+
+    public function testDefaultConfigMerge(): void
+    {
+        $config = Config::create();
+        $this->configuration->setConfig($config);
+        $this->configuration->getDefinitions();
+
+        $rpcConfig = $config->get('application.rpc', []);
+        $this->assertSame('http', $rpcConfig['default']['protocol']);
+        $this->assertSame('jsonrpc', $rpcConfig['default']['serialization']);
+        $this->assertSame('localhost', $rpcConfig['default']['host']);
+        $this->assertSame(8080, $rpcConfig['default']['port']);
+        $this->assertSame('/rpc', $rpcConfig['default']['path']);
+    }
+
+    // --- 辅助方法 ---
+
+    private function invokeMethod(object $object, string $methodName, array $params = []): mixed
+    {
+        $method = new \ReflectionMethod($object, $methodName);
+
+        return $method->invokeArgs($object, $params);
     }
 }
 ```
@@ -390,18 +365,13 @@ class RpcClientConfigurationTest extends TestCase
 
 预期：所有测试通过。
 
-> **注**：如果 `ContainerBuilder::setConfig` 方法签名不同，需要调整。请先检查 `ContainerBuilder` 的配置注入方式。
-> 如果 `ComponentCollection` 的 `Component` 构造函数需要 `ReflectionClassInterface` 而非原生 `ReflectionClass`，需要使用框架提供的工厂方法。
-> 如果 `Config` 类的构造函数不接受数组，需要使用 `Config::create()` 或其他工厂方法。
-
 ### Step 3: 提交
 
 ```bash
 git add tests/rpc/RpcClientConfigurationTest.php
-git commit -m "test: add RpcClientConfiguration integration tests
+git commit -m "test: add RpcClientConfiguration unit tests
 
-Verify service config matching, default fallback, wildcard version,
-and unsupported protocol error."
+Verify service config matching, version priority, env options, and default config."
 ```
 
 ---
