@@ -12,11 +12,20 @@ use PHPUnit\Framework\TestCase;
 class RpcClientConfigurationTest extends TestCase
 {
     private RpcClientConfiguration $configuration;
+    private array $envKeys = [];
 
     protected function setUp(): void
     {
         $this->configuration = new RpcClientConfiguration();
         $this->configuration->setConfig(Config::create());
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->envKeys as $key) {
+            unset($_ENV[$key]);
+        }
+        $this->envKeys = [];
     }
 
     // --- matchServiceConfig 测试 ---
@@ -70,28 +79,66 @@ class RpcClientConfigurationTest extends TestCase
 
     public function testEnvOptionsWithNs(): void
     {
-        $_ENV['RPC_ORDER_ORDERSERVICE__HOST'] = 'env-host';
-        $_ENV['RPC_ORDER_ORDERSERVICE__PORT'] = '9999';
+        $this->setEnv('RPC_ORDER_ORDERSERVICE__HOST', 'env-host');
+        $this->setEnv('RPC_ORDER_ORDERSERVICE__PORT', '9999');
 
         $rpcClient = new RpcClient(ns: 'order', service: 'OrderService');
         $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient]);
 
         $this->assertSame('env-host', $result['host']);
         $this->assertSame('9999', $result['port']);
-
-        unset($_ENV['RPC_ORDER_ORDERSERVICE__HOST'], $_ENV['RPC_ORDER_ORDERSERVICE__PORT']);
     }
 
     public function testEnvOptionsWithoutNs(): void
     {
-        $_ENV['RPC_ORDERSERVICE__HOST'] = 'no-ns-host';
+        $this->setEnv('RPC_ORDERSERVICE__HOST', 'no-ns-host');
 
         $rpcClient = new RpcClient(service: 'OrderService');
         $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient]);
 
         $this->assertSame('no-ns-host', $result['host']);
+    }
 
-        unset($_ENV['RPC_ORDERSERVICE__HOST']);
+    public function testEnvOptionsWithSpecialChars(): void
+    {
+        // ns='App\Services' service='Order.Service' -> prefix RPC_APP_SERVICES_ORDER_SERVICE__
+        $this->setEnv('RPC_APP_SERVICES_ORDER_SERVICE__HOST', 'special-host');
+
+        $rpcClient = new RpcClient(ns: 'App\Services', service: 'Order.Service');
+        $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient]);
+
+        $this->assertSame('special-host', $result['host']);
+    }
+
+    public function testEnvOptionsEmptyWhenNoEnvSet(): void
+    {
+        $rpcClient = new RpcClient(ns: 'order', service: 'OrderService');
+        $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient]);
+
+        $this->assertSame([], $result);
+    }
+
+    public function testServiceMismatchNoMatch(): void
+    {
+        $rpcClient = new RpcClient(ns: 'order', service: 'UserService', version: '');
+        $services = [
+            ['ns' => 'order', 'service' => 'OrderService', 'version' => '', 'host' => 'matched'],
+        ];
+
+        $result = $this->invokeMethod($this->configuration, 'matchServiceConfig', [$services, $rpcClient]);
+        $this->assertSame([], $result);
+    }
+
+    public function testExactVersionPriorityOverWildcard(): void
+    {
+        $rpcClient = new RpcClient(ns: 'order', service: 'OrderService', version: '1.0');
+        $services = [
+            ['ns' => 'order', 'service' => 'OrderService', 'version' => '', 'host' => 'wildcard'],
+            ['ns' => 'order', 'service' => 'OrderService', 'version' => '1.0', 'host' => 'exact'],
+        ];
+
+        $result = $this->invokeMethod($this->configuration, 'matchServiceConfig', [$services, $rpcClient]);
+        $this->assertSame('exact', $result['host']);
     }
 
     // --- getDefinitions 默认配置测试 ---
@@ -111,6 +158,12 @@ class RpcClientConfigurationTest extends TestCase
     }
 
     // --- 辅助方法 ---
+
+    private function setEnv(string $key, string $value): void
+    {
+        $_ENV[$key] = $value;
+        $this->envKeys[] = $key;
+    }
 
     private function invokeMethod(object $object, string $methodName, array $params = []): mixed
     {
