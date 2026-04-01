@@ -90,7 +90,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         // 构建 endpoint（使用 protocol 配置）
         $protocol = $config['protocol'] ?? 'http';
         $host = $config['host'] ?? 'localhost';
-        $port = $config['port'] ?? 8080;
+        $port = (int) ($config['port'] ?? 8080);
         $path = $config['path'] ?? '/rpc';
 
         if ('http' !== $protocol) {
