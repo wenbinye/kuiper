@@ -394,7 +394,7 @@ Pass serializer and reflection factory to RpcRequestFactory and RpcExecutor"
 1. DTO 参数（CreateOrder）被正确序列化为数组
 2. 返回的 Order 数组被反序列化为 Order 对象（不再需要手动 `Order::fromArray`）
 
-- [ ] **Step 1: 添加 Serializer import 和构造**
+- [ ] **Step 1: 添加 Serializer import**
 
 在 use 语句中添加：
 
@@ -402,7 +402,9 @@ Pass serializer and reflection factory to RpcRequestFactory and RpcExecutor"
 use kuiper\serializer\Serializer;
 ```
 
-修改每个测试方法中 `$executorFactory` 的构造：
+- [ ] **Step 2: 更新 testGetOrderEndToEnd 中的 $executorFactory 构造**
+
+在 `$handler` 定义之后，添加 serializer 和新的 executorFactory：
 
 ```php
 $serializer = new Serializer();
@@ -412,6 +414,36 @@ $executorFactory = new RpcExecutorFactory(
     null,  // rpcRequestFactory
     $serializer,
     null,   // reflectionDocBlockFactory
+);
+```
+
+- [ ] **Step 3: 更新 testCreateOrderEndToEnd 中的 $executorFactory 构造**
+
+同样添加 serializer 构造：
+
+```php
+$serializer = new Serializer();
+$executorFactory = new RpcExecutorFactory(
+    $handler,
+    [],
+    null,
+    $serializer,
+    null,
+);
+```
+
+- [ ] **Step 4: 更新 testRpcErrorThrowsException 中的 $executorFactory 构造**
+
+同样添加 serializer 构造：
+
+```php
+$serializer = new Serializer();
+$executorFactory = new RpcExecutorFactory(
+    $handler,
+    [],
+    null,
+    $serializer,
+    null,
 );
 ```
 

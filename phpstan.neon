@@ -41,6 +41,7 @@ parameters:
         - src/http/client/HttpClientConfiguration.php
         - src/http/client/HttpProxyClientFactory.php
         - src/resilience/ResilienceConfiguration.php
+        - src/rpc/client/middleware/CircuitBreaker.php
         - src/resilience/circuitbreaker/CircuitBreakerFactoryImpl.php
         - src/resilience/circuitbreaker/ClosedState.php
         - src/resilience/circuitbreaker/ForcedOpenState.php
