@@ -21,5 +21,15 @@ interface ServiceRegistryInterface
 
     public function register(string $serviceName, object $serviceInstance): void;
 
+    /**
+     * 按完整 ServiceLocator（name + namespace + version）注册服务.
+     */
+    public function registerService(ServiceLocatorInterface $locator, object $serviceInstance): void;
+
     public function deregister(string $serviceName): void;
+
+    /**
+     * @return array<string, object> all registered services indexed by service name
+     */
+    public function getServices(): array;
 }

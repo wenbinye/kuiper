@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\tests\server;
 
+use kuiper\rpc\exception\JsonRpcServerException;
+use kuiper\rpc\JsonRpcErrorCode;
 use kuiper\rpc\message\RpcMethod;
 use kuiper\rpc\message\RpcRequest;
 use kuiper\rpc\message\RpcResponse;
@@ -11,6 +13,8 @@ use kuiper\rpc\message\ServiceLocatorImpl;
 use kuiper\rpc\server\RpcServerRpcRequestHandler;
 use kuiper\rpc\server\ServiceRegistry;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerAwareTrait;
 
 class RpcServerRpcRequestHandlerTest extends TestCase
 {
@@ -37,7 +41,7 @@ class RpcServerRpcRequestHandlerTest extends TestCase
         $rpcMethod = new RpcMethod('TestService', $locator, 'greet', ['name' => 'World']);
         $request = new RpcRequest($rpcMethod);
 
-        $response = $this->handler->serve($request);
+        $response = $this->handler->handle($request);
 
         $this->assertNull($response->getError());
         $this->assertEquals(['Hello, World'], $response->getResult());
@@ -51,15 +55,73 @@ class RpcServerRpcRequestHandlerTest extends TestCase
 
         $response = $this->handler->handle($request);
 
-        $this->assertNotNull($this->responseFactory->lastError);
+        $this->assertErrorCode(JsonRpcErrorCode::METHOD_NOT_FOUND, $response);
+    }
+
+    public function testMethodNotFoundReturnsMethodNotFound(): void
+    {
+        $this->registry->register('TestService', new TestGreetingService());
+
+        $response = $this->handler->handle($this->createRequest('missing', []));
+
+        $this->assertErrorCode(JsonRpcErrorCode::METHOD_NOT_FOUND, $response);
+    }
+
+    public function testInvalidParameterReturnsInvalidParams(): void
+    {
+        $this->registry->register('TestService', new TestGreetingService());
+
+        $response = $this->handler->handle($this->createRequest('greet', ['name' => 123]));
+
+        $this->assertErrorCode(JsonRpcErrorCode::INVALID_PARAMS, $response);
+    }
+
+    public function testExplicitNullForNullableParameterIsAccepted(): void
+    {
+        $this->registry->register('TestService', new TestGreetingService());
+
+        $response = $this->handler->handle($this->createRequest('nullable', ['name' => null]));
+
+        $this->assertNull($response->getError());
+        $this->assertSame([null], $response->getResult());
+    }
+
+    public function testInfrastructureMethodsAreNotExposed(): void
+    {
+        $this->registry->register('TestService', new TestGreetingService());
+
+        $response = $this->handler->handle($this->createRequest('setLogger', ['logger' => null]));
+
+        $this->assertErrorCode(JsonRpcErrorCode::METHOD_NOT_FOUND, $response);
+    }
+
+    private function createRequest(string $methodName, array $arguments): RpcRequest
+    {
+        $locator = new ServiceLocatorImpl('TestService', 'default', '1.0');
+
+        return new RpcRequest(new RpcMethod('TestService', $locator, $methodName, $arguments));
+    }
+
+    private function assertErrorCode(JsonRpcErrorCode $errorCode, \kuiper\rpc\message\RpcResponseInterface $response): void
+    {
+        $error = $response->getError();
+        $this->assertInstanceOf(JsonRpcServerException::class, $error);
+        $this->assertSame($errorCode, $error->getErrorCode());
     }
 }
 
-class TestGreetingService
+class TestGreetingService implements LoggerAwareInterface
 {
+    use LoggerAwareTrait;
+
     public function greet(string $name): string
     {
-        return 'Hello, ' . $name;
+        return 'Hello, '.$name;
+    }
+
+    public function nullable(?string $name): ?string
+    {
+        return $name;
     }
 }
 

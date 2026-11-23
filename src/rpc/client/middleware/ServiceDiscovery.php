@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
 use kuiper\rpc\exception\ResolveAddressFailedException;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 use kuiper\rpc\servicediscovery\ServiceEndpoint;
 use kuiper\rpc\servicediscovery\ServiceResolverInterface;
 use kuiper\rpc\transporter\Endpoint;
@@ -33,7 +33,7 @@ class ServiceDiscovery implements MiddlewareInterface
     ) {
     }
 
-    public function process(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface
+    public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
         $serviceLocator = $request->getRpcMethod()->getServiceLocator();
 

@@ -13,10 +13,11 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client;
 
-use kuiper\rpc\message\RpcRequestInterface;
-use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 
-interface RequestHandlerInterface
+/**
+ * 客户端请求处理器（保留以兼容已有类型声明）.
+ */
+interface RequestHandlerInterface extends RpcRequestHandlerInterface
 {
-    public function handle(RpcRequestInterface $request): RpcResponseInterface;
 }

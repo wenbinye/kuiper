@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\codec;
 
+use kuiper\rpc\exception\JsonRpcServerException;
 use kuiper\rpc\exception\RpcResponseException;
+use kuiper\rpc\JsonRpcErrorCode;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
 use kuiper\rpc\message\RpcResponseInterface;
@@ -68,6 +70,29 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
         ];
     }
 
+    protected function buildJsonRpcResponseData(RpcResponseInterface $message): array
+    {
+        $data = ['jsonrpc' => '2.0'];
+        $error = $message->getError();
+        if (null !== $error) {
+            $data['error'] = [
+                'code' => $error instanceof JsonRpcServerException
+                    ? $error->getErrorCode()->value
+                    : JsonRpcErrorCode::INTERNAL_ERROR->value,
+                'message' => $error->getMessage(),
+            ];
+        } else {
+            $data['result'] = $message->getResult();
+        }
+
+        $id = $message->getRequest()->getAttribute('jsonrpc.id');
+        if (null !== $id) {
+            $data['id'] = $id;
+        }
+
+        return $data;
+    }
+
     protected function parseJsonRpcResponse(array $data, RpcRequestInterface $request): RpcResponseInterface
     {
         if (isset($data['error'])) {
@@ -91,9 +116,10 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
     {
         $fullMethod = $data['method'] ?? '';
         $lastDot = strrpos($fullMethod, '.');
-        $ns = false !== $lastDot ? substr($fullMethod, 0, $lastDot) : '';
+        // JSON-RPC method 的格式为 "service.method"，service 名本身可能包含点（如 demo.DemoService）
+        $serviceName = false !== $lastDot ? substr($fullMethod, 0, $lastDot) : $fullMethod;
         $methodName = false !== $lastDot ? substr($fullMethod, $lastDot + 1) : $fullMethod;
-        $serviceLocator = new \kuiper\rpc\message\ServiceLocatorImpl($fullMethod, $ns, '1.0.0');
+        $serviceLocator = new \kuiper\rpc\message\ServiceLocatorImpl($serviceName, $serviceName, '1.0.0');
         $rpcMethod = new \kuiper\rpc\message\RpcMethod(
             $fullMethod,
             $serviceLocator,
@@ -101,7 +127,12 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
             $data['params'] ?? []
         );
 
-        return new \kuiper\rpc\message\RpcRequest($rpcMethod);
+        $request = new \kuiper\rpc\message\RpcRequest($rpcMethod);
+        if (array_key_exists('id', $data)) {
+            $request = $request->withAttribute('jsonrpc.id', $data['id']);
+        }
+
+        return $request;
     }
 
     /**

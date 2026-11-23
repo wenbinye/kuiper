@@ -13,14 +13,18 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\attribute;
 
+use kuiper\di\attribute\Component;
+
 #[\Attribute(\Attribute::TARGET_CLASS)]
-class RpcService
+class RpcService extends Component
 {
     public function __construct(
         private readonly string $ns = '',
         private readonly string $service = '',
         private readonly string $version = '',
+        ?string $name = null,
     ) {
+        parent::__construct($name);
     }
 
     public function getNs(): string

@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 use kuiper\serializer\NormalizerInterface;
 
 class NormalizeArguments implements MiddlewareInterface
@@ -25,7 +25,7 @@ class NormalizeArguments implements MiddlewareInterface
     ) {
     }
 
-    public function process(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface
+    public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
         if (null === $this->normalizer) {
             return $handler->handle($request);

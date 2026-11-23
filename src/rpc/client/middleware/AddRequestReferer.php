@@ -13,14 +13,14 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
 use kuiper\rpc\message\RpcContext;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 
 class AddRequestReferer implements MiddlewareInterface
 {
-    public function process(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface
+    public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
         $traceId = $request->getAttribute(RpcContext::TRACE_ID) ?? $this->generateTraceId();
         $spanId = $request->getAttribute(RpcContext::SPAN_ID) ?? $this->generateSpanId();

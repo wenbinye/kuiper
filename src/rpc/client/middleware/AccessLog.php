@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 
@@ -39,7 +39,7 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
     ) {
     }
 
-    public function process(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface
+    public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
         $endpoint = $request->getEndpoint();
         $method = $request->getRpcMethod();

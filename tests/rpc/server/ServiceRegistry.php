@@ -26,8 +26,18 @@ class ServiceRegistry implements ServiceRegistryInterface
         $this->services[$serviceName] = $serviceInstance;
     }
 
+    public function registerService(ServiceLocatorInterface $locator, object $serviceInstance): void
+    {
+        $this->services[$locator->getName()] = $serviceInstance;
+    }
+
     public function deregister(string $serviceName): void
     {
         unset($this->services[$serviceName]);
+    }
+
+    public function getServices(): array
+    {
+        return $this->services;
     }
 }

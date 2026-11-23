@@ -13,18 +13,18 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 
-class MiddlewareStack implements RequestHandlerInterface
+class MiddlewareStack implements RpcRequestHandlerInterface
 {
     /**
      * @param MiddlewareInterface[] $middlewares
      */
     public function __construct(
         private readonly array $middlewares,
-        private readonly RequestHandlerInterface $finalHandler,
+        private readonly RpcRequestHandlerInterface $finalHandler,
     ) {
     }
 

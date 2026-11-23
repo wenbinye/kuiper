@@ -14,9 +14,33 @@ declare(strict_types=1);
 namespace kuiper\rpc\server;
 
 use kuiper\rpc\message\ServiceLocatorInterface;
+use Psr\Log\LoggerAwareInterface;
 
 class Service
 {
+    /**
+     * 这些接口的方法属于框架基础设施，不应暴露为 RPC 方法.
+     */
+    private const IGNORED_INTERFACES = [
+        LoggerAwareInterface::class,
+    ];
+
+    /**
+     * PHP 内置接口，不属于业务服务契约.
+     */
+    private const IGNORED_BUILTIN_INTERFACES = [
+        \Stringable::class,
+        \JsonSerializable::class,
+        \Countable::class,
+        \IteratorAggregate::class,
+        \Iterator::class,
+        \ArrayAccess::class,
+        \Traversable::class,
+        \Serializable::class,
+        \UnitEnum::class,
+        \BackedEnum::class,
+    ];
+
     /**
      * @param callable[] $methods
      */
@@ -57,15 +81,86 @@ class Service
 
     public static function fromObject(object $service, ServiceLocatorInterface $locator): self
     {
-        $methods = [];
         $reflectionClass = new \ReflectionClass($service);
-        foreach ($reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
-            if ($method->isConstructor() || $method->isDestructor()) {
-                continue;
-            }
-            $methods[$method->getName()] = [$service, $method->getName()];
+        $serviceInterfaces = array_values(array_filter(
+            $reflectionClass->getInterfaceNames(),
+            static fn (string $interface): bool => self::isServiceInterface($interface)
+        ));
+
+        if ([] !== $serviceInterfaces) {
+            return new self($locator, $service, self::collectInterfaceMethods($service, $serviceInterfaces));
         }
 
-        return new self($locator, $service, $methods);
+        return new self($locator, $service, self::collectPublicMethods($service, $reflectionClass));
+    }
+
+    /**
+     * @param string[] $interfaces
+     *
+     * @return array<string, callable>
+     */
+    private static function collectInterfaceMethods(object $service, array $interfaces): array
+    {
+        $methods = [];
+        foreach ($interfaces as $interface) {
+            foreach ((new \ReflectionClass($interface))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+                if ($method->isStatic()) {
+                    continue;
+                }
+                $methods[$method->getName()] = [$service, $method->getName()];
+            }
+        }
+
+        return $methods;
+    }
+
+    /**
+     * @return array<string, callable>
+     */
+    private static function collectPublicMethods(object $service, \ReflectionClass $reflectionClass): array
+    {
+        $methods = [];
+        $ignoredMethods = self::getIgnoredMethods($reflectionClass);
+        foreach ($reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            $methodName = $method->getName();
+            if ($method->isConstructor()
+                || $method->isDestructor()
+                || $method->isStatic()
+                || str_starts_with($methodName, '__')
+                || isset($ignoredMethods[$methodName])) {
+                continue;
+            }
+            $methods[$methodName] = [$service, $methodName];
+        }
+
+        return $methods;
+    }
+
+    private static function isServiceInterface(string $interface): bool
+    {
+        if (str_starts_with($interface, 'Psr\\')) {
+            return false;
+        }
+
+        return !in_array($interface, self::IGNORED_INTERFACES, true)
+            && !in_array($interface, self::IGNORED_BUILTIN_INTERFACES, true);
+    }
+
+    /**
+     * @return array<string, true>
+     */
+    private static function getIgnoredMethods(\ReflectionClass $reflectionClass): array
+    {
+        $ignored = [];
+        foreach (self::IGNORED_INTERFACES as $interface) {
+            if (!$reflectionClass->implementsInterface($interface)) {
+                continue;
+            }
+            foreach ((new \ReflectionClass($interface))->getMethods() as $method) {
+                $ignored[$method->getName()] = true;
+            }
+        }
+
+        return $ignored;
     }
 }

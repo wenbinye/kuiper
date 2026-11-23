@@ -54,16 +54,7 @@ class HttpJsonRpcCodec extends AbstractJsonRpcCodec
 
     public function encodeResponse(RpcResponseInterface $message): TransportResponseInterface
     {
-        $data = ['jsonrpc' => '2.0'];
-        if (null !== $message->getError()) {
-            $data['error'] = [
-                'code' => -32603,
-                'message' => $message->getError()->getMessage(),
-            ];
-        } else {
-            $data['result'] = $message->getResult();
-        }
-        $content = json_encode($data, JSON_THROW_ON_ERROR);
+        $content = json_encode($this->buildJsonRpcResponseData($message), JSON_THROW_ON_ERROR);
 
         return new HttpTransportResponse(200, $content, ['Content-Type' => 'application/json']);
     }

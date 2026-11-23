@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
 use kuiper\rpc\exception\ConnectionException;
 use kuiper\rpc\exception\RequestException;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 
 /**
  * @todo implement with kuiper/resilience RetryFactory
@@ -39,7 +39,7 @@ class Retry implements MiddlewareInterface
     ) {
     }
 
-    public function process(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface
+    public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
         if (!$this->isRetryable($request)) {
             return $handler->handle($request);

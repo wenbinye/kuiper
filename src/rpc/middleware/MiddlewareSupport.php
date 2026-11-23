@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 
 trait MiddlewareSupport
 {
@@ -32,7 +32,12 @@ trait MiddlewareSupport
         return $this;
     }
 
-    private function buildMiddlewareStack(RequestHandlerInterface $finalHandler): MiddlewareStack
+    protected function getMiddlewareStack(RpcRequestHandlerInterface $finalHandler): MiddlewareStack
+    {
+        return $this->middlewareStack ??= $this->buildMiddlewareStack($finalHandler);
+    }
+
+    private function buildMiddlewareStack(RpcRequestHandlerInterface $finalHandler): MiddlewareStack
     {
         return new MiddlewareStack($this->middlewares, $finalHandler);
     }

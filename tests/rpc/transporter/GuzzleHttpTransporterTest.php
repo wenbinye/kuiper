@@ -78,8 +78,8 @@ class GuzzleHttpTransporterTest extends TestCase
             ->method('send')
             ->willThrowException(new RequestException('Server error', new Request('POST', 'http://127.0.0.1:8080'), $errorResponse));
 
-        $response = $this->transporter->send($request);
-        $this->assertEquals(500, $response->getStatusCode());
+        $this->expectException(\kuiper\rpc\exception\RequestException::class);
+        $this->transporter->send($request);
     }
 
     public function testSendInvalidRequestThrows(): void

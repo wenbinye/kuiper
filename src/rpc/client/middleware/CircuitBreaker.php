@@ -13,9 +13,9 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client\middleware;
 
-use kuiper\rpc\client\RequestHandlerInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\RpcRequestHandlerInterface;
 
 /**
  * @todo implement with kuiper/resilience CircuitBreakerFactory
@@ -50,7 +50,7 @@ class CircuitBreaker implements MiddlewareInterface
         }
     }
 
-    public function process(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface
+    public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
         $this->lock();
         try {
@@ -62,7 +62,7 @@ class CircuitBreaker implements MiddlewareInterface
         return $response;
     }
 
-    private function doProcess(RpcRequestInterface $request, RequestHandlerInterface $handler): RpcResponseInterface
+    private function doProcess(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
         if (self::STATE_OPEN === $this->state) {
             if (microtime(true) - $this->lastFailureTime > $this->recoveryTimeout) {

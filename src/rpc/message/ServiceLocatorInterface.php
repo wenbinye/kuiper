@@ -22,4 +22,9 @@ interface ServiceLocatorInterface
     public function getVersion(): string;
 
     public function equals(ServiceLocatorInterface $other): bool;
+
+    /**
+     * 返回可用于注册表精确匹配的稳定字符串 key.
+     */
+    public function __toString(): string;
 }
