@@ -17,3 +17,8 @@ function env(string $name, ?string $default = null): ?string
 {
     return $_ENV[$name] ?? $_SERVER[$name] ?? $default;
 }
+
+function describe_error(\Throwable $error): string
+{
+    return sprintf('%s: %s in %s:%d', get_class($error), $error->getMessage(), $error->getFile(), $error->getLine());
+}

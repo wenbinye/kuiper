@@ -26,6 +26,8 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 {
     private const METHOD_PARAM_REGEX = '/@param\s+([^\n]+?)\s+\$([a-zA-Z_\x7f-\xff][a-zA-Z\d_\x7f-\xff]*)/';
 
+    private static ?self $instance = null;
+
     private readonly LRUCache $lruCache;
 
     public function __construct(
@@ -33,6 +35,19 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
         private readonly UseStatementCache $useStatementCache,
     ) {
         $this->lruCache = new LRUCache($cacheMaxSize);
+    }
+
+    /**
+     * Backward compatible singleton factory.
+     */
+    public static function getInstance(): self
+    {
+        return self::$instance ??= new self(1000, new UseStatementCache());
+    }
+
+    public static function setInstance(?self $instance): void
+    {
+        self::$instance = $instance;
     }
 
     /**

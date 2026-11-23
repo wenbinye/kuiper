@@ -27,3 +27,9 @@ docs/package-lock.json
 docs/.planning/.vitepress/
 vendor
 .claude/settings.json
+
+# 全局 gitignore 忽略了 runtime 构建产物目录，但 src/runtime 是框架源码
+!src/runtime/
+!src/runtime/**
+# IDE
+.openidea/

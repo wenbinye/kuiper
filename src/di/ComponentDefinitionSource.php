@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace kuiper\di;
 
-use DI\Definition\AutowireDefinition;
 use DI\Definition\Definition;
 use DI\Definition\Exception\InvalidAttribute;
 use DI\Definition\Reference;
@@ -34,13 +33,18 @@ class ComponentDefinitionSource implements DefinitionSource
                 $className = $componentClass->getName();
 
                 if (!$componentClass->isInstantiable()) {
+                    $attribute = $component->getComponentAttribute();
+                    if ($attribute instanceof MetadataComponentInterface) {
+                        // 元数据组件（如 #[RpcClient] 接口）由对应模块生成代理，不创建对象定义
+                        continue;
+                    }
                     $reason = $this->getNonInstantiableReason($componentClass);
                     throw new InvalidAttribute(sprintf('Cannot use %s attribute on %s: %s Only concrete classes (non-abstract, non-interface) can be used as components. Ensure the class has a proper constructor and is not marked as abstract or interface.', get_class($component), $className, $reason));
                 }
                 $attribute = $component->getComponentAttribute();
 
-                // 始终创建类本身的 AutowireDefinition
-                $this->definitions[$className] = new AutowireDefinition($className);
+                // 始终创建类本身的定义，允许 autowiring 补充构造器/属性注入
+                $this->definitions[$className] = new ComponentDefinition($className);
 
                 // 如果指定了 value，添加别名
                 if (!empty($attribute->value)) {
