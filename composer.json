@@ -39,8 +39,10 @@
         "psr/cache": "^3.0",
         "psr/simple-cache": "^3.0",
         "slim/slim": "^4.15",
+        "nyholm/psr7-server": "^1.1",
         "symfony/console": "^7.3",
-        "symfony/dotenv": "^7.3"
+        "symfony/dotenv": "^7.3",
+        "symfony/runtime": "^7.3"
     },
     "scripts": {
         "test": ["@lint", "vendor/bin/phpunit"],

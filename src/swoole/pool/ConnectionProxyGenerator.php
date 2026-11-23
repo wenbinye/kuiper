@@ -22,6 +22,7 @@ class ConnectionProxyGenerator
 {
     private const PROXY_NAMESPACE = 'KuiperGeneratedProxies';
     private const CACHE_SUBDIR = 'kuiper-proxies';
+    private const GENERATOR_VERSION = '3';
 
     private array $generatedClassCache = [];
     private readonly string $cacheDir;
@@ -96,7 +97,7 @@ class ConnectionProxyGenerator
      */
     private function getProxyClassName(string $className): string
     {
-        $hash = hash('sha256', $className);
+        $hash = hash('sha256', self::GENERATOR_VERSION.'|'.$className);
 
         // Extract class name without namespace
         $parts = explode('\\', $className);
@@ -256,18 +257,18 @@ class ConnectionProxyGenerator
         // Build parameter list
         $paramSignatures = [];
         $paramNames = [];
+        $closureUses = [];
         foreach ($method->getParameters() as $param) {
             $signature = '$'.$param->getName();
             $paramNames[] = '$'.$param->getName();
+            $closureUses[] = ($param->isPassedByReference() ? '&' : '').'$'.$param->getName();
 
             if ($param->isVariadic()) {
                 $signature = '...'.$signature;
             }
 
             if ($param->hasType()) {
-                $type = $param->getType();
-                $typeName = (string) $type; // This already includes '?' for nullable types
-                $signature = "{$typeName} {$signature}";
+                $signature = $this->normalizeType($param->getType()).' '.$signature;
             }
 
             if ($param->isPassedByReference()) {
@@ -284,19 +285,23 @@ class ConnectionProxyGenerator
         // Build return type
         $returnTypeStr = '';
         if (null !== $returnType) {
-            $type = (string) $returnType; // This already includes '?' for nullable types
-            $returnTypeStr = ': '.$type;
+            $returnTypeStr = ': '.$this->normalizeType($returnType);
         }
 
         // Generate method body
-        $args = implode(', ', $paramNames);
+        $callArgs = [];
+        foreach ($method->getParameters() as $param) {
+            $callArgs[] = ($param->isVariadic() ? '...' : '').'$'.$param->getName();
+        }
+        $args = implode(', ', $callArgs);
+        $useClause = empty($closureUses) ? '' : ' use ('.implode(', ', $closureUses).')';
 
         if ('void' === $returnType?->__toString()) {
-            $body = 'PoolHelper::call($this->pool, function ($conn) {'."\n"
+            $body = 'PoolHelper::call($this->pool, function ($conn)'.$useClause.' {'."\n"
                 ."    \$conn->$methodName($args);\n"
                 .'});';
         } else {
-            $body = 'return PoolHelper::call($this->pool, function ($conn) {'."\n"
+            $body = 'return PoolHelper::call($this->pool, function ($conn)'.$useClause.' {'."\n"
                 ."    return \$conn->$methodName($args);\n"
                 .'});';
         }
@@ -308,6 +313,54 @@ class ConnectionProxyGenerator
         $methodCode .= "    }\n";
 
         return $methodCode;
+    }
+
+    /**
+     * 将反射类型转换为带全局命名空间前缀的 PHP 类型声明.
+     *
+     * 生成的代理类位于 KuiperGeneratedProxies 命名空间，如果不加 "\"，
+     * PHP 会把 Psr\Http\Message\RequestInterface 解析成
+     * KuiperGeneratedProxies\Psr\... 导致方法签名不兼容。
+     */
+    private function normalizeType(\ReflectionType $type): string
+    {
+        if ($type instanceof \ReflectionNamedType) {
+            $name = $type->getName();
+            if (!$type->isBuiltin()) {
+                $name = '\\'.ltrim($name, '\\');
+            }
+
+            return ($type->allowsNull() && !in_array($name, ['mixed', 'null'], true) ? '?' : '').$name;
+        }
+
+        if ($type instanceof \ReflectionUnionType) {
+            $names = [];
+            $nullable = false;
+            foreach ($type->getTypes() as $innerType) {
+                if ($innerType instanceof \ReflectionNamedType && 'null' === $innerType->getName()) {
+                    $nullable = true;
+                    continue;
+                }
+                $names[] = $this->normalizeType($innerType);
+            }
+
+            if ($nullable) {
+                return 1 === count($names) ? '?'.$names[0] : implode('|', $names).'|null';
+            }
+
+            return implode('|', $names);
+        }
+
+        if ($type instanceof \ReflectionIntersectionType) {
+            $names = [];
+            foreach ($type->getTypes() as $innerType) {
+                $names[] = $this->normalizeType($innerType);
+            }
+
+            return implode('&', $names);
+        }
+
+        return (string) $type;
     }
 
     /**

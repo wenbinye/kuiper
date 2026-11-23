@@ -15,14 +15,24 @@ use kuiper\helper\Config;
 use function kuiper\helper\env;
 
 use kuiper\logger\LoggerConfiguration;
+use Nyholm\Psr7Server\ServerRequestCreator;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
+use Psr\Http\Message\ServerRequestFactoryInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\UploadedFileFactoryInterface;
+use Psr\Http\Message\UriFactoryInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Runtime\GenericRuntime;
+use Symfony\Component\Runtime\RunnerInterface;
 use Symfony\Component\Runtime\SymfonyRuntime;
 
 /**
- * A runtime for Swoole.
+ * A runtime for Kuiper applications.
+ *
+ * Supports console applications, PSR-15 HTTP handlers (php-fpm / php -S)
+ * and FrankenPHP worker mode.
  *
  * @author Tobias Nyholm <tobias.nyholm@gmail.com>
  */
@@ -42,6 +52,36 @@ class Runtime extends SymfonyRuntime
         }
 
         return $this->container;
+    }
+
+    public function getRunner(?object $application): RunnerInterface
+    {
+        if ($application instanceof RequestHandlerInterface) {
+            $requestCreator = $this->createServerRequestCreator();
+            if ((bool) ($_SERVER['FRANKENPHP_WORKER'] ?? $_ENV['FRANKENPHP_WORKER'] ?? false)) {
+                return new FrankenPhpWorkerRunner(
+                    $application,
+                    $requestCreator,
+                    (int) ($_SERVER['FRANKENPHP_LOOP_MAX'] ?? $_ENV['FRANKENPHP_LOOP_MAX'] ?? 500)
+                );
+            }
+
+            return new Psr15Runner($application, $requestCreator);
+        }
+
+        return parent::getRunner($application);
+    }
+
+    private function createServerRequestCreator(): ServerRequestCreator
+    {
+        $container = $this->getContainer();
+
+        return new ServerRequestCreator(
+            $container->get(ServerRequestFactoryInterface::class),
+            $container->get(UriFactoryInterface::class),
+            $container->get(UploadedFileFactoryInterface::class),
+            $container->get(StreamFactoryInterface::class)
+        );
     }
 
     protected function getArgument(\ReflectionParameter $parameter, ?string $type): mixed

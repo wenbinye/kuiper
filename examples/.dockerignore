@@ -1,0 +1,6 @@
+.git
+.idea
+logs/*
+waiting
+vendor/**/tests
+vendor/**/test

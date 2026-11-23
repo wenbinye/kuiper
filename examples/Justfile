@@ -1,6 +1,22 @@
-# 启动 PHP 内置开发服务器
-serve:
-    php -S 0.0.0.0:8006 -t public public/index.php
+frankenphp := env_var_or_default('FRANKENPHP', 'frankenphp')
 
+# 启动 FrankenPHP worker 模式（需要本地已安装 frankenphp）
+serve:
+    {{frankenphp}} run --config Caddyfile
+
+# 使用 PHP 内置服务器（无需 FrankenPHP）
+serve-php:
+    php -S 0.0.0.0:8080 -t public public/index.php
+
+# 构建并运行 Docker 镜像
+docker-build:
+    docker build -t kuiper-jsonrpc-demo .
+
+docker-run:
+    docker run --rm -p 8080:8080 kuiper-jsonrpc-demo
+
+# JSON-RPC 冒烟测试
 test:
-    curl http://localhost:8006
+    curl -sS -X POST http://localhost:8080/rpc \
+        -H 'Content-Type: application/json' \
+        -d '{"jsonrpc":"2.0","method":"demo.DemoService.hello","params":{"name":"Kuiper"},"id":1}'

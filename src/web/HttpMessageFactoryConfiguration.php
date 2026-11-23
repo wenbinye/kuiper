@@ -50,7 +50,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
             ],
         ];
 
-        $preferred = $this->config->getString('application.web.http_factory', env('WEB_HTTP_FACTORY'));
+        $preferred = $this->config->getString('application.web.http_factory', env('WEB_HTTP_FACTORY', '') ?? '');
 
         // 如果没有指定偏好,尝试自动检测
         if ('' === $preferred) {

@@ -39,7 +39,7 @@
     },
     "extra": {
         "runtime": {
-            "class": "kuiper\\runtime\\Runtime"
+            "class": "kuiper\\demo\\DemoRuntime"
         }
     }
 }
