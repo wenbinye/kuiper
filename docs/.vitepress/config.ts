@@ -66,11 +66,14 @@ export default withMermaid({
       '/modules/rpc/': [
         { text: '概述', link: '/modules/rpc/' },
         { text: '客户端', link: '/modules/rpc/client' },
+        { text: '服务端', link: '/modules/rpc/server' },
+        { text: '编解码', link: '/modules/rpc/codec' },
         { text: '传输器', link: '/modules/rpc/transporters' },
         { text: '中间件', link: '/modules/rpc/middleware' },
         { text: '服务发现', link: '/modules/rpc/service-discovery' },
         { text: '连接池', link: '/modules/rpc/connection-pool' },
         { text: 'Swoole 集成', link: '/modules/rpc/swoole-integration' },
+        { text: '配置参考', link: '/modules/rpc/configuration' },
         { text: '测试', link: '/modules/rpc/testing' },
       ],
       '/modules/cache/': [
