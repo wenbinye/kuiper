@@ -123,6 +123,7 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         if (!isset($config['maxLifetime'])) {
             $config['maxLifetime'] = $defaultLifetime * 2;
         }
+        $config['allowed_classes'] = $config['allowed_classes'] ?? true;
 
         return new Ephemeral($config);
     }
@@ -158,6 +159,7 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
             $redisDriver = new RedisDriver([
                 'redis' => $container->get(\Redis::class),
                 'prefix' => $options['namespace'] ?? '',
+                'allowed_classes' => $options['redis']['allowed_classes'] ?? true,
             ]);
             $drivers[] = $redisDriver;
         }

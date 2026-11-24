@@ -37,12 +37,17 @@ class SwooleTableCache implements CacheInterface
     private readonly int $dataSize;
 
     /**
-     * @param int $ttl
-     * @param int $capacity number of entries to save
-     * @param int $size     size for the data
+     * @param int             $ttl
+     * @param int             $capacity       number of entries to save
+     * @param int             $size           size for the data
+     * @param bool|string[]   $allowedClasses classes allowed during unserialize, default true (symfony/cache strategy)
      */
-    public function __construct(private readonly int $ttl = 60, int $capacity = 1024, int $size = 512)
-    {
+    public function __construct(
+        private readonly int $ttl = 60,
+        int $capacity = 1024,
+        int $size = 512,
+        private readonly bool|array $allowedClasses = true,
+    ) {
         $this->capacity = $capacity;
         $this->dataSize = $size;
         $this->table = $this->createTable($capacity, $size);
@@ -109,18 +114,16 @@ class SwooleTableCache implements CacheInterface
     }
 
     /**
-     * Unserialize data safely.
+     * Unserialize data.
      *
-     * Security: Uses `allowed_classes => false` to prevent object injection attacks.
-     * Only scalar types and arrays are allowed during unserialization.
-     * This prevents attackers from injecting malicious objects via crafted cache data.
+     * 默认策略与 symfony/cache 一致：允许反序列化所有类。
+     * 如需更严格的安全策略，可传入 $allowedClasses 白名单或 false。
      *
      * @see https://www.php.net/manual/en/function.unserialize.php
-     * @see https://owasp.org/www-community/vulnerabilities/PHP_Object_Injection
      */
     protected function unserialize(string $data): mixed
     {
-        return \unserialize($data, ['allowed_classes' => false]);
+        return \unserialize($data, ['allowed_classes' => $this->allowedClasses]);
     }
 
     /**

@@ -26,6 +26,11 @@ class Ephemeral extends AbstractDriver
 
     private bool $serialized = true;
 
+    /**
+     * @var bool|string[] 允许反序列化的类，默认 true 与 symfony/cache 策略一致
+     */
+    private bool|array $allowedClasses = true;
+
     private int $maxLifetime = 0;
 
     private float $fillRate = 0.6;
@@ -37,7 +42,11 @@ class Ephemeral extends AbstractDriver
         }
         if (isset($options['serialized'])) {
             $this->serialized = (bool) $options['serialized'];
+        } elseif (isset($options['serialize'])) {
+            // CacheConfiguration 使用 serialize 作为配置键名
+            $this->serialized = (bool) $options['serialize'];
         }
+        $this->allowedClasses = $options['allowed_classes'] ?? true;
         if (isset($options['fillRate'])) {
             $this->fillRate = (float) $options['fillRate'];
         }
@@ -59,7 +68,7 @@ class Ephemeral extends AbstractDriver
         $data = $this->store[$key];
         if ($this->serialized && isset($data['data'])) {
             try {
-                $data['data'] = unserialize($data['data'], ['allowed_classes' => false]);
+                $data['data'] = unserialize($data['data'], ['allowed_classes' => $this->allowedClasses]);
             } catch (\Exception $e) {
                 // 反序列化失败，返回空数组
                 return [];

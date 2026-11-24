@@ -25,6 +25,11 @@ class RedisDriver extends AbstractDriver
     private string $prefix = '';
     private ArrayCache $keyCache;
 
+    /**
+     * @var bool|string[] 允许反序列化的类，默认 true 与 symfony/cache 策略一致
+     */
+    private bool|array $allowedClasses = true;
+
     protected function setOptions(array $options = []): void
     {
         if (!isset($options['redis'])) {
@@ -32,6 +37,7 @@ class RedisDriver extends AbstractDriver
         }
         $this->redis = $options['redis'];
         $this->prefix = $options['prefix'] ?? '';
+        $this->allowedClasses = $options['allowed_classes'] ?? true;
         $this->keyCache = new ArrayCache(100);
     }
 
@@ -43,7 +49,7 @@ class RedisDriver extends AbstractDriver
         }
 
         try {
-            return unserialize($data, ['allowed_classes' => false]);
+            return unserialize($data, ['allowed_classes' => $this->allowedClasses]);
         } catch (\Exception $e) {
             // 反序列化失败，返回空数组
             return [];
