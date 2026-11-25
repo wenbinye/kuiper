@@ -135,9 +135,13 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
             $implementation = $service['implementation'] ?? $service['class'];
             $serviceName = (string) ($service['service'] ?? (is_string($key) ? $key : $service['class']));
             $version = (string) ($service['version'] ?? '1.0');
+            $instance = $container->get($implementation);
+            if (!is_object($instance)) {
+                continue;
+            }
             $registry->registerService(
                 new ServiceLocatorImpl($serviceName, (string) ($service['ns'] ?? ''), $version),
-                $container->get($implementation)
+                $instance
             );
         }
 

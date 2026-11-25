@@ -3337,12 +3337,6 @@ parameters:
 			path: src/rpc/RpcServerConfiguration.php
 
 		-
-			message: '#^Parameter \#2 \$serviceInstance of method kuiper\\rpc\\server\\InMemoryServiceRegistry\:\:registerService\(\) expects object, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/rpc/RpcServerConfiguration.php
-
-		-
 			message: '#^Parameter \#3 \$rpcPaths of class kuiper\\rpc\\server\\JsonRpcHttpApplication constructor expects array\<string\>\|null, list\<mixed\>\|null given\.$#'
 			identifier: argument.type
 			count: 1

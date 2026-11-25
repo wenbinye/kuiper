@@ -41,6 +41,28 @@ class DemoServiceImpl
 `#[RpcService]` 继承自 `#[Component]`，因此实现类会被组件扫描发现；同时
 `RpcServerConfiguration` 会把所有 `#[RpcService]` 组件注册到服务注册表。
 
+### 标注在接口上
+
+`#[RpcService]`（以及 TARS 生成器使用的子类 `#[JsonRpcService]`）也可以标在接口/抽象类上。
+由于接口本身不可实例化，`RpcServerConfiguration` 会**从容器解析其实现**后注册：
+
+```php
+#[JsonRpcService(service: 'demo.DemoService')]
+interface DemoService
+{
+    public function hello(string $name): string;
+}
+
+#[Service]   // 实现类只需声明为组件，无需重复标注 #[RpcService]
+class DemoServiceImpl implements DemoService { /* ... */ }
+```
+
+- 服务名/ns/version 以接口上的注解为准；`service` 为空时使用接口 FQCN
+- 容器中必须有该接口的绑定（实现类上的 `#[Service]` 会自动把实现别名到接口），否则跳过
+- 如果接口和实现类都标注了注解，按 ns + service + version 去重，只注册一次
+
+这种方式下服务名只声明一处，适合 TARS 生成接口的场景。
+
 ## 2. 容器配置
 
 ```php
@@ -68,7 +90,8 @@ return [
 
 ## 3. 通过配置注册服务
 
-除了 `#[RpcService]`，也可以在 `application.rpc.server.services` 中显式注册：
+除了 `#[RpcService]`，也可以在 `application.rpc.server.services` 中显式注册。
+适合一个实现注册多个服务名/别名的场景（注解不可重复，无法表达别名）：
 
 ```php
 <?php
