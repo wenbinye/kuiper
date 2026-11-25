@@ -44,6 +44,9 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
 
     public function getDefinitions(): array
     {
+        if (null === $this->containerBuilder) {
+            throw new \LogicException('ContainerBuilder is not injected');
+        }
         $this->containerBuilder->addBeanAwareInjection(new BeanAwareInjection(
             LoggerAwareInterface::class,
             'setLogger',

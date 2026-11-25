@@ -172,8 +172,8 @@ trait LogFormatterTrait
     {
         if ($context->hasError()) {
             return 500;
-        } elseif ($context->hasResponse()) {
-            return $context->getResponse()->getStatusCode();
+        } elseif (null !== $response = $context->getResponse()) {
+            return $response->getStatusCode();
         }
 
         return 503;
@@ -181,7 +181,9 @@ trait LogFormatterTrait
 
     private function getResponseSize(LogContextInterface $context): int
     {
-        return $context->hasResponse() ? ($context->getResponse()->getBody()->getSize() ?? 0) : 0;
+        $response = $context->getResponse();
+
+        return null !== $response ? ($response->getBody()->getSize() ?? 0) : 0;
     }
 
     private function getRequestTime(LogContextInterface $context): float

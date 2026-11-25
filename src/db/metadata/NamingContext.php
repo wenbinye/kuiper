@@ -33,6 +33,10 @@ class NamingContext
 
     public function getEntityClassShortName(): string
     {
+        if (null === $this->entityClass) {
+            throw new \RuntimeException('Entity class is not set');
+        }
+
         return $this->entityClass->getShortName();
     }
 

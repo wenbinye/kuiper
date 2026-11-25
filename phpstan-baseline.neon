@@ -67,12 +67,6 @@ parameters:
 			path: src/cache/CacheConfiguration.php
 
 		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/cache/CacheConfiguration.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 1
@@ -265,6 +259,12 @@ parameters:
 			path: src/cache/stash/CacheItemPool.php
 
 		-
+			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 4
+			path: src/cache/stash/CacheItemPool.php
+
+		-
 			message: '#^Method kuiper\\cache\\stash\\DriverInterface\:\:getData\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -395,18 +395,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/cache/stash/driver/RedisDriver.php
-
-		-
-			message: '#^Cannot call method get\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/console/ConsoleApplicationConfiguration.php
-
-		-
-			message: '#^Cannot call method getString\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/console/ConsoleApplicationConfiguration.php
 
 		-
 			message: '#^Method kuiper\\console\\ConsoleApplicationConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
@@ -581,72 +569,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/db/AbstractCrudRepository.php
-
-		-
-			message: '#^Cannot call method beginTransaction\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method commit\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method dispatch\(\) on Psr\\EventDispatcher\\EventDispatcherInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method errorCode\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method errorInfo\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method exec\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method getAttribute\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method inTransaction\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method prepare\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method quote\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/db/Connection.php
-
-		-
-			message: '#^Cannot call method rollBack\(\) on PDO\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Connection.php
 
 		-
 			message: '#^Method kuiper\\db\\Connection\:\:__construct\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
@@ -961,18 +883,6 @@ parameters:
 			path: src/db/CrudRepositoryInterface.php
 
 		-
-			message: '#^Cannot call method get\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
 			message: '#^Method kuiper\\db\\DbConfiguration\:\:buildDsn\(\) has parameter \$config with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1031,30 +941,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/db/QueryBuilder.php
-
-		-
-			message: '#^Cannot call method fetch\(\) on PDOStatement\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/db/Statement.php
-
-		-
-			message: '#^Cannot call method fetchAll\(\) on PDOStatement\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/db/Statement.php
-
-		-
-			message: '#^Cannot call method fetchColumn\(\) on PDOStatement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Statement.php
-
-		-
-			message: '#^Cannot call method rowCount\(\) on PDOStatement\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/Statement.php
 
 		-
 			message: '#^Class kuiper\\db\\Statement has PHPDoc tag @method for method bindValues\(\) parameter \#1 \$bindValues with no value type specified in iterable type array\.$#'
@@ -1363,12 +1249,6 @@ parameters:
 			path: src/db/converter/PrimitiveConverter.php
 
 		-
-			message: '#^Cannot call method getName\(\) on kuiper\\db\\metadata\\Column\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/criteria/MetaModelCriteriaFilter.php
-
-		-
 			message: '#^Method kuiper\\db\\criteria\\MetaModelCriteriaFilter\:\:filterExpressClause\(\) should return kuiper\\db\\criteria\\CriteriaClauseInterface but returns kuiper\\db\\criteria\\CriteriaClauseInterface\|null\.$#'
 			identifier: return.type
 			count: 2
@@ -1405,24 +1285,6 @@ parameters:
 			path: src/db/event/SqlQueriedEvent.php
 
 		-
-			message: '#^Cannot call method debug\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/event/listener/LogStatementQuery.php
-
-		-
-			message: '#^Cannot call method error\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/event/listener/LogStatementQuery.php
-
-		-
-			message: '#^Cannot call method warning\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/event/listener/LogStatementQuery.php
-
-		-
 			message: '#^Parameter \#1 \$string of function strlen expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 2
@@ -1457,18 +1319,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/db/metadata/EntityMapperInterface.php
-
-		-
-			message: '#^Cannot call method getColumnValues\(\) on kuiper\\db\\metadata\\MetaModelProperty\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
-			message: '#^Cannot call method getValue\(\) on kuiper\\db\\metadata\\MetaModelProperty\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/metadata/MetaModel.php
 
 		-
 			message: '#^Method kuiper\\db\\metadata\\MetaModel\:\:__construct\(\) has parameter \$entityClass with generic class ReflectionClass but does not specify its types\: T$#'
@@ -1633,12 +1483,6 @@ parameters:
 			path: src/db/metadata/MetaModelInterface.php
 
 		-
-			message: '#^Cannot call method newInstanceWithoutConstructor\(\) on ReflectionClass\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/metadata/MetaModelProperty.php
-
-		-
 			message: '#^Method kuiper\\db\\metadata\\MetaModelProperty\:\:getColumnValues\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1691,12 +1535,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: src/db/metadata/MetaModelProperty.php
-
-		-
-			message: '#^Cannot call method getShortName\(\) on ReflectionClass\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/db/metadata/NamingContext.php
 
 		-
 			message: '#^Method kuiper\\db\\metadata\\NamingContext\:\:getEntityClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
@@ -1957,12 +1795,6 @@ parameters:
 			path: src/di/ComponentDefinitionSource.php
 
 		-
-			message: '#^Cannot call method debug\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/di/ComponentScanner.php
-
-		-
 			message: '#^Property kuiper\\di\\ComponentScanner\:\:\$COMPONENT_ATTRIBUTES type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2035,33 +1867,15 @@ parameters:
 			path: src/di/DefinitionConfiguration.php
 
 		-
-			message: '#^Cannot call method addBeanAwareInjection\(\) on kuiper\\di\\ContainerBuilderInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/event/EventConfiguration.php
-
-		-
-			message: '#^Cannot call method create\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/event/EventConfiguration.php
-
-		-
-			message: '#^Cannot call method debug\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/event/EventConfiguration.php
-
-		-
-			message: '#^Cannot call method get\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/event/EventConfiguration.php
-
-		-
 			message: '#^Method kuiper\\event\\EventConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
+			path: src/event/EventConfiguration.php
+
+		-
+			message: '#^Parameter \#2 \$listener of closure expects object\|string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
 			path: src/event/EventConfiguration.php
 
 		-
@@ -2389,12 +2203,6 @@ parameters:
 			path: src/helper/ComposerJson.php
 
 		-
-			message: '#^Cannot call method setValue\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/helper/Config.php
-
-		-
 			message: '#^Cannot cast mixed to float\.$#'
 			identifier: cast.double
 			count: 2
@@ -2593,18 +2401,6 @@ parameters:
 			path: src/http/client/HttpClientConfiguration.php
 
 		-
-			message: '#^Cannot call method get\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/http/client/HttpClientConfiguration.php
-
-		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/http/client/HttpClientConfiguration.php
-
-		-
 			message: '#^Method kuiper\\http\\client\\HttpClientConfiguration\:\:createHttpClientProxy\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2755,6 +2551,12 @@ parameters:
 			path: src/http/client/request/Request.php
 
 		-
+			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/logger/Logger.php
+
+		-
 			message: '#^Cannot access offset ''loggers'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -2763,24 +2565,6 @@ parameters:
 		-
 			message: '#^Cannot access offset ''root'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/logger/LoggerConfiguration.php
-
-		-
-			message: '#^Cannot call method addBeanAwareInjection\(\) on kuiper\\di\\ContainerBuilderInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/logger/LoggerConfiguration.php
-
-		-
-			message: '#^Cannot call method get\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/logger/LoggerConfiguration.php
-
-		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: src/logger/LoggerConfiguration.php
 
@@ -3007,18 +2791,6 @@ parameters:
 			path: src/reflection/ReflectionClassInterface.php
 
 		-
-			message: '#^Cannot call method getInt\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/ReflectionConfiguration.php
-
-		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/ReflectionConfiguration.php
-
-		-
 			message: '#^Method kuiper\\reflection\\ReflectionConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3075,54 +2847,6 @@ parameters:
 		-
 			message: '#^Cannot access offset ''signatures'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Cannot call method debug\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Cannot call method deleteItem\(\) on Psr\\Cache\\CacheItemPoolInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Cannot call method getExtension\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Cannot call method getItem\(\) on Psr\\Cache\\CacheItemPoolInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Cannot call method getMTime\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Cannot call method getPathname\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Cannot call method isFile\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Cannot call method save\(\) on Psr\\Cache\\CacheItemPoolInterface\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: src/reflection/ReflectionNamespace.php
 
@@ -3337,36 +3061,6 @@ parameters:
 			path: src/reflection/analysis/StaticClassAnalyzer.php
 
 		-
-			message: '#^Cannot call method getExtension\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/analysis/StaticClassAnalyzer.php
-
-		-
-			message: '#^Cannot call method getItem\(\) on Psr\\Cache\\CacheItemPoolInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/reflection/analysis/StaticClassAnalyzer.php
-
-		-
-			message: '#^Cannot call method getPathname\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/analysis/StaticClassAnalyzer.php
-
-		-
-			message: '#^Cannot call method isFile\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/analysis/StaticClassAnalyzer.php
-
-		-
-			message: '#^Cannot call method save\(\) on Psr\\Cache\\CacheItemPoolInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/analysis/StaticClassAnalyzer.php
-
-		-
 			message: '#^Method kuiper\\reflection\\analysis\\StaticClassAnalyzer\:\:getFromAstCache\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3388,6 +3082,12 @@ parameters:
 			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
 			identifier: argument.type
 			count: 1
+			path: src/reflection/analysis/StaticClassAnalyzer.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 6
 			path: src/reflection/analysis/StaticClassAnalyzer.php
 
 		-
@@ -3421,6 +3121,12 @@ parameters:
 			path: src/reflection/parser/PhpstanTypeParser.php
 
 		-
+			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/reflection/parser/PhpstanTypeParser.php
+
+		-
 			message: '#^Cannot access offset bool on kuiper\\reflection\\ReflectionTypeInterface\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -3441,30 +3147,6 @@ parameters:
 		-
 			message: '#^Cannot access offset ''map'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/reflection/resolution/UseStatementCache.php
-
-		-
-			message: '#^Cannot call method deleteItem\(\) on Psr\\Cache\\CacheItemPoolInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/reflection/resolution/UseStatementCache.php
-
-		-
-			message: '#^Cannot call method getItem\(\) on Psr\\Cache\\CacheItemPoolInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/reflection/resolution/UseStatementCache.php
-
-		-
-			message: '#^Cannot call method save\(\) on Psr\\Cache\\CacheItemPoolInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/reflection/resolution/UseStatementCache.php
-
-		-
-			message: '#^Cannot call method warning\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: src/reflection/resolution/UseStatementCache.php
 
@@ -3547,18 +3229,6 @@ parameters:
 			path: src/rpc/RpcClientConfiguration.php
 
 		-
-			message: '#^Cannot call method get\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/rpc/RpcClientConfiguration.php
-
-		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/rpc/RpcClientConfiguration.php
-
-		-
 			message: '#^Method kuiper\\rpc\\RpcClientConfiguration\:\:createCodecs\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3627,18 +3297,6 @@ parameters:
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
-			count: 1
-			path: src/rpc/RpcServerConfiguration.php
-
-		-
-			message: '#^Cannot call method get\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 8
-			path: src/rpc/RpcServerConfiguration.php
-
-		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: src/rpc/RpcServerConfiguration.php
 
@@ -3779,18 +3437,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/rpc/client/RpcResponseNormalizer.php
-
-		-
-			message: '#^Cannot call method error\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/rpc/client/middleware/AccessLog.php
-
-		-
-			message: '#^Cannot call method info\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/rpc/client/middleware/AccessLog.php
 
 		-
 			message: '#^Parameter \#1 \$args of method kuiper\\rpc\\message\\RpcMethodInterface\:\:withArguments\(\) expects array, mixed given\.$#'
@@ -3985,10 +3631,22 @@ parameters:
 			path: src/rpc/message/RpcResponseInterface.php
 
 		-
+			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: src/rpc/server/JsonRpcHttpRequestHandler.php
+
+		-
 			message: '#^Method kuiper\\rpc\\server\\RpcArgumentValidator\:\:validate\(\) has parameter \$arguments with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/rpc/server/RpcArgumentValidator.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/rpc/server/RpcServerRpcRequestHandler.php
 
 		-
 			message: '#^Method kuiper\\rpc\\server\\Service\:\:collectInterfaceMethods\(\) should return array\<string, callable\(\)\: mixed\> but returns array\<non\-empty\-string, array\{object, non\-empty\-string\}\>\.$#'
@@ -4183,15 +3841,9 @@ parameters:
 			path: src/runtime/Runtime.php
 
 		-
-			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 3
-			path: src/serializer/ClassMetadata.php
-
-		-
-			message: '#^Cannot call method getName\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 3
+			message: '#^Cannot cast mixed to string\.$#'
+			identifier: cast.string
+			count: 1
 			path: src/serializer/ClassMetadata.php
 
 		-
@@ -4201,39 +3853,9 @@ parameters:
 			path: src/serializer/ClassMetadata.php
 
 		-
-			message: '#^Property kuiper\\serializer\\ClassMetadata\:\:\$className \(string\) does not accept mixed\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/serializer/ClassMetadata.php
-
-		-
-			message: '#^Property kuiper\\serializer\\ClassMetadata\:\:\$constructorArgs \(array\<kuiper\\serializer\\Field\>\) does not accept array\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/serializer/ClassMetadata.php
-
-		-
-			message: '#^Property kuiper\\serializer\\ClassMetadata\:\:\$getters \(array\<kuiper\\serializer\\Field\>\) does not accept array\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/serializer/ClassMetadata.php
-
-		-
-			message: '#^Property kuiper\\serializer\\ClassMetadata\:\:\$setters \(array\<kuiper\\serializer\\Field\>\) does not accept array\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/serializer/ClassMetadata.php
-
-		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 3
-			path: src/serializer/ClassMetadataFactory.php
-
-		-
-			message: '#^Cannot call method isUnknown\(\) on kuiper\\reflection\\ReflectionTypeInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
 			path: src/serializer/ClassMetadataFactory.php
 
 		-
@@ -4355,18 +3977,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/serializer/Serializer.php
-
-		-
-			message: '#^Cannot call method getString\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/serializer/SerializerConfiguration.php
-
-		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/serializer/SerializerConfiguration.php
 
 		-
 			message: '#^Method kuiper\\serializer\\SerializerConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
@@ -4705,30 +4315,6 @@ parameters:
 			path: src/swoole/exception/PoolTimeoutException.php
 
 		-
-			message: '#^Cannot call method debug\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/swoole/pool/Connection.php
-
-		-
-			message: '#^Cannot call method warning\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/swoole/pool/Connection.php
-
-		-
-			message: '#^Cannot call method getPathname\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/swoole/pool/ConnectionProxyGenerator.php
-
-		-
-			message: '#^Cannot call method isDir\(\) on mixed\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/swoole/pool/ConnectionProxyGenerator.php
-
-		-
 			message: '#^Method kuiper\\swoole\\pool\\ConnectionProxyGenerator\:\:generateProxyClass\(\) should return class\-string but returns string\.$#'
 			identifier: return.type
 			count: 1
@@ -4757,30 +4343,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/swoole/pool/ConnectionProxyGenerator.php
-
-		-
-			message: '#^Cannot call method debug\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: src/swoole/pool/DefaultConnectionPool.php
-
-		-
-			message: '#^Cannot call method error\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/swoole/pool/DefaultConnectionPool.php
-
-		-
-			message: '#^Cannot call method info\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 5
-			path: src/swoole/pool/DefaultConnectionPool.php
-
-		-
-			message: '#^Cannot call method warning\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 7
-			path: src/swoole/pool/DefaultConnectionPool.php
 
 		-
 			message: '#^Method kuiper\\swoole\\pool\\DefaultConnectionPool\:\:getConnections\(\) return type has no value type specified in iterable type array\.$#'
@@ -4867,24 +4429,6 @@ parameters:
 			path: src/swoole/pool/PrometheusMetricsExporter.php
 
 		-
-			message: '#^Cannot call method close\(\) on kuiper\\swoole\\pool\\ConnectionInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/swoole/pool/SingleConnectionPool.php
-
-		-
-			message: '#^Cannot call method getId\(\) on kuiper\\swoole\\pool\\ConnectionInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/swoole/pool/SingleConnectionPool.php
-
-		-
-			message: '#^Cannot call method info\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/swoole/pool/SingleConnectionPool.php
-
-		-
 			message: '#^Method kuiper\\swoole\\pool\\SingleConnectionPool\:\:getConnections\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4937,12 +4481,6 @@ parameters:
 			identifier: callable.nonCallable
 			count: 1
 			path: src/web/ControllerInvocationStrategy.php
-
-		-
-			message: '#^Cannot call method getString\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/HttpMessageFactoryConfiguration.php
 
 		-
 			message: '#^Method kuiper\\web\\HttpMessageFactoryConfiguration\:\:autoDetectPsr7Factory\(\) has parameter \$factories with no value type specified in iterable type array\.$#'
@@ -5031,36 +4569,6 @@ parameters:
 		-
 			message: '#^Cannot access offset ''signing_key'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Cannot call method get\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 4
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Cannot call method getBool\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Cannot call method getString\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Cannot call method mergeWhenAbsent\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Cannot call method set\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: src/web/WebConfiguration.php
 
@@ -5251,18 +4759,6 @@ parameters:
 			path: src/web/exception/HttpRateLimitExceededException.php
 
 		-
-			message: '#^Cannot call method error\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/handler/ErrorHandler.php
-
-		-
-			message: '#^Cannot call method info\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/handler/ErrorHandler.php
-
-		-
 			message: '#^Method kuiper\\web\\handler\\ErrorHandler\:\:__construct\(\) has parameter \$errorRenderers with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5321,24 +4817,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: src/web/http/ServerRequestHolder.php
-
-		-
-			message: '#^Cannot call method format\(\) on DateTimeImmutable\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/logging/DateFormatter.php
-
-		-
-			message: '#^Cannot call method getBody\(\) on Psr\\Http\\Message\\ResponseInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/logging/JsonFormatter.php
-
-		-
-			message: '#^Cannot call method getStatusCode\(\) on Psr\\Http\\Message\\ResponseInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/logging/JsonFormatter.php
 
 		-
 			message: '#^Method kuiper\\web\\logging\\JsonFormatter\:\:__construct\(\) has parameter \$extra with no value type specified in iterable type array\.$#'
@@ -5431,18 +4909,6 @@ parameters:
 			path: src/web/logging/LogFormatterInterface.php
 
 		-
-			message: '#^Cannot call method getBody\(\) on Psr\\Http\\Message\\ResponseInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/logging/TextFormatter.php
-
-		-
-			message: '#^Cannot call method getStatusCode\(\) on Psr\\Http\\Message\\ResponseInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/web/logging/TextFormatter.php
-
-		-
 			message: '#^Method kuiper\\web\\logging\\TextFormatter\:\:createLogRecord\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5495,12 +4961,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/web/logging/TextFormatter.php
-
-		-
-			message: '#^Cannot call method info\(\) on Psr\\Log\\LoggerInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: src/web/middleware/AccessLog.php
 
 		-
 			message: '#^Constant kuiper\\web\\middleware\\CsrfToken\:\:ALLOWED_METHODS type has no value type specified in iterable type array\.$#'

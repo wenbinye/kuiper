@@ -16,11 +16,11 @@ use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\reflection\ReflectionType;
 use kuiper\reflection\ReflectionTypeInterface;
 use kuiper\rpc\client\RpcExecutorFactoryInterface;
+use kuiper\rpc\client\RpcExecutorInterface;
+use kuiper\rpc\client\RpcResponseFactoryInterface;
 use kuiper\rpc\message\RpcMethod;
 use kuiper\rpc\message\RpcRequest;
 use kuiper\rpc\message\ServiceLocatorImpl;
-use kuiper\rpc\client\RpcExecutorInterface;
-use kuiper\rpc\client\RpcResponseFactoryInterface;
 use kuiper\serializer\NormalizerInterface;
 use Psr\Http\Message\RequestInterface;
 
@@ -248,7 +248,7 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
      * @template T of object
      *
      * @param \ReflectionClass<object>|\ReflectionMethod|\ReflectionParameter $reflector
-     * @param class-string<T>      $name
+     * @param class-string<T>                                                 $name
      *
      * @return T|null
      */
@@ -258,6 +258,7 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
         if ([] === $attributes) {
             return null;
         }
+
         /** @var T */
         return $attributes[0]->newInstance();
     }

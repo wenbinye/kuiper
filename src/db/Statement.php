@@ -97,7 +97,7 @@ class Statement implements StatementInterface
     public function close(): void
     {
         if (null !== $this->pdoStatement) {
-            $this->pdoStatement->closeCursor();
+            $this->requirePdoStatement()->closeCursor();
             $this->pdoStatement = null;
         }
         unset($this->lastInsertId);
@@ -410,7 +410,7 @@ class Statement implements StatementInterface
     {
         $this->checkPdoStatement();
 
-        return $this->pdoStatement->rowCount();
+        return $this->requirePdoStatement()->rowCount();
     }
 
     public function fetch(?int $fetchStyle = null): mixed
@@ -418,17 +418,17 @@ class Statement implements StatementInterface
         $this->checkPdoStatement();
 
         if (isset($fetchStyle)) {
-            return $this->pdoStatement->fetch($fetchStyle);
+            return $this->requirePdoStatement()->fetch($fetchStyle);
         }
 
-        return $this->pdoStatement->fetch();
+        return $this->requirePdoStatement()->fetch();
     }
 
     public function fetchColumn(int $columnNumber = 0): mixed
     {
         $this->checkPdoStatement();
 
-        return $this->pdoStatement->fetchColumn($columnNumber);
+        return $this->requirePdoStatement()->fetchColumn($columnNumber);
     }
 
     public function fetchAll(?int $fetchStyle = null): array
@@ -436,10 +436,10 @@ class Statement implements StatementInterface
         $this->checkPdoStatement();
 
         if (isset($fetchStyle)) {
-            return $this->pdoStatement->fetchAll($fetchStyle);
+            return $this->requirePdoStatement()->fetchAll($fetchStyle);
         }
 
-        return $this->pdoStatement->fetchAll();
+        return $this->requirePdoStatement()->fetchAll();
     }
 
     protected function doQuery(): bool
@@ -472,6 +472,15 @@ class Statement implements StatementInterface
         }
     }
 
+    private function requirePdoStatement(): \PDOStatement
+    {
+        if (null === $this->pdoStatement) {
+            throw new \RuntimeException('Statement has not been executed');
+        }
+
+        return $this->pdoStatement;
+    }
+
     private function doQueryOnce(ConnectionInterface $conn): bool
     {
         $statement = $conn->prepare($this->query->getStatement());
@@ -481,15 +490,15 @@ class Statement implements StatementInterface
         $this->pdoStatement = $statement;
         foreach ($this->query->getBindValues() as $key => $value) {
             if (is_int($value)) {
-                $this->pdoStatement->bindValue(':'.$key, $value, \PDO::PARAM_INT);
+                $this->requirePdoStatement()->bindValue(':'.$key, $value, \PDO::PARAM_INT);
             } else {
                 if ($value instanceof \DateTimeInterface) {
                     $value = $value->format('Y-m-d H:i:s');
                 }
-                $this->pdoStatement->bindValue(':'.$key, $value);
+                $this->requirePdoStatement()->bindValue(':'.$key, $value);
             }
         }
-        $result = @$this->pdoStatement->execute();
+        $result = @$this->requirePdoStatement()->execute();
         if ($this->query instanceof InsertInterface) {
             try {
                 $lastInsertId = $conn->lastInsertId();

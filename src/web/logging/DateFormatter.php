@@ -30,7 +30,11 @@ class DateFormatter implements DateFormatterInterface
      */
     public function format(float $time): string
     {
-        return \DateTimeImmutable::createFromFormat('U.u', sprintf('%.3f', $time), $this->timezone)
-            ->format($this->format);
+        $date = \DateTimeImmutable::createFromFormat('U.u', sprintf('%.3f', $time), $this->timezone);
+        if (false === $date) {
+            throw new \InvalidArgumentException('Invalid timestamp: '.$time);
+        }
+
+        return $date->format($this->format);
     }
 }

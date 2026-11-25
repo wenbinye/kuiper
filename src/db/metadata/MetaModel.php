@@ -191,6 +191,10 @@ class MetaModel implements MetaModelInterface
      */
     public function idToPrimaryKey($id): array
     {
+        if (null === $this->idProperty) {
+            throw new \RuntimeException('Entity has no id property');
+        }
+
         return $this->idProperty->getColumnValues($id);
     }
 
@@ -270,6 +274,9 @@ class MetaModel implements MetaModelInterface
     public function getId(object $entity)
     {
         $this->checkEntityMatch($entity);
+        if (null === $this->idProperty) {
+            throw new \RuntimeException('Entity has no id property');
+        }
 
         return $this->idProperty->getValue($entity);
     }

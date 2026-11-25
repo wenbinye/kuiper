@@ -145,6 +145,9 @@ class MetaModelProperty
         foreach ($this->ancestors as $path) {
             $propertyValue = $path->property->getValue($model);
             if (!isset($propertyValue)) {
+                if (null === $path->modelClass) {
+                    throw new \RuntimeException('Model class is not resolved');
+                }
                 $propertyValue = $path->modelClass->newInstanceWithoutConstructor();
                 $path->property->setValue($model, $propertyValue);
             }

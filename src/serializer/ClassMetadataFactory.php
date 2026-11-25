@@ -231,7 +231,7 @@ class ClassMetadataFactory implements LoggerAwareInterface
             }
             $getter = $metadata->getGetter($property->getName());
             if (null !== $getter) {
-                if ($getter->getType()->isUnknown()) {
+                if (true === $getter->getType()?->isUnknown()) {
                     $getter->setType($field->getType());
                 }
                 $getter->setSerializeName($field->getSerializeName());
@@ -240,7 +240,7 @@ class ClassMetadataFactory implements LoggerAwareInterface
             }
             $setter = $metadata->getSetter($property->getName());
             if (null !== $setter) {
-                if ($setter->getType()->isUnknown()) {
+                if (true === $setter->getType()?->isUnknown()) {
                     $setter->setType($field->getType());
                 }
                 $setter->setSerializeName($field->getSerializeName());

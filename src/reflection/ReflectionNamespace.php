@@ -91,13 +91,13 @@ class ReflectionNamespace implements LoggerAwareInterface
                         // Only return existing directories
                         if (is_dir($dir)) {
                             $dirs[] = $dir;
-                            $this->logger->debug("Resolved namespace {$namespace} to directory '{$dir}'");
+                            $this->logger?->debug("Resolved namespace {$namespace} to directory '{$dir}'");
                         }
                     }
                 }
             }
         }
-        $this->logger->debug('Source paths for namespaces', ['namespaces' => $namespaces, 'dirs' => $dirs, 'namespaceDirs' => $this->namespaceDirs]);
+        $this->logger?->debug('Source paths for namespaces', ['namespaces' => $namespaces, 'dirs' => $dirs, 'namespaceDirs' => $this->namespaceDirs]);
 
         return $dirs;
     }
@@ -165,6 +165,9 @@ class ReflectionNamespace implements LoggerAwareInterface
      */
     private function getMetadataFromFileCache(string $cacheKey, array $directories): ?array
     {
+        if (null === $this->cache) {
+            return null;
+        }
         $item = $this->cache->getItem($cacheKey);
         if (!$item->isHit()) {
             return null;
@@ -204,6 +207,9 @@ class ReflectionNamespace implements LoggerAwareInterface
      */
     private function saveMetadataToFileCache(string $cacheKey, array $classes, array $directories, int $ttl = 3600): void
     {
+        if (null === $this->cache) {
+            return;
+        }
         $this->cache->save(
             $this->cache->getItem($cacheKey)
                 ->set([
@@ -238,6 +244,9 @@ class ReflectionNamespace implements LoggerAwareInterface
             );
 
             foreach ($iterator as $file) {
+                if (!$file instanceof \SplFileInfo) {
+                    continue;
+                }
                 if ($file->isFile() && 'php' === $file->getExtension()) {
                     $signatures[$file->getPathname()] = $file->getMTime();
                 }

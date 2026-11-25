@@ -60,21 +60,21 @@ class ComponentScanner implements LoggerAwareInterface
             return;
         }
         $namespaces = array_reverse($this->namespacesToScan);
-        $this->logger->debug('Scanning components in namespaces', ['namespaces' => $namespaces]);
+        $this->logger?->debug('Scanning components in namespaces', ['namespaces' => $namespaces]);
         $ns = new ReflectionNamespace($this->classLoader, $this->cache, logger: $this->logger);
         $scannedCount = 0;
         $registeredCount = 0;
         foreach ($ns->getClasses($namespaces) as $className => $reflectionClass) {
             ++$scannedCount;
             if ($this->shouldIgnore($className)) {
-                $this->logger->debug('Ignoring component', ['class' => $className]);
+                $this->logger?->debug('Ignoring component', ['class' => $className]);
                 continue;
             }
             /** @var ReflectionClassInterface $reflectionClass */
             $this->registerComponent($className, $reflectionClass);
             ++$registeredCount;
         }
-        $this->logger->debug('Component scan completed', [
+        $this->logger?->debug('Component scan completed', [
             'scanned' => $scannedCount,
             'registered' => $registeredCount,
             'namespaces' => $namespaces,

@@ -80,24 +80,48 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
     /**
      * 创建服务注册表，注册所有标注 #[RpcService] 的组件和配置声明的服务。
+     *
+     * - 实现类上的 #[RpcService]：实例化并注册该实现
+     * - 接口/抽象类上的 #[RpcService]（元数据组件）：从容器解析其实现后注册，
+     *   服务名以接口注解为准，实现类无需重复标注
      */
     public function createServiceRegistry(ContainerInterface $container): ServiceRegistryInterface
     {
         $registry = new InMemoryServiceRegistry();
+        /** @var array<string, true> 已注册的 ns|service|version，避免接口和实现重复标注时重复实例化 */
+        $registered = [];
 
-        foreach (ComponentCollection::getComponents(RpcService::class) as $component) {
-            // 接口上的 #[RpcService] 只承载元数据，实现类通过 application.rpc.server.services 注册
-            if (!$component->getComponentClass()->isInstantiable()) {
-                continue;
-            }
+        // IS_INSTANCEOF 以便同时收集 RpcService 及其子类（如 JsonRpcService）
+        foreach (ComponentCollection::getComponents(RpcService::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
             /** @var RpcService $attribute */
             $attribute = $component->getComponentAttribute();
-            $className = $component->getComponentClass()->getName();
+            $componentClass = $component->getComponentClass();
+            $className = $componentClass->getName();
+
+            if ($componentClass->isInstantiable()) {
+                $implementation = $container->get($className);
+            } else {
+                // 接口/抽象类上的注解只承载元数据；实现由容器绑定决定
+                // （实现类上的 #[Service] 会把实现别名到接口）
+                if (!$container->has($className)) {
+                    continue;
+                }
+                $implementation = $container->get($className);
+            }
+            if (!\is_object($implementation)) {
+                continue;
+            }
+
             $serviceName = '' !== $attribute->getService() ? $attribute->getService() : $className;
             $version = '' !== $attribute->getVersion() ? $attribute->getVersion() : '1.0';
+            $registeredKey = $attribute->getNs().'|'.$serviceName.'|'.$version;
+            if (isset($registered[$registeredKey])) {
+                continue;
+            }
+            $registered[$registeredKey] = true;
             $registry->registerService(
                 new ServiceLocatorImpl($serviceName, $attribute->getNs(), $version),
-                $container->get($className)
+                $implementation
             );
         }
 

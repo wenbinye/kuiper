@@ -41,6 +41,9 @@ class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwa
 
     public function getDefinitions(): array
     {
+        if (null === $this->containerBuilder) {
+            throw new \LogicException('ContainerBuilder is not injected');
+        }
         $this->containerBuilder->addBeanAwareInjection(BeanAwareInjection::create(EventDispatcherAwareInterface::class));
 
         return [
@@ -66,11 +69,15 @@ class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwa
     {
         $logger = null;
         if ($container->has(LoggerFactoryInterface::class)) {
-            $logger = $container->get(LoggerFactoryInterface::class)->create(__CLASS__);
+            /** @var LoggerFactoryInterface $loggerFactory */
+            $loggerFactory = $container->get(LoggerFactoryInterface::class);
+            $logger = $loggerFactory->create(__CLASS__);
         } elseif ($container->has(LoggerInterface::class)) {
+            /** @var LoggerInterface $logger */
             $logger = $container->get(LoggerInterface::class);
         }
 
+        /** @var ConfigInterface $config */
         $config = $container->get(ConfigInterface::class);
         $addListener = static function (?string $eventName, string|object $listener) use ($container, $logger, $dispatcher): void {
             $eventListener = is_string($listener) ? $container->get($listener) : $listener;

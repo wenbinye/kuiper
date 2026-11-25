@@ -473,6 +473,9 @@ class ContainerBuilder implements ContainerBuilderInterface
 
         $containerClass = $this->containerClass;
 
-        return new $containerClass($source, $proxyFactory, $this->wrapperContainer);
+        $container = new $containerClass($source, $proxyFactory, $this->wrapperContainer);
+        ContainerRegistry::set($container);
+
+        return $container;
     }
 }

@@ -92,7 +92,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
                 $connection->close();
                 $this->cleanupConnection($connection);
             } catch (\Exception $e) {
-                $this->logger->warning(self::TAG.sprintf('Failed to close connection: %s', $e->getMessage()), [
+                $this->logger?->warning(self::TAG.sprintf('Failed to close connection: %s', $e->getMessage()), [
                     'pool' => $this->poolName,
                     'connection_id' => $connection->getId(),
                     'error' => $e->getMessage(),
@@ -103,7 +103,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         $this->clearConnections();
         unset($this->connectionFactory);
 
-        $this->logger->info(self::TAG.sprintf('Pool closed, released %d connections', $connectionCount));
+        $this->logger?->info(self::TAG.sprintf('Pool closed, released %d connections', $connectionCount));
 
         // Notify lifecycle listeners
         $this->notifyPoolClose();
@@ -144,7 +144,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         $leakThreshold = (int) ($this->poolConfig->getMaxConnections() * 1.5);
 
         if ($totalConnections > $leakThreshold) {
-            $this->logger->warning(self::TAG.'Potential connection leak detected', [
+            $this->logger?->warning(self::TAG.'Potential connection leak detected', [
                 'pool' => $this->poolName,
                 'current_connections' => $totalConnections,
                 'max_connections' => $this->poolConfig->getMaxConnections(),
@@ -203,7 +203,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
      */
     private function logPoolTimeout(): void
     {
-        $this->logger->warning(self::TAG.'Connection pool timeout', [
+        $this->logger?->warning(self::TAG.'Connection pool timeout', [
             'pool' => $this->poolName,
             'max_connections' => $this->poolConfig->getMaxConnections(),
             'active_connections' => $this->getActiveConnections(),
@@ -262,7 +262,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
     {
         $reason = $this->isConnectionAged($oldConnection) ? 'aged' : 'unhealthy';
 
-        $this->logger->info(self::TAG.sprintf(
+        $this->logger?->info(self::TAG.sprintf(
             'Replacing %s connection %s#%d',
             $reason,
             $this->poolName,
@@ -308,7 +308,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
                     $coroutineConnections[$coroutineId] = array_values($coroutineConnections[$coroutineId]);
                     $this->setCoroutineConnectionsArray($coroutineConnections);
                     $this->cleanupConnection($conn);
-                    $this->logger->warning(self::TAG.'Connection discarded', [
+                    $this->logger?->warning(self::TAG.'Connection discarded', [
                         'pool' => $this->poolName,
                         'connection_id' => $conn->getId(),
                     ]);
@@ -318,7 +318,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
             }
         }
         // Connection not found in coroutine local list — try to find and close it
-        $this->logger->warning(self::TAG.'Discarded connection not in coroutine list', [
+        $this->logger?->warning(self::TAG.'Discarded connection not in coroutine list', [
             'pool' => $this->poolName,
         ]);
     }
@@ -389,7 +389,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
      */
     private function createConnectionResource(int $id): mixed
     {
-        $this->logger->debug(self::TAG.sprintf('Creating connection %s#%d', $this->poolName, $id));
+        $this->logger?->debug(self::TAG.sprintf('Creating connection %s#%d', $this->poolName, $id));
 
         $resource = null;
         $ret = \call_user_func_array($this->connectionFactory, [$id, &$resource]);
@@ -428,7 +428,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         $this->recordConnectionCreate($connection);
         $this->notifyConnectionCreate($connection);
 
-        $this->logger->info(self::TAG.sprintf(
+        $this->logger?->info(self::TAG.sprintf(
             'Connection created %s#%d, total: %d',
             $this->poolName,
             $id,
@@ -452,13 +452,13 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         try {
             $warmup->warmup($connection->getResource());
 
-            $this->logger->debug(self::TAG.sprintf(
+            $this->logger?->debug(self::TAG.sprintf(
                 'Connection warmed up %s#%d',
                 $this->poolName,
                 $connection->getId()
             ));
         } catch (\Exception $e) {
-            $this->logger->warning(self::TAG.sprintf(
+            $this->logger?->warning(self::TAG.sprintf(
                 'Failed to warm up connection %s#%d: %s',
                 $this->poolName,
                 $connection->getId(),
@@ -505,7 +505,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         try {
             $resource->close();
         } catch (\Exception $cleanupError) {
-            $this->logger->warning(self::TAG.sprintf(
+            $this->logger?->warning(self::TAG.sprintf(
                 'Failed to cleanup resource after creation failure: %s',
                 $cleanupError->getMessage()
             ), [
@@ -533,7 +533,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
             return;
         }
 
-        $this->logger->info(self::TAG.sprintf(
+        $this->logger?->info(self::TAG.sprintf(
             'Initializing pool %s with %d connections',
             $this->poolName,
             $min
@@ -544,13 +544,13 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
                 $connection = $this->createConnection();
                 $this->channel->push($connection);
 
-                $this->logger->debug(self::TAG.sprintf(
+                $this->logger?->debug(self::TAG.sprintf(
                     'Pre-created connection %s#%d',
                     $this->poolName,
                     $connection->getId()
                 ));
             } catch (\Exception $e) {
-                $this->logger->error(self::TAG.sprintf(
+                $this->logger?->error(self::TAG.sprintf(
                     'Failed to pre-create connection %s#%d: %s',
                     $this->poolName,
                     $i,
@@ -566,7 +566,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
             }
         }
 
-        $this->logger->info(self::TAG.sprintf(
+        $this->logger?->info(self::TAG.sprintf(
             'Pool %s initialized with %d connections',
             $this->poolName,
             $min
@@ -581,7 +581,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         $id = $connection->getId();
         $this->recordConnectionDestroy($connection);
 
-        $this->logger->debug(self::TAG.'Connection cleaned up', [
+        $this->logger?->debug(self::TAG.'Connection cleaned up', [
             'pool' => $this->poolName,
             'connection_id' => $id,
             'active_connections' => count($this->getConnectionsArray()),
@@ -689,7 +689,7 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
             $context['connection_id'] = $args[0]->getId();
         }
 
-        $this->logger->error(
+        $this->logger?->error(
             self::TAG.'Lifecycle listener error in '.$method,
             $context
         );

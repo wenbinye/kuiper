@@ -69,11 +69,11 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
      */
     private function closeAgedConnection(): void
     {
-        if ($this->isConnectionAged()) {
+        if (null !== $this->connection && $this->isConnectionAged()) {
             $connectionId = $this->connection->getId();
             $this->connection->close();
             unset($this->connection);
-            $this->logger->info(static::TAG.'close aged connection', ['pool' => $this->poolName, 'id' => $connectionId]);
+            $this->logger?->info(static::TAG.'close aged connection', ['pool' => $this->poolName, 'id' => $connectionId]);
         }
     }
 
@@ -112,7 +112,7 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
             $conn = null;
             // Use atomic operation for thread-safe ID generation
             $id = $this->connectionIdCounter->add(1);
-            $this->logger->info(static::TAG.'create connection', ['pool' => $this->poolName, 'id' => $id]);
+            $this->logger?->info(static::TAG.'create connection', ['pool' => $this->poolName, 'id' => $id]);
             $factory = $this->connectionFactory;
             $ret = \call_user_func_array($factory, [$id, &$conn]);
             // Factory may set $conn by reference, otherwise use return value
@@ -142,7 +142,7 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
         if (isset($this->connection) && $this->connection->getResource() === $connection) {
             $this->connection->close();
             unset($this->connection);
-            $this->logger->info(static::TAG.'Connection discarded', ['pool' => $this->poolName]);
+            $this->logger?->info(static::TAG.'Connection discarded', ['pool' => $this->poolName]);
         }
     }
 

@@ -92,9 +92,9 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
     protected function writeToErrorLog(ServerRequestInterface $request, \Throwable $exception): void
     {
         if ($exception instanceof HttpException) {
-            $this->logger->info($this->renderError($request, $exception));
+            $this->logger?->info($this->renderError($request, $exception));
         } else {
-            $this->logger->error($this->renderError($request, $exception));
+            $this->logger?->error($this->renderError($request, $exception));
         }
     }
 

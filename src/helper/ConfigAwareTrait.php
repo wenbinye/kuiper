@@ -6,7 +6,7 @@ namespace kuiper\helper;
 
 trait ConfigAwareTrait
 {
-    protected ?ConfigInterface $config = null;
+    protected ConfigInterface $config;
 
     public function setConfig(ConfigInterface $config): void
     {

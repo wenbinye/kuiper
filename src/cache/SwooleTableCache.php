@@ -37,10 +37,10 @@ class SwooleTableCache implements CacheInterface
     private readonly int $dataSize;
 
     /**
-     * @param int             $ttl
-     * @param int             $capacity       number of entries to save
-     * @param int             $size           size for the data
-     * @param bool|string[]   $allowedClasses classes allowed during unserialize, default true (symfony/cache strategy)
+     * @param int           $ttl
+     * @param int           $capacity       number of entries to save
+     * @param int           $size           size for the data
+     * @param bool|string[] $allowedClasses classes allowed during unserialize, default true (symfony/cache strategy)
      */
     public function __construct(
         private readonly int $ttl = 60,

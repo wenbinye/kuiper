@@ -292,9 +292,9 @@ class ClassNodeVisitor extends NodeVisitorAbstract
         ];
     }
 
-    private function resolveConstName(\PhpParser\Node $name): string
+    private function resolveConstName(Node $name): string
     {
-        if ($name instanceof \PhpParser\Node\Identifier) {
+        if ($name instanceof Node\Identifier) {
             return $name->toString();
         }
         throw new \InvalidArgumentException('Unsupported constant name type: '.$name->getType());

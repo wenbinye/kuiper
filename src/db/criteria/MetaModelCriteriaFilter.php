@@ -78,6 +78,10 @@ class MetaModelCriteriaFilter implements CriteriaFilterInterface
             $value = current($columnValues);
         }
 
+        if (false === $column) {
+            throw new \InvalidArgumentException('Column not found');
+        }
+
         return new ExpressionClause($column->getName(), $clause->getOperator(), $value);
     }
 }

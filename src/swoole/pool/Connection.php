@@ -65,7 +65,7 @@ class Connection implements ConnectionInterface, LoggerAwareInterface
                 ($this->resource->close)();
                 $closed = true;
 
-                $this->logger->debug('Connection closed successfully via callable property', [
+                $this->logger?->debug('Connection closed successfully via callable property', [
                     'connection_id' => $this->id,
                     'resource_class' => \get_class($this->resource),
                 ]);
@@ -78,7 +78,7 @@ class Connection implements ConnectionInterface, LoggerAwareInterface
                     'trace' => $e->getTraceAsString(),
                 ];
 
-                $this->logger->warning('Failed to close connection using callable property', [
+                $this->logger?->warning('Failed to close connection using callable property', [
                     'connection_id' => $this->id,
                     'resource_class' => \get_class($this->resource),
                     'error' => $e->getMessage(),
@@ -95,7 +95,7 @@ class Connection implements ConnectionInterface, LoggerAwareInterface
                     $closed = true;
 
                     // 记录成功关闭
-                    $this->logger->debug('Connection closed successfully', [
+                    $this->logger?->debug('Connection closed successfully', [
                         'connection_id' => $this->id,
                         'resource_class' => \get_class($this->resource),
                         'method' => $method,
@@ -110,7 +110,7 @@ class Connection implements ConnectionInterface, LoggerAwareInterface
                     ];
 
                     // 记录失败
-                    $this->logger->warning('Failed to close connection using method', [
+                    $this->logger?->warning('Failed to close connection using method', [
                         'connection_id' => $this->id,
                         'resource_class' => \get_class($this->resource),
                         'method' => $method,

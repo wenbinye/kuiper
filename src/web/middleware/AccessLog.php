@@ -77,12 +77,12 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
             }
 
             $context->update($response);
-            $this->logger->info(...$this->formatter->format($context));
+            $this->logger?->info(...$this->formatter->format($context));
 
             return $response;
         } catch (\Exception $error) {
             $context->update(null, $error);
-            $this->logger->info(...$this->formatter->format($context));
+            $this->logger?->info(...$this->formatter->format($context));
             throw $error;
         }
     }

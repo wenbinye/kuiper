@@ -45,7 +45,7 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
             $response = $handler->handle($request);
             $duration = (microtime(true) - $startTime) * 1000;
 
-            $this->logger->info('rpc request', [
+            $this->logger?->info('rpc request', [
                 'endpoint' => $endpoint ? $endpoint->getAddress() : 'unknown',
                 'service' => $serviceLocator->getName(),
                 'method' => $method->getMethodName(),
@@ -57,7 +57,7 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
         } catch (\Throwable $error) {
             $duration = (microtime(true) - $startTime) * 1000;
 
-            $this->logger->error('rpc request failed', [
+            $this->logger?->error('rpc request failed', [
                 'endpoint' => $endpoint ? $endpoint->getAddress() : 'unknown',
                 'service' => $serviceLocator->getName(),
                 'method' => $method->getMethodName(),

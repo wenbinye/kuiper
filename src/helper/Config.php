@@ -164,6 +164,9 @@ final class Config extends \ArrayIterator implements ConfigInterface
         if (!isset($this[$current]) || !$this[$current] instanceof self) {
             $this[$current] = self::create();
         }
+        if (!$this[$current] instanceof self) {
+            throw new \InvalidArgumentException('Invalid config node: '.$current);
+        }
         $this[$current]->setValue($rest, $value, $prefix.(is_int($current) ? "[$current]" : $current.'.'));
     }
 

@@ -74,6 +74,9 @@ class UseStatementCache implements LoggerAwareInterface
 
     private function getFromPersistentCache(string $filePath): ?UseStatementMap
     {
+        if (null === $this->cache) {
+            return null;
+        }
         $cacheKey = $this->getCacheKey($filePath);
         $item = $this->cache->getItem($cacheKey);
 
@@ -103,6 +106,9 @@ class UseStatementCache implements LoggerAwareInterface
         string $filePath,
         UseStatementMap $map,
     ): void {
+        if (null === $this->cache) {
+            return;
+        }
         $cacheKey = $this->getCacheKey($filePath);
 
         $data = [
@@ -118,7 +124,7 @@ class UseStatementCache implements LoggerAwareInterface
                     ->expiresAfter(self::CACHE_TTL)
             );
         } catch (\Throwable $e) {
-            $this->logger->warning('Failed to cache use statements', [
+            $this->logger?->warning('Failed to cache use statements', [
                 'file' => $filePath,
                 'error' => $e->getMessage(),
             ]);

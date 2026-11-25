@@ -90,6 +90,15 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     /**
      * {@inheritdoc}
      */
+    private function requirePdo(): \PDO
+    {
+        if (null === $this->pdo) {
+            throw new \RuntimeException('Database connection is not established');
+        }
+
+        return $this->pdo;
+    }
+
     public function connectToDatabase(): void
     {
         // don't connect twice
@@ -153,7 +162,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     public function setAttribute($attribute, $value): bool
     {
         if (null !== $this->pdo) {
-            return $this->pdo->setAttribute($attribute, $value);
+            return $this->requirePdo()->setAttribute($attribute, $value);
         }
 
         $this->attributes[$attribute] = $value;
@@ -168,7 +177,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
 
-        return $this->pdo->getAttribute($attribute);
+        return $this->requirePdo()->getAttribute($attribute);
     }
 
     /**
@@ -188,7 +197,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
 
-        return $this->pdo->errorCode();
+        return $this->requirePdo()->errorCode();
     }
 
     /**
@@ -198,7 +207,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
 
-        return $this->pdo->errorInfo();
+        return $this->requirePdo()->errorInfo();
     }
 
     /**
@@ -210,12 +219,12 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
 
         // non-array quoting
         if (!is_array($value)) {
-            return $this->pdo->quote((string) $value, $parameter_type);
+            return $this->requirePdo()->quote((string) $value, $parameter_type);
         }
 
         // quote array values, not keys, then combine with commas
         foreach ($value as $k => $v) {
-            $value[$k] = $this->pdo->quote((string) $v, $parameter_type);
+            $value[$k] = $this->requirePdo()->quote((string) $v, $parameter_type);
         }
 
         return implode(', ', $value);
@@ -229,11 +238,11 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
         $this->connectToDatabase();
         $this->beforeQuery();
         try {
-            $affectedRows = @$this->pdo->exec($statement);
+            $affectedRows = @$this->requirePdo()->exec($statement);
         } catch (\PDOException $e) {
             if (ErrorCode::isRetryable($e)) {
                 $this->reconnect();
-                $affectedRows = $this->pdo->exec($statement);
+                $affectedRows = $this->requirePdo()->exec($statement);
             } else {
                 throw $e;
             }
@@ -279,7 +288,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
         $this->beforeQuery();
-        $sth = $this->pdo->prepare($query, $options);
+        $sth = $this->requirePdo()->prepare($query, $options);
         $this->dispatch(new SqlPreparedEvent($this, $query));
 
         return $sth;
@@ -294,7 +303,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
             throw new \BadMethodCallException('Cannot call lastInsertId without insert');
         }
 
-        return $this->pdo->lastInsertId($name);
+        return $this->requirePdo()->lastInsertId($name);
     }
 
     /**
@@ -303,7 +312,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     public function beginTransaction(): bool
     {
         $this->connectToDatabase();
-        $result = $this->pdo->beginTransaction();
+        $result = $this->requirePdo()->beginTransaction();
         $this->inTransaction = true;
 
         return $result;
@@ -316,7 +325,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
 
-        return $this->pdo->inTransaction();
+        return $this->requirePdo()->inTransaction();
     }
 
     /**
@@ -326,7 +335,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
         try {
-            return $this->pdo->commit();
+            return $this->requirePdo()->commit();
         } finally {
             $this->inTransaction = false;
         }
@@ -339,7 +348,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
         try {
-            return $this->pdo->rollBack();
+            return $this->requirePdo()->rollBack();
         } finally {
             $this->inTransaction = false;
         }
@@ -398,7 +407,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
 
     protected function dispatch(object $event): void
     {
-        $this->eventDispatcher->dispatch($event);
+        $this->eventDispatcher?->dispatch($event);
     }
 
     /**
