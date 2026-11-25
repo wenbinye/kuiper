@@ -102,7 +102,7 @@ class SwooleTableCache implements CacheInterface
     {
         $this->table->set($key, [
             self::KEY_DATA => $this->serialize($value),
-            self::KEY_EXPIRES => time() + ($ttl ?? $this->ttl),
+            self::KEY_EXPIRES => time() + $this->ttlSeconds($ttl),
         ]);
 
         return true;
@@ -193,5 +193,14 @@ class SwooleTableCache implements CacheInterface
         $expire = $this->table->get($key, self::KEY_EXPIRES);
 
         return isset($expire) && time() < $expire;
+    }
+
+    private function ttlSeconds(\DateInterval|int|null $ttl): int
+    {
+        if ($ttl instanceof \DateInterval) {
+            return (new \DateTimeImmutable())->add($ttl)->getTimestamp() - time();
+        }
+
+        return $ttl ?? $this->ttl;
     }
 }

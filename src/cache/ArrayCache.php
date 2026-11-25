@@ -83,7 +83,7 @@ class ArrayCache implements CacheInterface
     {
         $this->values[$key] = [
             self::KEY_DATA => $value,
-            self::KEY_EXPIRE => $this->currentTime() + ($ttl ?? $this->ttl),
+            self::KEY_EXPIRE => $this->currentTime() + $this->ttlSeconds($ttl),
         ];
         if (count($this->values) > $this->capacity) {
             $this->purge();
@@ -149,7 +149,7 @@ class ArrayCache implements CacheInterface
     public function setMultiple($values, $ttl = null): bool
     {
         // 批量设置优化：计算一次过期时间，批量写入后统一清理
-        $expire = $this->currentTime() + ($ttl ?? $this->ttl);
+        $expire = $this->currentTime() + $this->ttlSeconds($ttl);
         $count = count($this->values);
 
         foreach ($values as $key => $value) {
@@ -191,5 +191,14 @@ class ArrayCache implements CacheInterface
         $result = $this->values[$key];
 
         return $this->currentTime() < $result[self::KEY_EXPIRE];
+    }
+
+    private function ttlSeconds(\DateInterval|int|null $ttl): int
+    {
+        if ($ttl instanceof \DateInterval) {
+            return (new \DateTimeImmutable())->add($ttl)->getTimestamp() - time();
+        }
+
+        return $ttl ?? $this->ttl;
     }
 }

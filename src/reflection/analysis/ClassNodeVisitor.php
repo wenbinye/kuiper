@@ -278,7 +278,7 @@ class ClassNodeVisitor extends NodeVisitorAbstract
             return [
                 'type' => 'class_constant',
                 'class' => $this->resolveName($value->class),
-                'constant' => $value->name->toString(),
+                'constant' => $this->resolveConstName($value->name),
                 'name' => $paramName,
             ];
         }
@@ -290,6 +290,14 @@ class ClassNodeVisitor extends NodeVisitorAbstract
             'expr_type' => $value->getType(),
             'name' => $paramName,
         ];
+    }
+
+    private function resolveConstName(\PhpParser\Node $name): string
+    {
+        if ($name instanceof \PhpParser\Node\Identifier) {
+            return $name->toString();
+        }
+        throw new \InvalidArgumentException('Unsupported constant name type: '.$name->getType());
     }
 
     /**
@@ -355,7 +363,7 @@ class ClassNodeVisitor extends NodeVisitorAbstract
 
         // Handle class constants
         if ($value instanceof ClassConstFetch) {
-            return $this->resolveName($value->class).'::'.$value->name->toString();
+            return $this->resolveName($value->class).'::'.$this->resolveConstName($value->name);
         }
 
         // For other types, return as string representation

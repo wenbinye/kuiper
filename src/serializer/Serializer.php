@@ -176,8 +176,7 @@ class Serializer implements SerializerInterface
             return $this->denormalizeObject($value, $className);
         }
 
-        /** @var CompositeType|ArrayType $type */
-        if ($type->isComposite()) {
+        if ($type instanceof CompositeType) {
             foreach ($type->getTypes() as $subtype) {
                 if (($subtype->isArray() && is_array($value)) || $subtype->isValid($value)) {
                     return $this->toType($value, $subtype);

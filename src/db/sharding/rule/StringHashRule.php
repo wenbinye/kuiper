@@ -32,6 +32,11 @@ class StringHashRule extends HashRule
             throw new \InvalidArgumentException("Value of column '{$this->getField()}' must be a string, Got $value");
         }
 
-        return parent::getPartitionFor(call_user_func($this->hashFunction, $value));
+        $hashFunction = $this->hashFunction;
+        if (!is_callable($hashFunction)) {
+            throw new \InvalidArgumentException('hashFunction is not callable');
+        }
+
+        return parent::getPartitionFor(\call_user_func($hashFunction, $value));
     }
 }

@@ -164,12 +164,12 @@ class AttributeMetadata implements ReflectionAttributeInterface
     private function convertArgumentValue(array $arg): mixed
     {
         return match ($arg['type']) {
-            'scalar', 'array' => $arg['value'],
-            'constant' => match ($arg['value']) {
+            'scalar', 'array' => $arg['value'] ?? null,
+            'constant' => match ($arg['value'] ?? null) {
                 'true', 'TRUE' => true,
                 'false', 'FALSE' => false,
                 'null', 'NULL' => null,
-                default => $arg['value'],
+                default => $arg['value'] ?? null,
             },
             // ClassConstFetch 使用 class + constant 两个字段，注意 ::class 不是常量
             'class_constant' => $this->resolveClassConstant($arg),

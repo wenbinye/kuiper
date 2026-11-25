@@ -156,7 +156,7 @@ class RedisDriver extends AbstractDriver
 
             // a. cache:::name0:::
             // b. cache:::name0:::sub1:::
-            $keyString .= '_'.$index.':::';
+            $keyString .= '_'.(is_scalar($index) ? (string) $index : '').':::';
         }
 
         return $path ? $pathKey : $this->prefix.md5($keyString);

@@ -296,7 +296,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         }
         foreach (ComponentCollection::getComponents(attribute\ErrorHandler::class) as $component) {
             $errorHandler = $container->get($component->getComponentClass()->getName());
-            foreach ($component->getComponentAttribute()->getExceptions() as $type) {
+            /** @var attribute\ErrorHandler $handlerAttribute */
+            $handlerAttribute = $component->getComponentAttribute();
+            foreach ($handlerAttribute->getExceptions() as $type) {
                 $errorMiddleware->setErrorHandler($type, $errorHandler);
             }
         }

@@ -44,7 +44,9 @@ class ConsoleApplicationConfiguration implements DefinitionConfiguration, Config
             }
         }
         foreach (ComponentCollection::getComponents(AsCommand::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
-            $commandMap[$component->getComponentAttribute()->name] = $factory($component->getComponentClass()->getName());
+            /** @var AsCommand $attribute */
+            $attribute = $component->getComponentAttribute();
+            $commandMap[$attribute->name] = $factory($component->getComponentClass()->getName());
         }
         $console->setCommandLoader(new FactoryCommandLoader($commandMap));
         $defaultCommand = $this->config->getString('application.default_command');

@@ -206,18 +206,18 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
      */
     private function resolveFqcn(ReflectionTypeInterface $type, \ReflectionClass $declaringClass): ReflectionTypeInterface
     {
-        /** @var ArrayType|CompositeType $type */
-        if ($type->isArray()) {
+        if ($type instanceof ArrayType) {
             $valueType = $this->resolveFqcn($type->getValueType(), $declaringClass);
-            if ($type instanceof ArrayType) {
-                return new ArrayType($valueType, $type->getDimension(), $type->allowsNull());
-            }
-            if ($type instanceof MapType) {
-                return new MapType($type->getKeyType(), $valueType, $type->allowsNull());
-            }
+
+            return new ArrayType($valueType, $type->getDimension(), $type->allowsNull());
+        }
+        if ($type instanceof MapType) {
+            $valueType = $this->resolveFqcn($type->getValueType(), $declaringClass);
+
+            return new MapType($type->getKeyType(), $valueType, $type->allowsNull());
         }
 
-        if ($type->isComposite()) {
+        if ($type instanceof CompositeType) {
             $types = [];
             foreach ($type->getTypes() as $subType) {
                 $types[] = $this->resolveFqcn($subType, $declaringClass);

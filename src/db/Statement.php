@@ -474,7 +474,11 @@ class Statement implements StatementInterface
 
     private function doQueryOnce(ConnectionInterface $conn): bool
     {
-        $this->pdoStatement = $conn->prepare($this->query->getStatement());
+        $statement = $conn->prepare($this->query->getStatement());
+        if (false === $statement) {
+            throw new \RuntimeException('Failed to prepare statement');
+        }
+        $this->pdoStatement = $statement;
         foreach ($this->query->getBindValues() as $key => $value) {
             if (is_int($value)) {
                 $this->pdoStatement->bindValue(':'.$key, $value, \PDO::PARAM_INT);
@@ -488,7 +492,10 @@ class Statement implements StatementInterface
         $result = @$this->pdoStatement->execute();
         if ($this->query instanceof InsertInterface) {
             try {
-                $this->lastInsertId = $conn->lastInsertId();
+                $lastInsertId = $conn->lastInsertId();
+                if (false !== $lastInsertId) {
+                    $this->lastInsertId = $lastInsertId;
+                }
             } catch (\PDOException) {
                 // pass
             }

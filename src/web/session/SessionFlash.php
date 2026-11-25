@@ -85,7 +85,8 @@ class SessionFlash implements FlashInterface
     public function getMessages(): array
     {
         if (null === $this->messages) {
-            $this->messages = $this->session->get($this->sessionKey) ?? [];
+            $messages = $this->session->get($this->sessionKey);
+            $this->messages = is_array($messages) ? $messages : [];
             $this->session->remove($this->sessionKey);
         }
 

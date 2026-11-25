@@ -111,6 +111,9 @@ class RedisFactory
                     if (\is_string($parameters)) {
                         parse_str($parameters, $parameters);
                     }
+                    if (!\is_array($parameters)) {
+                        $parameters = [];
+                    }
                     if (false === $i = strrpos($host, ':')) {
                         $hosts[$host] = ['scheme' => $tcpScheme, 'host' => $host, 'port' => 6379] + $parameters;
                     } elseif ($port = (int) substr($host, 1 + $i)) {

@@ -53,6 +53,9 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
         ]);
 
         $item = new $this->itemClass($key, $this->driver);
+        if (!$item instanceof CacheItemInterface) {
+            throw new \InvalidArgumentException('itemClass must implement '.CacheItemInterface::class);
+        }
 
         $item->expiresAfter($this->defaultTtl);
 

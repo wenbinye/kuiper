@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Binary operation "\+" between int and DateInterval\|int results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 2
-			path: src/cache/ArrayCache.php
-
-		-
 			message: '#^Method kuiper\\cache\\ArrayCache\:\:currentTime\(\) should return int but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -151,24 +145,6 @@ parameters:
 			path: src/cache/ChainedCache.php
 
 		-
-			message: '#^Binary operation "\+" between array\{scheme\: ''tcp''\|''tls'', host\: \(int\|string\), port\: 6379\} and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/cache/RedisFactory.php
-
-		-
-			message: '#^Binary operation "\+" between array\{scheme\: ''tcp''\|''tls'', host\: string, port\: int\<min, \-1\>\|int\<1, max\>\} and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/cache/RedisFactory.php
-
-		-
-			message: '#^Binary operation "\+" between array\{scheme\: ''unix'', path\: string\} and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/cache/RedisFactory.php
-
-		-
 			message: '#^Method kuiper\\cache\\RedisFactory\:\:buildDsn\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -229,12 +205,6 @@ parameters:
 			path: src/cache/SimpleCache.php
 
 		-
-			message: '#^Binary operation "\+" between int\<1, max\> and DateInterval\|int results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/cache/SwooleTableCache.php
-
-		-
 			message: '#^Cannot access offset ''data'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -263,18 +233,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: src/cache/stash/CacheItem.php
-
-		-
-			message: '#^Call to an undefined method object\:\:expiresAfter\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/cache/stash/CacheItemPool.php
-
-		-
-			message: '#^Method kuiper\\cache\\stash\\CacheItemPool\:\:getItem\(\) should return Psr\\Cache\\CacheItemInterface but returns object\.$#'
-			identifier: return.type
-			count: 1
-			path: src/cache/stash/CacheItemPool.php
 
 		-
 			message: '#^Method kuiper\\cache\\stash\\CacheItemPool\:\:getItems\(\) return type has no value type specified in iterable type iterable\.$#'
@@ -397,12 +355,6 @@ parameters:
 			path: src/cache/stash/driver/FileDriver.php
 
 		-
-			message: '#^Binary operation "\." between ''_'' and mixed results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: src/cache/stash/driver/RedisDriver.php
-
-		-
 			message: '#^Method kuiper\\cache\\stash\\driver\\RedisDriver\:\:getData\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -443,12 +395,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/cache/stash/driver/RedisDriver.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: src/console/ConsoleApplicationConfiguration.php
 
 		-
 			message: '#^Cannot call method get\(\) on kuiper\\helper\\ConfigInterface\|null\.$#'
@@ -1245,18 +1191,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of function call_user_func_array expects callable\(\)\: mixed, array\{Aura\\SqlQuery\\QueryInterface, string\} given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/db/Statement.php
-
-		-
-			message: '#^Property kuiper\\db\\Statement\:\:\$lastInsertId \(string\|null\) does not accept string\|false\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/db/Statement.php
-
-		-
-			message: '#^Property kuiper\\db\\Statement\:\:\$pdoStatement \(PDOStatement\|null\) does not accept PDOStatement\|false\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: src/db/Statement.php
 
@@ -3091,18 +3025,6 @@ parameters:
 			path: src/reflection/ReflectionConfiguration.php
 
 		-
-			message: '#^Call to an undefined method kuiper\\reflection\\type\\ArrayType\|kuiper\\reflection\\type\\CompositeType\:\:getTypes\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/reflection/ReflectionDocBlockFactory.php
-
-		-
-			message: '#^Call to an undefined method kuiper\\reflection\\type\\ArrayType\|kuiper\\reflection\\type\\CompositeType\:\:getValueType\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/reflection/ReflectionDocBlockFactory.php
-
-		-
 			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:createMethodDocBlock\(\) should return kuiper\\reflection\\ReflectionMethodDocBlockInterface but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -3277,18 +3199,6 @@ parameters:
 			path: src/reflection/analysis/AttributeMetadata.php
 
 		-
-			message: '#^Offset ''value'' might not exist on array\{type\: ''array''\|''scalar'', value\?\: mixed, name\: string\|null, class\?\: string, constant\?\: string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: src/reflection/analysis/AttributeMetadata.php
-
-		-
-			message: '#^Offset ''value'' might not exist on array\{type\: ''constant'', value\?\: mixed, name\: string\|null, class\?\: string, constant\?\: string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: src/reflection/analysis/AttributeMetadata.php
-
-		-
 			message: '#^Parameter \#1 \$name of class kuiper\\reflection\\analysis\\AttributeMetadata constructor expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3401,12 +3311,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/reflection/analysis/ClassMetadata.php
-
-		-
-			message: '#^Call to an undefined method PhpParser\\Node\\Expr\|PhpParser\\Node\\Identifier\:\:toString\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: src/reflection/analysis/ClassNodeVisitor.php
 
 		-
 			message: '#^Method kuiper\\reflection\\analysis\\ClassNodeVisitor\:\:parseArray\(\) return type has no value type specified in iterable type array\.$#'
@@ -4405,12 +4309,6 @@ parameters:
 			path: src/serializer/NormalizerInterface.php
 
 		-
-			message: '#^Call to an undefined method kuiper\\reflection\\type\\ArrayType\|kuiper\\reflection\\type\\CompositeType\:\:getTypes\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: src/serializer/Serializer.php
-
-		-
 			message: '#^Method kuiper\\serializer\\Serializer\:\:__construct\(\) has parameter \$allowedClasses with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5097,12 +4995,6 @@ parameters:
 		-
 			message: '#^Binary operation "\+" between int\|string\|false and 1 results in an error\.$#'
 			identifier: binaryOp.invalid
-			count: 1
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getExceptions\(\)\.$#'
-			identifier: method.notFound
 			count: 1
 			path: src/web/WebConfiguration.php
 
@@ -6027,12 +5919,6 @@ parameters:
 		-
 			message: '#^Method kuiper\\web\\session\\SessionFlash\:\:setMessages\(\) has parameter \$messages with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/session/SessionFlash.php
-
-		-
-			message: '#^Property kuiper\\web\\session\\SessionFlash\:\:\$messages \(array\|null\) does not accept mixed\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: src/web/session/SessionFlash.php
 
