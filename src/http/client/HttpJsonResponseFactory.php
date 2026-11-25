@@ -15,7 +15,6 @@ namespace kuiper\http\client;
 
 use kuiper\rpc\client\RpcResponseFactoryInterface;
 use kuiper\rpc\client\RpcResponseNormalizer;
-use kuiper\rpc\exception\BadResponseException;
 use kuiper\rpc\message\RpcMethodInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponse;
@@ -33,15 +32,24 @@ class HttpJsonResponseFactory implements RpcResponseFactoryInterface
     ) {
     }
 
-    public function createResponse(RpcRequestInterface $request, TransportResponseInterface $transportResponse): RpcResponseInterface
+    public function createResponse(RpcRequestInterface $request, mixed $result): RpcResponseInterface
     {
+        if (!$result instanceof TransportResponseInterface) {
+            return new RpcResponse($request, is_array($result) ? $result : [$result]);
+        }
+
         try {
-            $method = $request->getRpcMethod()->withResult($this->buildResult($request->getRpcMethod(), $transportResponse));
+            $method = $request->getRpcMethod()->withResult($this->buildResult($request->getRpcMethod(), $result));
         } catch (\InvalidArgumentException $e) {
-            throw new BadResponseException('Parse response result fail', $request, $transportResponse->getContent(), $e);
+            throw new \RuntimeException('Parse response result fail', 0, $e);
         }
 
         return new RpcResponse($request->withRpcMethod($method));
+    }
+
+    public function createErrorResponse(RpcRequestInterface $request, \Throwable $error): RpcResponseInterface
+    {
+        return new RpcResponse($request, [], $error);
     }
 
     protected function buildResult(RpcMethodInterface $method, TransportResponseInterface $transportResponse): array
@@ -69,7 +77,7 @@ class HttpJsonResponseFactory implements RpcResponseFactoryInterface
             $data = $data[$this->node];
         }
 
-        return $this->normalizer->normalize($method, [$data]);
+        return $this->normalizer->normalize([$data]);
     }
 
     /**

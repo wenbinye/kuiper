@@ -81,7 +81,10 @@
         "phpspec/prophecy-phpunit": "^2.0",
         "mockery/mockery": "^1.6",
         "phpstan/phpstan": "^2.1",
-        "phpstan/phpstan-phpunit": "^2.0"
+        "phpstan/phpstan-phpunit": "^2.0",
+        "predis/predis": "^2.2",
+        "nesbot/carbon": "^3.0",
+        "symfony/serializer": "^7.0"
     },
     "suggest": {
         "ext-swoole": "Required for SERVER_MODE=swoole and Swoole coroutine connection pools"

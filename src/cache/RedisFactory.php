@@ -284,7 +284,10 @@ class RedisFactory
 
             $redis = new $class($hosts, array_diff_key($params, self::$defaultConnectionOptions));
             if (isset($params['redis_sentinel'])) {
-                $redis->getConnection()->setSentinelTimeout($params['timeout']);
+                $connection = $redis->getConnection();
+                if ($connection instanceof \Predis\Connection\Replication\SentinelReplication) {
+                    $connection->setSentinelTimeout($params['timeout']);
+                }
             }
         } elseif (class_exists($class, false)) {
             throw new \InvalidArgumentException(sprintf('"%s" is not a subclass of "Redis", "RedisArray", "RedisCluster" nor "Predis\ClientInterface".', $class));
