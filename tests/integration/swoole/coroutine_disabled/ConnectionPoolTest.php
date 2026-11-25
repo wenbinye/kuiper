@@ -354,7 +354,7 @@ class ConnectionPoolTest extends TestCase
         $this->assertEquals(3.0, $config->getWaitTimeout());
         $this->assertEquals(-1, $config->getHeartbeat());
         $this->assertEquals(-1, $config->getMaxIdleTime());
-        $this->assertEquals(-1, $config->getAgedTimeout());
+        $this->assertEquals(300, $config->getAgedTimeout());
         $this->assertNull($config->getHealthCheck());
         $this->assertNull($config->getWarmup());
     }

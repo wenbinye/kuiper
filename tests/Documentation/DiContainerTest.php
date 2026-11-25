@@ -1,14 +1,14 @@
 <?php
+
 declare(strict_types=1);
 
 namespace kuiper\Documentation;
 
-use kuiper\di\ContainerBuilder;
+use kuiper\di\attribute\Bean;
 use kuiper\di\attribute\Component;
 use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
-class DiContainerTest extends DocumentationTest
+class DiContainerTest extends DocumentationTestBase
 {
     public function testContainerConfigurationExample(): void
     {

@@ -69,9 +69,12 @@ class PoolConfig
     /**
      * Specifies the interval in seconds before a physical connection is discarded.
      *
+     * 默认 300s：长驻 worker 下避免复用被数据库/网关断开的连接
+     * （-1 表示永不过期）。
+     *
      * @var float
      */
-    private float $agedTimeout = -1;
+    private float $agedTimeout = 300;
 
     /**
      * Health check callback for connections.

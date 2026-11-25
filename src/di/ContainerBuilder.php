@@ -188,6 +188,20 @@ class ContainerBuilder implements ContainerBuilderInterface
         return $this;
     }
 
+    public function hasDefinition(string $name): bool
+    {
+        foreach (array_reverse($this->definitionSources) as $source) {
+            if (is_array($source) && array_key_exists($name, $source)) {
+                return true;
+            }
+            if ($source instanceof DefinitionSource && null !== $source->getDefinition($name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function addBeanAwareInjection(BeanAwareInjection $injection): self
     {
         $this->autowiring->add($injection);
@@ -394,7 +408,7 @@ class ContainerBuilder implements ContainerBuilderInterface
             $this->addConfiguration($configuration->getComponentClass()->toReflectionClass()->newInstance());
         }
         if (!empty($this->configurations)) {
-            $definitionLoader = new ConfigurationDefinitionLoader();
+            $definitionLoader = new ConfigurationDefinitionLoader($this->config, $this);
             foreach ($this->configurations as $configuration) {
                 $this->addDefinitions($definitionLoader->getDefinitions($configuration));
             }

@@ -361,7 +361,7 @@ class Serializer implements SerializerInterface
         return self::MAX_RECURSION_DEPTH;
     }
 
-    private function addObjectNormalizer(string $className, NormalizerInterface $normalizer): void
+    public function addObjectNormalizer(string $className, NormalizerInterface $normalizer): void
     {
         $this->normalizers[$className] = $normalizer;
     }
@@ -374,5 +374,37 @@ class Serializer implements SerializerInterface
     public function getAllowedClasses(): array
     {
         return array_keys($this->allowedClasses);
+    }
+
+    /**
+     * 是否处于严格模式（配置了白名单，只允许白名单类反序列化）.
+     */
+    public function isStrictMode(): bool
+    {
+        return [] !== $this->allowedClasses;
+    }
+
+    /**
+     * 添加白名单类.
+     *
+     * @param string[] $classes
+     */
+    public function addAllowedClasses(array $classes): void
+    {
+        foreach ($classes as $class) {
+            $this->allowedClasses[$class] = true;
+        }
+    }
+
+    /**
+     * 移除白名单类.
+     *
+     * @param string[] $classes
+     */
+    public function removeAllowedClasses(array $classes): void
+    {
+        foreach ($classes as $class) {
+            unset($this->allowedClasses[$class]);
+        }
     }
 }

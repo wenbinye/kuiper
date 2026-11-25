@@ -6,8 +6,8 @@ namespace kuiper\web\test\ratelimit;
 
 use kuiper\cache\stash\CacheItemPool;
 use kuiper\cache\stash\driver\Ephemeral;
-use kuiper\web\ratelimit\RequestKeyResolver;
 use kuiper\web\ratelimit\RateLimitInfo;
+use kuiper\web\ratelimit\RequestKeyResolver;
 use kuiper\web\ratelimit\SlidingWindowRateLimiter;
 use kuiper\web\ratelimit\Storage\CacheRateLimitStorage;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -30,12 +30,12 @@ class RateLimitTest extends TestCase
     public function testSlidingWindowAllowsRequestsWithinLimit(): void
     {
         $storage = new CacheRateLimitStorage($this->cache);
-        $limiter = new SlidingWindowRateLimiter($storage);
-        $request = (new Psr17Factory())->createServerRequest('GET', '/');
+        $limiter = new SlidingWindowRateLimiter($storage, new RequestKeyResolver('ip'), 60, 10);
+        $request = (new Psr17Factory())->createServerRequest('GET', '/', ['REMOTE_ADDR' => '127.0.0.1']);
 
         // 发送 5 个请求，限制是 10
-        for ($i = 0; $i < 5; $i++) {
-            $info = $limiter->limit($request, 'test-key', 10, 60);
+        for ($i = 0; $i < 5; ++$i) {
+            $info = $limiter->limit($request);
             $this->assertTrue($info->isAllowed());
             $this->assertEquals(10, $info->getLimit());
             $this->assertEquals(10 - $i - 1, $info->getRemaining());
@@ -45,18 +45,18 @@ class RateLimitTest extends TestCase
     public function testSlidingWindowBlocksRequestsOverLimit(): void
     {
         $storage = new CacheRateLimitStorage($this->cache);
-        $limiter = new SlidingWindowRateLimiter($storage);
-        $request = (new Psr17Factory())->createServerRequest('GET', '/');
+        $limiter = new SlidingWindowRateLimiter($storage, new RequestKeyResolver('ip'), 60, 10);
+        $request = (new Psr17Factory())->createServerRequest('GET', '/', ['REMOTE_ADDR' => '127.0.0.2']);
 
         // 发送 15 个请求，限制是 10
         $allowedCount = 0;
         $blockedCount = 0;
-        for ($i = 0; $i < 15; $i++) {
-            $info = $limiter->limit($request, 'test-key-2', 10, 60);
+        for ($i = 0; $i < 15; ++$i) {
+            $info = $limiter->limit($request);
             if ($info->isAllowed()) {
-                $allowedCount++;
+                ++$allowedCount;
             } else {
-                $blockedCount++;
+                ++$blockedCount;
             }
         }
 
@@ -109,7 +109,9 @@ class RateLimitTest extends TestCase
     private function createMockUser(int $id): object
     {
         return new class($id) {
-            public function __construct(public readonly int $id) {}
+            public function __construct(public readonly int $id)
+            {
+            }
 
             public function getId(): int
             {
@@ -131,7 +133,7 @@ class RateLimitTest extends TestCase
 
             public function __construct(
                 private readonly ServerRequestInterface $request,
-                array $serverParams
+                array $serverParams,
             ) {
                 $this->serverParams = $serverParams + $request->getServerParams();
             }
@@ -171,7 +173,7 @@ class RateLimitTest extends TestCase
                 return $this->request->withUploadedFiles($uploadedFiles);
             }
 
-            public function getParsedBody(): null|array|object
+            public function getParsedBody(): array|object|null
             {
                 return $this->request->getParsedBody();
             }

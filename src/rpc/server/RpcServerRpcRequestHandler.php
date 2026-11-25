@@ -20,6 +20,7 @@ use kuiper\rpc\message\RpcResponseInterface;
 use kuiper\rpc\message\ServiceLocatorInterface;
 use kuiper\rpc\middleware\DelegateRequestHandler;
 use kuiper\rpc\middleware\MiddlewareSupport;
+use kuiper\serializer\exception\SerializeException;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 
@@ -32,6 +33,8 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface, Logge
 
     private ?DelegateRequestHandler $finalHandler = null;
 
+    private readonly ?RpcArgumentResolver $argumentResolver;
+
     /**
      * @var array<string, Service>
      */
@@ -41,8 +44,10 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface, Logge
         private readonly ServiceRegistryInterface $registry,
         private readonly RpcServerResponseFactoryInterface $responseFactory,
         ?RpcArgumentValidator $argumentValidator = null,
+        ?RpcArgumentResolver $argumentResolver = null,
     ) {
         $this->argumentValidator = $argumentValidator ?? new RpcArgumentValidator();
+        $this->argumentResolver = $argumentResolver;
     }
 
     public function handle(RpcRequestInterface $request): RpcResponseInterface
@@ -91,9 +96,12 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface, Logge
         $serviceObj = $serviceEntity->getService();
         try {
             $reflectionMethod = new \ReflectionMethod($serviceObj, $methodName);
+            if (null !== $this->argumentResolver) {
+                $arguments = $this->argumentResolver->resolve($reflectionMethod, $arguments);
+            }
             $this->argumentValidator->validate($reflectionMethod, $arguments);
             $result = $reflectionMethod->invokeArgs($serviceObj, $arguments);
-        } catch (\TypeError|\ArgumentCountError $e) {
+        } catch (\TypeError|\ArgumentCountError|\InvalidArgumentException|SerializeException $e) {
             return $this->errorResponse($request, JsonRpcErrorCode::INVALID_PARAMS, $e->getMessage(), $e);
         } catch (\ReflectionException $e) {
             return $this->errorResponse($request, JsonRpcErrorCode::METHOD_NOT_FOUND, $e->getMessage(), $e);

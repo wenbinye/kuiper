@@ -24,6 +24,7 @@ use kuiper\helper\ConfigAwareTrait;
 
 use function kuiper\helper\env;
 
+use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\rpc\attribute\RpcService;
 use kuiper\rpc\codec\CodecRegistry;
 use kuiper\rpc\codec\HttpJsonRpcCodec;
@@ -34,10 +35,12 @@ use kuiper\rpc\server\DefaultRpcServerResponseFactory;
 use kuiper\rpc\server\InMemoryServiceRegistry;
 use kuiper\rpc\server\JsonRpcHttpApplication;
 use kuiper\rpc\server\JsonRpcHttpRequestHandler;
+use kuiper\rpc\server\RpcArgumentResolver;
 use kuiper\rpc\server\RpcServer;
 use kuiper\rpc\server\RpcServerResponseFactoryInterface;
 use kuiper\rpc\server\RpcServerRpcRequestHandler;
 use kuiper\rpc\server\ServiceRegistryInterface;
+use kuiper\serializer\NormalizerInterface;
 use kuiper\web\HttpMessageFactoryConfiguration;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -80,6 +83,10 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
         $registry = new InMemoryServiceRegistry();
 
         foreach (ComponentCollection::getComponents(RpcService::class) as $component) {
+            // 接口上的 #[RpcService] 只承载元数据，实现类通过 application.rpc.server.services 注册
+            if (!$component->getComponentClass()->isInstantiable()) {
+                continue;
+            }
             /** @var RpcService $attribute */
             $attribute = $component->getComponentAttribute();
             $className = $component->getComponentClass()->getName();
@@ -129,14 +136,21 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
         ServiceRegistryInterface $serviceRegistry,
         RpcServerResponseFactoryInterface $responseFactory,
         ?LoggerInterface $logger = null,
+        ?NormalizerInterface $normalizer = null,
+        ?ReflectionDocBlockFactoryInterface $docBlockFactory = null,
     ): RpcServer {
-        $handler = new RpcServerRpcRequestHandler($serviceRegistry, $responseFactory);
+        $handler = new RpcServerRpcRequestHandler(
+            $serviceRegistry,
+            $responseFactory,
+            null,
+            null !== $normalizer ? new RpcArgumentResolver($normalizer, $docBlockFactory) : null
+        );
         if (null !== $logger) {
             $handler->setLogger($logger);
         }
         foreach ((array) $this->config->get('application.rpc.server.middleware', []) as $middleware) {
             $handler->addMiddleware(
-                $middleware instanceof \kuiper\rpc\middleware\MiddlewareInterface
+                $middleware instanceof middleware\MiddlewareInterface
                     ? $middleware
                     : $container->get($middleware)
             );

@@ -1,13 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
 namespace kuiper\Documentation;
 
-use Psr\Log\LoggerInterface;
-use Psr\Log\LoggerAwareInterface;
-use Psr\Log\LoggerAwareTrait;
-
-class LoggerTest extends DocumentationTest
+class LoggerTest extends DocumentationTestBase
 {
     public function testLoggerUsage(): void
     {

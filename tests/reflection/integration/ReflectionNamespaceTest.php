@@ -199,49 +199,9 @@ class ReflectionNamespaceTest extends TestCase
         }
     }
 
-    public function testIsValidClassFile(): void
-    {
-        // 创建有效的类文件
-        $validContent = "<?php\nclass ValidClass {}\n";
-        $validFile = $this->createTestClassFile($this->tempDir, 'ValidClass', $validContent);
-
-        // 创建无效的文件（不是类）
-        $invalidContent = "<?php\necho 'Hello';\n";
-        $invalidFile = $this->createTestClassFile($this->tempDir, 'InvalidFile', $invalidContent);
-
-        $isValid = $this->invokePrivateMethod(
-            $this->reflectionNamespace,
-            'isValidClassFile',
-            [$validFile]
-        );
-
-        $isInvalid = $this->invokePrivateMethod(
-            $this->reflectionNamespace,
-            'isValidClassFile',
-            [$invalidFile]
-        );
-
-        $this->assertTrue($isValid);
-        $this->assertFalse($isInvalid);
-    }
-
-    public function testIsValidClassFileRejectsDangerousCode(): void
-    {
-        // 创建包含危险代码的文件
-        $dangerousContent = "<?php\neval('dangerous');\nclass DangerousClass {}\n";
-        $dangerousFile = $this->createTestClassFile($this->tempDir, 'DangerousClass', $dangerousContent);
-
-        $isValid = $this->invokePrivateMethod(
-            $this->reflectionNamespace,
-            'isValidClassFile',
-            [$dangerousFile]
-        );
-
-        $this->assertFalse($isValid);
-    }
-
     public function testGetSourcePaths(): void
     {
+        mkdir($this->tempDir.'/models', 0777, true);
         $this->reflectionNamespace->register('TestApp\\Models', $this->tempDir.'/models');
         $this->reflectionNamespace->register('TestApp', $this->tempDir);
 

@@ -19,6 +19,11 @@ use kuiper\swoole\server\ServerInterface;
 use kuiper\swoole\task\QueueInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
+/**
+ * 异步事件分发器.
+ *
+ * 未注入 Swoole server/task queue 时（v0.9 默认情况），dispatchAsync 会退化为同步分发。
+ */
 class AsyncEventDispatcher implements AsyncEventDispatcherInterface
 {
     private ?ServerInterface $server = null;

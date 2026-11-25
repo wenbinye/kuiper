@@ -176,7 +176,7 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
 
         // If base path doesn't exist yet, create it first
         if (false === $realPath) {
-            if (!@mkdir($basePath, 0775, true)) {
+            if (!@mkdir($basePath, 0775, true) && !is_dir($basePath)) {
                 throw new \InvalidArgumentException("Cannot create log base directory: $basePath");
             }
             $realPath = realpath($basePath);

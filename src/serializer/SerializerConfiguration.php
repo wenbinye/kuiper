@@ -35,6 +35,7 @@ use kuiper\serializer\adapter\valinor\DateTimeTransformer;
 use kuiper\serializer\adapter\ValinorSerializerAdapter;
 use kuiper\serializer\compiler\CompiledTypeValidator;
 use kuiper\serializer\compiler\TypeValidationCodeGenerator;
+use kuiper\serializer\normalizer\BinaryStringNormalizer;
 use kuiper\serializer\normalizer\DateTimeNormalizer;
 use kuiper\serializer\normalizer\ExceptionNormalizer;
 use kuiper\serializer\normalizer\PhpEnumNormalizer;
@@ -184,6 +185,7 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     {
         return [
             \DateTimeInterface::class => $container->get(DateTimeNormalizer::class),
+            BinaryString::class => $container->get(BinaryStringNormalizer::class),
             \Exception::class => $container->get(ExceptionNormalizer::class),
             \UnitEnum::class => $container->get(PhpEnumNormalizer::class),
         ];

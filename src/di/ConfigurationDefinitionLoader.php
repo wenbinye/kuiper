@@ -19,12 +19,33 @@ use DI\Definition\FactoryDefinition;
 use function DI\get;
 
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\ConditionalOnClass;
+use kuiper\di\attribute\ConditionalOnMissingBean;
+use kuiper\di\attribute\ConditionalOnMissingClass;
+use kuiper\di\attribute\ConditionalOnProperty;
+use kuiper\helper\ConfigInterface;
 
 class ConfigurationDefinitionLoader
 {
+    public function __construct(
+        private readonly ?ConfigInterface $config = null,
+        private readonly ?ContainerBuilderInterface $builder = null,
+    ) {
+    }
+
     public function getDefinitions(object $configuration): array
     {
-        $definitions = [];
+        // 先执行 getDefinitions()：配置类可能在这里合并默认配置，
+        // #[ConditionalOnProperty] 依赖这些默认值
+        $configuredDefinitions = [];
+        if ($configuration instanceof DefinitionConfiguration) {
+            $configuredDefinitions = $configuration->getDefinitions();
+        }
+
+        // 先收集当前配置类声明的所有 Bean 名称，
+        // #[ConditionalOnMissingBean] 需要能识别同一配置类后续方法的 Bean
+        $beans = [];
+        $allBeanNames = [];
         $reflectionClass = new \ReflectionClass($configuration);
         foreach ($reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
             $reflectionAttributes = $method->getAttributes(Bean::class);
@@ -33,17 +54,88 @@ class ConfigurationDefinitionLoader
             }
             /** @var Bean $bean */
             $bean = $reflectionAttributes[0]->newInstance();
-            $definition = $this->createDefinition($bean, $configuration, $method);
-
-            $definitions[$definition->getName()] = $definition;
+            $name = $this->resolveBeanName($bean, $method);
+            $beans[] = [$method, $bean, $name];
+            $allBeanNames[] = $name;
         }
-        if ($configuration instanceof DefinitionConfiguration) {
-            foreach ($configuration->getDefinitions() as $name => $def) {
-                $definitions[$name] = $def;
+
+        $definitions = [];
+        foreach ($beans as [$method, $bean, $name]) {
+            if (!$this->isEnabled($method, $name, $allBeanNames)) {
+                continue;
+            }
+            $definitions[$name] = $this->createDefinition($bean, $configuration, $method);
+        }
+        foreach ($configuredDefinitions as $name => $def) {
+            $definitions[$name] = $def;
+        }
+
+        // 保证每个定义都带 name：PHP-DI 用 name 做循环依赖检测，
+        // DI\value()/DI\factory() 创建的定义 name 为空，嵌套解析时会误报循环依赖
+        foreach ($definitions as $name => $definition) {
+            if ($definition instanceof \DI\Definition\Definition && '' === $definition->getName()) {
+                $definition->setName((string) $name);
             }
         }
 
         return $definitions;
+    }
+
+    /**
+     * 处理 #[ConditionalOnClass] / #[ConditionalOnMissingClass] / #[ConditionalOnProperty].
+     */
+    /**
+     * @param string[] $configBeanNames 当前配置类声明的所有 Bean 名称
+     */
+    private function isEnabled(\ReflectionMethod $method, string $ownBeanName = '', array $configBeanNames = []): bool
+    {
+        foreach ($method->getAttributes(ConditionalOnClass::class) as $attribute) {
+            $className = $attribute->newInstance()->className;
+            if (!class_exists($className) && !interface_exists($className)) {
+                return false;
+            }
+        }
+        foreach ($method->getAttributes(ConditionalOnMissingClass::class) as $attribute) {
+            $className = $attribute->newInstance()->className;
+            if (class_exists($className) || interface_exists($className)) {
+                return false;
+            }
+        }
+        foreach ($method->getAttributes(ConditionalOnMissingBean::class) as $attribute) {
+            $beanName = $attribute->newInstance()->beanName;
+            if (null !== $this->builder && $this->builder->hasDefinition($beanName)) {
+                return false;
+            }
+            // 同一配置类中其他方法提供了同名 Bean（排除自身）
+            if ($beanName !== $ownBeanName && in_array($beanName, $configBeanNames, true)) {
+                return false;
+            }
+        }
+        foreach ($method->getAttributes(ConditionalOnProperty::class) as $attribute) {
+            $condition = $attribute->newInstance();
+            $value = $this->config?->get($condition->name);
+            if (null === $value) {
+                return false;
+            }
+            if (null !== $condition->hasValue && $value !== $condition->hasValue) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function resolveBeanName(Bean $beanAnnotation, \ReflectionMethod $method): string
+    {
+        $name = $beanAnnotation->getName();
+        if (null === $name) {
+            $returnType = $method->getReturnType();
+            $name = $returnType instanceof \ReflectionNamedType && !$returnType->isBuiltin()
+                ? $returnType->getName()
+                : $method->getName();
+        }
+
+        return $name;
     }
 
     private function createDefinition(Bean $beanAnnotation, object $configuration, \ReflectionMethod $method): FactoryDefinition

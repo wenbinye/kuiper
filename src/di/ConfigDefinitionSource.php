@@ -33,7 +33,12 @@ class ConfigDefinitionSource implements DefinitionSource
     {
         $value = $this->config->get($name);
         if (null !== $value || str_starts_with($name, $this->prefix)) {
-            return new ValueDefinition($value);
+            // 必须设置 name：ValueDefinition 的 name 用于循环依赖检测，
+            // 匿名定义的 name 是空字符串，嵌套解析配置项时会误报循环依赖
+            $definition = new ValueDefinition($value);
+            $definition->setName($name);
+
+            return $definition;
         }
 
         return null;

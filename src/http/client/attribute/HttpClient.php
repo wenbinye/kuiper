@@ -14,9 +14,10 @@ declare(strict_types=1);
 namespace kuiper\http\client\attribute;
 
 use kuiper\di\attribute\Component;
+use kuiper\di\MetadataComponentInterface;
 
 #[\Attribute(\Attribute::TARGET_CLASS)]
-class HttpClient extends Component
+class HttpClient extends Component implements MetadataComponentInterface
 {
     public function __construct(
         private readonly string $service = '',

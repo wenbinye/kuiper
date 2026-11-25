@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace kuiper\web\test;
 
 use kuiper\di\ComponentCollection;
-use kuiper\web\AttributeProcessor;
 use kuiper\web\attribute\Controller;
-use kuiper\web\test\fixtures\TestController;
+use kuiper\web\AttributeProcessor;
 use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Container\ContainerInterface;
-use Slim\App;
 use Slim\Interfaces\RouteCollectorProxyInterface;
 use Slim\Interfaces\RouteInterface;
 
@@ -24,7 +22,7 @@ class AttributeProcessorTest extends TestCase
         $container = $this->prophesize(ContainerInterface::class);
         $container->get(\Prophecy\Argument::type('string'))->will(function ($args) {
             // 返回一个简单的 mock controller
-            return new class ($args[0]) {
+            return new class($args[0]) {
                 public function __construct(private readonly string $className)
                 {
                 }
@@ -111,69 +109,5 @@ class AttributeProcessorTest extends TestCase
 
         // 应该不抛出异常
         $this->assertTrue(true);
-    }
-
-    public function testProcessWithNamespaceFilter()
-    {
-        ComponentCollection::clear();
-
-        // 注册测试控制器
-        $this->registerTestController(TestController::class);
-
-        $container = $this->createMockContainer();
-        $collector = $this->createMockRouteCollector();
-
-        $processor = new AttributeProcessor(
-            $container,
-            $collector,
-            null,
-            'kuiper\web\test' // 只扫描此命名空间
-        );
-
-        $processor->process();
-
-        $this->assertTrue(true);
-    }
-
-    public function testProcessWithContextUrl()
-    {
-        ComponentCollection::clear();
-
-        $this->registerTestController(TestController::class);
-
-        $container = $this->createMockContainer();
-        $collector = $this->createMockRouteCollector();
-
-        $processor = new AttributeProcessor(
-            $container,
-            $collector,
-            '/api/v1' // 上下文路径
-        );
-
-        $processor->process();
-
-        $this->assertTrue(true);
-    }
-
-    private function registerTestController(string $className): void
-    {
-        // 模拟组件注册
-        $attribute = $this->createMock(Controller::class);
-        $attribute->method('getComponentClass')->willReturn(
-            $this->createMockReflectionClass($className)
-        );
-
-        // 这里需要使用反射或依赖注入来注册组件
-        // 由于 ComponentCollection 是静态的,我们需要模拟它
-    }
-
-    private function createMockReflectionClass(string $className)
-    {
-        $reflectionClass = $this->createMock(\ReflectionClass::class);
-        $reflectionClass->method('getName')->willReturn($className);
-        $reflectionClass->method('getNamespaceName')->willReturn('kuiper\web\test');
-        $reflectionClass->method('getAttributes')->willReturn([]);
-
-        return $reflectionClass;
     }
 }

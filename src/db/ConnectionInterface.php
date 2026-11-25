@@ -22,7 +22,7 @@ interface ConnectionInterface extends PdoInterface
      *
      * @throws \PDOException if the connection fails
      */
-    public function connect(): void;
+    public function connectToDatabase(): void;
 
     /**
      * Explicitly disconnect by unset the PDO instance; does not prevent

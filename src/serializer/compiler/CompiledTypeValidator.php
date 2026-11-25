@@ -76,7 +76,14 @@ class CompiledTypeValidator implements LoggerAwareInterface
 
         if (!file_exists($tmpFile)) {
             $phpCode = '<?php return function($value) { return '.$code.'; };';
-            file_put_contents($tmpFile, $phpCode);
+            // 线程唯一临时文件 + 原子 rename，避免读到其他 worker 写了一半的文件
+            $tempFile = $tmpFile.'.tmp.'.getmypid().'-'.bin2hex(random_bytes(8));
+            if (false === @file_put_contents($tempFile, $phpCode) || !@rename($tempFile, $tmpFile)) {
+                @unlink($tempFile);
+                if (!file_exists($tmpFile)) {
+                    throw new \RuntimeException(sprintf('Cannot write validator file: %s', $tmpFile));
+                }
+            }
         }
 
         $function = require $tmpFile;
@@ -100,8 +107,8 @@ class CompiledTypeValidator implements LoggerAwareInterface
 
     private function ensureTempDirExists(): void
     {
-        if (!is_dir($this->tempDir)) {
-            @mkdir($this->tempDir, 0755, true);
+        if (!is_dir($this->tempDir) && !@mkdir($this->tempDir, 0755, true) && !is_dir($this->tempDir)) {
+            throw new \RuntimeException(sprintf('Cannot create validator temp directory: %s', $this->tempDir));
         }
     }
 
@@ -115,6 +122,8 @@ class CompiledTypeValidator implements LoggerAwareInterface
             '/^is_bool\(\$value\)(?:\s*\|\|\s*[^\n]+)?$/',        // is_bool()
             '/^\$value instanceof \\\\[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff\\\\]*$/',  // instanceof
             '/^(?:is_[a-z_]+\(\$value\)|\$value instanceof \\\\[a-zA-Z0-9_\\\\]+)(?:\s*\|\|\s*)+$/',  // 组合条件
+            // 数组元素校验（TypeValidationCodeGenerator::generateArrayValidator 生成）
+            '/^is_array\(\$value\) && array_reduce\(\$value, function\(\$carry, \$item\) \{ return \$carry && \(.+\); \}, true\)$/',
         ];
 
         $code = trim($code);

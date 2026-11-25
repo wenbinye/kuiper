@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace kuiper\swoole\pool;
 
-use kuiper\swoole\pool\PoolHelper;
-use kuiper\swoole\pool\PoolInterface;
 use PHPUnit\Framework\TestCase;
 
 class PoolHelperTest extends TestCase
@@ -58,6 +56,7 @@ class PoolHelperTest extends TestCase
 
         $callback = function ($conn) use (&$actualConnection) {
             $actualConnection = $conn;
+
             return 'result';
         };
 
@@ -86,7 +85,7 @@ class PoolHelperTest extends TestCase
         PoolHelper::call($pool, $callback);
     }
 
-    public function testCallReleasesConnectionOnException(): void
+    public function testCallDiscardsConnectionOnException(): void
     {
         $expectedConnection = (object) ['id' => 'test-conn'];
         $exception = new \RuntimeException('Test exception');
@@ -97,7 +96,7 @@ class PoolHelperTest extends TestCase
             ->willReturn($expectedConnection);
 
         $pool->expects($this->once())
-            ->method('release')
+            ->method('discard')
             ->with($this->identicalTo($expectedConnection));
 
         $callback = function ($conn) use ($exception) {
@@ -184,7 +183,7 @@ class PoolHelperTest extends TestCase
         }
     }
 
-    public function testCallWithCallbackThatThrowsError(): void
+    public function testCallDiscardsConnectionWhenCallbackThrowsError(): void
     {
         $expectedConnection = (object) ['id' => 'test-conn'];
 
@@ -194,11 +193,12 @@ class PoolHelperTest extends TestCase
             ->willReturn($expectedConnection);
 
         $pool->expects($this->once())
-            ->method('release')
+            ->method('discard')
             ->with($this->identicalTo($expectedConnection));
 
         $callback = function ($conn) {
             trigger_error('User error', E_USER_WARNING);
+
             return 'result';
         };
 

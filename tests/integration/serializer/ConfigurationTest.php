@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace kuiper\integration\serializer;
 
 use kuiper\cache\ArrayCache;
-use kuiper\cache\ChainedCache;
+use kuiper\reflection\ReflectionDocBlockFactory;
+use kuiper\reflection\resolution\UseStatementCache;
 use kuiper\serializer\ArrayCachePool;
+use kuiper\serializer\ClassMetadataFactory;
 use kuiper\serializer\normalizer\DateTimeNormalizer;
 use kuiper\serializer\Serializer;
 use PHPUnit\Framework\TestCase;
 
 /**
  * 验证 Serializer 配置文档中代码示例的集成测试
- * 确保文档中的配置示例始终有效且与API保持一致
+ * 确保文档中的配置示例始终有效且与API保持一致.
  */
 class ConfigurationTest extends TestCase
 {
@@ -22,7 +24,7 @@ class ConfigurationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->tempCacheDir = sys_get_temp_dir() . '/kuiper-serializer-test-' . uniqid();
+        $this->tempCacheDir = sys_get_temp_dir().'/kuiper-serializer-test-'.uniqid();
         mkdir($this->tempCacheDir, 0777, true);
     }
 
@@ -39,14 +41,22 @@ class ConfigurationTest extends TestCase
     {
         $files = array_diff(scandir($dir), ['.', '..']);
         foreach ($files as $file) {
-            $path = $dir . '/' . $file;
+            $path = $dir.'/'.$file;
             is_dir($path) ? $this->recursiveRmdir($path) : unlink($path);
         }
         rmdir($dir);
     }
 
+    private function createMetadataFactory(?\Psr\Cache\CacheItemPoolInterface $cache = null): ClassMetadataFactory
+    {
+        return new ClassMetadataFactory(
+            new ReflectionDocBlockFactory(1000, new UseStatementCache()),
+            $cache
+        );
+    }
+
     /**
-     * 测试直接创建 Serializer 实例（配置类方式）
+     * 测试直接创建 Serializer 实例（配置类方式）.
      */
     public function testDirectSerializerCreation(): void
     {
@@ -65,7 +75,7 @@ class ConfigurationTest extends TestCase
     }
 
     /**
-     * 测试完整的配置文件示例对应的功能
+     * 测试完整的配置文件示例对应的功能.
      */
     public function testFullConfiguration(): void
     {
@@ -74,8 +84,6 @@ class ConfigurationTest extends TestCase
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
             ],
-            secretKey: 'test-secret-key',
-            strictMode: false,
             allowedClasses: []
         );
 
@@ -92,7 +100,7 @@ class ConfigurationTest extends TestCase
     }
 
     /**
-     * 测试内存缓存配置
+     * 测试内存缓存配置.
      */
     public function testMemoryCacheConfiguration(): void
     {
@@ -102,7 +110,7 @@ class ConfigurationTest extends TestCase
         );
 
         $serializer = new Serializer(
-            cache: new ArrayCachePool($cache),
+            classMetadataFactory: $this->createMetadataFactory(new ArrayCachePool($cache)),
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
             ]
@@ -120,7 +128,7 @@ class ConfigurationTest extends TestCase
     }
 
     /**
-     * 测试文件缓存配置
+     * 测试文件缓存配置.
      */
     public function testFileCacheConfiguration(): void
     {
@@ -131,7 +139,7 @@ class ConfigurationTest extends TestCase
         $fileCache = new \kuiper\cache\stash\CacheItemPool($fileDriver);
 
         $serializer = new Serializer(
-            cache: $fileCache,
+            classMetadataFactory: $this->createMetadataFactory($fileCache),
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
             ]
@@ -143,12 +151,12 @@ class ConfigurationTest extends TestCase
         $this->assertJson($json);
 
         // 验证缓存文件被创建
-        $cacheFiles = glob($this->tempCacheDir . '/*');
+        $cacheFiles = glob($this->tempCacheDir.'/*');
         $this->assertNotEmpty($cacheFiles, 'Cache files should be created');
     }
 
     /**
-     * 测试链式缓存配置（多级缓存）
+     * 测试链式缓存配置（多级缓存）.
      */
     public function testChainedCacheConfiguration(): void
     {
@@ -173,7 +181,7 @@ class ConfigurationTest extends TestCase
         $chainedCache = new \kuiper\cache\stash\CacheItemPool($compositeDriver);
 
         $serializer = new Serializer(
-            cache: $chainedCache,
+            classMetadataFactory: $this->createMetadataFactory($chainedCache),
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
             ]
@@ -190,12 +198,11 @@ class ConfigurationTest extends TestCase
     }
 
     /**
-     * 测试严格模式安全配置
+     * 测试严格模式安全配置.
      */
     public function testStrictModeConfiguration(): void
     {
         $serializer = new Serializer(
-            strictMode: true,
             allowedClasses: [ConfigTestUser::class, ConfigTestOrder::class],
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
@@ -214,12 +221,11 @@ class ConfigurationTest extends TestCase
     }
 
     /**
-     * 测试严格模式阻止非白名单类
+     * 测试严格模式阻止非白名单类.
      */
     public function testStrictModeBlocksNonWhitelistedClasses(): void
     {
         $serializer = new Serializer(
-            strictMode: true,
             allowedClasses: [ConfigTestUser::class], // 只允许 User 类
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
@@ -228,19 +234,18 @@ class ConfigurationTest extends TestCase
 
         // 尝试反序列化非白名单类应该抛出异常
         $this->expectException(\kuiper\serializer\exception\SerializeException::class);
-        $this->expectExceptionMessage("not in the deserialization whitelist");
+        $this->expectExceptionMessage('not in the deserialization whitelist');
 
         $json = '{"id":"ORD-001","total":100}';
         $serializer->fromJson($json, ConfigTestOrder::class);
     }
 
     /**
-     * 测试反序列化白名单管理
+     * 测试反序列化白名单管理.
      */
     public function testAllowedClassesManagement(): void
     {
         $serializer = new Serializer(
-            strictMode: true,
             allowedClasses: [ConfigTestUser::class],
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
@@ -260,12 +265,11 @@ class ConfigurationTest extends TestCase
     }
 
     /**
-     * 测试非严格模式下的黑名单
+     * 测试非严格模式下的黑名单.
      */
     public function testBlacklistInNonStrictMode(): void
     {
         $serializer = new Serializer(
-            strictMode: false,
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
             ]
@@ -273,26 +277,24 @@ class ConfigurationTest extends TestCase
 
         // 非严格模式下，危险类应该被阻止
         $this->expectException(\kuiper\serializer\exception\SerializeException::class);
-        $this->expectExceptionMessage("blacklisted and cannot be deserialized");
+        $this->expectExceptionMessage('blacklisted and cannot be deserialized');
 
         $json = '{"name":"test"}';
         $serializer->fromJson($json, \ReflectionClass::class);
     }
 
     /**
-     * 测试签名密钥配置
+     * 测试签名密钥配置.
      */
     public function testSecretKeyConfiguration(): void
     {
         $serializer1 = new Serializer(
-            secretKey: 'secret-key-1',
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
             ]
         );
 
         $serializer2 = new Serializer(
-            secretKey: 'secret-key-2',
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
             ]
@@ -316,14 +318,14 @@ class ConfigurationTest extends TestCase
     }
 
     /**
-     * 测试元数据缓存启用配置
+     * 测试元数据缓存启用配置.
      */
     public function testMetadataCacheEnabledConfiguration(): void
     {
         $cache = new ArrayCache(ttl: 60, capacity: 256);
 
         $serializer = new Serializer(
-            cache: new ArrayCachePool($cache),
+            classMetadataFactory: $this->createMetadataFactory(new ArrayCachePool($cache)),
             normalizers: [
                 \DateTimeInterface::class => new DateTimeNormalizer(),
             ]
@@ -331,7 +333,7 @@ class ConfigurationTest extends TestCase
 
         // 多次序列化同一类型，验证缓存被使用
         $users = [];
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 5; ++$i) {
             $users[] = new ConfigTestUser("User{$i}", 20 + $i);
         }
 
@@ -342,47 +344,29 @@ class ConfigurationTest extends TestCase
     }
 
     /**
-     * 测试不同配置参数组合
+     * 测试不同配置参数组合.
      */
     public function testConfigurationVariations(): void
     {
-        // 测试不同的序列化器配置组合
-        $configs = [
-            // 基本配置
-            ['strictMode' => false, 'allowedClasses' => []],
-            // 严格模式
-            ['strictMode' => true, 'allowedClasses' => [ConfigTestUser::class]],
-            // 带密钥
-            ['secretKey' => 'my-secret-key'],
-            // 带缓存
-            ['cache' => new ArrayCachePool(new ArrayCache(ttl: 60, capacity: 256))],
+        $normalizers = [
+            \DateTimeInterface::class => new DateTimeNormalizer(),
         ];
 
-        foreach ($configs as $config) {
-            $normalizers = [
-                \DateTimeInterface::class => new DateTimeNormalizer(),
-            ];
+        $serializers = [
+            // 基本配置
+            new Serializer(normalizers: $normalizers),
+            // 白名单（严格模式）
+            new Serializer(normalizers: $normalizers, allowedClasses: [ConfigTestUser::class]),
+            // 元数据缓存
+            new Serializer(
+                classMetadataFactory: $this->createMetadataFactory(
+                    new ArrayCachePool(new ArrayCache(ttl: 60, capacity: 256))
+                ),
+                normalizers: $normalizers
+            ),
+        ];
 
-            if (isset($config['strictMode'])) {
-                $serializer = new Serializer(
-                    normalizers: $normalizers,
-                    strictMode: $config['strictMode'],
-                    allowedClasses: $config['allowedClasses'] ?? []
-                );
-            } elseif (isset($config['secretKey'])) {
-                $serializer = new Serializer(
-                    normalizers: $normalizers,
-                    secretKey: $config['secretKey']
-                );
-            } elseif (isset($config['cache'])) {
-                $serializer = new Serializer(
-                    normalizers: $normalizers,
-                    cache: $config['cache']
-                );
-            } else {
-                $serializer = new Serializer(normalizers: $normalizers);
-            }
-
+        foreach ($serializers as $serializer) {
             $user = new ConfigTestUser('Test', 25);
             $json = $serializer->toJson($user);
             $this->assertJson($json);
@@ -391,13 +375,13 @@ class ConfigurationTest extends TestCase
 }
 
 /**
- * 配置测试用户类
+ * 配置测试用户类.
  */
 class ConfigTestUser
 {
     public function __construct(
         private readonly string $name,
-        private readonly int $age
+        private readonly int $age,
     ) {
     }
 
@@ -413,13 +397,13 @@ class ConfigTestUser
 }
 
 /**
- * 配置测试订单类
+ * 配置测试订单类.
  */
 class ConfigTestOrder
 {
     public function __construct(
         private readonly string $id,
-        private readonly float $total
+        private readonly float $total,
     ) {
     }
 

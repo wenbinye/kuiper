@@ -7,15 +7,12 @@ namespace kuiper\web\test;
 use kuiper\web\controller\ControllerInterface;
 use kuiper\web\ControllerInvocationStrategy;
 use PHPUnit\Framework\TestCase;
-use Prophecy\PhpUnit\ProphecyTrait;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 class ControllerInvocationStrategyTest extends TestCase
 {
-    use ProphecyTrait;
-
-    public function testInvokeNonControllerCallable()
+    public function testInvokeNonControllerCallable(): void
     {
         $strategy = new ControllerInvocationStrategy();
 
@@ -36,26 +33,25 @@ class ControllerInvocationStrategyTest extends TestCase
         $this->assertSame($response, $result);
     }
 
-    public function testInvokeControllerWithInitializeReturningNull()
+    public function testInvokeControllerWithInitializeReturningNull(): void
     {
         $strategy = new ControllerInvocationStrategy();
 
         $request = $this->createMock(ServerRequestInterface::class);
         $response = $this->createMock(ResponseInterface::class);
 
-        $controller = $this->createMock(ControllerInterface::class);
-        $controller->method('withRequest')->with($request)->willReturnSelf();
-        $controller->method('withResponse')->with($response)->willReturnSelf();
-        $controller->method('initialize')->willReturn(null);
-        $controller->expects($this->once())->method('testAction')->willReturn($response);
+        $controller = new StrategyTestController();
+        $controller->initializeResult = null;
+        $controller->actionResult = $response;
 
-        $callable = [$controller, 'testAction'];
-        $result = $strategy($callable, $request, $response, []);
+        $result = $strategy([$controller, 'testAction'], $request, $response, []);
 
         $this->assertSame($response, $result);
+        $this->assertSame($request, $controller->request);
+        $this->assertSame($response, $controller->response);
     }
 
-    public function testInvokeControllerWithInitializeReturningResponse()
+    public function testInvokeControllerWithInitializeReturningResponse(): void
     {
         $strategy = new ControllerInvocationStrategy();
 
@@ -63,122 +59,110 @@ class ControllerInvocationStrategyTest extends TestCase
         $response = $this->createMock(ResponseInterface::class);
         $initResponse = $this->createMock(ResponseInterface::class);
 
-        $controller = $this->createMock(ControllerInterface::class);
-        $controller->method('withRequest')->with($request)->willReturnSelf();
-        $controller->method('withResponse')->with($response)->willReturnSelf();
-        $controller->method('initialize')->willReturn($initResponse);
-        $controller->expects($this->never())->method('testAction');
+        $controller = new StrategyTestController();
+        $controller->initializeResult = $initResponse;
 
-        $callable = [$controller, 'testAction'];
-        $result = $strategy($callable, $request, $response, []);
+        $result = $strategy([$controller, 'testAction'], $request, $response, []);
 
         $this->assertSame($initResponse, $result);
+        $this->assertSame([], $controller->actionArgs, 'action should not be called');
     }
 
-    public function testInvokeControllerWithInitializeReturningInvalidValue()
+    public function testInvokeControllerWithInitializeReturningInvalidValue(): void
     {
         $this->expectException(\BadMethodCallException::class);
         $this->expectExceptionMessageMatches('/initialize\(\) should return/');
 
         $strategy = new ControllerInvocationStrategy();
 
-        $request = $this->createMock(ServerRequestInterface::class);
-        $response = $this->createMock(ResponseInterface::class);
+        $controller = new StrategyTestController();
+        $controller->initializeResult = 'invalid-value';
 
-        $controller = $this->createMock(ControllerInterface::class);
-        $controller->method('withRequest')->willReturnSelf();
-        $controller->method('withResponse')->willReturnSelf();
-        $controller->method('initialize')->willReturn('invalid-value');
-
-        $callable = [$controller, 'testAction'];
-        $strategy($callable, $request, $response, []);
+        $strategy(
+            [$controller, 'testAction'],
+            $this->createMock(ServerRequestInterface::class),
+            $this->createMock(ResponseInterface::class),
+            []
+        );
     }
 
-    public function testInvokeControllerWithActionReturningNull()
+    public function testInvokeControllerWithActionReturningNull(): void
     {
         $strategy = new ControllerInvocationStrategy();
 
-        $request = $this->createMock(ServerRequestInterface::class);
         $response = $this->createMock(ResponseInterface::class);
 
-        $controller = $this->createMock(ControllerInterface::class);
-        $controller->method('withRequest')->willReturnSelf();
-        $controller->method('withResponse')->willReturnSelf();
-        $controller->method('initialize')->willReturn(null);
-        $controller->method('testAction')->willReturn(null);
-        $controller->method('getResponse')->willReturn($response);
+        $controller = new StrategyTestController();
+        $controller->actionResult = null;
 
-        $callable = [$controller, 'testAction'];
-        $result = $strategy($callable, $request, $response, []);
+        $result = $strategy(
+            [$controller, 'testAction'],
+            $this->createMock(ServerRequestInterface::class),
+            $response,
+            []
+        );
 
         $this->assertSame($response, $result);
     }
 
-    public function testInvokeControllerWithActionReturningResponse()
+    public function testInvokeControllerWithActionReturningResponse(): void
     {
         $strategy = new ControllerInvocationStrategy();
 
-        $request = $this->createMock(ServerRequestInterface::class);
-        $response = $this->createMock(ResponseInterface::class);
         $actionResponse = $this->createMock(ResponseInterface::class);
 
-        $controller = $this->createMock(ControllerInterface::class);
-        $controller->method('withRequest')->willReturnSelf();
-        $controller->method('withResponse')->willReturnSelf();
-        $controller->method('initialize')->willReturn(null);
-        $controller->method('testAction')->willReturn($actionResponse);
+        $controller = new StrategyTestController();
+        $controller->actionResult = $actionResponse;
 
-        $callable = [$controller, 'testAction'];
-        $result = $strategy($callable, $request, $response, []);
+        $result = $strategy(
+            [$controller, 'testAction'],
+            $this->createMock(ServerRequestInterface::class),
+            $this->createMock(ResponseInterface::class),
+            []
+        );
 
         $this->assertSame($actionResponse, $result);
     }
 
-    public function testInvokeControllerWithActionReturningInvalidValue()
+    public function testInvokeControllerWithActionReturningInvalidValue(): void
     {
         $this->expectException(\BadMethodCallException::class);
         $this->expectExceptionMessageMatches('/should return null or/');
 
         $strategy = new ControllerInvocationStrategy();
 
-        $request = $this->createMock(ServerRequestInterface::class);
-        $response = $this->createMock(ResponseInterface::class);
+        $controller = new StrategyTestController();
+        $controller->actionResult = 'invalid-return';
 
-        $controller = $this->createMock(ControllerInterface::class);
-        $controller->method('withRequest')->willReturnSelf();
-        $controller->method('withResponse')->willReturnSelf();
-        $controller->method('initialize')->willReturn(null);
-        $controller->method('testAction')->willReturn('invalid-return');
-
-        $callable = [$controller, 'testAction'];
-        $strategy($callable, $request, $response, []);
+        $strategy(
+            [$controller, 'testAction'],
+            $this->createMock(ServerRequestInterface::class),
+            $this->createMock(ResponseInterface::class),
+            []
+        );
     }
 
-    public function testInvokeControllerWithRouteArguments()
+    public function testInvokeControllerWithRouteArguments(): void
     {
         $strategy = new ControllerInvocationStrategy();
 
-        $request = $this->createMock(ServerRequestInterface::class);
         $response = $this->createMock(ResponseInterface::class);
 
-        $controller = $this->createMock(ControllerInterface::class);
-        $controller->method('withRequest')->willReturnSelf();
-        $controller->method('withResponse')->willReturnSelf();
-        $controller->method('initialize')->willReturn(null);
+        $controller = new StrategyTestController();
+        $controller->actionResult = $response;
 
-        $expectedArgs = ['id' => 123, 'name' => 'test'];
-        $controller->expects($this->once())
-            ->method('testAction')
-            ->with(123, 'test')
-            ->willReturn($response);
-
-        $callable = [$controller, 'testAction'];
-        $result = $strategy($callable, $request, $response, $expectedArgs);
+        $result = $strategy(
+            [$controller, 'testAction'],
+            $this->createMock(ServerRequestInterface::class),
+            $response,
+            ['id' => 123, 'name' => 'test']
+        );
 
         $this->assertSame($response, $result);
+        $this->assertSame([123, 'test'], $controller->actionArgs);
     }
 
-    public function testInvokeWithCallableReceivingRouteArguments()
+    public function testInvokeWithCallableReceivingRouteArguments(): void
     {
         $strategy = new ControllerInvocationStrategy();
 
@@ -194,65 +178,59 @@ class ControllerInvocationStrategyTest extends TestCase
             return $response;
         };
 
-        $routeArguments = ['id' => 456, 'slug' => 'test-slug'];
-        $strategy($callable, $request, $response, $routeArguments);
+        $strategy($callable, $request, $response, ['id' => 456, 'slug' => 'test-slug']);
 
         $this->assertEquals([456, 'test-slug'], $receivedArgs);
     }
+}
 
-    public function testUsesModernFunctionCallSyntax()
+/**
+ * 测试用控制器：行为由公开属性控制.
+ */
+class StrategyTestController implements ControllerInterface
+{
+    public mixed $initializeResult = null;
+
+    public mixed $actionResult = null;
+
+    public array $actionArgs = [];
+
+    public ?ServerRequestInterface $request = null;
+
+    public ?ResponseInterface $response = null;
+
+    public function initialize(): mixed
     {
-        // 这个测试验证使用了现代的函数调用方式而不是 call_user_func_array
-        $strategy = new ControllerInvocationStrategy();
+        return $this->initializeResult;
+    }
 
-        $request = $this->createMock(ServerRequestInterface::class);
-        $response = $this->createMock(ResponseInterface::class);
+    public function withRequest(ServerRequestInterface $request): static
+    {
+        $this->request = $request;
 
-        $controller = new class implements ControllerInterface {
-            public bool $initialized = false;
-            public ?ServerRequestInterface $request = null;
-            public ?ResponseInterface $response = null;
-            public array $actionArgs = [];
+        return $this;
+    }
 
-            public function withRequest(ServerRequestInterface $request): static
-            {
-                $this->request = $request;
-                return $this;
-            }
+    public function withResponse(ResponseInterface $response): static
+    {
+        $this->response = $response;
 
-            public function withResponse(ResponseInterface $response): static
-            {
-                $this->response = $response;
-                return $this;
-            }
+        return $this;
+    }
 
-            public function initialize(): ?ResponseInterface
-            {
-                $this->initialized = true;
-                return null;
-            }
+    public function getResponse(): ResponseInterface
+    {
+        if (null === $this->response) {
+            throw new \LogicException('response is not set');
+        }
 
-            public function getResponse(): ResponseInterface
-            {
-                return $this->response;
-            }
+        return $this->response;
+    }
 
-            public function testAction(int $id, string $name): ResponseInterface
-            {
-                $this->actionArgs = func_get_args();
-                return $this->response;
-            }
-        };
+    public function testAction(mixed ...$args): mixed
+    {
+        $this->actionArgs = $args;
 
-        $callable = [$controller, 'testAction'];
-        $routeArguments = ['id' => 789, 'name' => 'test-name'];
-
-        $result = $strategy($callable, $request, $response, $routeArguments);
-
-        $this->assertTrue($controller->initialized);
-        $this->assertSame($request, $controller->request);
-        $this->assertSame($response, $controller->response);
-        $this->assertEquals([789, 'test-name'], $controller->actionArgs);
-        $this->assertSame($response, $result);
+        return $this->actionResult;
     }
 }

@@ -66,6 +66,11 @@ class TypeValidationCodeGenerator
     {
         assert($type instanceof ArrayType);
         $elementType = $type->getValueType();
+        // 数组元素是对象时，元素结构由 denormalize 阶段验证，
+        // 这里只校验外层是数组（原始 JSON 元素是 array 而不是对象实例）
+        if ($elementType->isClass()) {
+            return 'is_array($value)';
+        }
         if (!$elementType->isUnknown()) {
             $elementValidator = $this->generate($elementType);
             // Replace $value with $item for use inside the array_reduce closure

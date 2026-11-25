@@ -1,12 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
 namespace kuiper\Documentation;
 
-use kuiper\web\attribute\Controller;
-use kuiper\web\attribute\GetMapping;
-
-class WebRoutingTest extends DocumentationTest
+class WebRoutingTest extends DocumentationTestBase
 {
     public function testControllerAttribute(): void
     {

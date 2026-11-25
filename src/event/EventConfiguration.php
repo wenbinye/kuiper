@@ -13,27 +13,31 @@ declare(strict_types=1);
 
 namespace kuiper\event;
 
+use function DI\factory;
 use function DI\get;
-use function DI\value;
 
-use kuiper\di\AwareInjection;
-use kuiper\di\Bootstrap;
+use kuiper\di\BeanAwareInjection;
 use kuiper\di\ComponentCollection;
+use kuiper\di\ContainerBuilderAwareInterface;
 use kuiper\di\ContainerBuilderAwareTrait;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\event\attribute\EventListener;
-use kuiper\helper\PropertyResolverInterface;
+use kuiper\helper\ConfigInterface;
 use kuiper\logger\LoggerFactoryInterface;
-use kuiper\swoole\Application;
-use kuiper\swoole\attribute\BootstrapConfiguration;
-use kuiper\swoole\server\ServerInterface;
-use kuiper\swoole\task\QueueInterface;
 use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcher;
 use Psr\Log\LoggerInterface;
 
-#[BootstrapConfiguration]
-class EventConfiguration implements DefinitionConfiguration, Bootstrap
+/**
+ * 事件系统配置.
+ *
+ * v0.9 没有 Swoole server 启动事件：监听器在第一次 dispatch 时注册，
+ * 避免监听器在构造阶段依赖 dispatcher 造成的循环依赖。
+ *
+ * 注意：v0.9 未接入 Swoole task worker，`#[Async]` 事件会退化为同步执行
+ * （AsyncEventDispatcher::dispatchAsync 在无 task worker 时直接同步分发）。
+ */
+class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwareInterface
 {
     use ContainerBuilderAwareTrait;
 
@@ -41,69 +45,65 @@ class EventConfiguration implements DefinitionConfiguration, Bootstrap
 
     public function getDefinitions(): array
     {
-        $this->containerBuilder->addAwareInjection(AwareInjection::create(EventDispatcherAwareInterface::class));
-        $this->containerBuilder->defer(function (ContainerInterface $container): void {
-            $taskWorkers = (int) $container->get('application.swoole.task_worker_num');
-            if ($taskWorkers > 0) {
-                $eventDispatcher = $container->get(PsrEventDispatcher::class);
-                if ($eventDispatcher instanceof AsyncEventDispatcher && $container->has(ServerInterface::class)) {
-                    $eventDispatcher->setServer($container->get(ServerInterface::class));
-                    $eventDispatcher->setTaskQueue($container->get(QueueInterface::class));
-                }
-            }
-        });
-        if (class_exists(Application::class) && Application::hasInstance()) {
-            $eventDispatcher = Application::getInstance()->getEventDispatcher();
-        } else {
-            $eventDispatcher = new EventDispatcher();
-        }
+        $this->containerBuilder->addBeanAwareInjection(BeanAwareInjection::create(EventDispatcherAwareInterface::class));
 
         return [
-            PsrEventDispatcher::class => value(new AsyncEventDispatcher($eventDispatcher)),
+            EventRegistryInterface::class => factory(static fn (): EventRegistryInterface => new EventDispatcher()),
+            PsrEventDispatcher::class => factory([$this, 'createEventDispatcher']),
             AsyncEventDispatcherInterface::class => get(PsrEventDispatcher::class),
-            EventRegistryInterface::class => value($eventDispatcher),
         ];
     }
 
-    public function boot(ContainerInterface $container): void
+    public function createEventDispatcher(ContainerInterface $container): PsrEventDispatcher
     {
-        $logger = $container->has(LoggerFactoryInterface::class)
-            ? $container->get(LoggerFactoryInterface::class)->create(__CLASS__)
-            : $container->get(LoggerInterface::class);
-        /** @var EventRegistryInterface $dispatcher */
-        $dispatcher = $container->get(EventRegistryInterface::class);
-        $config = $container->get(PropertyResolverInterface::class);
-        $events = [];
-        $addListener = static function (?string $eventName, string|object $listener) use ($container, $logger, $dispatcher, &$events): void {
+        /** @var EventDispatcher $registry */
+        $registry = $container->get(EventRegistryInterface::class);
+
+        return new LazyEventDispatcher(
+            new AsyncEventDispatcher($registry),
+            function () use ($container, $registry): void {
+                $this->registerListeners($container, $registry);
+            }
+        );
+    }
+
+    private function registerListeners(ContainerInterface $container, EventRegistryInterface $dispatcher): void
+    {
+        $logger = null;
+        if ($container->has(LoggerFactoryInterface::class)) {
+            $logger = $container->get(LoggerFactoryInterface::class)->create(__CLASS__);
+        } elseif ($container->has(LoggerInterface::class)) {
+            $logger = $container->get(LoggerInterface::class);
+        }
+
+        $config = $container->get(ConfigInterface::class);
+        $addListener = static function (?string $eventName, string|object $listener) use ($container, $logger, $dispatcher): void {
             $eventListener = is_string($listener) ? $container->get($listener) : $listener;
+            $listenerName = is_object($listener) ? get_class($listener) : $listener;
             if ($eventListener instanceof EventListenerInterface) {
                 $event = $eventListener->getSubscribedEvent();
                 $dispatcher->addListener($event, $eventListener);
-                $events[$event] = true;
-                $logger->debug(static::TAG."add event listener {$listener} for {$event}");
+                $logger?->debug(static::TAG."add event listener {$listenerName} for {$event}");
             } elseif ($eventListener instanceof EventSubscriberInterface) {
                 foreach ($eventListener->getSubscribedEvents() as $event) {
                     $dispatcher->addListener($event, $eventListener);
-                    $events[$event] = true;
-                    $logger->debug(static::TAG."add event listener {$listener} for {$event}");
+                    $logger?->debug(static::TAG."add event listener {$listenerName} for {$event}");
                 }
             } elseif (is_string($eventName)) {
                 $dispatcher->addListener($eventName, $eventListener);
-                $events[$eventName] = true;
+                $logger?->debug(static::TAG."add event listener {$listenerName} for {$eventName}");
             }
         };
-        foreach (ComponentCollection::getComponents(EventListener::class) as $attribute) {
+
+        foreach (ComponentCollection::getComponents(EventListener::class) as $component) {
             /** @var EventListener $attribute */
-            $addListener($attribute->getEventName(), $attribute->getComponentId());
+            $attribute = $component->getComponentAttribute();
+            $addListener($attribute->getEventName(), $component->getComponentClass()->getName());
         }
-        foreach ($config->get('application.bootstrap_listeners', []) as $key => $listener) {
+        foreach ((array) $config->get('application.bootstrap_listeners', []) as $key => $listener) {
             $addListener(is_string($key) ? $key : null, $listener);
         }
-        if (class_exists(Application::class) && Application::hasInstance()
-            && Application::getInstance()->isBootstrapping()) {
-            return;
-        }
-        foreach ($config->get('application.listeners', []) as $key => $listener) {
+        foreach ((array) $config->get('application.listeners', []) as $key => $listener) {
             $addListener(is_string($key) ? $key : null, $listener);
         }
     }

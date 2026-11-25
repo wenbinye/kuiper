@@ -35,7 +35,8 @@ class FileDriver extends AbstractDriver
         $this->defaultTtl = $options['ttl'] ?? 3600;
 
         // 创建缓存目录
-        if (!is_dir($this->cacheDir) && !mkdir($this->cacheDir, 0755, true) && !is_dir($this->cacheDir)) {
+        // 多线程 worker 可能并发创建目录：抑制 warning 并以最终目录是否存在为准
+        if (!is_dir($this->cacheDir) && !@mkdir($this->cacheDir, 0755, true) && !is_dir($this->cacheDir)) {
             throw new \RuntimeException(sprintf('无法创建缓存目录: %s', $this->cacheDir));
         }
     }
@@ -103,7 +104,8 @@ class FileDriver extends AbstractDriver
     public function storeData(string $key, mixed $data, int $expiration): bool
     {
         $filePath = $this->getFilePath($key);
-        $tempPath = $filePath.'.tmp.'.getmypid();
+        // 临时文件名必须线程唯一：FrankenPHP worker 是多线程，getmypid() 相同
+        $tempPath = $filePath.'.tmp.'.getmypid().'-'.bin2hex(random_bytes(8));
 
         $cacheData = [
             'data' => $data,
@@ -126,10 +128,11 @@ class FileDriver extends AbstractDriver
             return false;
         }
 
-        // 原子性重命名
-        if (!rename($tempPath, $filePath)) {
+        // 原子性重命名（POSIX 下 rename 会覆盖目标）
+        if (!@rename($tempPath, $filePath)) {
             @unlink($tempPath);
 
+            // 无法确认目标文件就是本次写入的内容，不能报告成功
             return false;
         }
 

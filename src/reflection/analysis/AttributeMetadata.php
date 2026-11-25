@@ -97,25 +97,18 @@ class AttributeMetadata implements ReflectionAttributeInterface
      */
     private function createInstanceWithNamedParams(\ReflectionClass $reflectionClass, array $args): object
     {
-        // Check if all arguments are named
-        $allNamed = array_keys($args) !== range(0, count($args) - 1);
-
-        if ($allNamed) {
-            // Use named parameters (PHP 8.0+)
-            return $reflectionClass->newInstance(...$this->buildNamedArgsList($reflectionClass, $args));
-        }
-
-        // Use positional parameters
-        return $reflectionClass->newInstance(...array_values($args));
+        // 统一按构造器参数名构建命名实参，避免「只写部分命名参数」时
+        // 列表被当成位置参数而错位（如 #[RpcService(service: 'x')]）
+        return $reflectionClass->newInstance(...$this->buildNamedArgsList($reflectionClass, $args));
     }
 
     /**
      * Builds named arguments list matching constructor signature.
      *
-     * @param \ReflectionClass     $reflectionClass
-     * @param array<string, mixed> $args
+     * @param \ReflectionClass         $reflectionClass
+     * @param array<int|string, mixed> $args
      *
-     * @return array
+     * @return array<string, mixed>
      */
     private function buildNamedArgsList(\ReflectionClass $reflectionClass, array $args): array
     {
@@ -126,11 +119,33 @@ class AttributeMetadata implements ReflectionAttributeInterface
 
         $params = $constructor->getParameters();
         $argList = [];
+        $position = 0;
 
         foreach ($params as $param) {
             $paramName = $param->getName();
+
+            if ($param->isVariadic()) {
+                $values = [];
+                if (array_key_exists($paramName, $args)) {
+                    $values = (array) $args[$paramName];
+                }
+                while (array_key_exists($position, $args)) {
+                    $values[] = $args[$position];
+                    ++$position;
+                }
+                if ([] !== $values) {
+                    $argList[$paramName] = $values;
+                }
+
+                continue;
+            }
+
             if (array_key_exists($paramName, $args)) {
-                $argList[] = $args[$paramName];
+                $argList[$paramName] = $args[$paramName];
+                ++$position;
+            } elseif (array_key_exists($position, $args)) {
+                $argList[$paramName] = $args[$position];
+                ++$position;
             } elseif (!$param->isOptional()) {
                 throw new \ReflectionException("Missing required parameter '{$paramName}' for attribute '{$this->name}'");
             }
@@ -142,7 +157,7 @@ class AttributeMetadata implements ReflectionAttributeInterface
     /**
      * Converts stored argument value to actual value.
      *
-     * @param array{type: string, value: mixed, name: string|null} $arg
+     * @param array{type: string, value?: mixed, name: string|null, class?: string, constant?: string} $arg
      *
      * @return mixed
      */
@@ -156,9 +171,27 @@ class AttributeMetadata implements ReflectionAttributeInterface
                 'null', 'NULL' => null,
                 default => $arg['value'],
             },
-            'class_constant' => constant($arg['value']['class'].'::'.$arg['value']['constant']),
-            default => $arg['value'],
+            // ClassConstFetch 使用 class + constant 两个字段，注意 ::class 不是常量
+            'class_constant' => $this->resolveClassConstant($arg),
+            default => $arg['value'] ?? null,
         };
+    }
+
+    /**
+     * @param array{class?: string, constant?: string} $arg
+     */
+    private function resolveClassConstant(array $arg): mixed
+    {
+        $class = $arg['class'] ?? null;
+        $constant = $arg['constant'] ?? null;
+        if (!is_string($class) || !is_string($constant) || '' === $class || '' === $constant) {
+            return null;
+        }
+        if ('class' === $constant) {
+            return $class;
+        }
+
+        return constant($class.'::'.$constant);
     }
 
     /**

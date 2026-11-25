@@ -70,6 +70,14 @@ class CacheSessionHandler implements \SessionHandlerInterface, \SessionIdInterfa
     }
 
     /**
+     * 校验 session id 格式（PHP 8.4+ 要求，PHP 9 起为必选方法）.
+     */
+    public function validateId(string $id): bool
+    {
+        return 1 === preg_match('/^[A-Za-z0-9,_-]{22,256}$/', $id);
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function close(): bool

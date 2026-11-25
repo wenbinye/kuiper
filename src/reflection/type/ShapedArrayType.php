@@ -96,6 +96,22 @@ class ShapedArrayType extends ReflectionType
     }
 
     /**
+     * 是否为 list 形状.
+     */
+    public function isList(): bool
+    {
+        return self::KIND_LIST === $this->kind || self::KIND_NON_EMPTY_LIST === $this->kind;
+    }
+
+    /**
+     * 是否为封闭形状（不允许额外字段）.
+     */
+    public function isSealed(): bool
+    {
+        return $this->sealed;
+    }
+
+    /**
      * 检查是否为非空数组.
      */
     public function isNonEmpty(): bool

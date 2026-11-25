@@ -48,17 +48,30 @@ class ComponentDefinitionSource implements DefinitionSource
 
                 // 如果指定了 value，添加别名
                 if (!empty($attribute->value)) {
-                    $this->definitions[$attribute->value] = new Reference($className);
+                    $this->definitions[$attribute->value] = $this->reference($attribute->value, $className);
                 } else {
                     // 没有 value 时，使用接口名作为别名
                     foreach ($componentClass->getInterfaceNames() as $interfaceName) {
-                        $this->definitions[$interfaceName] = new Reference($className);
+                        $this->definitions[$interfaceName] = $this->reference($interfaceName, $className);
                     }
                 }
             }
         }
 
         return $this->definitions;
+    }
+
+    /**
+     * 创建带名称的别名定义。
+     *
+     * PHP-DI 用定义名做循环依赖检测，匿名 Reference 会在嵌套解析时误报循环依赖。
+     */
+    private function reference(string $name, string $target): Reference
+    {
+        $reference = new Reference($target);
+        $reference->setName($name);
+
+        return $reference;
     }
 
     /**

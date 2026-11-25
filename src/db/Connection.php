@@ -90,7 +90,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     /**
      * {@inheritdoc}
      */
-    public function connect(): void
+    public function connectToDatabase(): void
     {
         // don't connect twice
         if (null !== $this->pdo) {
@@ -144,7 +144,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     public function reconnect(): void
     {
         $this->disconnect();
-        $this->connect();
+        $this->connectToDatabase();
     }
 
     /**
@@ -166,7 +166,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function getAttribute(int $attribute): mixed
     {
-        $this->connect();
+        $this->connectToDatabase();
 
         return $this->pdo->getAttribute($attribute);
     }
@@ -176,7 +176,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function getPdo(): \PDO
     {
-        $this->connect();
+        $this->connectToDatabase();
 
         return $this->pdo;
     }
@@ -186,7 +186,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function errorCode(): string
     {
-        $this->connect();
+        $this->connectToDatabase();
 
         return $this->pdo->errorCode();
     }
@@ -196,7 +196,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function errorInfo(): array
     {
-        $this->connect();
+        $this->connectToDatabase();
 
         return $this->pdo->errorInfo();
     }
@@ -206,7 +206,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function quote($value, $parameter_type = \PDO::PARAM_STR): string
     {
-        $this->connect();
+        $this->connectToDatabase();
 
         // non-array quoting
         if (!is_array($value)) {
@@ -226,7 +226,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function exec($statement): int
     {
-        $this->connect();
+        $this->connectToDatabase();
         $this->beforeQuery();
         try {
             $affectedRows = @$this->pdo->exec($statement);
@@ -248,7 +248,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function query($statement, $mode = \PDO::ATTR_DEFAULT_FETCH_MODE, ...$fetch_mode_args): \PDOStatement|false
     {
-        $this->connect();
+        $this->connectToDatabase();
 
         // remove empty constructor params list if it exists
         $args = func_get_args();
@@ -277,7 +277,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function prepare(string $query, array $options = []): \PDOStatement|false
     {
-        $this->connect();
+        $this->connectToDatabase();
         $this->beforeQuery();
         $sth = $this->pdo->prepare($query, $options);
         $this->dispatch(new SqlPreparedEvent($this, $query));
@@ -302,7 +302,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function beginTransaction(): bool
     {
-        $this->connect();
+        $this->connectToDatabase();
         $result = $this->pdo->beginTransaction();
         $this->inTransaction = true;
 
@@ -314,7 +314,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function inTransaction(): bool
     {
-        $this->connect();
+        $this->connectToDatabase();
 
         return $this->pdo->inTransaction();
     }
@@ -324,7 +324,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function commit(): bool
     {
-        $this->connect();
+        $this->connectToDatabase();
         try {
             return $this->pdo->commit();
         } finally {
@@ -337,7 +337,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
      */
     public function rollBack(): bool
     {
-        $this->connect();
+        $this->connectToDatabase();
         try {
             return $this->pdo->rollBack();
         } finally {

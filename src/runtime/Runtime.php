@@ -38,6 +38,10 @@ use Symfony\Component\Runtime\SymfonyRuntime;
  */
 class Runtime extends SymfonyRuntime
 {
+    public const MODE_SWOOLE = 'swoole';
+
+    public const MODE_FRANKENPHP = 'frankenphp';
+
     private ?ContainerInterface $container = null;
 
     public function __construct(array $options = [])
@@ -54,11 +58,32 @@ class Runtime extends SymfonyRuntime
         return $this->container;
     }
 
+    /**
+     * 启动模式，可通过环境变量 SERVER_MODE 指定：
+     * - `swoole`：Swoole HTTP 服务器（需 ext-swoole）
+     * - `frankenphp`：FrankenPHP worker 模式
+     * - `php` 或未设置：普通 PHP SAPI（php -S / php-fpm），FrankenPHP worker 自动识别。
+     */
     public function getRunner(?object $application): RunnerInterface
     {
         if ($application instanceof RequestHandlerInterface) {
+            $mode = strtolower(trim((string) (env('SERVER_MODE', '') ?? '')));
+            if (!in_array($mode, ['', 'php', self::MODE_SWOOLE, self::MODE_FRANKENPHP], true)) {
+                throw new \InvalidArgumentException(sprintf('Unknown SERVER_MODE "%s", expected one of: php, swoole, frankenphp', $mode));
+            }
+
+            if (self::MODE_SWOOLE === $mode) {
+                return new SwooleHttpRunner($this->createApplicationFactory($application));
+            }
+
             $requestCreator = $this->createServerRequestCreator();
-            if ((bool) ($_SERVER['FRANKENPHP_WORKER'] ?? $_ENV['FRANKENPHP_WORKER'] ?? false)) {
+
+            if (self::MODE_FRANKENPHP === $mode && !function_exists('frankenphp_handle_request')) {
+                throw new \RuntimeException('SERVER_MODE=frankenphp 需要在 FrankenPHP worker 模式下运行');
+            }
+
+            if (self::MODE_FRANKENPHP === $mode
+                || (bool) ($_SERVER['FRANKENPHP_WORKER'] ?? $_ENV['FRANKENPHP_WORKER'] ?? false)) {
                 return new FrankenPhpWorkerRunner(
                     $application,
                     $requestCreator,
@@ -72,9 +97,60 @@ class Runtime extends SymfonyRuntime
         return parent::getRunner($application);
     }
 
-    private function createServerRequestCreator(): ServerRequestCreator
+    /**
+     * 在 worker 进程内重新构建容器和请求处理器.
+     *
+     * Swoole 使用 fork 启动 worker，主进程里已经建立的连接会被复制到各 worker，
+     * 因此 handler 必须在 onWorkerStart 中重新创建。
+     *
+     * 如果该 handler 只是工厂方法 new 出来的对象、容器里没有对应定义，
+     * 则退回使用主进程已经创建好的实例（fork 副本），保证至少可运行。
+     *
+     * @return \Closure(): array{0: RequestHandlerInterface, 1: ServerRequestCreator}
+     */
+    private function createApplicationFactory(RequestHandlerInterface $application): \Closure
     {
-        $container = $this->getContainer();
+        $applicationClass = $application::class;
+
+        return function () use ($applicationClass, $application): array {
+            // 容器构建失败必须暴露，不能回退到 fork 前的主进程容器（会复用已建立的连接）
+            $container = $this->buildContainer();
+
+            // 匿名类无法按类名重建，只能使用 fork 副本
+            if (str_contains($applicationClass, '@anonymous')) {
+                return [$application, $this->createServerRequestCreator($container)];
+            }
+
+            try {
+                $handler = $container->get($applicationClass);
+                if (!$handler instanceof RequestHandlerInterface) {
+                    throw new \UnexpectedValueException(sprintf('Container entry %s is not a %s', $applicationClass, RequestHandlerInterface::class));
+                }
+            } catch (\Throwable $e) {
+                // 显式允许时才回退，避免掩盖配置错误
+                if ('true' !== env('SWOOLE_ALLOW_FORK_FALLBACK', 'false')) {
+                    throw $e;
+                }
+                error_log(sprintf('swoole worker fallback to forked handler: %s: %s', get_class($e), $e->getMessage()));
+
+                return [$application, $this->createServerRequestCreator($this->getContainer())];
+            }
+
+            return [$handler, $this->createServerRequestCreator($container)];
+        };
+    }
+
+    /**
+     * 重新构建一个独立的容器（不缓存），用于 fork 后的 worker 进程。
+     */
+    public function buildContainer(): ContainerInterface
+    {
+        return $this->createContainer();
+    }
+
+    private function createServerRequestCreator(?ContainerInterface $container = null): ServerRequestCreator
+    {
+        $container ??= $this->getContainer();
 
         return new ServerRequestCreator(
             $container->get(ServerRequestFactoryInterface::class),
@@ -111,6 +187,8 @@ class Runtime extends SymfonyRuntime
         $classLoader = require $this->getBasePath().'/vendor/autoload.php';
         $composerJson = ComposerJson::read($this->getBasePath().'/composer.json');
         $containerConfigFile = $composerJson->getString('extra.kuiper.config-file', $config->getString('application.container_config'));
+        // composer.json 里的路径通常是相对项目根目录的，FrankenPHP worker 会改变工作目录
+        $containerConfigFile = $this->resolvePath($containerConfigFile);
 
         // Pre-create a logger for component scan debugging
         $logger = $this->createComponentScanLogger($config, $classLoader);
@@ -240,11 +318,23 @@ class Runtime extends SymfonyRuntime
             ],
             'ENV' => array_merge($_ENV, $_SERVER),
         ]);
-        $configFile = $config->getString('application.config_file');
+        $configFile = $this->resolvePath($config->getString('application.config_file'));
         if (file_exists($configFile)) {
             $config->merge(require $configFile);
         }
 
         return $config;
+    }
+
+    /**
+     * 相对路径按项目根目录解析（FrankenPHP worker 的工作目录不是项目根目录）.
+     */
+    private function resolvePath(string $path): string
+    {
+        if ('' === $path || str_starts_with($path, '/') || 1 === preg_match('#^[A-Za-z]:[\\\\/]#', $path)) {
+            return $path;
+        }
+
+        return $this->getBasePath().'/'.$path;
     }
 }

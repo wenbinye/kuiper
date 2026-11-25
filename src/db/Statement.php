@@ -453,7 +453,7 @@ class Statement implements StatementInterface
         } catch (\PDOException $e) {
             if (ErrorCode::isRetryable($e)) {
                 $conn->disconnect();
-                $conn->connect();
+                $conn->connectToDatabase();
                 try {
                     $result = $this->doQueryOnce($conn);
                     $this->eventDispatcher->dispatch(new StatementQueriedEvent($this));

@@ -156,16 +156,26 @@ class ConnectionProxyGenerator
     ): void {
         $code = "<?php\n\n".$this->createClassGenerator($className, $proxyClassName);
 
-        // Ensure directory exists
+        // Ensure directory exists（多线程并发创建时容忍 File exists）
         $dir = dirname($filePath);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+            throw new \RuntimeException(sprintf('Cannot create proxy directory: %s', $dir));
         }
 
-        // Atomic write using temp file
-        $tempFile = $filePath.'.tmp.'.getmypid();
-        file_put_contents($tempFile, $code);
-        rename($tempFile, $filePath);
+        // 注意：即使目标文件已存在也要重写——源类变更后缓存需要刷新，
+        // rename 在 POSIX 下会原子覆盖旧文件
+        // 临时文件名必须线程唯一：FrankenPHP worker 是多线程，getmypid() 相同
+        $tempFile = $filePath.'.tmp.'.getmypid().'-'.bin2hex(random_bytes(8));
+        if (false === @file_put_contents($tempFile, $code)) {
+            throw new \RuntimeException(sprintf('Cannot write proxy file: %s', $tempFile));
+        }
+        if (!@rename($tempFile, $filePath)) {
+            @unlink($tempFile);
+            // 并发下其他线程可能已经写入相同内容；内容不一致说明写入失败，不能静默使用旧代理
+            if (@file_get_contents($filePath) !== $code) {
+                throw new \RuntimeException(sprintf('Cannot save proxy file: %s', $filePath));
+            }
+        }
     }
 
     /**
@@ -368,8 +378,8 @@ class ConnectionProxyGenerator
      */
     private function ensureCacheDirectory(): void
     {
-        if (!is_dir($this->cacheDir)) {
-            mkdir($this->cacheDir, 0755, true);
+        if (!is_dir($this->cacheDir) && !@mkdir($this->cacheDir, 0755, true) && !is_dir($this->cacheDir)) {
+            throw new \RuntimeException(sprintf('Cannot create proxy cache directory: %s', $this->cacheDir));
         }
     }
 

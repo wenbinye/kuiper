@@ -14,9 +14,10 @@ declare(strict_types=1);
 namespace kuiper\rpc\attribute;
 
 use kuiper\di\attribute\Component;
+use kuiper\di\MetadataComponentInterface;
 
 #[\Attribute(\Attribute::TARGET_CLASS)]
-class RpcService extends Component
+class RpcService extends Component implements MetadataComponentInterface
 {
     public function __construct(
         private readonly string $ns = '',

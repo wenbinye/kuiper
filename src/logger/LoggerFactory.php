@@ -295,7 +295,7 @@ class LoggerFactory implements LoggerFactoryInterface
     {
         $logDir = dirname($logFile);
         if (!is_dir($logDir)) {
-            if (!@mkdir($logDir, 0775, true)) {
+            if (!@mkdir($logDir, 0775, true) && !is_dir($logDir)) {
                 throw new \InvalidArgumentException("Cannot create log directory: $logDir");
             }
         }

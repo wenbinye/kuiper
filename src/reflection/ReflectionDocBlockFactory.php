@@ -113,14 +113,25 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
                 if (!isset($parameterTypes[$name])) {
                     continue;
                 }
-                if ($parameterTypes[$name]->isUnknown()) {
-                    // if type is unknown, parse from doc block param tag
-                    $parameterTypes[$name] = $this->parseType($matches[1][$index], $declaringClass);
+                $docType = trim($matches[1][$index]);
+                if ($parameterTypes[$name]->isUnknown()
+                    || ($parameterTypes[$name]->isArray() && $this->isSpecificArrayType($docType))) {
+                    // 未知类型，或 docblock 提供了比 array 更具体的元素类型（Foo[]、array<K,V>）
+                    $parameterTypes[$name] = $this->parseType($docType, $declaringClass);
                 }
             }
         }
 
         return $parameterTypes;
+    }
+
+    /**
+     * docblock 中的数组类型是否比 PHP 的 array 更具体（如 Foo[]、array<K,V>）.
+     */
+    private function isSpecificArrayType(string $docType): bool
+    {
+        return str_contains($docType, '[]')
+            || 1 === preg_match('/^(?:array|list|iterable|non-empty-array|non-empty-list)[<{]/', $docType);
     }
 
     private function getReturnType(\ReflectionMethod $method): ReflectionTypeInterface
