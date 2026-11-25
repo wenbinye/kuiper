@@ -339,7 +339,7 @@ public function simpleCache(CacheItemPoolInterface $cacheItemPool): CacheInterfa
 ### 缓存通用配置
 
 ```bash
-# 缓存实现类型
+# 启用的缓存驱动（逗号分隔：memory,file,redis），等价于开启对应的 CACHE_*_ENABLED
 export CACHE_IMPLEMENTATION="redis"
 
 # 缓存命名空间
@@ -381,6 +381,9 @@ export CACHE_FILE_TTL="3600"
 ### Redis 配置
 
 ```bash
+# 是否启用 Redis 缓存（L3）
+export CACHE_REDIS_ENABLED="true"
+
 # Redis 主机
 export REDIS_HOST="localhost"
 

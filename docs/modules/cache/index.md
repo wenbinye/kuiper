@@ -233,7 +233,7 @@ Kuiper 缓存模块遵循以下设计原则：
 
 | 变量名 | 说明 | 默认值 |
 |--------|------|--------|
-| `CACHE_IMPLEMENTATION` | 缓存实现类型 | - |
+| `CACHE_IMPLEMENTATION` | 启用的缓存驱动（逗号分隔：memory,file,redis） | - |
 | `CACHE_NAMESPACE` | 缓存命名空间 | - |
 | `CACHE_LIFETIME` | 默认缓存生命周期（秒） | 0 |
 | `CACHE_MEMORY_ENABLED` | 是否启用内存缓存 | false |
@@ -243,6 +243,7 @@ Kuiper 缓存模块遵循以下设计原则：
 | `CACHE_FILE_ENABLED` | 是否启用文件缓存 | false |
 | `CACHE_FILE_DIR` | 文件缓存目录 | 系统临时目录 |
 | `CACHE_FILE_TTL` | 文件缓存 TTL（秒） | 3600 |
+| `CACHE_REDIS_ENABLED` | 是否启用 Redis 缓存（L3） | false |
 | `REDIS_HOST` | Redis 主机 | localhost |
 | `REDIS_PORT` | Redis 端口 | 6379 |
 | `REDIS_PASSWORD` | Redis 密码 | - |
