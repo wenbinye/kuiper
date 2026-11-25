@@ -81,7 +81,7 @@ class RpcExecutor implements RpcExecutorInterface
         }
 
         // 复合类型 (Order|null, Order[]|null) → 逐类型尝试
-        if ($returnType->isComposite()) {
+        if ($returnType instanceof CompositeType) {
             return $this->denormalizeComposite($value, $returnType);
         }
 
@@ -132,7 +132,7 @@ class RpcExecutor implements RpcExecutorInterface
         // 支持 ArrayType (T[]) — 两者都满足 isArray()
         $elementType = $arrayType instanceof ArrayType
             ? $arrayType->getValueType()
-            : ReflectionType::fromPhpType('mixed');
+            : ReflectionType::parse('mixed');
         $result = [];
         $serializer = $this->serializer ?? new Serializer();
         foreach ($value as $item) {

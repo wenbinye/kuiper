@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\client;
 
-use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\rpc\attribute\RpcClient;
 use kuiper\rpc\message\RpcMethod;
 use kuiper\rpc\message\RpcRequest;
@@ -28,7 +27,6 @@ class RpcRequestFactory implements RpcRequestFactoryInterface
 {
     public function __construct(
         private readonly SerializerInterface $serializer,
-        private readonly ?ReflectionDocBlockFactoryInterface $reflectionDocBlockFactory = null,
     ) {
     }
 

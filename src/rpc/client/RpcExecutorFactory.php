@@ -37,7 +37,7 @@ class RpcExecutorFactory implements RpcExecutorFactoryInterface
         $serializer = $this->serializer ?? new Serializer();
 
         $factory = $this->rpcRequestFactory
-            ?? new RpcRequestFactory($serializer, $this->reflectionDocBlockFactory);
+            ?? new RpcRequestFactory($serializer);
 
         return new RpcExecutor(
             $this->handler,
