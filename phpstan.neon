@@ -8,28 +8,16 @@ parameters:
         - src
     excludePaths:
         # Swoole is optional, these files may not compile in non-Swoole env
-        - src/rpc/transporter/SwooleTcpTransporter.php
-        - src/rpc/transporter/SwooleCoroutineTcpTransporter.php
         - src/event/async/AsyncEventTask.php
         - src/event/async/AsyncEventTaskProcessor.php
         - src/http/client/HttpJsonResponseFactory.php
         - src/cache/RedisFactory.php
-        - src/cache/stash/CacheItemPool.php
-        - src/db/AbstractCrudRepository.php
         - src/db/CarbonDateTimeFactory.php
         - src/db/DbConfiguration.php
         - src/db/converter/EnumConverter.php
         - src/db/converter/ObjectConverter.php
         - src/event/AsyncEventDispatcher.php
         - src/http/client/HttpRpcRequestFactory.php
-        - src/rpc/attribute/RpcClient.php
-        - src/rpc/client/ProxyGenerator.php
-        - src/rpc/client/RpcResponseNormalizer.php
-        - src/rpc/client/middleware/AccessLog.php
-        - src/rpc/transporter/SocketTcpTransporter.php
-        - src/swoole/pool/SingleConnectionPool.php
-        - src/web/session/CacheStoreSession.php
-        - src/http/client/HttpClientConfiguration.php
         - src/http/client/HttpProxyClientFactory.php
         - src/resilience/ResilienceConfiguration.php
         - src/resilience/circuitbreaker/CircuitBreakerFactoryImpl.php
@@ -39,7 +27,5 @@ parameters:
         - src/resilience/circuitbreaker/OpenState.php
         - src/resilience/retry/RetryFactoryImpl.php
         - src/serializer/normalizer/EnumNormalizer.php
-        - src/serializer/normalizer/ExceptionNormalizer.php
-        - src/web/security/SecurityContext.php
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true
