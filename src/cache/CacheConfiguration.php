@@ -65,6 +65,9 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
                         'dir' => env('CACHE_METADATA_FILE_DIR', sys_get_temp_dir().'/kuiper-metadata-cache'),
                         'ttl' => (int) env('CACHE_METADATA_FILE_TTL', '3600'),
                     ],
+                    // Redis 缓存驱动（L3）：与 memory/file 一样可以通过环境变量启用；
+                    // null 表示不挂载 Redis 驱动（连接信息见 application.redis）
+                    'redis' => 'true' === env('CACHE_REDIS_ENABLED', 'false') ? [] : null,
                 ],
                 'redis' => [
                     'host' => env('REDIS_HOST', 'localhost'),
@@ -75,7 +78,28 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
             ],
         ]);
 
+        $this->applyImplementation(env('CACHE_IMPLEMENTATION'));
+
         return [];
+    }
+
+    /**
+     * CACHE_IMPLEMENTATION 简写：逗号分隔的驱动列表（memory,file,redis），
+     * 等价于开启对应驱动的 CACHE_*_ENABLED；未列出的驱动保持各自环境变量/配置不变。
+     */
+    private function applyImplementation(?string $implementation): void
+    {
+        if (null === $implementation || '' === trim($implementation)) {
+            return;
+        }
+        foreach (explode(',', $implementation) as $driver) {
+            $driver = trim($driver);
+            if ('redis' === $driver) {
+                $this->config->set('application.cache.redis', []);
+            } elseif ('file' === $driver || 'memory' === $driver) {
+                $this->config->set('application.cache.'.$driver.'.enabled', true);
+            }
+        }
     }
 
     #[Bean]
