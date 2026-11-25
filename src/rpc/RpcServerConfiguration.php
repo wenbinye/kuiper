@@ -40,10 +40,12 @@ use kuiper\rpc\server\RpcServer;
 use kuiper\rpc\server\RpcServerResponseFactoryInterface;
 use kuiper\rpc\server\RpcServerRpcRequestHandler;
 use kuiper\rpc\server\ServiceRegistryInterface;
+use kuiper\runtime\MappedRequestHandler;
 use kuiper\serializer\NormalizerInterface;
 use kuiper\web\HttpMessageFactoryConfiguration;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
 
 #[Configuration(dependsOn: [HttpMessageFactoryConfiguration::class])]
@@ -72,6 +74,7 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
             RpcServer::class => factory([$this, 'createRpcServer']),
             JsonRpcHttpRequestHandler::class => factory([$this, 'createHttpRequestHandler']),
             JsonRpcHttpApplication::class => factory([$this, 'createHttpApplication']),
+            MappedRequestHandler::class => factory([$this, 'createMappedRequestHandler']),
         ];
     }
 
@@ -157,6 +160,37 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
         }
 
         return new RpcServer($codecRegistry, $handler);
+    }
+
+    /**
+     * 统一的 HTTP 入口：存在 web handler 时按路径/端口分发，否则所有请求交给 JSON-RPC.
+     */
+    public function createMappedRequestHandler(
+        ContainerInterface $container,
+        JsonRpcHttpApplication $rpcHandler,
+    ): MappedRequestHandler {
+        $rpcPath = (string) $this->config->get(
+            'application.http.rpc_path',
+            $this->config->get('application.rpc.server.path', '/rpc')
+        );
+        $rpcPort = $this->config->get('application.http.rpc_port')
+            ?? $this->config->get('application.rpc.server.port');
+
+        $webHandler = $container->has(RequestHandlerInterface::class)
+            ? $container->get(RequestHandlerInterface::class)
+            : null;
+
+        $routes = [];
+        if (null !== $webHandler) {
+            if ('' !== $rpcPath) {
+                $routes[] = [MappedRequestHandler::byPathPrefix($rpcPath), $rpcHandler];
+            }
+            if (null !== $rpcPort) {
+                $routes[] = [MappedRequestHandler::byPort((int) $rpcPort), $rpcHandler];
+            }
+        }
+
+        return new MappedRequestHandler($webHandler ?? $rpcHandler, $routes);
     }
 
     public function createHttpRequestHandler(
