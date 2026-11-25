@@ -22,7 +22,8 @@ interface DriverInterface
      *
      * @param string $key
      *
-     * @return array
+     * @return array<mixed>
+     * @return array<mixed>
      */
     public function getData(string $key): array;
 

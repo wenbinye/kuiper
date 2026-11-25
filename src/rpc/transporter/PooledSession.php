@@ -55,6 +55,9 @@ class PooledSession implements TransportResponseInterface
         return $this->response?->getContent() ?? '';
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getMetadata(): array
     {
         return $this->response?->getMetadata() ?? [];

@@ -33,6 +33,9 @@ class ConfigurationDefinitionLoader
     ) {
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getDefinitions(object $configuration): array
     {
         // 先执行 getDefinitions()：配置类可能在这里合并默认配置，

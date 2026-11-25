@@ -92,7 +92,8 @@ class ClassMetadata
     }
 
     /**
-     * @return array
+     * @return array<mixed>
+     * @return array<mixed>
      */
     public function getConstructorArgs(): array
     {

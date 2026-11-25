@@ -25,6 +25,9 @@ class ServiceEndpoint
     ) {
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getEndpoints(): array
     {
         return $this->endpoints;

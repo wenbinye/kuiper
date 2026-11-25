@@ -41,6 +41,8 @@ class ArrayTypeFilter implements TypeFilterInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @return array<mixed>
      */
     public function sanitize(mixed $value): array
     {
@@ -77,6 +79,9 @@ class ArrayTypeFilter implements TypeFilterInterface
         return true;
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function sanitizeArray(mixed $value, ReflectionTypeInterface $valueType, int $dimension): array
     {
         if (!is_array($value)) {

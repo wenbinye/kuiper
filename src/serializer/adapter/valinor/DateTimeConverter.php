@@ -22,6 +22,7 @@ class DateTimeConverter
 {
     /**
      * @param \DateTimeInterface|\DateTime|\DateTimeImmutable|string|array $value
+     * @param array<mixed>                                                 $value
      */
     public function __invoke(mixed $value, callable $next): mixed
     {
@@ -59,6 +60,9 @@ class DateTimeConverter
         }
     }
 
+    /**
+     * @param array<mixed> $value
+     */
     private function parseDateTimeArray(array $value): \DateTimeInterface
     {
         if (isset($value['date'], $value['timezone']) && is_string($value['timezone'])) {

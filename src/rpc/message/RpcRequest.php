@@ -18,7 +18,7 @@ use kuiper\rpc\transporter\Endpoint;
 class RpcRequest implements RpcRequestInterface
 {
     /**
-     * @param array $attributes 请求属性，用于中间件传递上下文
+     * @param array<mixed> $attributes 请求属性，用于中间件传递上下文
      */
     public function __construct(
         private RpcMethodInterface $rpcMethod,
@@ -55,6 +55,9 @@ class RpcRequest implements RpcRequestInterface
         return new static($this->rpcMethod, $this->attributes, $endpoint);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getAttributes(): array
     {
         return $this->attributes;

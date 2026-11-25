@@ -32,6 +32,9 @@ class RpcExecutorFactory implements RpcExecutorFactoryInterface
     ) {
     }
 
+    /**
+     * @param array<mixed> $args
+     */
     public function createExecutor(object $proxy, string $method, array $args): RpcExecutorInterface
     {
         $serializer = $this->serializer ?? new Serializer();

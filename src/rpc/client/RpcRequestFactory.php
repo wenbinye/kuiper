@@ -30,6 +30,9 @@ class RpcRequestFactory implements RpcRequestFactoryInterface
     ) {
     }
 
+    /**
+     * @param array<mixed> $args
+     */
     public function createRequest(object $proxy, string $method, array $args): \kuiper\rpc\message\RpcRequestInterface
     {
         $rpcClient = $this->getRpcClientAttribute($proxy);

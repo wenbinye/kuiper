@@ -20,7 +20,7 @@ class EphemeralSession implements SessionInterface
     use SessionTrait;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     private array $data = [];
 

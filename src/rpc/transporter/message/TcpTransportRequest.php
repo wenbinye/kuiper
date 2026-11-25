@@ -15,6 +15,9 @@ namespace kuiper\rpc\transporter\message;
 
 class TcpTransportRequest implements TransportRequestInterface
 {
+    /**
+     * @param array<mixed> $metadata
+     */
     public function __construct(
         private readonly string $content,
         private readonly array $metadata = [],
@@ -26,6 +29,9 @@ class TcpTransportRequest implements TransportRequestInterface
         return $this->content;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getMetadata(): array
     {
         return $this->metadata;

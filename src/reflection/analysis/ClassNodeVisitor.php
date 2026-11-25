@@ -305,7 +305,8 @@ class ClassNodeVisitor extends NodeVisitorAbstract
      *
      * @param Array_ $array
      *
-     * @return array
+     * @return array<mixed>
+     * @return array<mixed>
      */
     private function parseArray(Array_ $array): array
     {

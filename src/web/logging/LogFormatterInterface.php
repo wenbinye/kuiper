@@ -18,7 +18,8 @@ interface LogFormatterInterface
     /**
      * @param LogContextInterface $context
      *
-     * @return array formatted message and extra info
+     * @return array        formatted message and extra info
+     * @return array<mixed>
      */
     public function format(LogContextInterface $context): array;
 }

@@ -34,6 +34,9 @@ class HttpClientFactory implements HttpClientFactoryInterface, LoggerAwareInterf
     {
     }
 
+    /**
+     * @param array<mixed> $options
+     */
     public function create(array $options = []): ClientInterface
     {
         if (!isset($options['timeout'], $options['connect_timeout'])) {

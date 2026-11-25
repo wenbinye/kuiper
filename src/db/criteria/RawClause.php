@@ -15,6 +15,9 @@ namespace kuiper\db\criteria;
 
 class RawClause implements CriteriaClauseInterface
 {
+    /**
+     * @param array<mixed> $bindValues
+     */
     public function __construct(
         private readonly string $expression,
         private readonly array $bindValues,
@@ -26,6 +29,9 @@ class RawClause implements CriteriaClauseInterface
         return $this->expression;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getBindValues(): array
     {
         return $this->bindValues;

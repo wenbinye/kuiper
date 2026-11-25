@@ -20,6 +20,7 @@ interface JsonSerializerInterface
      *
      * @param array|object $data
      * @param int          $options option for json_encode
+     * @param array<mixed> $data
      *
      * @throws exception\SerializeException
      */

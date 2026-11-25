@@ -28,6 +28,9 @@ class CoroutineIdProcessor implements ProcessorInterface
         return $record;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function get(): array
     {
         return array_filter([

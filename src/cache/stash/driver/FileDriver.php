@@ -29,6 +29,9 @@ class FileDriver extends AbstractDriver
     /** @phpstan-ignore property.onlyWritten */
     private int $defaultTtl;
 
+    /**
+     * @param array<mixed> $options
+     */
     protected function setOptions(array $options = []): void
     {
         $this->cacheDir = $options['dir'] ?? sys_get_temp_dir().'/kuiper-cache';
@@ -46,7 +49,8 @@ class FileDriver extends AbstractDriver
      *
      * @param string $key 缓存键
      *
-     * @return array 包含 'data' 和 'expiration' 的数组，未找到或已过期返回空数组
+     * @return array        包含 'data' 和 'expiration' 的数组，未找到或已过期返回空数组
+     * @return array<mixed>
      */
     public function getData(string $key): array
     {

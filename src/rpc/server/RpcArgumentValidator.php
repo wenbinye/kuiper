@@ -21,6 +21,9 @@ namespace kuiper\rpc\server;
  */
 class RpcArgumentValidator
 {
+    /**
+     * @param array<mixed> $arguments
+     */
     public function validate(\ReflectionMethod $method, array $arguments): void
     {
         $params = $method->getParameters();

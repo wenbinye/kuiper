@@ -43,6 +43,9 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
     ) {
     }
 
+    /**
+     * @param array<mixed> $args
+     */
     public function createExecutor(object $proxy, string $method, array $args): RpcExecutorInterface
     {
         return new class($this, $method, $args) implements RpcExecutorInterface {

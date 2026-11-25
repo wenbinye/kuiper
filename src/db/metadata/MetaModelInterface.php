@@ -65,11 +65,15 @@ interface MetaModelInterface extends EntityMapperInterface
 
     /**
      * Gets the database column values that annotated with {@see Id} or {@see NaturalId}.
+     *
+     * @return array<mixed>
      */
     public function getIdValues(object $entity): ?array;
 
     /**
      * Gets the database column values that annotated with {@see NaturalId}.
+     *
+     * @return array<mixed>
      */
     public function getNaturalIdValues(object $entity): ?array;
 

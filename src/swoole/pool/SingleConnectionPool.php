@@ -151,6 +151,9 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
         return $this->poolName;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getConnections(): array
     {
         if (!isset($this->connection)) {

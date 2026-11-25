@@ -21,6 +21,7 @@ interface NormalizerInterface
      * Normalizes the object into an array of scalars|arrays.
      *
      * @param object|array $object
+     * @param array<mixed> $object
      *
      * @return mixed
      *

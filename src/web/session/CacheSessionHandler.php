@@ -30,6 +30,9 @@ class CacheSessionHandler implements \SessionHandlerInterface, \SessionIdInterfa
      */
     private readonly string $prefix;
 
+    /**
+     * @param array<mixed> $options
+     */
     public function __construct(
         private readonly CacheItemPoolInterface $cache,
         array $options = [],

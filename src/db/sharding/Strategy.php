@@ -49,6 +49,8 @@ class Strategy implements StrategyInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $fields
      */
     public function getTable(array $fields, $table): string
     {
@@ -57,6 +59,8 @@ class Strategy implements StrategyInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $fields
      */
     public function getDb(array $fields): int
     {

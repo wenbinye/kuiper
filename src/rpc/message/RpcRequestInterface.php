@@ -25,6 +25,9 @@ interface RpcRequestInterface
 
     public function withEndpoint(Endpoint $endpoint): static;
 
+    /**
+     * @return array<mixed>
+     */
     public function getAttributes(): array;
 
     public function getAttribute(string $name, mixed $default = null): mixed;

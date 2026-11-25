@@ -17,5 +17,8 @@ interface TransportRequestInterface
 {
     public function getContent(): string;
 
+    /**
+     * @return array<mixed>
+     */
     public function getMetadata(): array;
 }

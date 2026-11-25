@@ -73,12 +73,6 @@ parameters:
 			path: src/cache/CacheConfiguration.php
 
 		-
-			message: '#^Method kuiper\\cache\\CacheConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/cache/CacheConfiguration.php
-
-		-
 			message: '#^Method kuiper\\cache\\CacheConfiguration\:\:metadataCache\(\) should return Psr\\Cache\\CacheItemPoolInterface but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -265,12 +259,6 @@ parameters:
 			path: src/cache/stash/CacheItemPool.php
 
 		-
-			message: '#^Method kuiper\\cache\\stash\\DriverInterface\:\:getData\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/cache/stash/DriverInterface.php
-
-		-
 			message: '#^Method kuiper\\cache\\stash\\driver\\AbstractDriver\:\:__construct\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -295,22 +283,16 @@ parameters:
 			path: src/cache/stash/driver/Composite.php
 
 		-
-			message: '#^Method kuiper\\cache\\stash\\driver\\Composite\:\:getData\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/cache/stash/driver/Composite.php
-
-		-
 			message: '#^Method kuiper\\cache\\stash\\driver\\Composite\:\:setOptions\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/cache/stash/driver/Composite.php
 
 		-
-			message: '#^Method kuiper\\cache\\stash\\driver\\Ephemeral\:\:getData\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Parameter \#3 \$expiration of method kuiper\\cache\\stash\\DriverInterface\:\:storeData\(\) expects int, mixed given\.$#'
+			identifier: argument.type
 			count: 1
-			path: src/cache/stash/driver/Ephemeral.php
+			path: src/cache/stash/driver/Composite.php
 
 		-
 			message: '#^Method kuiper\\cache\\stash\\driver\\Ephemeral\:\:setOptions\(\) has parameter \$options with no value type specified in iterable type array\.$#'
@@ -343,25 +325,7 @@ parameters:
 			path: src/cache/stash/driver/FileDriver.php
 
 		-
-			message: '#^Method kuiper\\cache\\stash\\driver\\FileDriver\:\:getData\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/cache/stash/driver/FileDriver.php
-
-		-
-			message: '#^Method kuiper\\cache\\stash\\driver\\FileDriver\:\:setOptions\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/cache/stash/driver/FileDriver.php
-
-		-
-			message: '#^Method kuiper\\cache\\stash\\driver\\RedisDriver\:\:getData\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/cache/stash/driver/RedisDriver.php
-
-		-
-			message: '#^Method kuiper\\cache\\stash\\driver\\RedisDriver\:\:getData\(\) should return array but returns mixed\.$#'
+			message: '#^Method kuiper\\cache\\stash\\driver\\RedisDriver\:\:getData\(\) should return array\<mixed\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/cache/stash/driver/RedisDriver.php
@@ -395,12 +359,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/cache/stash/driver/RedisDriver.php
-
-		-
-			message: '#^Method kuiper\\console\\ConsoleApplicationConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/console/ConsoleApplicationConfiguration.php
 
 		-
 			message: '#^Parameter \#1 \$name of class Symfony\\Component\\Console\\Application constructor expects string, mixed given\.$#'
@@ -553,7 +511,7 @@ parameters:
 			path: src/db/AbstractCrudRepository.php
 
 		-
-			message: '#^Parameter \#1 \$array of function array_keys expects array, array\|null given\.$#'
+			message: '#^Parameter \#1 \$array of function array_keys expects array, array\<mixed\>\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/db/AbstractCrudRepository.php
@@ -889,12 +847,6 @@ parameters:
 			path: src/db/DbConfiguration.php
 
 		-
-			message: '#^Method kuiper\\db\\DbConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
 			message: '#^Parameter \#2 \$username of class kuiper\\db\\Connection constructor expects string\|null, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1201,7 +1153,7 @@ parameters:
 			path: src/db/converter/JsonConverter.php
 
 		-
-			message: '#^Parameter \#1 \$data of method kuiper\\serializer\\JsonSerializerInterface\:\:toJson\(\) expects array\|object, mixed given\.$#'
+			message: '#^Parameter \#1 \$data of method kuiper\\serializer\\JsonSerializerInterface\:\:toJson\(\) expects array\<mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/db/converter/JsonObjectConverter.php
@@ -1259,30 +1211,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: src/db/criteria/MetaModelCriteriaFilter.php
-
-		-
-			message: '#^Method kuiper\\db\\criteria\\RawClause\:\:__construct\(\) has parameter \$bindValues with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/criteria/RawClause.php
-
-		-
-			message: '#^Method kuiper\\db\\criteria\\RawClause\:\:getBindValues\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/criteria/RawClause.php
-
-		-
-			message: '#^Method kuiper\\db\\event\\SqlQueriedEvent\:\:__construct\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/event/SqlQueriedEvent.php
-
-		-
-			message: '#^Method kuiper\\db\\event\\SqlQueriedEvent\:\:getParams\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/event/SqlQueriedEvent.php
 
 		-
 			message: '#^Parameter \#1 \$string of function strlen expects string, string\|null given\.$#'
@@ -1353,18 +1281,6 @@ parameters:
 		-
 			message: '#^Method kuiper\\db\\metadata\\MetaModel\:\:getEntityClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
 			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModel\:\:getIdValues\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModel\:\:getNaturalIdValues\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/db/metadata/MetaModel.php
 
@@ -1469,24 +1385,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/db/metadata/MetaModelInterface.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelInterface\:\:getIdValues\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/metadata/MetaModelInterface.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelInterface\:\:getNaturalIdValues\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/metadata/MetaModelInterface.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelProperty\:\:getColumnValues\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/metadata/MetaModelProperty.php
 
 		-
 			message: '#^Method kuiper\\db\\metadata\\MetaModelProperty\:\:getEntityClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
@@ -1603,7 +1501,7 @@ parameters:
 			path: src/db/sharding/AbstractShardingCrudRepository.php
 
 		-
-			message: '#^Parameter \#1 \$array of function array_keys expects array, array\|null given\.$#'
+			message: '#^Parameter \#1 \$array of function array_keys expects array, array\<mixed\>\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/db/sharding/AbstractShardingCrudRepository.php
@@ -1651,18 +1549,6 @@ parameters:
 			path: src/db/sharding/Statement.php
 
 		-
-			message: '#^Method kuiper\\db\\sharding\\Statement\:\:getShardBy\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/Statement.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\Statement\:\:shardBy\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/Statement.php
-
-		-
 			message: '#^Method kuiper\\db\\sharding\\Statement\:\:where\(\) has parameter \$args with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -1681,56 +1567,14 @@ parameters:
 			path: src/db/sharding/Statement.php
 
 		-
-			message: '#^Method kuiper\\db\\sharding\\StatementInterface\:\:getShardBy\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/StatementInterface.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\StatementInterface\:\:shardBy\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/StatementInterface.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\Strategy\:\:getDb\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/Strategy.php
-
-		-
 			message: '#^Method kuiper\\db\\sharding\\Strategy\:\:getDb\(\) should return int but returns int\|string\.$#'
 			identifier: return.type
 			count: 1
 			path: src/db/sharding/Strategy.php
 
 		-
-			message: '#^Method kuiper\\db\\sharding\\Strategy\:\:getTable\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/Strategy.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\StrategyInterface\:\:getDb\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/StrategyInterface.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\StrategyInterface\:\:getTable\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/StrategyInterface.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\rule\\AbstractRule\:\:getPartition\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/rule/AbstractRule.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\rule\\EqualToRule\:\:getPartition\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Method kuiper\\db\\sharding\\rule\\EqualToRule\:\:getPartition\(\) should return int\|string but returns mixed\.$#'
+			identifier: return.type
 			count: 1
 			path: src/db/sharding/rule/EqualToRule.php
 
@@ -1739,12 +1583,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: src/db/sharding/rule/HashRule.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\rule\\IdentityRule\:\:getPartition\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/rule/IdentityRule.php
 
 		-
 			message: '#^Parameter \#1 \$datetime of function strtotime expects string, mixed given\.$#'
@@ -1757,12 +1595,6 @@ parameters:
 			identifier: encapsedStringPart.nonString
 			count: 1
 			path: src/db/sharding/rule/MonthlyRule.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\rule\\RuleInterface\:\:getPartition\(\) has parameter \$fields with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/db/sharding/rule/RuleInterface.php
 
 		-
 			message: '#^Part \$value \(mixed\) of encapsed string cannot be cast to string\.$#'
@@ -1799,12 +1631,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/di/ComponentScanner.php
-
-		-
-			message: '#^Method kuiper\\di\\ConfigurationDefinitionLoader\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/di/ConfigurationDefinitionLoader.php
 
 		-
 			message: '#^Parameter \#1 \$entryName of function DI\\get expects string, string\|null given\.$#'
@@ -1861,18 +1687,6 @@ parameters:
 			path: src/di/ContainerBuilder.php
 
 		-
-			message: '#^Method kuiper\\di\\DefinitionConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/di/DefinitionConfiguration.php
-
-		-
-			message: '#^Method kuiper\\event\\EventConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/event/EventConfiguration.php
-
-		-
 			message: '#^Parameter \#2 \$listener of closure expects object\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
@@ -1883,12 +1697,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/event/EventConfiguration.php
-
-		-
-			message: '#^Method kuiper\\event\\InMemoryEventDispatcher\:\:getEvents\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/event/InMemoryEventDispatcher.php
 
 		-
 			message: '#^Method kuiper\\helper\\Arrays\:\:assign\(\) has parameter \$attributes with no value type specified in iterable type iterable\.$#'
@@ -2413,12 +2221,6 @@ parameters:
 			path: src/http/client/HttpClientConfiguration.php
 
 		-
-			message: '#^Method kuiper\\http\\client\\HttpClientConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/http/client/HttpClientConfiguration.php
-
-		-
 			message: '#^Method kuiper\\http\\client\\HttpClientConfiguration\:\:httpClient\(\) has parameter \$options with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -2479,12 +2281,6 @@ parameters:
 			path: src/http/client/HttpClientConfiguration.php
 
 		-
-			message: '#^Method kuiper\\http\\client\\HttpClientFactory\:\:create\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/http/client/HttpClientFactory.php
-
-		-
 			message: '#^Parameter \#1 \$logger of static method GuzzleHttp\\Middleware\:\:log\(\) expects Psr\\Log\\LoggerInterface, Psr\\Log\\LoggerInterface\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2503,27 +2299,21 @@ parameters:
 			path: src/http/client/HttpClientFactory.php
 
 		-
-			message: '#^Method kuiper\\http\\client\\HttpClientFactoryInterface\:\:create\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/http/client/HttpClientFactoryInterface.php
-
-		-
 			message: '#^Method kuiper\\http\\client\\HttpProxyClientFactory\:\:create\(\) should return T of object but returns object\.$#'
 			identifier: return.type
 			count: 1
 			path: src/http/client/HttpProxyClientFactory.php
 
 		-
-			message: '#^Method kuiper\\http\\client\\HttpRpcExecutorFactory\:\:createExecutor\(\) has parameter \$args with no value type specified in iterable type array\.$#'
+			message: '#^Method kuiper\\rpc\\client\\RpcExecutorInterface@anonymous/http/client/HttpRpcExecutorFactory\.php\:51\:\:__construct\(\) has parameter \$args with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/http/client/HttpRpcExecutorFactory.php
 
 		-
-			message: '#^Method kuiper\\rpc\\client\\RpcExecutorInterface@anonymous/http/client/HttpRpcExecutorFactory\.php\:48\:\:__construct\(\) has parameter \$args with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
+			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, object given\.$#'
+			identifier: argument.type
+			count: 2
 			path: src/http/client/HttpRpcExecutorFactory.php
 
 		-
@@ -2537,18 +2327,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/http/client/HttpRpcExecutorFactory.php
-
-		-
-			message: '#^Method kuiper\\http\\client\\request\\Request\:\:__construct\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/http/client/request/Request.php
-
-		-
-			message: '#^Method kuiper\\http\\client\\request\\Request\:\:getOptions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/http/client/request/Request.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
@@ -2600,12 +2378,6 @@ parameters:
 
 		-
 			message: '#^Method kuiper\\logger\\LoggerConfiguration\:\:createStreamHandler\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/logger/LoggerConfiguration.php
-
-		-
-			message: '#^Method kuiper\\logger\\LoggerConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/logger/LoggerConfiguration.php
@@ -2761,12 +2533,6 @@ parameters:
 			path: src/logger/LoggerFactory.php
 
 		-
-			message: '#^Method kuiper\\logger\\processor\\CoroutineIdProcessor\:\:get\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/logger/processor/CoroutineIdProcessor.php
-
-		-
 			message: '#^Parameter \#2 \$callback of function preg_replace_callback expects callable\(array\<string\>\)\: string, Closure\(mixed\)\: mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2789,12 +2555,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/reflection/ReflectionClassInterface.php
-
-		-
-			message: '#^Method kuiper\\reflection\\ReflectionConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/reflection/ReflectionConfiguration.php
 
 		-
 			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:createMethodDocBlock\(\) should return kuiper\\reflection\\ReflectionMethodDocBlockInterface but returns mixed\.$#'
@@ -3037,12 +2797,6 @@ parameters:
 			path: src/reflection/analysis/ClassMetadata.php
 
 		-
-			message: '#^Method kuiper\\reflection\\analysis\\ClassNodeVisitor\:\:parseArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/reflection/analysis/ClassNodeVisitor.php
-
-		-
 			message: '#^Method kuiper\\reflection\\analysis\\ClassNodeVisitor\:\:resolveName\(\) has parameter \$name with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -3089,18 +2843,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 6
 			path: src/reflection/analysis/StaticClassAnalyzer.php
-
-		-
-			message: '#^Method kuiper\\reflection\\filter\\ArrayTypeFilter\:\:sanitize\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/reflection/filter/ArrayTypeFilter.php
-
-		-
-			message: '#^Method kuiper\\reflection\\filter\\ArrayTypeFilter\:\:sanitizeArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/reflection/filter/ArrayTypeFilter.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -3247,12 +2989,6 @@ parameters:
 			path: src/rpc/RpcClientConfiguration.php
 
 		-
-			message: '#^Method kuiper\\rpc\\RpcClientConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/RpcClientConfiguration.php
-
-		-
 			message: '#^Method kuiper\\rpc\\RpcClientConfiguration\:\:matchServiceConfig\(\) has parameter \$services with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3313,12 +3049,6 @@ parameters:
 			path: src/rpc/RpcServerConfiguration.php
 
 		-
-			message: '#^Method kuiper\\rpc\\RpcServerConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/RpcServerConfiguration.php
-
-		-
 			message: '#^Parameter \#1 \$fallback of class kuiper\\runtime\\MappedRequestHandler constructor expects Psr\\Http\\Server\\RequestHandlerInterface, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3361,12 +3091,6 @@ parameters:
 			path: src/rpc/client/DefaultRpcRequestHandler.php
 
 		-
-			message: '#^Method kuiper\\rpc\\client\\ProxyGenerator\:\:generate\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/client/ProxyGenerator.php
-
-		-
 			message: '#^Parameter \#1 \$implementedInterfaces of method Laminas\\Code\\Generator\\ClassGenerator\:\:setImplementedInterfaces\(\) expects array\<class\-string\>, array\<int, string\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3379,58 +3103,16 @@ parameters:
 			path: src/rpc/client/ProxyGenerator.php
 
 		-
-			message: '#^Method kuiper\\rpc\\client\\ProxyGeneratorInterface\:\:generate\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/client/ProxyGeneratorInterface.php
-
-		-
-			message: '#^Method kuiper\\rpc\\client\\RpcExecutor\:\:__construct\(\) has parameter \$middlewares with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Property kuiper\\rpc\\client\\RpcExecutor\:\:\$middlewares \(array\<kuiper\\rpc\\middleware\\MiddlewareInterface\>\) does not accept array\<mixed\>\.$#'
+			identifier: assign.propertyType
 			count: 1
 			path: src/rpc/client/RpcExecutor.php
 
 		-
-			message: '#^Method kuiper\\rpc\\client\\RpcExecutor\:\:denormalizeArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/client/RpcExecutor.php
-
-		-
-			message: '#^Method kuiper\\rpc\\client\\RpcExecutorFactory\:\:createExecutor\(\) has parameter \$args with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/client/RpcExecutorFactory.php
-
-		-
-			message: '#^Method kuiper\\rpc\\client\\RpcExecutorFactoryInterface\:\:createExecutor\(\) has parameter \$args with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/client/RpcExecutorFactoryInterface.php
-
-		-
-			message: '#^Method kuiper\\rpc\\client\\RpcRequestFactory\:\:createRequest\(\) has parameter \$args with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/client/RpcRequestFactory.php
-
-		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\|object, mixed given\.$#'
+			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/rpc/client/RpcRequestFactory.php
-
-		-
-			message: '#^Method kuiper\\rpc\\client\\RpcRequestFactoryInterface\:\:createRequest\(\) has parameter \$args with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/client/RpcRequestFactoryInterface.php
-
-		-
-			message: '#^Method kuiper\\rpc\\client\\RpcResponseNormalizer\:\:normalize\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/client/RpcResponseNormalizer.php
 
 		-
 			message: '#^Parameter \#1 \$args of method kuiper\\rpc\\message\\RpcMethodInterface\:\:withArguments\(\) expects array, mixed given\.$#'
@@ -3447,6 +3129,12 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
+			count: 1
+			path: src/rpc/client/middleware/ServiceDiscovery.php
+
+		-
+			message: '#^Parameter \#1 \$endpoints of method kuiper\\rpc\\client\\middleware\\ServiceDiscovery\:\:selectEndpoint\(\) expects array\<kuiper\\rpc\\transporter\\Endpoint\>, array\<mixed\> given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/rpc/client/middleware/ServiceDiscovery.php
 
@@ -3511,12 +3199,6 @@ parameters:
 			path: src/rpc/message/RpcContext.php
 
 		-
-			message: '#^Method kuiper\\rpc\\message\\RpcContextInterface\:\:fromAttributes\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/message/RpcContextInterface.php
-
-		-
 			message: '#^Method kuiper\\rpc\\message\\RpcMethod\:\:__construct\(\) has parameter \$arguments with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3577,64 +3259,16 @@ parameters:
 			path: src/rpc/message/RpcMethodInterface.php
 
 		-
-			message: '#^Method kuiper\\rpc\\message\\RpcRequest\:\:__construct\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/message/RpcRequest.php
-
-		-
-			message: '#^Method kuiper\\rpc\\message\\RpcRequest\:\:getAttributes\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/message/RpcRequest.php
-
-		-
-			message: '#^Method kuiper\\rpc\\message\\RpcRequestInterface\:\:getAttributes\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/message/RpcRequestInterface.php
-
-		-
 			message: '#^Method kuiper\\rpc\\message\\RpcResponse\:\:__construct\(\) has parameter \$result with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/rpc/message/RpcResponse.php
 
 		-
-			message: '#^Method kuiper\\rpc\\message\\RpcResponse\:\:getResult\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/message/RpcResponse.php
-
-		-
-			message: '#^Method kuiper\\rpc\\message\\RpcResponse\:\:withResult\(\) has parameter \$result with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/message/RpcResponse.php
-
-		-
-			message: '#^Method kuiper\\rpc\\message\\RpcResponseInterface\:\:getResult\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/message/RpcResponseInterface.php
-
-		-
-			message: '#^Method kuiper\\rpc\\message\\RpcResponseInterface\:\:withResult\(\) has parameter \$result with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/message/RpcResponseInterface.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 3
 			path: src/rpc/server/JsonRpcHttpRequestHandler.php
-
-		-
-			message: '#^Method kuiper\\rpc\\server\\RpcArgumentValidator\:\:validate\(\) has parameter \$arguments with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/server/RpcArgumentValidator.php
 
 		-
 			message: '#^Using nullsafe method call on non\-nullable type Psr\\Log\\LoggerInterface\. Use \-\> instead\.$#'
@@ -3673,30 +3307,6 @@ parameters:
 			path: src/rpc/server/Service.php
 
 		-
-			message: '#^Method kuiper\\rpc\\servicediscovery\\ServiceEndpoint\:\:getEndpoints\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/servicediscovery/ServiceEndpoint.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\Endpoint\:\:__construct\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/Endpoint.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\Endpoint\:\:getOptions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/Endpoint.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\PooledSession\:\:getMetadata\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/PooledSession.php
-
-		-
 			message: '#^Cannot access offset ''len'' on array\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -3727,12 +3337,6 @@ parameters:
 			path: src/rpc/transporter/message/HttpTransportRequest.php
 
 		-
-			message: '#^Method kuiper\\rpc\\transporter\\message\\HttpTransportRequest\:\:getMetadata\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/message/HttpTransportRequest.php
-
-		-
 			message: '#^Method kuiper\\rpc\\transporter\\message\\HttpTransportResponse\:\:__construct\(\) has parameter \$headers with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3743,48 +3347,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/rpc/transporter/message/HttpTransportResponse.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\message\\HttpTransportResponse\:\:getMetadata\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/message/HttpTransportResponse.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\message\\TcpTransportRequest\:\:__construct\(\) has parameter \$metadata with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/message/TcpTransportRequest.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\message\\TcpTransportRequest\:\:getMetadata\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/message/TcpTransportRequest.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\message\\TcpTransportResponse\:\:__construct\(\) has parameter \$metadata with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/message/TcpTransportResponse.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\message\\TcpTransportResponse\:\:getMetadata\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/message/TcpTransportResponse.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\message\\TransportRequestInterface\:\:getMetadata\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/message/TransportRequestInterface.php
-
-		-
-			message: '#^Method kuiper\\rpc\\transporter\\message\\TransportResponseInterface\:\:getMetadata\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/rpc/transporter/message/TransportResponseInterface.php
 
 		-
 			message: '#^Cannot cast mixed to int\.$#'
@@ -3837,12 +3399,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
-			path: src/serializer/ClassMetadata.php
-
-		-
-			message: '#^Method kuiper\\serializer\\ClassMetadata\:\:getConstructorArgs\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/serializer/ClassMetadata.php
 
@@ -3907,24 +3463,6 @@ parameters:
 			path: src/serializer/ClassMetadataFactory.php
 
 		-
-			message: '#^Method kuiper\\serializer\\Field\:\:__unserialize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/Field.php
-
-		-
-			message: '#^Method kuiper\\serializer\\JsonSerializerInterface\:\:toJson\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/JsonSerializerInterface.php
-
-		-
-			message: '#^Method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) has parameter \$object with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/NormalizerInterface.php
-
-		-
 			message: '#^Method kuiper\\serializer\\Serializer\:\:__construct\(\) has parameter \$allowedClasses with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -3932,12 +3470,6 @@ parameters:
 
 		-
 			message: '#^Method kuiper\\serializer\\Serializer\:\:__construct\(\) has parameter \$normalizers with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/Serializer.php
-
-		-
-			message: '#^Method kuiper\\serializer\\Serializer\:\:normalize\(\) has parameter \$object with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/serializer/Serializer.php
@@ -3955,14 +3487,20 @@ parameters:
 			path: src/serializer/Serializer.php
 
 		-
-			message: '#^Method kuiper\\serializer\\Serializer\:\:toJson\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Method kuiper\\serializer\\Serializer\:\:toJson\(\) should return string but returns string\|false\.$#'
+			identifier: return.type
 			count: 1
 			path: src/serializer/Serializer.php
 
 		-
-			message: '#^Method kuiper\\serializer\\Serializer\:\:toJson\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
+			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/serializer/Serializer.php
+
+		-
+			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\normalizer\\ObjectNormalizer\:\:normalize\(\) expects array\<mixed\>, object given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/serializer/Serializer.php
 
@@ -3971,12 +3509,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/serializer/Serializer.php
-
-		-
-			message: '#^Method kuiper\\serializer\\SerializerConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/SerializerConfiguration.php
 
 		-
 			message: '#^Method kuiper\\serializer\\SerializerConfiguration\:\:kuiperSerializer\(\) has parameter \$normalizers with no value type specified in iterable type array\.$#'
@@ -4015,14 +3547,8 @@ parameters:
 			path: src/serializer/SerializerConfiguration.php
 
 		-
-			message: '#^Method kuiper\\serializer\\adapter\\ValinorSerializerAdapter\:\:normalize\(\) has parameter \$object with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/adapter/ValinorSerializerAdapter.php
-
-		-
-			message: '#^Method kuiper\\serializer\\adapter\\ValinorSerializerAdapter\:\:toJson\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\adapter\\ValinorSerializerAdapter\:\:normalize\(\) expects array\<mixed\>, mixed given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/serializer/adapter/ValinorSerializerAdapter.php
 
@@ -4051,14 +3577,8 @@ parameters:
 			path: src/serializer/adapter/ValinorSerializerAdapter.php
 
 		-
-			message: '#^Method kuiper\\serializer\\adapter\\valinor\\DateTimeConverter\:\:__invoke\(\) has parameter \$value with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/adapter/valinor/DateTimeConverter.php
-
-		-
-			message: '#^Method kuiper\\serializer\\adapter\\valinor\\DateTimeConverter\:\:parseDateTimeArray\(\) has parameter \$value with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Parameter \#1 \$datetime of class DateTimeImmutable constructor expects string, mixed given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/serializer/adapter/valinor/DateTimeConverter.php
 
@@ -4081,12 +3601,6 @@ parameters:
 			path: src/serializer/adapter/valinor/ExceptionTransformer.php
 
 		-
-			message: '#^Method kuiper\\serializer\\normalizer\\BinaryStringNormalizer\:\:normalize\(\) has parameter \$object with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/normalizer/BinaryStringNormalizer.php
-
-		-
 			message: '#^Cannot access offset ''date'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -4095,12 +3609,6 @@ parameters:
 		-
 			message: '#^Cannot access offset ''timezone'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: src/serializer/normalizer/DateTimeNormalizer.php
-
-		-
-			message: '#^Method kuiper\\serializer\\normalizer\\DateTimeNormalizer\:\:normalize\(\) has parameter \$object with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
 			count: 1
 			path: src/serializer/normalizer/DateTimeNormalizer.php
 
@@ -4127,12 +3635,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/serializer/normalizer/DateTimeNormalizer.php
-
-		-
-			message: '#^Method kuiper\\serializer\\normalizer\\ExceptionNormalizer\:\:normalize\(\) has parameter \$object with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/normalizer/ExceptionNormalizer.php
 
 		-
 			message: '#^Method kuiper\\serializer\\normalizer\\ExceptionNormalizer\:\:reconstructException\(\) has parameter \$data with no value type specified in iterable type array\.$#'
@@ -4177,31 +3679,49 @@ parameters:
 			path: src/serializer/normalizer/ExceptionNormalizer.php
 
 		-
-			message: '#^Method kuiper\\serializer\\normalizer\\ObjectNormalizer\:\:normalize\(\) has parameter \$object with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Cannot call method getDefaultValue\(\) on mixed\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: src/serializer/normalizer/ObjectNormalizer.php
 
 		-
-			message: '#^Parameter \#1 \$className of method kuiper\\serializer\\ClassMetadataFactory\:\:create\(\) expects string, class\-string\|false given\.$#'
+			message: '#^Cannot call method getName\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: src/serializer/normalizer/ObjectNormalizer.php
+
+		-
+			message: '#^Cannot call method getSerializeName\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: src/serializer/normalizer/ObjectNormalizer.php
+
+		-
+			message: '#^Cannot call method getType\(\) on mixed\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/serializer/normalizer/ObjectNormalizer.php
+
+		-
+			message: '#^Parameter \#1 \$className of method kuiper\\serializer\\ClassMetadataFactory\:\:create\(\) expects string, false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/serializer/normalizer/ObjectNormalizer.php
 
 		-
-			message: '#^Parameter \#1 \$object of function get_class expects object, array\|object given\.$#'
+			message: '#^Parameter \#1 \$object of function get_class expects object, array\<mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/serializer/normalizer/ObjectNormalizer.php
 
 		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\Field\:\:getValue\(\) expects object, array\|object given\.$#'
+			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\Field\:\:getValue\(\) expects object, array\<mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/serializer/normalizer/ObjectNormalizer.php
 
 		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\|object, mixed given\.$#'
+			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/serializer/normalizer/ObjectNormalizer.php
@@ -4219,22 +3739,10 @@ parameters:
 			path: src/serializer/normalizer/ObjectNormalizer.php
 
 		-
-			message: '#^Method kuiper\\serializer\\normalizer\\PhpEnumNormalizer\:\:normalize\(\) has parameter \$object with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/serializer/normalizer/PhpEnumNormalizer.php
-
-		-
 			message: '#^Parameter \#2 \$value of static method kuiper\\helper\\EnumHelper\:\:tryFrom\(\) expects int\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/serializer/normalizer/PhpEnumNormalizer.php
-
-		-
-			message: '#^Method kuiper\\swoole\\PoolConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/swoole/PoolConfiguration.php
 
 		-
 			message: '#^Method kuiper\\swoole\\coroutine\\Channel\:\:push\(\) should return bool but returns mixed\.$#'
@@ -4399,12 +3907,6 @@ parameters:
 			path: src/swoole/pool/PoolConfig.php
 
 		-
-			message: '#^Method kuiper\\swoole\\pool\\PoolFactory\:\:setPoolConfig\(\) has parameter \$poolConfig with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/swoole/pool/PoolFactory.php
-
-		-
 			message: '#^Parameter \#1 \$logger of method kuiper\\swoole\\pool\\SingleConnectionPool\:\:setLogger\(\) expects Psr\\Log\\LoggerInterface, Psr\\Log\\LoggerInterface\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -4421,12 +3923,6 @@ parameters:
 			identifier: argument.type
 			count: 10
 			path: src/swoole/pool/PrometheusMetricsExporter.php
-
-		-
-			message: '#^Method kuiper\\swoole\\pool\\SingleConnectionPool\:\:getConnections\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/swoole/pool/SingleConnectionPool.php
 
 		-
 			message: '#^Method kuiper\\swoole\\pool\\TcpConnectionHealthCheck\:\:isHealthy\(\) should return bool but returns mixed\.$#'
@@ -4465,12 +3961,6 @@ parameters:
 			path: src/web/ControllerInvocationStrategy.php
 
 		-
-			message: '#^Method kuiper\\web\\ControllerInvocationStrategy\:\:invokeAction\(\) has parameter \$routeArguments with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/ControllerInvocationStrategy.php
-
-		-
 			message: '#^Trying to invoke array\{kuiper\\web\\controller\\ControllerInterface, mixed\} but it might not be a callable\.$#'
 			identifier: callable.nonCallable
 			count: 1
@@ -4496,12 +3986,6 @@ parameters:
 
 		-
 			message: '#^Method kuiper\\web\\HttpMessageFactoryConfiguration\:\:createFactoryDefinitions\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/HttpMessageFactoryConfiguration.php
-
-		-
-			message: '#^Method kuiper\\web\\HttpMessageFactoryConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/web/HttpMessageFactoryConfiguration.php
@@ -4604,12 +4088,6 @@ parameters:
 
 		-
 			message: '#^Method kuiper\\web\\WebConfiguration\:\:errorMiddleware\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Method kuiper\\web\\WebConfiguration\:\:getDefinitions\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/web/WebConfiguration.php
@@ -4831,12 +4309,6 @@ parameters:
 			path: src/web/logging/JsonFormatter.php
 
 		-
-			message: '#^Method kuiper\\web\\logging\\JsonFormatter\:\:format\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/logging/JsonFormatter.php
-
-		-
 			message: '#^Method kuiper\\web\\logging\\JsonFormatter\:\:getExtra\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4897,19 +4369,7 @@ parameters:
 			path: src/web/logging/JsonFormatter.php
 
 		-
-			message: '#^Method kuiper\\web\\logging\\LogFormatterInterface\:\:format\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/logging/LogFormatterInterface.php
-
-		-
 			message: '#^Method kuiper\\web\\logging\\TextFormatter\:\:createLogRecord\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/logging/TextFormatter.php
-
-		-
-			message: '#^Method kuiper\\web\\logging\\TextFormatter\:\:format\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/web/logging/TextFormatter.php
@@ -4957,16 +4417,16 @@ parameters:
 			path: src/web/logging/TextFormatter.php
 
 		-
+			message: '#^Parameter \#1 \$message of method Psr\\Log\\LoggerInterface\:\:info\(\) expects string\|Stringable, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/web/middleware/AccessLog.php
+
+		-
 			message: '#^Constant kuiper\\web\\middleware\\CsrfToken\:\:ALLOWED_METHODS type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/web/middleware/CsrfToken.php
-
-		-
-			message: '#^Property kuiper\\web\\middleware\\HealthyStatus\:\:\$pathList type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/middleware/HealthyStatus.php
 
 		-
 			message: '#^Method kuiper\\web\\middleware\\PreAuthorize\:\:__construct\(\) has parameter \$anyAuthorities with no value type specified in iterable type array\.$#'
@@ -5179,10 +4639,10 @@ parameters:
 			path: src/web/security/UserIdentityNormalizer.php
 
 		-
-			message: '#^Method kuiper\\web\\session\\CacheSessionHandler\:\:__construct\(\) has parameter \$options with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, kuiper\\web\\security\\UserIdentity given\.$#'
+			identifier: argument.type
 			count: 1
-			path: src/web/session/CacheSessionHandler.php
+			path: src/web/security/UserIdentityNormalizer.php
 
 		-
 			message: '#^Method kuiper\\web\\session\\CacheSessionHandler\:\:read\(\) should return string\|false but returns mixed\.$#'
@@ -5311,18 +4771,6 @@ parameters:
 			path: src/web/session/EphemeralSession.php
 
 		-
-			message: '#^Property kuiper\\web\\session\\EphemeralSession\:\:\$data type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/session/EphemeralSession.php
-
-		-
-			message: '#^Method kuiper\\web\\session\\FlashInterface\:\:getMessages\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/session/FlashInterface.php
-
-		-
 			message: '#^Method kuiper\\web\\session\\PhpSession\:\:getId\(\) should return string but returns string\|false\.$#'
 			identifier: return.type
 			count: 1
@@ -5365,8 +4813,8 @@ parameters:
 			path: src/web/session/PhpSessionFactory.php
 
 		-
-			message: '#^Method kuiper\\web\\session\\SessionFlash\:\:getMessages\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
+			message: '#^Cannot access an offset on mixed\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: src/web/session/SessionFlash.php
 
@@ -5419,25 +4867,7 @@ parameters:
 			path: src/web/view/PhpView.php
 
 		-
-			message: '#^Method kuiper\\web\\view\\PhpView\:\:render\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/view/PhpView.php
-
-		-
 			message: '#^Method kuiper\\web\\view\\PhpView\:\:render\(\) should return string but returns string\|false\.$#'
 			identifier: return.type
 			count: 1
 			path: src/web/view/PhpView.php
-
-		-
-			message: '#^Method kuiper\\web\\view\\TwigView\:\:render\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/view/TwigView.php
-
-		-
-			message: '#^Method kuiper\\web\\view\\ViewInterface\:\:render\(\) has parameter \$context with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: src/web/view/ViewInterface.php

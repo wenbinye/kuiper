@@ -52,6 +52,8 @@ interface FlashInterface
 
     /**
      * Gets all messages.
+     *
+     * @return array<mixed>
      */
     public function getMessages(): array;
 }

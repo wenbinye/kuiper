@@ -15,6 +15,9 @@ namespace kuiper\rpc\transporter;
 
 final class Endpoint
 {
+    /**
+     * @param array<mixed> $options
+     */
     public function __construct(
         private readonly string $protocol,
         private readonly string $host,
@@ -50,6 +53,9 @@ final class Endpoint
         return $this->receiveTimeout;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getOptions(): array
     {
         return $this->options;

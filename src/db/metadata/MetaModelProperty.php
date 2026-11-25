@@ -104,6 +104,8 @@ class MetaModelProperty
 
     /**
      * @param mixed $propertyValue
+     *
+     * @return array<mixed>
      */
     public function getColumnValues(mixed $propertyValue): array
     {

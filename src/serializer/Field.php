@@ -190,6 +190,9 @@ final class Field implements \Serializable
         return $data;
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     public function __unserialize(array $data): void
     {
         foreach ($data as $key => $value) {

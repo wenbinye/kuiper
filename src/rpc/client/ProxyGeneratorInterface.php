@@ -16,7 +16,7 @@ namespace kuiper\rpc\client;
 interface ProxyGeneratorInterface
 {
     /**
-     * @param array $context
+     * @param array<mixed> $context
      *
      * @return \kuiper\swoole\pool\GeneratedClass
      */

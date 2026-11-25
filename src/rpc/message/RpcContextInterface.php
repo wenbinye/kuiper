@@ -23,5 +23,8 @@ interface RpcContextInterface
 
     public function withTrace(string $traceId, string $spanId, ?string $parentSpanId = null): static;
 
+    /**
+     * @param array<mixed> $attributes
+     */
     public static function fromAttributes(array $attributes): static;
 }

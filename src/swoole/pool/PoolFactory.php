@@ -40,6 +40,9 @@ class PoolFactory implements PoolFactoryInterface, LoggerAwareInterface
         $this->setLogger(\kuiper\logger\Logger::nullLogger());
     }
 
+    /**
+     * @param array<mixed> $poolConfig
+     */
     public function setPoolConfig(string $poolName, array|PoolConfig $poolConfig): void
     {
         if (is_array($poolConfig)) {

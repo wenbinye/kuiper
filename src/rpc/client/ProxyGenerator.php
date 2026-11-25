@@ -20,6 +20,9 @@ use Laminas\Code\Generator\ParameterGenerator;
 
 class ProxyGenerator implements ProxyGeneratorInterface
 {
+    /**
+     * @param array<mixed> $context
+     */
     public function generate(string $interfaceName, array $context = []): GeneratedClass
     {
         $reflection = new \ReflectionClass($interfaceName);

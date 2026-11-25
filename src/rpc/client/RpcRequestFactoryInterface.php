@@ -17,5 +17,8 @@ use kuiper\rpc\message\RpcRequestInterface;
 
 interface RpcRequestFactoryInterface
 {
+    /**
+     * @param array<mixed> $args
+     */
     public function createRequest(object $proxy, string $method, array $args): RpcRequestInterface;
 }

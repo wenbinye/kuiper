@@ -18,7 +18,8 @@ interface DefinitionConfiguration
     /**
      * Creates php-di definitions.
      *
-     * @return array
+     * @return array<mixed>
+     * @return array<mixed>
      */
     public function getDefinitions(): array;
 }

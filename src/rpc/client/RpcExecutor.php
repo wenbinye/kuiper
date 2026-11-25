@@ -27,6 +27,9 @@ class RpcExecutor implements RpcExecutorInterface
 {
     use MiddlewareSupport;
 
+    /**
+     * @param array<mixed> $middlewares
+     */
     public function __construct(
         private readonly RequestHandlerInterface $requestHandler,
         private readonly RpcRequestInterface $request,
@@ -124,6 +127,9 @@ class RpcExecutor implements RpcExecutorInterface
         return ReflectionType::fromPhpType($phpReturnType);
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function denormalizeArray(mixed $value, ReflectionTypeInterface $arrayType): array
     {
         if (!is_array($value)) {

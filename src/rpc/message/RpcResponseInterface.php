@@ -17,8 +17,14 @@ interface RpcResponseInterface
 {
     public function getRequest(): RpcRequestInterface;
 
+    /**
+     * @return array<mixed>
+     */
     public function getResult(): array;
 
+    /**
+     * @param array<mixed> $result
+     */
     public function withResult(array $result): static;
 
     public function getError(): ?\Throwable;

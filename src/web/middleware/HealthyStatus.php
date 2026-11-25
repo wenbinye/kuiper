@@ -21,6 +21,9 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 class HealthyStatus implements MiddlewareInterface
 {
+    /**
+     * @var array<mixed>
+     */
     private readonly array $pathList;
 
     /**

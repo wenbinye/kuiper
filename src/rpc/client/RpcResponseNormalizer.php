@@ -20,7 +20,8 @@ class RpcResponseNormalizer
      *
      * @param mixed $data
      *
-     * @return array
+     * @return array<mixed>
+     * @return array<mixed>
      */
     public function normalize(mixed $data): array
     {

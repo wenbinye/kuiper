@@ -34,6 +34,9 @@ class ControllerInvocationStrategy implements RequestHandlerInvocationStrategyIn
         return $callable($request, $response, ...array_values($routeArguments));
     }
 
+    /**
+     * @param array<mixed> $routeArguments
+     */
     private function invokeAction(ControllerInterface $controller, callable $callable, ServerRequestInterface $request, ResponseInterface $response, array $routeArguments): ResponseInterface
     {
         $controller = $controller->withRequest($request)

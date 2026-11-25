@@ -18,6 +18,9 @@ class ConsoleApplicationConfiguration implements DefinitionConfiguration, Config
 {
     use ConfigAwareTrait;
 
+    /**
+     * @return array<mixed>
+     */
     public function getDefinitions(): array
     {
         return [];
