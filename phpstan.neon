@@ -7,31 +7,4 @@ parameters:
     paths:
         - src
     treatPhpDocTypesAsCertain: false
-    ignoreErrors:
-        # 待迁移：#[HttpClient] 接口代理仍依赖 v0.8 的 rpc factory API，
-        # 迁移到 v0.9 执行器模型后删除这些规则
-        -
-            identifier: class.notFound
-            path: src/http/client/HttpProxyClientFactory.php
-            count: 2
-        -
-            identifier: argument.type
-            path: src/http/client/HttpProxyClientFactory.php
-            count: 3
-        -
-            identifier: class.notFound
-            path: src/http/client/HttpRpcRequestFactory.php
-            count: 3
-        -
-            identifier: method.notFound
-            path: src/http/client/HttpRpcRequestFactory.php
-            count: 1
-        -
-            identifier: staticMethod.notFound
-            path: src/http/client/HttpRpcRequestFactory.php
-            count: 1
-        -
-            identifier: argument.type
-            path: src/http/client/HttpRpcRequestFactory.php
-            count: 1
     reportUnmatchedIgnoredErrors: true

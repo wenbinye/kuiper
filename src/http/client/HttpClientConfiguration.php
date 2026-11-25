@@ -106,7 +106,13 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
                         array_merge($options['default'] ?? [], $clientOptions)
                     );
                 }
-                $factory = new HttpProxyClientFactory($httpClient, $container->get(\kuiper\serializer\NormalizerInterface::class));
+                $factory = new HttpProxyClientFactory(
+                    $httpClient,
+                    $container->get(\kuiper\serializer\NormalizerInterface::class),
+                    $container->has(\kuiper\reflection\ReflectionDocBlockFactoryInterface::class)
+                        ? $container->get(\kuiper\reflection\ReflectionDocBlockFactoryInterface::class)
+                        : null
+                );
 
                 if ('' !== $attribute->getResponseParser()) {
                     $factory->setRpcResponseFactory($container->get($attribute->getResponseParser()));

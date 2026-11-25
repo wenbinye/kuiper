@@ -1,28 +1,20 @@
 <?php
 
-/*
- * This file is part of the Kuiper package.
- *
- * (c) Ye Wenbin <wenbinye@gmail.com>
- *
- * For the full copyright and license information, please view the LICENSE
- * file that was distributed with this source code.
- */
-
 declare(strict_types=1);
 
 namespace kuiper\http\client;
 
 use GuzzleHttp\ClientInterface;
+use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\rpc\client\ProxyGenerator;
-use kuiper\rpc\client\RpcClient;
-use kuiper\rpc\client\RpcExecutorFactory;
 use kuiper\rpc\client\RpcResponseFactoryInterface;
-use kuiper\rpc\client\RpcResponseNormalizer;
-use kuiper\rpc\factory\RpcMethodFactory;
-use kuiper\rpc\transporter\GuzzleHttpTransporter;
 use kuiper\serializer\NormalizerInterface;
 
+/**
+ * 为标注 #[HttpClient] 的接口创建代理对象.
+ *
+ * 代理方法调用会由 {@see HttpRpcExecutorFactory} 转换为 HTTP 请求。
+ */
 class HttpProxyClientFactory
 {
     private ?RpcResponseFactoryInterface $rpcResponseFactory = null;
@@ -30,54 +22,34 @@ class HttpProxyClientFactory
     public function __construct(
         private readonly ClientInterface $httpClient,
         private readonly NormalizerInterface $normalizer,
+        private readonly ?ReflectionDocBlockFactoryInterface $docBlockFactory = null,
     ) {
     }
 
-    /**
-     * @return RpcResponseFactoryInterface|null
-     */
-    public function getRpcResponseFactory(): ?RpcResponseFactoryInterface
-    {
-        if (null === $this->rpcResponseFactory) {
-            $this->rpcResponseFactory = new HttpJsonResponseFactory($this->getRpcResponseNormalizer());
-        }
-
-        return $this->rpcResponseFactory;
-    }
-
-    public function getRpcResponseNormalizer(): RpcResponseNormalizer
-    {
-        return new RpcResponseNormalizer();
-    }
-
-    /**
-     * @param RpcResponseFactoryInterface|null $rpcResponseFactory
-     */
     public function setRpcResponseFactory(?RpcResponseFactoryInterface $rpcResponseFactory): void
     {
         $this->rpcResponseFactory = $rpcResponseFactory;
     }
 
     /**
-     * @template T
+     * @template T of object
      *
      * @param class-string<T> $interfaceClass
      *
      * @return T
-     *
-     * @throws \ReflectionException
      */
-    public function create(string $interfaceClass)
+    public function create(string $interfaceClass): object
     {
-        $proxyGenerator = new ProxyGenerator();
-        $generatedClass = $proxyGenerator->generate($interfaceClass);
+        $generatedClass = (new ProxyGenerator())->generate($interfaceClass);
         $generatedClass->eval();
         $class = $generatedClass->getClassName();
 
-        $rpcClient = new RpcClient(new GuzzleHttpTransporter($this->httpClient), $this->getRpcResponseFactory());
-        $requestFactory = new HttpRpcRequestFactory($this->normalizer, new RpcMethodFactory());
-        $rpcExecutorFactory = new RpcExecutorFactory($requestFactory, $rpcClient);
-
-        return new $class($rpcExecutorFactory);
+        return new $class(new HttpRpcExecutorFactory(
+            $this->httpClient,
+            $interfaceClass,
+            $this->normalizer,
+            $this->docBlockFactory,
+            $this->rpcResponseFactory
+        ));
     }
 }
