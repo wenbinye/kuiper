@@ -29,23 +29,27 @@
         }
     },
     "require": {
-        "php": ">=8.1",
+        "aura/sqlquery": "^2.0",
         "guzzlehttp/guzzle": "^7.10",
         "laminas/laminas-code": "^4.16",
         "monolog/monolog": "^3.9",
         "nikic/php-parser": "^5.3.0",
+        "nyholm/psr7-server": "^1.1",
+        "php": ">=8.1",
         "php-di/php-di": "^7.1",
         "phpdocumentor/reflection-docblock": "^5.6",
         "psr/cache": "^3.0",
         "psr/simple-cache": "^3.0",
         "slim/slim": "^4.15",
-        "nyholm/psr7-server": "^1.1",
         "symfony/console": "^7.3",
         "symfony/dotenv": "^7.3",
         "symfony/runtime": "^7.3"
     },
     "scripts": {
-        "test": ["@lint", "vendor/bin/phpunit"],
+        "test": [
+            "@lint",
+            "vendor/bin/phpunit"
+        ],
         "test:unit": "vendor/bin/phpunit --testsuite unit",
         "test:integration": "vendor/bin/phpunit --testsuite integration",
         "test:coverage": "vendor/bin/phpunit --coverage-html coverage",
@@ -64,7 +68,6 @@
     },
     "require-dev": {
         "ext-redis": "*",
-        "aura/sqlquery": "^2.0",
         "cuyz/valinor": "^2.3",
         "guzzlehttp/psr7": "^2.8",
         "laminas/laminas-diactoros": "^3.8",
@@ -79,5 +82,8 @@
         "mockery/mockery": "^1.6",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-phpunit": "^2.0"
+    },
+    "suggest": {
+        "ext-swoole": "Required for SERVER_MODE=swoole and Swoole coroutine connection pools"
     }
 }

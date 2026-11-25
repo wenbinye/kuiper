@@ -215,8 +215,11 @@ class NamedRouteController
 // 生成 URL
 $url = $routeParser->urlFor('user.show', ['id' => 123]);
 // 结果: /users/123
+```
 
-// 在 Twig 模板中
+在 Twig 模板中：
+
+```twig
 {{ url_for('user.show', {id: user.id}) }}
 ```
 
@@ -499,9 +502,16 @@ rm -f runtime/router/*
 
 **解决方案**:
 ```php
-// 确保参数名称与路径中的占位符名称一致
-#[GetMapping("/users/{id}")]
-public function show(int $id): array  // $id 与 {id} 匹配
+<?php
+class UserController
+{
+    // 确保参数名称与路径中的占位符名称一致
+    #[GetMapping("/users/{id}")]
+    public function show(int $id): array  // $id 与 {id} 匹配
+    {
+        return [];
+    }
+}
 ```
 
 ### 路由冲突
@@ -510,12 +520,20 @@ public function show(int $id): array  // $id 与 {id} 匹配
 
 **解决方案**:
 ```php
-// 使用更具体的路由约束
-#[GetMapping("/users/{id:[0-9]+}")]  // 只匹配数字
-public function getUser(int $id) {}
+<?php
+class UserController
+{
+    // 使用更具体的路由约束
+    #[GetMapping("/users/{id:[0-9]+}")]  // 只匹配数字
+    public function getUser(int $id): void
+    {
+    }
 
-#[GetMapping("/users/{name:[a-z]+}")]  // 只匹配字母
-public function getUserByName(string $name) {}
+    #[GetMapping("/users/{name:[a-z]+}")]  // 只匹配字母
+    public function getUserByName(string $name): void
+    {
+    }
+}
 ```
 
 ## 下一步

@@ -130,13 +130,44 @@ $service = new ($generated->getClassName())($executorFactory);
 
 ## 6. 服务端
 
-RPC 模块没有内置 Swoole Server 监听器。如需在 Swoole Server 中提供 JSON-RPC：
+`kuiper\runtime\SwooleHttpRunner` 提供了基于 `Swoole\Http\Server` 的 PSR-15 运行时，
+通过环境变量 `SERVER_MODE=swoole` 启用，入口仍然是项目的 `public/index.php`：
+
+```bash
+SERVER_MODE=swoole SWOOLE_WORKER_NUM=4 SWOOLE_PORT=8080 php public/index.php
+```
+
+| 环境变量 | 默认值 | 说明 |
+|----------|--------|------|
+| `SWOOLE_HOST` | `0.0.0.0` | 监听地址 |
+| `SWOOLE_PORT` | `8080` | 监听端口 |
+| `SWOOLE_WORKER_NUM` | `4` | worker 进程数 |
+| `SWOOLE_ENABLE_COROUTINE` | `false` | 请求回调是否运行在协程中 |
+| `SWOOLE_MAX_REQUEST` | `0` | 单 worker 请求上限，`0` 不限制 |
+| `SWOOLE_LOG_LEVEL` | `1` | Swoole 日志等级 |
+
+`SERVER_MODE` 可选值：
+
+| 值 | 运行时 |
+|----|--------|
+| `php` / 未设置 | `Psr15Runner`（php -S / php-fpm） |
+| `frankenphp` | `FrankenPhpWorkerRunner`（worker 模式也会自动识别） |
+| `swoole` | `SwooleHttpRunner` |
+
+实现要点：
+
+- 每个 worker 在 `onWorkerStart` 时**重新构建容器**，避免 fork 后多个 worker
+  共享主进程的 Redis / HTTP 连接，导致协议错乱。
+- Swoole 请求会转换成 PSR-7 `ServerRequest`，交给 `JsonRpcHttpApplication` 处理，
+  响应再写回 `Swoole\Http\Response`。
+- 未安装 `ext-swoole` 时会抛出明确异常；`SERVER_MODE=frankenphp` 在非 worker 环境
+  同样会报错，避免误判。
+
+如不使用 runtime，也可以手动在 Swoole Server 中桥接：
 
 1. 从 Swoole 请求构造 `HttpTransportRequest` 或 `TcpTransportRequest`
 2. 调用 `RpcServer::handle()`
 3. 把 `TransportResponse` 写回 Swoole 响应
-
-HTTP 场景更推荐直接使用 FrankenPHP / Slim / php-fpm + `JsonRpcHttpApplication`。
 
 ## 7. 兼容性提示
 

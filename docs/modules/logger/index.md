@@ -239,25 +239,28 @@ $logger->info("User {$userId} logged in from {$request->getIp()}");
 ### 3. 为不同模块配置不同的日志器
 
 ```php
+<?php
 // src/config.php
-'loggers' => [
-    'root' => [
-        'level' => 'info',
-        'log_file' => 'app.log',
+return [
+    'loggers' => [
+        'root' => [
+            'level' => 'info',
+            'log_file' => 'app.log',
+        ],
+        'database' => [      // 数据库专用日志器
+            'level' => 'debug',
+            'file' => 'database.log',
+        ],
+        'api' => [           // API 访问专用日志器
+            'level' => 'info',
+            'file' => 'api.log',
+        ],
     ],
-    'database' => [      // 数据库专用日志器
-        'level' => 'debug',
-        'file' => 'database.log',
+    'logger' => [
+        'App\\Service\\Database\\' => 'database',
+        'App\\Controller\\Api\\' => 'api',
     ],
-    'api' => [           // API 访问专用日志器
-        'level' => 'info',
-        'file' => 'api.log',
-    ],
-],
-'logger' => [
-    'App\\Service\\Database\\' => 'database',
-    'App\\Controller\\Api\\' => 'api',
-],
+];
 ```
 
 ## 性能优化
