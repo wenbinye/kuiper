@@ -56,12 +56,9 @@ class CacheSessionHandler implements \SessionHandlerInterface, \SessionIdInterfa
     public function create_sid(): string
     {
         $len = (int) ini_get('session.sid_length');
-        if (empty($len)) {
-            $len = 48;
-        }
-        // 检查 sid 长度，必须在 32~128 之间，符合 CacheStoreSession 的约束
+        // PHP 8.4 之前默认 sid_length=26，超出 CacheStoreSession 的 32~128 约束时回退到 48
         if ($len < 32 || $len > 128) {
-            throw new \RuntimeException("session.sid_length must be between 32 and 128. Current: $len");
+            $len = 48;
         }
 
         // 使用 cryptographically secure 的随机数生成器
