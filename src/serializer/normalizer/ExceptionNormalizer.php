@@ -27,7 +27,7 @@ class ExceptionNormalizer implements NormalizerInterface
         $exception = $object;
 
         // 统一使用 JSON 格式序列化
-        if ($exception instanceof \Serializable) {
+        if ($exception instanceof \Throwable) {
             // 对于 Serializable 异常，提取关键信息
             $data = [
                 'class' => get_class($exception),
@@ -37,11 +37,11 @@ class ExceptionNormalizer implements NormalizerInterface
                 'line' => $exception->getLine(),
             ];
         } else {
-            // 对于普通异常，提取关键信息
+            // 非 Throwable 对象/其他类型，尽量提取可用信息
             $data = [
-                'class' => get_class($exception),
-                'message' => $exception->getMessage(),
-                'code' => $exception->getCode(),
+                'class' => is_object($exception) ? get_class($exception) : get_debug_type($exception),
+                'message' => is_object($exception) && method_exists($exception, 'getMessage') ? $exception->getMessage() : '',
+                'code' => is_object($exception) && method_exists($exception, 'getCode') ? $exception->getCode() : 0,
             ];
         }
 

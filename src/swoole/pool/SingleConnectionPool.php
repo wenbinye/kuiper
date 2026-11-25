@@ -28,7 +28,7 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
     protected const TAG = '['.__CLASS__.'] ';
 
     /**
-     * @var callable
+     * @var callable|null
      */
     private $connectionFactory;
 
@@ -116,7 +116,9 @@ class SingleConnectionPool implements PoolInterface, LoggerAwareInterface
             $factory = $this->connectionFactory;
             $ret = \call_user_func_array($factory, [$id, &$conn]);
             // Factory may set $conn by reference, otherwise use return value
-            $conn = $conn ?? $ret;
+            if (null === $conn) { // @phpstan-ignore identical.alwaysTrue
+                $conn = $ret;
+            }
             if (null === $conn) {
                 throw new ConnectionException("Connection factory returned null for pool '{$this->poolName}'");
             }

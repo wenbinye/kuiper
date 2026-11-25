@@ -20,7 +20,6 @@ use kuiper\db\DateTimeFactoryInterface;
 use kuiper\db\exception\MetaModelException;
 use kuiper\db\metadata\MetaModelFactoryInterface;
 use kuiper\helper\Arrays;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Webmozart\Assert\Assert;
 
 abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
@@ -33,10 +32,9 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
         ClusterInterface $cluster,
         MetaModelFactoryInterface $metaModelFactory,
         DateTimeFactoryInterface $dateTimeFactory,
-        EventDispatcherInterface $eventDispatcher,
     ) {
         $this->cluster = $cluster;
-        parent::__construct($cluster, $metaModelFactory, $dateTimeFactory, $eventDispatcher);
+        parent::__construct($cluster, $metaModelFactory, $dateTimeFactory);
         foreach ($this->metaModel->getColumns() as $column) {
             if ($column->getProperty()->hasAttribute(ShardKey::class)) {
                 $this->shardKeys[] = $column->getName();

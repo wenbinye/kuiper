@@ -17,7 +17,6 @@ use kuiper\db\exception\ExecutionFailException;
 use kuiper\db\metadata\MetaModelFactoryInterface;
 use kuiper\db\metadata\MetaModelInterface;
 use kuiper\swoole\coroutine\Coroutine;
-use Psr\EventDispatcher\EventDispatcherInterface;
 
 abstract class AbstractCrudRepository implements CrudRepositoryInterface
 {
@@ -31,7 +30,6 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         private readonly QueryBuilderInterface $queryBuilder,
         MetaModelFactoryInterface $metaModelFactory,
         private readonly DateTimeFactoryInterface $dateTimeFactory,
-        private readonly EventDispatcherInterface $eventDispatcher,
     ) {
         $this->metaModel = $metaModelFactory->createFromRepository(get_class($this));
     }

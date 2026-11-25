@@ -34,11 +34,6 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
 {
     use LoggerAwareTrait;
 
-    public function __construct(
-        private readonly string $loggerName = 'rpc.access',
-    ) {
-    }
-
     public function process(RpcRequestInterface $request, RpcRequestHandlerInterface $handler): RpcResponseInterface
     {
         $endpoint = $request->getEndpoint();

@@ -24,7 +24,7 @@ class RpcClient extends Component implements MetadataComponentInterface
         private readonly string $service = '',
         private readonly string $version = '',
         private readonly string $serialization = 'jsonrpc',
-        private readonly ?string $name = null,
+        ?string $name = null,
     ) {
         parent::__construct($name);
     }

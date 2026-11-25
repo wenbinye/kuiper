@@ -180,6 +180,9 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
         ]);
 
         try {
+            if (!$item instanceof CacheItem) {
+                throw new \InvalidArgumentException('Unsupported cache item implementation: '.get_debug_type($item));
+            }
             $result = $item->save();
             $duration = microtime(true) - $start;
 

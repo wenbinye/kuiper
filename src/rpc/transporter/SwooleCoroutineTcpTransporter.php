@@ -51,4 +51,18 @@ class SwooleCoroutineTcpTransporter implements TransporterInterface
 
         return new TcpTransportResponse($response ?: '');
     }
+
+    /**
+     * Send request using an already-established socket connection.
+     */
+    public function sendDirect(mixed $connection, TransportRequestInterface $request): TransportResponseInterface
+    {
+        if (!$connection instanceof \Swoole\Coroutine\Socket) {
+            throw new \InvalidArgumentException('Expected Swoole\\Coroutine\\Socket');
+        }
+        $connection->send($request->getContent());
+        $response = $connection->recv();
+
+        return new TcpTransportResponse($response ?: '');
+    }
 }

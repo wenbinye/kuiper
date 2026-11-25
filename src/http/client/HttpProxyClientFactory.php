@@ -47,7 +47,7 @@ class HttpProxyClientFactory
 
     public function getRpcResponseNormalizer(): RpcResponseNormalizer
     {
-        return new RpcResponseNormalizer($this->normalizer, $this->getReflectionDocBlockFactory());
+        return new RpcResponseNormalizer();
     }
 
     /**

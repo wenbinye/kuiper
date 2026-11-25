@@ -15,11 +15,6 @@ namespace kuiper\rpc\client;
 
 class RpcResponseNormalizer
 {
-    public function __construct(
-        private readonly ?object $normalizer = null,
-    ) {
-    }
-
     /**
      * Normalize data for response.
      *

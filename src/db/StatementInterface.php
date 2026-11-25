@@ -27,6 +27,11 @@ namespace kuiper\db;
 interface StatementInterface
 {
     /**
+     * 获取最后插入记录的自增 ID.
+     */
+    public function getLastInsertId(): ?string;
+
+    /**
      * Sets table alias.
      *
      * @return static

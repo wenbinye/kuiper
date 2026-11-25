@@ -19,7 +19,7 @@ class ProxyGeneratorTest extends TestCase
     public function testGenerateProxyClass(): void
     {
         $factory = $this->createMock(RpcExecutorFactoryInterface::class);
-        $generator = new ProxyGenerator($factory);
+        $generator = new ProxyGenerator();
 
         $generated = $generator->generate(TestServiceInterface::class);
 
@@ -46,21 +46,22 @@ class ProxyGeneratorTest extends TestCase
                 public function __construct(private RpcResponseInterface $response)
                 {
                 }
+
                 public function execute(): mixed
                 {
                     return $this->response->getResult()[0] ?? null;
                 }
             });
 
-        $generator = new ProxyGenerator($factory);
+        $generator = new ProxyGenerator();
         $generated = $generator->generate(TestServiceInterface::class);
 
         $code = $generated->getCode();
         $this->assertStringContainsString('class TestServiceInterfaceProxy', $code);
 
         // Only test eval in a separate test to avoid parse errors
-        if (strpos($code, 'namespace kuiper\\rpc\\client\\generated;') !== false) {
-            eval('?>' . $code);
+        if (false !== strpos($code, 'namespace kuiper\\rpc\\client\\generated;')) {
+            eval('?>'.$code);
             $this->assertTrue(class_exists($generated->getClassName(), false));
         }
     }
@@ -68,7 +69,7 @@ class ProxyGeneratorTest extends TestCase
     public function testThrowsExceptionForNonInterface(): void
     {
         $factory = $this->createMock(RpcExecutorFactoryInterface::class);
-        $generator = new ProxyGenerator($factory);
+        $generator = new ProxyGenerator();
 
         $this->expectException(\InvalidArgumentException::class);
         $generator->generate(\stdClass::class);

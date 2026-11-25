@@ -61,7 +61,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
             $definitions[$interfaceName] = factory(
                 function (ContainerInterface $container) use ($self, $interfaceName, $rpcClientAttribute) {
                     $executorFactory = $self->createExecutorFactory($container, $rpcClientAttribute);
-                    $proxyGenerator = new ProxyGenerator($executorFactory);
+                    $proxyGenerator = new ProxyGenerator();
                     $generated = $proxyGenerator->generate($interfaceName);
                     $generated->eval();
 

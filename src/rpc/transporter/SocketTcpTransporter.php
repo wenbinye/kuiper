@@ -54,11 +54,12 @@ class SocketTcpTransporter implements TransporterInterface
 
     /**
      * Send request using an already-established socket connection.
-     *
-     * @param resource $socket
      */
     public function sendDirect(mixed $socket, TransportRequestInterface $request): TransportResponseInterface
     {
+        if (!$socket instanceof \Socket) {
+            throw new \InvalidArgumentException('Expected Socket connection');
+        }
         $content = $request->getContent();
         $packed = pack('N', strlen($content)).$content;
 
@@ -71,10 +72,7 @@ class SocketTcpTransporter implements TransporterInterface
         return new TcpTransportResponse($responseBody);
     }
 
-    /**
-     * @return resource
-     */
-    private function connect(): mixed
+    private function connect(): \Socket
     {
         $socket = @socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
         if (false === $socket) {
@@ -100,10 +98,8 @@ class SocketTcpTransporter implements TransporterInterface
 
     /**
      * Receive response from socket: read 4-byte big-endian length, then body.
-     *
-     * @param resource $socket
      */
-    private function recvResponse(mixed $socket): string
+    private function recvResponse(\Socket $socket): string
     {
         $header = @socket_read($socket, 4, PHP_BINARY_READ);
         if (false === $header || strlen($header) < 4) {

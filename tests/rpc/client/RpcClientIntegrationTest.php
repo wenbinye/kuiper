@@ -41,8 +41,8 @@ class RpcClientIntegrationTest extends TestCase
         $handler = new DefaultRpcRequestHandler($transporter, new CodecRegistry([new HttpJsonRpcCodec()]));
         $serializer = new Serializer(null, [\DateTimeImmutable::class => new DateTimeNormalizer()]);
         $executorFactory = new RpcExecutorFactory($handler, [], null, $serializer, null);
-        $proxyGenerator = new ProxyGenerator($executorFactory);
-        $generated = $proxyGenerator->generate(\kuiper\rpc\client\tests\fixtures\OrderServiceInterface::class);
+        $proxyGenerator = new ProxyGenerator();
+        $generated = $proxyGenerator->generate(fixtures\OrderServiceInterface::class);
 
         // 3. eval 代理类代码并实例化
         $generated->eval();
@@ -51,7 +51,7 @@ class RpcClientIntegrationTest extends TestCase
         $result = $proxy->getOrder('ORD-001');
 
         // 4. Assert - Order is auto-deserialized by framework
-        $this->assertInstanceOf(\kuiper\rpc\client\tests\fixtures\Order::class, $result);
+        $this->assertInstanceOf(fixtures\Order::class, $result);
         $this->assertEquals('ORD-001', $result->orderId);
         $this->assertEquals('completed', $result->status);
         $this->assertEquals(99.99, $result->amount);
@@ -59,7 +59,7 @@ class RpcClientIntegrationTest extends TestCase
 
     public function testCreateOrderEndToEnd(): void
     {
-        $createOrder = new \kuiper\rpc\client\tests\fixtures\CreateOrder('PROD-001', 2, 49.99);
+        $createOrder = new fixtures\CreateOrder('PROD-001', 2, 49.99);
 
         $httpClient = $this->createMock(ClientInterface::class);
         $httpClient->method('send')->willReturn(
@@ -74,8 +74,8 @@ class RpcClientIntegrationTest extends TestCase
         $handler = new DefaultRpcRequestHandler($transporter, new CodecRegistry([new HttpJsonRpcCodec()]));
         $serializer = new Serializer(null, [\DateTimeImmutable::class => new DateTimeNormalizer()]);
         $executorFactory = new RpcExecutorFactory($handler, [], null, $serializer, null);
-        $proxyGenerator = new ProxyGenerator($executorFactory);
-        $generated = $proxyGenerator->generate(\kuiper\rpc\client\tests\fixtures\OrderServiceInterface::class);
+        $proxyGenerator = new ProxyGenerator();
+        $generated = $proxyGenerator->generate(fixtures\OrderServiceInterface::class);
 
         $generated->eval();
         $proxyClass = $generated->getClassName();
@@ -103,8 +103,8 @@ class RpcClientIntegrationTest extends TestCase
         $handler = new DefaultRpcRequestHandler($transporter, new CodecRegistry([new HttpJsonRpcCodec()]));
         $serializer = new Serializer(null, [\DateTimeImmutable::class => new DateTimeNormalizer()]);
         $executorFactory = new RpcExecutorFactory($handler, [], null, $serializer, null);
-        $proxyGenerator = new ProxyGenerator($executorFactory);
-        $generated = $proxyGenerator->generate(\kuiper\rpc\client\tests\fixtures\OrderServiceInterface::class);
+        $proxyGenerator = new ProxyGenerator();
+        $generated = $proxyGenerator->generate(fixtures\OrderServiceInterface::class);
 
         $generated->eval();
         $proxyClass = $generated->getClassName();

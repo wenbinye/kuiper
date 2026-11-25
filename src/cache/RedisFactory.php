@@ -166,8 +166,10 @@ class RedisFactory
             try {
                 $redis->{$connect}($host, $port, $params['timeout'], (string) $params['persistent_id'], $params['retry_interval'], $params['read_timeout']);
 
-                set_error_handler(function ($type, $msg) use (&$error) {
+                set_error_handler(function (int $type, string $msg) use (&$error): bool {
                     $error = $msg;
+
+                    return true;
                 });
                 $isConnected = $redis->isConnected();
                 restore_error_handler();

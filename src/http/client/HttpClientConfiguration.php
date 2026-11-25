@@ -91,9 +91,9 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
         $self = $this;
         $definitions = [];
         foreach (ComponentCollection::getComponents(HttpClient::class) as $component) {
-            /** @var HttpClient $attribute */
             $componentId = $component->getComponentClass()->getName();
             $definitions[$componentId] = factory(function (ContainerInterface $container) use ($self, $component, $componentId) {
+                /** @var HttpClient $attribute */
                 $attribute = $component->getComponentAttribute();
                 $options = $container->get('application.http_client');
                 $clientOptions = array_merge($this->envOptions($componentId), $options[$componentId] ?? []);
@@ -106,13 +106,12 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
                         array_merge($options['default'] ?? [], $clientOptions)
                     );
                 }
-                $factory = new HttpProxyClientFactory($httpClient, $container->get(NormalizerInterface::class));
+                $factory = new HttpProxyClientFactory($httpClient, $container->get(\kuiper\serializer\NormalizerInterface::class));
 
                 if ('' !== $attribute->getResponseParser()) {
                     $factory->setRpcResponseFactory($container->get($attribute->getResponseParser()));
                 }
 
-                /** @phpstan-ignore-next-line */
                 return $factory->create($component->getComponentClass()->getName());
             });
         }

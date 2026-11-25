@@ -63,10 +63,10 @@ class SecurityContext
         if (null === $request) {
             $request = ServerRequestHolder::getRequest();
             if (null === $request) {
-                if (!class_exists(ServerRequest::class)) {
+                if (!class_exists(\GuzzleHttp\Psr7\ServerRequest::class)) {
                     throw new \InvalidArgumentException('guzzlehttp/psr7 is required');
                 }
-                $request = new ServerRequest('GET', '/');
+                $request = new \GuzzleHttp\Psr7\ServerRequest('GET', '/');
                 ServerRequestHolder::setRequest($request);
             }
         }

@@ -20,11 +20,6 @@ use Laminas\Code\Generator\ParameterGenerator;
 
 class ProxyGenerator implements ProxyGeneratorInterface
 {
-    public function __construct(
-        private readonly RpcExecutorFactoryInterface $rpcExecutorFactory,
-    ) {
-    }
-
     public function generate(string $interfaceName, array $context = []): GeneratedClass
     {
         $reflection = new \ReflectionClass($interfaceName);
@@ -66,17 +61,20 @@ class ProxyGenerator implements ProxyGeneratorInterface
         $methodGenerator = new MethodGenerator($method->getName());
 
         foreach ($method->getParameters() as $param) {
+            $paramType = $param->getType();
             $paramGenerator = new ParameterGenerator(
-                $param->getName(),
-                $param->hasType() ? $param->getType()?->getName() : null,
-                $param->isPassedByReference() ? ParameterGenerator::PASS_BY_REFERENCE : null,
-                $param->isDefaultValueAvailable() ? $param->getDefaultValue() : null
+                name: $param->getName(),
+                type: $paramType instanceof \ReflectionNamedType ? $paramType->getName() : null,
+                defaultValue: $param->isDefaultValueAvailable() ? $param->getDefaultValue() : null,
+                passByReference: $param->isPassedByReference(),
             );
             $methodGenerator->setParameter($paramGenerator);
         }
 
         $returnType = $method->getReturnType();
-        $returnTypeName = $returnType ? ('void' === $returnType->getName() ? '' : ltrim((string) $returnType, '\\')) : '';
+        $returnTypeName = $returnType instanceof \ReflectionNamedType
+            ? ('void' === $returnType->getName() ? '' : ltrim($returnType->getName(), '\\'))
+            : '';
 
         $methodName = $method->getName();
         $callArgs = $this->buildCallArguments($method);
