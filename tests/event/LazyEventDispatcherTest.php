@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace kuiper\event\tests;
 
-use kuiper\event\AsyncEventDispatcher;
 use kuiper\event\EventDispatcher;
 use kuiper\event\LazyEventDispatcher;
 use PHPUnit\Framework\TestCase;
@@ -16,7 +15,7 @@ class LazyEventDispatcherTest extends TestCase
         $registry = new EventDispatcher();
         $initialized = 0;
         $dispatcher = new LazyEventDispatcher(
-            new AsyncEventDispatcher($registry),
+            $registry,
             static function () use ($registry, &$initialized): void {
                 ++$initialized;
                 $registry->addListener(LazyEvent::class, static function (LazyEvent $event): void {

@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace kuiper\event;
 
 use function DI\factory;
-use function DI\get;
 
 use kuiper\di\BeanAwareInjection;
 use kuiper\di\ComponentCollection;
@@ -33,9 +32,6 @@ use Psr\Log\LoggerInterface;
  *
  * v0.9 没有 Swoole server 启动事件：监听器在第一次 dispatch 时注册，
  * 避免监听器在构造阶段依赖 dispatcher 造成的循环依赖。
- *
- * 注意：v0.9 未接入 Swoole task worker，`#[Async]` 事件会退化为同步执行
- * （AsyncEventDispatcher::dispatchAsync 在无 task worker 时直接同步分发）。
  */
 class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwareInterface
 {
@@ -50,7 +46,6 @@ class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwa
         return [
             EventRegistryInterface::class => factory(static fn (): EventRegistryInterface => new EventDispatcher()),
             PsrEventDispatcher::class => factory([$this, 'createEventDispatcher']),
-            AsyncEventDispatcherInterface::class => get(PsrEventDispatcher::class),
         ];
     }
 
@@ -60,7 +55,7 @@ class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwa
         $registry = $container->get(EventRegistryInterface::class);
 
         return new LazyEventDispatcher(
-            new AsyncEventDispatcher($registry),
+            $registry,
             function () use ($container, $registry): void {
                 $this->registerListeners($container, $registry);
             }

@@ -8,24 +8,12 @@ parameters:
         - src
     excludePaths:
         # Swoole is optional, these files may not compile in non-Swoole env
-        - src/event/async/AsyncEventTask.php
-        - src/event/async/AsyncEventTaskProcessor.php
         - src/http/client/HttpJsonResponseFactory.php
         - src/cache/RedisFactory.php
         - src/db/CarbonDateTimeFactory.php
         - src/db/DbConfiguration.php
-        - src/db/converter/EnumConverter.php
         - src/db/converter/ObjectConverter.php
-        - src/event/AsyncEventDispatcher.php
         - src/http/client/HttpRpcRequestFactory.php
         - src/http/client/HttpProxyClientFactory.php
-        - src/resilience/ResilienceConfiguration.php
-        - src/resilience/circuitbreaker/CircuitBreakerFactoryImpl.php
-        - src/resilience/circuitbreaker/ClosedState.php
-        - src/resilience/circuitbreaker/ForcedOpenState.php
-        - src/resilience/circuitbreaker/HalfOpenState.php
-        - src/resilience/circuitbreaker/OpenState.php
-        - src/resilience/retry/RetryFactoryImpl.php
-        - src/serializer/normalizer/EnumNormalizer.php
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true

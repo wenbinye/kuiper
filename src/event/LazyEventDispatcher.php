@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace kuiper\event;
 
+use Psr\EventDispatcher\EventDispatcherInterface;
+
 /**
  * 延迟注册事件监听器的分发器.
  *
@@ -11,7 +13,7 @@ namespace kuiper\event;
  * 这样监听器可以在自己的构造/注入过程中安全地获取已就绪的 dispatcher，
  * 避免 EventDispatcherAwareInterface 造成的硬循环依赖。
  */
-final class LazyEventDispatcher implements AsyncEventDispatcherInterface
+final class LazyEventDispatcher implements EventDispatcherInterface
 {
     private bool $initialized = false;
 
@@ -19,7 +21,7 @@ final class LazyEventDispatcher implements AsyncEventDispatcherInterface
      * @param \Closure(): void $initializer
      */
     public function __construct(
-        private readonly AsyncEventDispatcher $delegate,
+        private readonly EventDispatcherInterface $delegate,
         private readonly \Closure $initializer,
     ) {
     }
@@ -29,17 +31,6 @@ final class LazyEventDispatcher implements AsyncEventDispatcherInterface
         $this->initialize();
 
         return $this->delegate->dispatch($event);
-    }
-
-    public function dispatchAsync(object $event): void
-    {
-        $this->initialize();
-        $this->delegate->dispatchAsync($event);
-    }
-
-    public function getDelegateEventDispatcher(): \Psr\EventDispatcher\EventDispatcherInterface
-    {
-        return $this->delegate->getDelegateEventDispatcher();
     }
 
     private function initialize(): void
