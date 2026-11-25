@@ -50,7 +50,6 @@ class LogStatementQuery implements EventListenerInterface, LoggerAwareInterface
         if (strlen($sql) > 500) {
             $sql = substr($sql, 0, 500).sprintf('...(with %d chars)', strlen($sql));
         }
-        /* @phpstan-ignore-next-line */
         $this->logger->$level(self::TAG.$message.sprintf(' %s in %.2fms', $sql, $time), [
             'params' => count($stmt->getBindValues()) > 10
                 ? array_slice($stmt->getBindValues(), 0, 10)

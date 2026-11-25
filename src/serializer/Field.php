@@ -127,12 +127,10 @@ final class Field implements \Serializable
         if (null === $this->getFunction) {
             if ($this->public) {
                 $this->getFunction = function ($object) {
-                    /* @phpstan-ignore-next-line */
                     return $object->{$this->name};
                 };
             } elseif (null !== $this->getter) {
                 $this->getFunction = function ($object) {
-                    /* @phpstan-ignore-next-line */
                     return $object->{$this->getter}();
                 };
             } else {
@@ -156,12 +154,10 @@ final class Field implements \Serializable
         if (null === $this->setFunction) {
             if ($this->public) {
                 $this->setFunction = function ($object, $value): void {
-                    /* @phpstan-ignore-next-line */
                     $object->{$this->name} = $value;
                 };
             } elseif (null !== $this->setter) {
                 $this->setFunction = function ($object, $value): void {
-                    /* @phpstan-ignore-next-line */
                     $object->{$this->setter}($value);
                 };
             } else {
@@ -197,7 +193,6 @@ final class Field implements \Serializable
     public function __unserialize(array $data): void
     {
         foreach ($data as $key => $value) {
-            /** @phpstan-ignore-next-line */
             $this->$key = $value;
         }
     }

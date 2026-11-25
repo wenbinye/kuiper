@@ -291,11 +291,9 @@ class Arrays
             foreach ($attributes as $name => $val) {
                 if (array_key_exists($name, $properties)) {
                     // Dynamic property assignment - PHPStan cannot infer type
-                    /** @phpstan-ignore-next-line */
                     $bean->{$name} = $val;
                 } elseif (method_exists($bean, $method = 'set'.Text::camelCase($name))) {
                     // Dynamic method call - PHPStan cannot infer method signature
-                    /** @phpstan-ignore-next-line */
                     $bean->$method($val);
                 } elseif (!$onlyPublic) {
                     $failed[$name] = $val;

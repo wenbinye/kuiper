@@ -109,7 +109,7 @@ class ReflectionNamespace implements LoggerAwareInterface
      *
      * @return array<class-string, ReflectionClass>
      *
-     * @phpstan-ignore class.notFound,return.type
+     * @phpstan-ignore class.notFound
      */
     public function getClasses(array $namespaces): array
     {
@@ -126,7 +126,7 @@ class ReflectionNamespace implements LoggerAwareInterface
             if (null !== $cached) {
                 $this->localCache[$id] = $cached;
 
-                return $cached; // @phpstan-ignore return.type
+                return $cached;
             }
         }
 

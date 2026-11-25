@@ -1,7 +1,6 @@
 includes:
     - vendor/phpstan/phpstan-phpunit/extension.neon
-    # baseline disabled for fixing
-    # - phpstan-baseline.neon
+    - phpstan-baseline.neon
 
 parameters:
     level: 5
@@ -52,4 +51,4 @@ parameters:
         - src/serializer/normalizer/ExceptionNormalizer.php
         - src/web/security/SecurityContext.php
     treatPhpDocTypesAsCertain: false
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true

@@ -239,8 +239,6 @@ class ClassNodeVisitor extends NodeVisitorAbstract
      * @param Arg $arg
      *
      * @return array{type: string, value: mixed, name: string|null}
-     *
-     * @phpstan-ignore return.type
      */
     private function parseArgument(Arg $arg): array
     {

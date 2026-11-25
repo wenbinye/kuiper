@@ -13,6 +13,11 @@ declare(strict_types=1);
 
 namespace kuiper\helper;
 
+/**
+ * 供外部项目复用的公共 trait（kuiper 内部不使用）.
+ *
+ * @phpstan-ignore trait.unused
+ */
 trait JsonSerializableTrait
 {
     protected function internalToArray(): array
