@@ -27,10 +27,10 @@ use kuiper\rpc\RpcRequestHandlerInterface;
 class Retry implements MiddlewareInterface
 {
     /**
-     * @param int   $maxAttempts        Maximum retry attempts
-     * @param int   $waitMs             Base wait time in milliseconds (exponential backoff: waitMs * attempt)
-     * @param array $idempotentPatterns Method name patterns to retry. Use ['*'] for all, or specific names/wildcards e.g. ['get*', 'find']
-     *                                  Empty array means no method is retried.
+     * @param int          $maxAttempts        Maximum retry attempts
+     * @param int          $waitMs             Base wait time in milliseconds (exponential backoff: waitMs * attempt)
+     * @param array<mixed> $idempotentPatterns Method name patterns to retry. Use ['*'] for all, or specific names/wildcards e.g. ['get*', 'find']
+     *                                         Empty array means no method is retried.
      */
     public function __construct(
         private readonly int $maxAttempts = 3,

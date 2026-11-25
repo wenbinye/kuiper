@@ -16,7 +16,7 @@ namespace kuiper\cache;
 class RedisFactory
 {
     /**
-     * @var array
+     * @var array<mixed>
      */
     private static $defaultConnectionOptions = [
         'class' => null,
@@ -33,6 +33,9 @@ class RedisFactory
         'failover' => 'none',
     ];
 
+    /**
+     * @param array<mixed> $options
+     */
     public static function buildDsn(array $options): string
     {
         $dsn = sprintf(
@@ -59,7 +62,7 @@ class RedisFactory
      *   - redis:///var/run/redis.sock
      *   - redis://secret@/var/run/redis.sock/13
      *
-     * @param array $options See self::$defaultConnectionOptions
+     * @param array<mixed> $options See self::$defaultConnectionOptions
      *
      * @return \Redis|\RedisCluster According to the "class" option
      *

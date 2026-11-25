@@ -20,8 +20,14 @@ namespace kuiper\web\security;
  */
 class GenericUserIdentity implements UserIdentity
 {
+    /**
+     * @var array<mixed>
+     */
     private array $attributes;
 
+    /**
+     * @param array<mixed> $attributes
+     */
     public function __construct(array $attributes = [])
     {
         $this->attributes = $attributes;
@@ -55,6 +61,8 @@ class GenericUserIdentity implements UserIdentity
 
     /**
      * 获取用户角色.
+     *
+     * @return array<mixed>
      */
     public function getRoles(): array
     {
@@ -79,6 +87,8 @@ class GenericUserIdentity implements UserIdentity
 
     /**
      * 获取所有属性.
+     *
+     * @return array<mixed>
      */
     public function all(): array
     {

@@ -55,6 +55,8 @@ interface PdoInterface
 
     /**
      * Gets the most recent error info.
+     *
+     * @return array<mixed>
      */
     public function errorInfo(): array;
 
@@ -89,9 +91,9 @@ interface PdoInterface
     /**
      * Prepares an SQL statement for execution.
      *
-     * @param string $query   the SQL statement to prepare for execution
-     * @param array  $options set these attributes on the returned
-     *                        PDOStatement
+     * @param string       $query   the SQL statement to prepare for execution
+     * @param array<mixed> $options set these attributes on the returned
+     *                              PDOStatement
      *
      * @see http://php.net/manual/en/pdo.prepare.php
      *
@@ -146,6 +148,8 @@ interface PdoInterface
 
     /**
      * Returns all currently available PDO drivers.
+     *
+     * @return array<mixed>
      */
     public static function getAvailableDrivers(): array;
 }

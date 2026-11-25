@@ -88,6 +88,9 @@ final class ComponentCollection
         $this->instanceOfCache = [];
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function resolveInstanceOf(string $componentClass): array
     {
         if (isset($this->instanceOfCache[$componentClass])) {

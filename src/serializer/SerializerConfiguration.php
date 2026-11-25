@@ -121,6 +121,9 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         };
     }
 
+    /**
+     * @param array<mixed> $config
+     */
     #[Bean]
     public function valinorMapperBuilder(#[Inject('application.serializer.valinor')] ?array $config): MapperBuilder
     {
@@ -143,6 +146,10 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         return $normalizerBuilder->registerTransformer(new DateTimeTransformer());
     }
 
+    /**
+     * @param array<mixed> $securityConfig
+     * @param array<mixed> $normalizers
+     */
     #[Bean]
     public function kuiperSerializer(
         ClassMetadataFactory $classMetadataFactory,

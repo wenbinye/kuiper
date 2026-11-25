@@ -29,6 +29,10 @@ interface CrudRepositoryInterface
 
     /**
      * Batch insert entities.
+     *
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
      */
     public function batchInsert(array $entities): array;
 
@@ -43,6 +47,10 @@ interface CrudRepositoryInterface
 
     /**
      * Batch update entities.
+     *
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
      */
     public function batchUpdate(array $entities): array;
 
@@ -57,6 +65,10 @@ interface CrudRepositoryInterface
 
     /**
      * Batch save entities.
+     *
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
      */
     public function batchSave(array $entities): array;
 
@@ -65,6 +77,8 @@ interface CrudRepositoryInterface
      *
      * @param array|Criteria|callable $criteria
      * @param array|callable          $update
+     * @param array<mixed>            $update
+     * @param array<mixed>            $criteria
      */
     public function updateBy(mixed $criteria, array|callable $update): void;
 
@@ -88,6 +102,7 @@ interface CrudRepositoryInterface
      * Finds the entity.
      *
      * @param array|callable|Criteria $criteria
+     * @param array<mixed>            $criteria
      *
      * @return object|null the entity
      */
@@ -105,12 +120,18 @@ interface CrudRepositoryInterface
     /**
      * Find all entities by fields annotated with @{@see NaturalId}.
      *
+     * @param array<mixed> $examples
+     *
      * @return object[] the entity
      */
     public function findAllByNaturalId(array $examples): array;
 
     /**
      * Returns all instances of the type with the given IDs.
+     *
+     * @param array<mixed> $ids
+     *
+     * @return array<mixed>
      */
     public function findAllById(array $ids): array;
 
@@ -118,6 +139,9 @@ interface CrudRepositoryInterface
      * Returns all entities match the criteria.
      *
      * @param array|callable|Criteria $criteria
+     * @param array<mixed>            $criteria
+     *
+     * @return array<mixed>
      */
     public function findAllBy(mixed $criteria): array;
 
@@ -125,6 +149,9 @@ interface CrudRepositoryInterface
      * Query with the given criteria.
      *
      * @param array|callable|Criteria $criteria
+     * @param array<mixed>            $criteria
+     *
+     * @return array<mixed>
      */
     public function query(mixed $criteria): array;
 
@@ -132,6 +159,7 @@ interface CrudRepositoryInterface
      * Returns row count match the criteria.
      *
      * @param array|callable|Criteria $criteria
+     * @param array<mixed>            $criteria
      */
     public function count(mixed $criteria): int;
 
@@ -158,6 +186,8 @@ interface CrudRepositoryInterface
 
     /**
      * Delete all entity by id.
+     *
+     * @param array<mixed> $ids
      */
     public function deleteAllById(array $ids): void;
 

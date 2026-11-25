@@ -33,11 +33,11 @@ class LoggerFactory implements LoggerFactoryInterface
     private array $loggers;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     private array $logLevels;
     /**
-     * @var array
+     * @var array<mixed>
      */
     private array $logNames;
 
@@ -45,7 +45,7 @@ class LoggerFactory implements LoggerFactoryInterface
      * Creates a new LoggerFactory instance.
      *
      * @param ContainerInterface $container     The DI container for creating handlers and processors
-     * @param array              $loggingConfig The logging configuration array
+     * @param array<mixed>       $loggingConfig The logging configuration array
      *
      * @throws \InvalidArgumentException if 'loggers.root' is not configured
      */
@@ -108,6 +108,9 @@ class LoggerFactory implements LoggerFactoryInterface
         return $this->loggers[$logName] ?? $this->loggers[self::ROOT_LOGGER];
     }
 
+    /**
+     * @param array<mixed> $logConfig
+     */
     private function getLogConfig(string $className, array $logConfig): ?string
     {
         $parts = explode('\\', trim($className, '\\'));
@@ -122,6 +125,11 @@ class LoggerFactory implements LoggerFactoryInterface
         return is_string($config) ? $config : null;
     }
 
+    /**
+     * @param array<mixed> $config
+     *
+     * @return array<mixed>
+     */
     public static function createLogConfig(array $config, callable $checker): array
     {
         $logConfig = [];
@@ -154,6 +162,9 @@ class LoggerFactory implements LoggerFactoryInterface
         return $logConfig;
     }
 
+    /**
+     * @param array<mixed> $logLevels
+     */
     private function validateLogLevels(array $logLevels, string $prefix): void
     {
         foreach ($logLevels as $item => $level) {
@@ -172,6 +183,9 @@ class LoggerFactory implements LoggerFactoryInterface
         }
     }
 
+    /**
+     * @param array<mixed> $logNames
+     */
     private function validateLogNames(array $logNames, string $prefix): void
     {
         foreach ($logNames as $item => $name) {
@@ -193,7 +207,7 @@ class LoggerFactory implements LoggerFactoryInterface
     /**
      * Creates and validates all logger instances from configuration.
      *
-     * @param array $loggers Array of logger configurations indexed by logger name
+     * @param array<mixed> $loggers Array of logger configurations indexed by logger name
      *
      * @throws \InvalidArgumentException if logger name is invalid or configuration is malformed
      */
@@ -243,7 +257,7 @@ class LoggerFactory implements LoggerFactoryInterface
     /**
      * Creates a Monolog logger instance from configuration settings.
      *
-     * @param array $settings Logger configuration settings
+     * @param array<mixed> $settings Logger configuration settings
      *
      * @return LoggerInterface The configured logger instance
      *
@@ -312,6 +326,9 @@ class LoggerFactory implements LoggerFactoryInterface
         return new StreamHandler($logFile, $logLevel);
     }
 
+    /**
+     * @param array<mixed> $handlerSetting
+     */
     private function createHandler(array $handlerSetting): HandlerInterface
     {
         /** @var HandlerInterface $handler */
@@ -325,6 +342,9 @@ class LoggerFactory implements LoggerFactoryInterface
         return $handler;
     }
 
+    /**
+     * @param array<mixed> $definition
+     */
     private function createObject(string|array $definition): mixed
     {
         if (is_string($definition)) {
@@ -342,6 +362,11 @@ class LoggerFactory implements LoggerFactoryInterface
         throw new \InvalidArgumentException('Invalid config');
     }
 
+    /**
+     * @param array<mixed> $args
+     *
+     * @return array<mixed>
+     */
     private function resolveConstructorParameters(string $class, array $args): array
     {
         $reflectionClass = new \ReflectionClass($class);

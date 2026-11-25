@@ -63,7 +63,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
     /**
      * 自动检测可用的 PSR-7 工厂实现.
      *
-     * @param array $factories 工厂配置数组
+     * @param array<mixed> $factories 工厂配置数组
      *
      * @return array PSR-7 工厂定义
      *
@@ -83,8 +83,8 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
     /**
      * 使用指定的 PSR-7 工厂实现.
      *
-     * @param array  $factories 工厂配置数组
-     * @param string $preferred 首选工厂名称
+     * @param array<mixed> $factories 工厂配置数组
+     * @param string       $preferred 首选工厂名称
      *
      * @return array PSR-7 工厂定义
      *
@@ -107,7 +107,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
     /**
      * 创建 PSR-7 工厂定义.
      *
-     * @param array $config 工厂配置
+     * @param array<mixed> $config 工厂配置
      *
      * @return array 工厂定义数组
      */

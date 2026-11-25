@@ -54,6 +54,9 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
         ];
     }
 
+    /**
+     * @param array<mixed> $options
+     */
     #[Bean]
     public function httpClient(
         ContainerInterface $container,
@@ -72,6 +75,9 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
         return $httpClientFactory->create($options ?? []);
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function envOptions(string $componentId): array
     {
         $prefix = 'HTTP_CLIENT_'.str_replace(['.', '\\'], '_', strtoupper($componentId)).'__';
@@ -86,6 +92,9 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
         return $options;
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function createHttpClientProxy(): array
     {
         $self = $this;

@@ -162,6 +162,9 @@ class DbConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return $listener;
     }
 
+    /**
+     * @param array<mixed> $config
+     */
     protected function buildDsn(array $config): string
     {
         $dsn = sprintf(

@@ -27,10 +27,20 @@ class PreAuthorize implements MiddlewareInterface
 {
     private readonly PermissionEvaluator $permissionEvaluator;
 
+    /**
+     * @var array<mixed>
+     */
     private readonly array $requiredAuthorities;
 
+    /**
+     * @var array<mixed>
+     */
     private readonly array $anyAuthorities;
 
+    /**
+     * @param array<mixed> $anyAuthorities
+     * @param array<mixed> $requiredAuthorities
+     */
     public function __construct(
         AclInterface $acl,
         array $requiredAuthorities,
@@ -44,7 +54,7 @@ class PreAuthorize implements MiddlewareInterface
     /**
      * 规范化权限数组.
      *
-     * @param array $authorities 权限数组
+     * @param array<mixed> $authorities 权限数组
      *
      * @return array 规范化后的权限字符串数组
      *

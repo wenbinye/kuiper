@@ -21,7 +21,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 class Statement extends \kuiper\db\Statement implements StatementInterface
 {
     /**
-     * @var array
+     * @var array<mixed>
      */
     private array $shardBy = [];
 
@@ -93,6 +93,8 @@ class Statement extends \kuiper\db\Statement implements StatementInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @param array<mixed> $values
      */
     public function cols(array $values): static
     {
@@ -103,6 +105,8 @@ class Statement extends \kuiper\db\Statement implements StatementInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @param array<mixed> $values
      */
     public function addRow(array $values = []): static
     {

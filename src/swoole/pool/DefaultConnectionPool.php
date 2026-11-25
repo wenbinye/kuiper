@@ -323,6 +323,9 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         ]);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getConnections(): array
     {
         $list = [];
@@ -655,8 +658,8 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
     /**
      * Notifies all lifecycle listeners with error handling.
      *
-     * @param string $method the listener method to call
-     * @param array  $args   the arguments to pass to the listener method
+     * @param string       $method the listener method to call
+     * @param array<mixed> $args   the arguments to pass to the listener method
      */
     private function notifyListeners(string $method, array $args = []): void
     {
@@ -672,9 +675,9 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
     /**
      * Logs lifecycle listener error with context.
      *
-     * @param string     $method the method being called
-     * @param \Exception $e      the exception that occurred
-     * @param array      $args   the arguments passed to the method
+     * @param string       $method the method being called
+     * @param \Exception   $e      the exception that occurred
+     * @param array<mixed> $args   the arguments passed to the method
      */
     private function logListenerError(string $method, \Exception $e, array $args): void
     {

@@ -39,6 +39,10 @@ class PhpView implements ViewInterface
      *
      * - 如果启用自动转义，转义所有标量值
      * - 如果启用，注入 ViewHelpers
+     *
+     * @param array<mixed> $context
+     *
+     * @return array<mixed>
      */
     private function prepareContext(array $context): array
     {

@@ -18,14 +18,23 @@ use Psr\Http\Message\ServerRequestInterface;
 
 class CsrfToken implements CsrfTokenInterface
 {
+    /**
+     * @var array<mixed>
+     */
     private array $options;
 
+    /**
+     * @var array<mixed>
+     */
     private static array $DEFAULT_OPTIONS = [
         'tokenParamKey' => '_token',
         'tokenValueSessionId' => 'csrf:val',
         'tokenValueLength' => 32,
     ];
 
+    /**
+     * @param array<mixed> $options
+     */
     public function __construct(
         private readonly SessionInterface $session,
         array $options = [],

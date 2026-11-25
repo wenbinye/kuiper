@@ -23,6 +23,9 @@ class CacheStoreSession implements SessionInterface
 
     private ?string $sessionId = null;
 
+    /**
+     * @var array<mixed>
+     */
     private array $sessionData = [];
     private ?string $originalDataHash = null;
 
@@ -252,7 +255,7 @@ class CacheStoreSession implements SessionInterface
     /**
      * @param string $data
      *
-     * @return array
+     * @return array<mixed>
      */
     protected function decode($data): array
     {
@@ -423,6 +426,8 @@ class CacheStoreSession implements SessionInterface
      * 计算会话数据的哈希值，用于检测数据变化.
      *
      * 使用 serialize 确保相同数据结构总是产生相同哈希，不受数组键顺序影响
+     *
+     * @param array<mixed> $data
      */
     private function calculateDataHash(array $data): string
     {

@@ -23,6 +23,9 @@ class ArrayCache implements CacheInterface
     public const KEY_DATA = 0;
     public const KEY_EXPIRE = 1;
 
+    /**
+     * @var array<mixed>
+     */
     private array $values = [];
 
     /**
@@ -145,6 +148,8 @@ class ArrayCache implements CacheInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param iterable<mixed> $values
      */
     public function setMultiple($values, $ttl = null): bool
     {

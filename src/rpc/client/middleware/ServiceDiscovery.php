@@ -24,6 +24,9 @@ use Psr\SimpleCache\CacheInterface;
 
 class ServiceDiscovery implements MiddlewareInterface
 {
+    /**
+     * @var array<mixed>
+     */
     private array $roundRobinIndexes = [];
 
     public function __construct(

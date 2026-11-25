@@ -30,7 +30,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * Interface StatementInterface.
  *
  * @method $this leftJoin(string $table, string $cond)
- * @method $this bindValues(array $bindValues)
+ * @method $this bindValues(array<mixed>$bindValues)
  * @method $this set(string $column, string $expression)
  * @method $this union()
  * @method $this unionAll()
@@ -207,6 +207,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $args
      */
     public function orWhere(mixed $condition, ...$args): static
     {
@@ -231,6 +233,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $values
      */
     public function in(string $column, array $values): static
     {
@@ -243,6 +247,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $values
      */
     public function orIn(string $column, array $values): static
     {
@@ -255,6 +261,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $values
      */
     public function notIn(string $column, array $values): static
     {
@@ -267,6 +275,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $values
      */
     public function orNotIn(string $column, array $values): static
     {
@@ -279,6 +289,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $values
      */
     public function cols(array $values): static
     {
@@ -291,6 +303,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $values
      */
     public function addRow(array $values = []): static
     {
@@ -327,6 +341,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $orderSpec
      */
     public function orderBy(array $orderSpec): static
     {
@@ -343,6 +359,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $columns
      */
     public function groupBy(array $columns): static
     {
@@ -376,6 +394,8 @@ class Statement implements StatementInterface
     }
 
     /**
+     * @param array<mixed> $args
+     *
      * @return static
      */
     public function __call(string $method, array $args)
@@ -398,6 +418,9 @@ class Statement implements StatementInterface
         return $this->pdoStatement;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getBindValues(): array
     {
         return $this->query->getBindValues();
@@ -431,6 +454,9 @@ class Statement implements StatementInterface
         return $this->requirePdoStatement()->fetchColumn($columnNumber);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function fetchAll(?int $fetchStyle = null): array
     {
         $this->checkPdoStatement();
@@ -513,6 +539,9 @@ class Statement implements StatementInterface
         return $result;
     }
 
+    /**
+     * @param array<mixed> $condition
+     */
     protected function addWhere(array $condition, string $op = self::OPERATOR_AND): void
     {
         foreach ($condition as $key => $value) {
@@ -540,6 +569,9 @@ class Statement implements StatementInterface
         }
     }
 
+    /**
+     * @param array<mixed> $values
+     */
     protected function addInWhere(string $field, array $values, string $op = self::OPERATOR_AND, string $in = 'IN'): static
     {
         if (!empty($values)) {

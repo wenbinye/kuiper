@@ -34,6 +34,9 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
      */
     private readonly ?ErrorRendererInterface $logErrorRenderer;
 
+    /**
+     * @param array<mixed> $errorRenderers
+     */
     public function __construct(
         private readonly ResponseFactoryInterface $responseFactory,
         private readonly array $errorRenderers,
@@ -149,6 +152,8 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
      * Note: This method is a bare-bones implementation designed specifically for
      * Slim's error handling requirements. Consider a fully-feature solution such
      * as willdurand/negotiation for any other situation.
+     *
+     * @param array<mixed> $contentTypes
      */
     public static function determineContentType(ServerRequestInterface $request, array $contentTypes): ?string
     {

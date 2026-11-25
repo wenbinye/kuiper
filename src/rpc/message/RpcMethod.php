@@ -15,6 +15,10 @@ namespace kuiper\rpc\message;
 
 class RpcMethod implements RpcMethodInterface
 {
+    /**
+     * @param array<mixed> $result
+     * @param array<mixed> $arguments
+     */
     public function __construct(
         private object|string $target,
         private readonly ServiceLocatorInterface $serviceLocator,
@@ -44,11 +48,17 @@ class RpcMethod implements RpcMethodInterface
         return $this->methodName;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getArguments(): array
     {
         return $this->arguments;
     }
 
+    /**
+     * @param array<mixed> $args
+     */
     public function withArguments(array $args): static
     {
         $new = clone $this;
@@ -57,11 +67,17 @@ class RpcMethod implements RpcMethodInterface
         return $new;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getResult(): array
     {
         return $this->result ?? [];
     }
 
+    /**
+     * @param array<mixed> $result
+     */
     public function withResult(array $result): static
     {
         $new = clone $this;

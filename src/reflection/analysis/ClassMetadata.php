@@ -28,6 +28,11 @@ class ClassMetadata implements ReflectionClassInterface
     /** @var ReflectionAttributeInterface[] */
     private array $attributes;
 
+    /**
+     * @param array<mixed> $traits
+     * @param array<mixed> $attributes
+     * @param array<mixed> $interfaces
+     */
     public function __construct(
         string $className,
         string $namespace,

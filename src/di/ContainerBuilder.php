@@ -48,6 +48,7 @@ class ContainerBuilder implements ContainerBuilderInterface
 
     /**
      * @var DefinitionSource[]|string[]|array[]
+     * @var array<mixed>
      */
     private array $definitionSources = [];
 
@@ -174,6 +175,7 @@ class ContainerBuilder implements ContainerBuilderInterface
      * @param string|array|DefinitionSource ...$definitions Can be an array of definitions, the
      *                                                      name of a file containing definitions
      *                                                      or a DefinitionSource object.
+     * @param array<mixed>                  $definitions
      *
      * @return $this
      */
@@ -334,6 +336,9 @@ class ContainerBuilder implements ContainerBuilderInterface
         return $this->scannerBuilder;
     }
 
+    /**
+     * @param array<mixed> $namespaces
+     */
     public function componentScan(array $namespaces): self
     {
         $this->ensureNotLocked();

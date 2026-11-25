@@ -252,6 +252,9 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
         return $type;
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function getMethodDocComment(\ReflectionMethod $method): array
     {
         $doc = (string) $method->getDocComment();

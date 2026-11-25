@@ -48,6 +48,9 @@ class ExceptionConverter
         return $this->reconstructException($exceptionData);
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     private function reconstructException(array $data): \Exception
     {
         $className = $data['class'];

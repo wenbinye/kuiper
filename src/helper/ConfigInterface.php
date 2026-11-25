@@ -54,20 +54,22 @@ interface ConfigInterface
 
     /**
      * Merge other config, overwrite existing keys.
+     *
+     * @param array<mixed> $other
      */
     public function replace(array $other): void;
 
     /**
      * Merge other config, keep existing keys.
      *
-     * @param array $other
+     * @param array<mixed> $other
      */
     public function merge(array $other): void;
 
     /**
      * Merge other config when key not exists.
      *
-     * @param array $other
+     * @param array<mixed> $other
      */
     public function mergeWhenAbsent(array $other): void;
 }

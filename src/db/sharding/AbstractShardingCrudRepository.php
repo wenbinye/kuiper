@@ -26,6 +26,9 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
 {
     protected ClusterInterface $cluster;
 
+    /**
+     * @var array<mixed>
+     */
     protected array $shardKeys;
 
     public function __construct(
@@ -47,6 +50,10 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
      */
     public function batchInsert(array $entities): array
     {
@@ -65,6 +72,10 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
      */
     public function batchUpdate(array $entities): array
     {
@@ -114,6 +125,8 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $examples
      */
     public function findAllByNaturalId(array $examples): array
     {
@@ -201,6 +214,9 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
         }
     }
 
+    /**
+     * @return array<mixed>
+     */
     protected function getShardFields(object $entity): array
     {
         $this->checkEntityClassMatch($entity);

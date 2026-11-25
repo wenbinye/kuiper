@@ -94,6 +94,8 @@ class ChainedCache implements CacheInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @param iterable<mixed> $values
      */
     public function setMultiple(iterable $values, int|\DateInterval|null $ttl = null): bool
     {

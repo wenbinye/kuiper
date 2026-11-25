@@ -54,11 +54,18 @@ class PermissionEvaluator
         self::$SUPER_USER_ROLE = $roleName;
     }
 
+    /**
+     * @param array<mixed> $roles
+     */
     protected function isSuperUser(array $roles): bool
     {
         return in_array(self::$SUPER_USER_ROLE, $roles, true);
     }
 
+    /**
+     * @param array<mixed> $roles
+     * @param array<mixed> $authorities
+     */
     private function isAllowAll(array $roles, array $authorities): bool
     {
         if (empty($authorities) || $this->isSuperUser($roles)) {
@@ -85,6 +92,10 @@ class PermissionEvaluator
         return true;
     }
 
+    /**
+     * @param array<mixed> $roles
+     * @param array<mixed> $authorities
+     */
     private function isAllowAny(array $roles, array $authorities): bool
     {
         if (empty($authorities) || $this->isSuperUser($roles)) {

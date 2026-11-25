@@ -27,6 +27,9 @@ class ComponentScanner implements LoggerAwareInterface
 {
     use LoggerAwareTrait;
 
+    /**
+     * @var array<mixed>
+     */
     private static array $COMPONENT_ATTRIBUTES = [
         attribute\Component::class,
         AsCommand::class,

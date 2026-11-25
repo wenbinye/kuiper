@@ -48,6 +48,10 @@ class Serializer implements SerializerInterface
      */
     private array $allowedClasses = [];
 
+    /**
+     * @param array<mixed> $normalizers
+     * @param array<mixed> $allowedClasses
+     */
     public function __construct(
         ?ClassMetadataFactory $classMetadataFactory = null,
         array $normalizers = [],
@@ -214,6 +218,11 @@ class Serializer implements SerializerInterface
         throw new UnexpectedValueException("Expects '$type', got ".ReflectionType::describe($value));
     }
 
+    /**
+     * @param array<mixed> $value
+     *
+     * @return array<mixed>
+     */
     private function toArrayType(array $value, ReflectionTypeInterface $valueType, int $dimension): array
     {
         $result = [];

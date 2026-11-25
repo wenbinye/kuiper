@@ -61,7 +61,7 @@ interface StatementInterface
 
     /**
      * @param string|array|mixed $condition
-     * @param array              $args
+     * @param array<mixed>       $args
      *
      * @return static
      */
@@ -77,21 +77,29 @@ interface StatementInterface
     /**
      * Sets in statement.
      *
+     * @param array<mixed> $values
+     *
      * @return static
      */
     public function in(string $column, array $values);
 
     /**
+     * @param array<mixed> $values
+     *
      * @return static
      */
     public function orIn(string $column, array $values);
 
     /**
+     * @param array<mixed> $values
+     *
      * @return static
      */
     public function notIn(string $column, array $values);
 
     /**
+     * @param array<mixed> $values
+     *
      * @return static
      */
     public function orNotIn(string $column, array $values);
@@ -107,21 +115,29 @@ interface StatementInterface
     public function offset(int $offset);
 
     /**
+     * @param array<mixed> $orderSpec
+     *
      * @return static
      */
     public function orderBy(array $orderSpec);
 
     /**
+     * @param array<mixed> $columns
+     *
      * @return static
      */
     public function groupBy(array $columns);
 
     /**
+     * @param array<mixed> $values
+     *
      * @return static
      */
     public function cols(array $values);
 
     /**
+     * @param array<mixed> $values
+     *
      * @return static
      */
     public function addRow(array $values = []);
@@ -166,7 +182,7 @@ interface StatementInterface
     /**
      * @param int|null $fetchStyle
      *
-     * @return array
+     * @return array<mixed>
      */
     public function fetchAll(?int $fetchStyle = null): array;
 }

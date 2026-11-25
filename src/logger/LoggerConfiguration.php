@@ -89,6 +89,11 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
         return new LoggerFactory($container, $loggingConfig);
     }
 
+    /**
+     * @param array<mixed> $config
+     *
+     * @return array<mixed>
+     */
     protected function createRootLogger(string $name, array $config): array
     {
         $rootLoggerConfig = $config['loggers']['root'] ?? [];
@@ -125,7 +130,8 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
      * @param string $stream The stream path (e.g., 'php://stderr', '/path/to/file.log')
      * @param Level  $level  The log level for this handler
      *
-     * @return array The handler configuration array
+     * @return array        The handler configuration array
+     * @return array<mixed>
      */
     protected function createStreamHandler(string $stream, Level $level): array
     {
@@ -198,16 +204,25 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
         return $fullPath;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public static function createAccessLogger(string $logFileName): array
     {
         return self::createLogger($logFileName, false);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public static function createJsonLogger(string $logFileName): array
     {
         return self::createLogger($logFileName, true);
     }
 
+    /**
+     * @return array<mixed>
+     */
     private static function createLogger(string $logFileName, bool $messageOnly): array
     {
         $logger = [

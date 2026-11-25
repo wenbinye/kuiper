@@ -24,6 +24,9 @@ class ConnectionProxyGenerator
     private const CACHE_SUBDIR = 'kuiper-proxies';
     private const GENERATOR_VERSION = '3';
 
+    /**
+     * @var array<mixed>
+     */
     private array $generatedClassCache = [];
     private readonly string $cacheDir;
 

@@ -15,6 +15,9 @@ namespace kuiper\helper;
 
 class EnumHelper
 {
+    /**
+     * @var array<mixed>
+     */
     private static array $reflectionCache = [];
 
     private static function getReflectionEnum(string $enumClass): \ReflectionEnum

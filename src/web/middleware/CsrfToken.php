@@ -23,7 +23,8 @@ use Psr\Http\Server\RequestHandlerInterface;
 class CsrfToken implements MiddlewareInterface
 {
     /**
-     * @var array all allowed http request methods
+     * @var array        all allowed http request methods
+     * @var array<mixed>
      */
     public const ALLOWED_METHODS = ['PUT', 'POST', 'DELETE', 'PATCH'];
 

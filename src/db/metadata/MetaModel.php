@@ -35,7 +35,7 @@ class MetaModel implements MetaModelInterface
     private array $columns = [];
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     private array $annotatedColumns = [];
 
@@ -43,10 +43,16 @@ class MetaModel implements MetaModelInterface
 
     private ?MetaModelCriteriaFilter $expressionClauseFilter = null;
 
+    /**
+     * @var array<mixed>
+     */
     private ?array $columnAlias = null;
 
     private ?string $naturalIdIndex = null;
 
+    /**
+     * @param array<mixed> $properties
+     */
     public function __construct(
         private readonly string $table,
         private readonly \ReflectionClass $entityClass,
@@ -109,6 +115,8 @@ class MetaModel implements MetaModelInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @return array<mixed>
      */
     public function freeze(object $entity, bool $ignoreNull = true): array
     {
@@ -128,6 +136,8 @@ class MetaModel implements MetaModelInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $columnValues
      */
     public function thaw(array $columnValues): object
     {
@@ -188,6 +198,8 @@ class MetaModel implements MetaModelInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @return array<mixed>
      */
     public function idToPrimaryKey($id): array
     {
@@ -248,6 +260,9 @@ class MetaModel implements MetaModelInterface
         return $ignoreCase ? strtolower($key) : $key;
     }
 
+    /**
+     * @return array<mixed>
+     */
     protected function getUniqueKeyValues(object $entity, string $idAnnotation): ?array
     {
         if (!isset($this->annotatedColumns[$idAnnotation])) {
@@ -325,6 +340,8 @@ class MetaModel implements MetaModelInterface
     /**
      * @param object   $entity
      * @param Column[] $columns
+     *
+     * @return array<mixed>
      */
     protected function getColumnValues(object $entity, array $columns): ?array
     {
@@ -358,6 +375,9 @@ class MetaModel implements MetaModelInterface
         return $this->expressionClauseFilter;
     }
 
+    /**
+     * @return array<mixed>
+     */
     protected function getColumnAlias(): array
     {
         if (null === $this->columnAlias) {

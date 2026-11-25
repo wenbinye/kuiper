@@ -23,11 +23,23 @@ interface RpcMethodInterface
 
     public function getMethodName(): string;
 
+    /**
+     * @return array<mixed>
+     */
     public function getArguments(): array;
 
+    /**
+     * @param array<mixed> $args
+     */
     public function withArguments(array $args): static;
 
+    /**
+     * @return array<mixed>
+     */
     public function getResult(): array;
 
+    /**
+     * @param array<mixed> $result
+     */
     public function withResult(array $result): static;
 }

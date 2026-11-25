@@ -44,6 +44,9 @@ class Runtime extends SymfonyRuntime
 
     private ?ContainerInterface $container = null;
 
+    /**
+     * @param array<mixed> $options
+     */
     public function __construct(array $options = [])
     {
         parent::__construct($options);

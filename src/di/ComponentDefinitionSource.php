@@ -13,6 +13,9 @@ use kuiper\reflection\ReflectionClassInterface;
 
 class ComponentDefinitionSource implements DefinitionSource
 {
+    /**
+     * @var array<mixed>
+     */
     private array $definitions = [];
 
     public function __construct(

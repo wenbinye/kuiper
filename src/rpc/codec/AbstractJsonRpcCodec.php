@@ -58,6 +58,9 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
         return $this->parseJsonRpcResponse($data, $request);
     }
 
+    /**
+     * @return array<mixed>
+     */
     protected function buildJsonRpcData(RpcRequestInterface $request): array
     {
         $method = $request->getRpcMethod();
@@ -70,6 +73,9 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
         ];
     }
 
+    /**
+     * @return array<mixed>
+     */
     protected function buildJsonRpcResponseData(RpcResponseInterface $message): array
     {
         $data = ['jsonrpc' => '2.0'];
@@ -93,6 +99,9 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
         return $data;
     }
 
+    /**
+     * @param array<mixed> $data
+     */
     protected function parseJsonRpcResponse(array $data, RpcRequestInterface $request): RpcResponseInterface
     {
         if (isset($data['error'])) {
@@ -110,7 +119,7 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
     /**
      * Parse a JSON-RPC request into a RpcRequest.
      *
-     * @param array $data
+     * @param array<mixed> $data
      */
     protected function parseJsonRpcRequest(array $data): RpcRequestInterface
     {

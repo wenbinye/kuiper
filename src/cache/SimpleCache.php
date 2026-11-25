@@ -84,6 +84,8 @@ class SimpleCache implements CacheInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @param iterable<mixed> $values
      */
     public function setMultiple($values, $ttl = null): bool
     {
@@ -124,9 +126,9 @@ class SimpleCache implements CacheInterface
     /**
      * Normalize keys to array format.
      *
-     * @param iterable $keys
+     * @param iterable<mixed> $keys
      *
-     * @return array
+     * @return array<mixed>
      *
      * @throws \InvalidArgumentException
      */

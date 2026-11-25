@@ -28,14 +28,14 @@ class RemoteAddress implements MiddlewareInterface
      * 只有当 REMOTE_ADDR 在此列表中时,才信任 X-Forwarded-For header
      * 空数组表示不信任任何代理,只使用 REMOTE_ADDR
      *
-     * @var array
+     * @var array<mixed>
      */
     private static array $trustedProxies = [];
 
     /**
      * 设置可信代理列表.
      *
-     * @param array $proxies 可信代理 IP 地址列表
+     * @param array<mixed> $proxies 可信代理 IP 地址列表
      */
     public static function setTrustedProxies(array $proxies): void
     {
@@ -57,6 +57,9 @@ class RemoteAddress implements MiddlewareInterface
         return $ips[0] ?? null;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public static function getAll(ServerRequestInterface $request): array
     {
         $ipList = $request->getAttribute(self::REMOTE_ADDR);

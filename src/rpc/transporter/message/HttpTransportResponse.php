@@ -15,6 +15,9 @@ namespace kuiper\rpc\transporter\message;
 
 class HttpTransportResponse implements TransportResponseInterface
 {
+    /**
+     * @param array<mixed> $headers
+     */
     public function __construct(
         private readonly int $statusCode,
         private readonly string $content,
@@ -37,6 +40,9 @@ class HttpTransportResponse implements TransportResponseInterface
         return $this->statusCode;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getHeaders(): array
     {
         return $this->headers;

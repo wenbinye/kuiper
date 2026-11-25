@@ -50,16 +50,28 @@ class Criteria
 
     private ?int $offset = null;
 
+    /**
+     * @var array<mixed>
+     */
     private array $orderBy = [];
 
+    /**
+     * @var array<mixed>
+     */
     private array $groupBy = [];
 
+    /**
+     * @var array<mixed>
+     */
     private array $bindValues = [];
 
     final private function __construct()
     {
     }
 
+    /**
+     * @param array<mixed> $conditions
+     */
     public static function create(array $conditions = []): self
     {
         $criteria = new static();
@@ -122,6 +134,9 @@ class Criteria
         return $this->where($column, $value, self::OPERATOR_NOT_LIKE);
     }
 
+    /**
+     * @param array<mixed> $value
+     */
     public function in(string $column, array $value): self
     {
         if (empty($value)) {
@@ -131,6 +146,9 @@ class Criteria
         return $this->where($column, $value, self::OPERATOR_IN);
     }
 
+    /**
+     * @param array<mixed> $value
+     */
     public function notIn(string $column, array $value): self
     {
         if (empty($value)) {
@@ -172,6 +190,10 @@ class Criteria
         return $this;
     }
 
+    /**
+     * @param array<mixed> $columns
+     * @param array<mixed> $naturalIds
+     */
     public function matches(array $naturalIds, array $columns): self
     {
         if (empty($naturalIds) || empty($columns)) {
@@ -195,6 +217,10 @@ class Criteria
         return $this->matchesInternal($naturalIds, $columns);
     }
 
+    /**
+     * @param array<mixed> $columns
+     * @param array<mixed> $naturalIds
+     */
     private function matchesInternal(array $naturalIds, array $columns): self
     {
         $groupCounts = [];
@@ -249,6 +275,9 @@ class Criteria
         return $this;
     }
 
+    /**
+     * @param array<mixed> $columns
+     */
     public function groupBy(array $columns): self
     {
         $this->groupBy = $columns;
@@ -279,21 +308,33 @@ class Criteria
         return $this->offset;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getOrderBy(): array
     {
         return $this->orderBy;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getGroupBy(): array
     {
         return $this->groupBy;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getBindValues(): array
     {
         return $this->bindValues;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getQuery(): array
     {
         if (null === $this->clause) {
@@ -321,6 +362,9 @@ class Criteria
         return $copy;
     }
 
+    /**
+     * @param array<mixed> $columnAlias
+     */
     public function alias(array $columnAlias): self
     {
         $copy = clone $this;
@@ -379,6 +423,9 @@ class Criteria
         return $stmt;
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function buildQuery(CriteriaClauseInterface $clause): array
     {
         if ($clause instanceof LogicClause) {

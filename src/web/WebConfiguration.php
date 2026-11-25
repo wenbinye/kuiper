@@ -245,6 +245,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return $log;
     }
 
+    /**
+     * @param array<mixed> $rateLimitConfig
+     */
     #[Bean]
     public function rateLimiter(CacheItemPoolInterface $cache, #[Inject('application.web.rate_limit')] ?array $rateLimitConfig): RateLimiterInterface
     {
@@ -258,6 +261,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         );
     }
 
+    /**
+     * @param array<mixed> $config
+     */
     #[Bean]
     public function accessLogTextFormatter(#[Inject('application.web')] array $config): LogFormatterInterface
     {
@@ -273,6 +279,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         );
     }
 
+    /**
+     * @param array<mixed> $options
+     */
     #[Bean]
     public function errorMiddleware(
         ContainerInterface $container,
@@ -307,6 +316,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return $errorMiddleware;
     }
 
+    /**
+     * @return array<mixed>
+     */
     #[Bean('webErrorRenderers')]
     public function webErrorRenderers(ContainerInterface $container): array
     {
@@ -319,6 +331,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         ];
     }
 
+    /**
+     * @param array<mixed> $errorRenderers
+     */
     #[Bean]
     public function defaultErrorHandler(
         ResponseFactoryInterface $responseFactory,
@@ -401,6 +416,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return AppFactory::determineResponseFactory();
     }
 
+    /**
+     * @param array<mixed> $options
+     */
     public function phpView(?array $options): ViewInterface
     {
         $basePath = $this->config->get('application.base_path');
@@ -409,6 +427,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return new PhpView($viewPath, $options['extension'] ?? '.php');
     }
 
+    /**
+     * @param array<mixed> $options
+     */
     public function twigView(?array $options): ViewInterface
     {
         $basePath = $this->config->get('application.base_path');
@@ -432,6 +453,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return new TwigView($twig, $options['extension'] ?? null);
     }
 
+    /**
+     * @param array<mixed> $sessionConfig
+     */
     #[Bean]
     public function sessionFactory(
         CacheItemPoolInterface $cache,

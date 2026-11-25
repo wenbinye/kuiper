@@ -33,6 +33,9 @@ class CompositeType extends ReflectionType
         parent::__construct($allowsNull);
     }
 
+    /**
+     * @param array<mixed> $types
+     */
     public static function create(array $types): ReflectionTypeInterface
     {
         // Remove duplicate types

@@ -17,6 +17,11 @@ use Psr\Http\Message\ResponseInterface;
 
 class ResponseHelper
 {
+    /**
+     * @param array<mixed> $setCookies
+     *
+     * @return array<mixed>
+     */
     public static function parseSetCookieHeader(array $setCookies): array
     {
         $cookies = [];
@@ -55,6 +60,9 @@ class ResponseHelper
         return $pairParts;
     }
 
+    /**
+     * @param array<mixed> $attributes
+     */
     public static function buildSetCookie(string $cookieName, string $value, array $attributes): string
     {
         $cookieStringParts = [
@@ -74,6 +82,9 @@ class ResponseHelper
         return implode('; ', $cookieStringParts);
     }
 
+    /**
+     * @param array<mixed> $cookies
+     */
     public static function setCookie(ResponseInterface $response, array $cookies): ResponseInterface
     {
         $modified = $response->withoutHeader('set-cookie');

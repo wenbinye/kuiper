@@ -45,6 +45,9 @@ class CacheStoreSessionFactory implements SessionFactoryInterface
      */
     private $encryptionKey;
 
+    /**
+     * @param array<mixed> $options
+     */
     public function __construct(\SessionHandlerInterface $handler, array $options = [])
     {
         if (isset($options['cookie_lifetime'])) {

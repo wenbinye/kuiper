@@ -51,6 +51,9 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         return $this->createRpcClientProxies();
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function createRpcClientProxies(): array
     {
         $self = $this;
@@ -121,6 +124,9 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         );
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function createCodecs(RpcClient $rpcClient): array
     {
         $serialization = $rpcClient->getSerialization() ?: 'jsonrpc';
@@ -133,6 +139,10 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
     /**
      * 从 services 数组中匹配配置（匹配 ns + service，version 精确匹配优先）.
+     *
+     * @param array<mixed> $services
+     *
+     * @return array<mixed>
      */
     private function matchServiceConfig(array $services, RpcClient $rpcClient): array
     {
@@ -160,6 +170,9 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         return $wildcardMatch;
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function envOptions(RpcClient $rpcClient): array
     {
         // 格式: RPC_{NS}_{SERVICE}__{KEY}

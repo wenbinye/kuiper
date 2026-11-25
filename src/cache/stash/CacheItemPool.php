@@ -62,6 +62,9 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
         return $item;
     }
 
+    /**
+     * @return iterable<mixed>
+     */
     public function getItems(array $keys = []): iterable
     {
         $this->logDebug('Getting multiple cache items', [
@@ -287,6 +290,8 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
 
     /**
      * Log debug message if logger is available.
+     *
+     * @param array<mixed> $context
      */
     private function logDebug(string $message, array $context = []): void
     {
@@ -297,6 +302,8 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
 
     /**
      * Log info message if logger is available.
+     *
+     * @param array<mixed> $context
      */
     private function logInfo(string $message, array $context = []): void
     {
@@ -307,6 +314,8 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
 
     /**
      * Log warning message if logger is available.
+     *
+     * @param array<mixed> $context
      */
     private function logWarning(string $message, array $context = []): void
     {
@@ -317,6 +326,8 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
 
     /**
      * Log error message if logger is available.
+     *
+     * @param array<mixed> $context
      */
     private function logError(string $message, array $context = []): void
     {

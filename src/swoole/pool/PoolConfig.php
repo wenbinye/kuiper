@@ -101,6 +101,8 @@ class PoolConfig
      *  - max_idle_time: float (default: -1)
      *  - aged_timeout: float (default: -1).
      *
+     * @param array<mixed> $options
+     *
      * @throws \InvalidArgumentException
      */
     public function __construct(array $options = [])

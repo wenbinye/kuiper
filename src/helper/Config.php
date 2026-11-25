@@ -106,6 +106,9 @@ final class Config extends \ArrayIterator implements ConfigInterface
         return (float) $this->get($key, $default);
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function parseKey(string $key): array
     {
         $pos = strpos($key, '.');
@@ -172,6 +175,8 @@ final class Config extends \ArrayIterator implements ConfigInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @param array<mixed> $other
      */
     public function replace(array $other): void
     {
@@ -196,6 +201,8 @@ final class Config extends \ArrayIterator implements ConfigInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @param array<mixed> $other
      */
     public function merge(array $other): void
     {
@@ -220,6 +227,8 @@ final class Config extends \ArrayIterator implements ConfigInterface
 
     /**
      * {@inheritDoc}
+     *
+     * @param array<mixed> $other
      */
     public function mergeWhenAbsent(array $other): void
     {
@@ -232,6 +241,9 @@ final class Config extends \ArrayIterator implements ConfigInterface
         }
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function toArray(): array
     {
         $result = [];
@@ -246,6 +258,9 @@ final class Config extends \ArrayIterator implements ConfigInterface
         return $result;
     }
 
+    /**
+     * @param array<mixed> $arr
+     */
     public static function create(array $arr = []): self
     {
         $config = new self();
@@ -300,6 +315,9 @@ final class Config extends \ArrayIterator implements ConfigInterface
         return is_array($value) ? self::create($value) : $value;
     }
 
+    /**
+     * @param array<mixed> $value
+     */
     private function isIndexBasedArray(array $value): bool
     {
         if (empty($value)) {

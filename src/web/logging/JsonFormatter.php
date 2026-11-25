@@ -21,6 +21,10 @@ class JsonFormatter implements LogFormatterInterface
     public const MAIN = ['remote_addr', 'remote_user', 'time_local', 'request', 'status', 'body_bytes_sent', 'http_referer',
         'http_user_agent', 'http_x_forwarded_for', 'request_time', 'extra', ];
 
+    /**
+     * @param array<mixed> $fieldNames
+     * @param array<mixed> $extra
+     */
     public function __construct(
         private readonly array $fieldNames = self::MAIN,
         array $extra = ['query', 'body', 'pid'],
@@ -31,6 +35,9 @@ class JsonFormatter implements LogFormatterInterface
         $this->initializeDefaultFields($this->fieldNames);
     }
 
+    /**
+     * @return array<mixed>
+     */
     public function getFields(): array
     {
         return $this->fieldNames;
@@ -46,6 +53,9 @@ class JsonFormatter implements LogFormatterInterface
         return [self::jsonEncode(Arrays::select($messageContext, $this->fieldNames))];
     }
 
+    /**
+     * @param array<mixed> $fields
+     */
     public static function jsonEncode(array $fields): string
     {
         $json = json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

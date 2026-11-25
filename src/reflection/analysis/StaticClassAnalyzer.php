@@ -175,6 +175,9 @@ class StaticClassAnalyzer
         return hash('sha256', file_get_contents($filePath) ?: '');
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function getFromAstCache(string $filePath, string $fileHash): ?array
     {
         if (null === $this->astCache) {
@@ -201,6 +204,9 @@ class StaticClassAnalyzer
         );
     }
 
+    /**
+     * @param array<mixed> $classes
+     */
     private function saveToAstCache(string $filePath, string $fileHash, array $classes): void
     {
         $cacheKey = self::AST_CACHE_VERSION.':ast:'.$fileHash;

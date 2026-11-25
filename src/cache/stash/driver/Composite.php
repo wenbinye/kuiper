@@ -23,6 +23,9 @@ class Composite extends AbstractDriver
      */
     private array $drivers;
 
+    /**
+     * @param array<mixed> $options
+     */
     protected function setOptions(array $options = []): void
     {
         if (!isset($options['drivers'])) {
@@ -92,8 +95,8 @@ class Composite extends AbstractDriver
     /**
      * This function runs the suggested action on all drivers in the reverse order, passing arguments when called for.
      *
-     * @param string $action purge|clear|storeData
-     * @param array  $args
+     * @param string       $action purge|clear|storeData
+     * @param array<mixed> $args
      *
      * @return bool
      */

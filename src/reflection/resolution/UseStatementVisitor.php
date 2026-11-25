@@ -15,8 +15,17 @@ use PhpParser\NodeVisitorAbstract;
 class UseStatementVisitor extends NodeVisitorAbstract
 {
     private string $namespace = '';
+    /**
+     * @var array<mixed>
+     */
     private array $classes = [];
+    /**
+     * @var array<mixed>
+     */
     private array $functions = [];
+    /**
+     * @var array<mixed>
+     */
     private array $constants = [];
 
     public function enterNode(Node $node): ?int

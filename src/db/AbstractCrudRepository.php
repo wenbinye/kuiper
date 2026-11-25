@@ -56,6 +56,10 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
      */
     public function batchInsert(array $entities): array
     {
@@ -111,6 +115,10 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
      */
     public function batchUpdate(array $entities): array
     {
@@ -142,6 +150,11 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         return $this->insert($entity);
     }
 
+    /**
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
+     */
     public function batchSave(array $entities): array
     {
         $inserts = [];
@@ -163,6 +176,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $criteria
+     * @param array<mixed> $update
      */
     public function updateBy($criteria, $update): void
     {
@@ -208,6 +224,8 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $criteria
      */
     public function findFirstBy(mixed $criteria): ?object
     {
@@ -238,6 +256,8 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $examples
      */
     public function findAllByNaturalId(array $examples): array
     {
@@ -268,6 +288,10 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $ids
+     *
+     * @return array<mixed>
      */
     public function findAllById(array $ids): array
     {
@@ -280,6 +304,10 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $criteria
+     *
+     * @return array<mixed>
      */
     public function findAllBy($criteria): array
     {
@@ -290,6 +318,8 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $criteria
      */
     public function count($criteria): int
     {
@@ -304,6 +334,10 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $criteria
+     *
+     * @return array<mixed>
      */
     public function query($criteria): array
     {
@@ -348,6 +382,8 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $ids
      */
     public function deleteAllById(array $ids): void
     {
@@ -445,6 +481,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         return $criteria->buildStatement($stmt);
     }
 
+    /**
+     * @param array<mixed> $ids
+     */
     protected function createCriteriaById(array $ids): callable
     {
         if (empty($ids)) {
@@ -528,6 +567,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         }
     }
 
+    /**
+     * @return array<mixed>
+     */
     protected function getUniqueKeyValues(object $entity): ?array
     {
         return $this->metaModel->getIdValues($entity)
@@ -546,6 +588,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         }
     }
 
+    /**
+     * @param array<mixed> $entities
+     */
     protected function buildBatchUpdateStatement(array $entities): StatementInterface
     {
         [$idColumn, $idValues] = $this->extractIdValues($entities);
@@ -581,6 +626,11 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         return $stmt;
     }
 
+    /**
+     * @param array<mixed> $entities
+     *
+     * @return array<mixed>
+     */
     protected function extractIdValues(array $entities): array
     {
         $idValues = [];

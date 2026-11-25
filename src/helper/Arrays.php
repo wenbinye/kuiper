@@ -15,11 +15,17 @@ namespace kuiper\helper;
 
 class Arrays
 {
+    /**
+     * @param array<mixed> $arr
+     */
     public static function isEmpty(\Countable|array|null $arr): bool
     {
         return !isset($arr) || 0 === count($arr);
     }
 
+    /**
+     * @param array<mixed> $arr
+     */
     public static function isNotEmpty(\Countable|array|null $arr): bool
     {
         return isset($arr) && count($arr) > 0;
@@ -31,7 +37,7 @@ class Arrays
      * @param array|\Iterator $arr
      * @param string|int      $name
      *
-     * @return array
+     * @return array<mixed>
      */
     public static function pull(iterable $arr, string|int $name): array
     {
@@ -54,6 +60,8 @@ class Arrays
 
     /**
      * @param array|\Iterator $arr
+     *
+     * @return array<mixed>
      */
     public static function pullField(iterable $arr, string $name): array
     {
@@ -75,7 +83,7 @@ class Arrays
      * @param array|\Iterator $arr
      * @param callable|string $name
      *
-     * @return array
+     * @return array<mixed>
      */
     public static function assoc(iterable $arr, callable|string $name): array
     {
@@ -99,6 +107,8 @@ class Arrays
 
     /**
      * @param array|\Iterator $arr
+     *
+     * @return array<mixed>
      */
     public static function assocByField(iterable $arr, string $name): array
     {
@@ -111,11 +121,21 @@ class Arrays
         });
     }
 
+    /**
+     * @param iterable<mixed> $arr
+     *
+     * @return array<mixed>
+     */
     public static function toMap(iterable $arr, callable|string $name): array
     {
         return self::assoc($arr, $name);
     }
 
+    /**
+     * @param iterable<mixed> $arr
+     *
+     * @return array<mixed>
+     */
     public static function groupBy(iterable $arr, callable|string $groupBy): array
     {
         $ret = [];
@@ -144,6 +164,8 @@ class Arrays
 
     /**
      * @param array|\Iterator $arr
+     *
+     * @return array<mixed>
      */
     public static function groupByField(iterable $arr, string $groupBy): array
     {
@@ -166,6 +188,11 @@ class Arrays
 
     /**
      * Excludes key in given keys.
+     *
+     * @param array<mixed> $excludedKeys
+     * @param array<mixed> $arr
+     *
+     * @return array<mixed>
      */
     public static function exclude(array $arr, array $excludedKeys): array
     {
@@ -174,6 +201,11 @@ class Arrays
 
     /**
      * Changes key name.
+     *
+     * @param array<mixed> $arr
+     * @param array<mixed> $columnMap
+     *
+     * @return array<mixed>
      */
     public static function rename(array $arr, array $columnMap): array
     {
@@ -188,6 +220,11 @@ class Arrays
         return $ret;
     }
 
+    /**
+     * @param array<mixed> $arr
+     *
+     * @return array<mixed>
+     */
     public static function flatten(array $arr, int $depth = 1, bool $keepKeys = false): array
     {
         if (empty($arr) || $depth < 1) {
@@ -216,10 +253,10 @@ class Arrays
     /**
      * Create array with given keys.
      *
-     * @param mixed $arr
-     * @param array $includedKeys
+     * @param mixed        $arr
+     * @param array<mixed> $includedKeys
      *
-     * @return array
+     * @return array<mixed>
      */
     public static function select(mixed $arr, array $includedKeys): array
     {
@@ -254,6 +291,10 @@ class Arrays
      * Create array with given keys.
      *
      * @param object|array $arr
+     * @param array<mixed> $arr
+     * @param array<mixed> $includedKeys
+     *
+     * @return array<mixed>
      */
     public static function selectField(object|array $arr, array $includedKeys): array
     {
@@ -271,6 +312,10 @@ class Arrays
 
     /**
      * Filter null value.
+     *
+     * @param array<mixed> $arr
+     *
+     * @return array<mixed>
      */
     public static function filter(array $arr): array
     {
@@ -279,6 +324,9 @@ class Arrays
         });
     }
 
+    /**
+     * @param iterable<mixed> $attributes
+     */
     public static function assign(object $bean, iterable $attributes, bool $onlyPublic = true): object
     {
         if ($bean instanceof \ArrayAccess) {
@@ -318,6 +366,9 @@ class Arrays
         return $bean;
     }
 
+    /**
+     * @return array<mixed>
+     */
     public static function toArray(object $bean, bool $includeGetters = true, bool $snakeCaseKey = false, bool $recursive = false): array
     {
         $properties = get_object_vars($bean);
@@ -347,6 +398,11 @@ class Arrays
         return $properties;
     }
 
+    /**
+     * @param array<mixed> $values
+     *
+     * @return array<mixed>
+     */
     private static function recursiveToArray(array $values, bool $includeGetters, bool $snakeCaseKey): array
     {
         foreach ($values as $key => $val) {
@@ -371,7 +427,7 @@ class Arrays
      *
      * Borrow from yii\helper\ArrayHelper
      *
-     * @param array $args arrays to be merged
+     * @param array<mixed> $args arrays to be merged
      *
      * @return array the merged array (the original arrays are not changed.)
      */
@@ -400,6 +456,10 @@ class Arrays
 
     /**
      * Applies the callback to the keys of given array.
+     *
+     * @param array<mixed> $arr
+     *
+     * @return array<mixed>
      */
     public static function mapKeys(array $arr, callable $callback): array
     {
@@ -411,6 +471,11 @@ class Arrays
         return $result;
     }
 
+    /**
+     * @param array<mixed> $arr
+     *
+     * @return array<mixed>
+     */
     public static function snakeCaseKeys(array $arr): array
     {
         return self::mapKeys($arr, [Text::class, 'snakeCase']);

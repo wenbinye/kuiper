@@ -29,7 +29,7 @@ class ReflectionNamespace implements LoggerAwareInterface
     private StaticClassAnalyzer $staticAnalyzer;
 
     /**
-     * @var array
+     * @var array<mixed>
      */
     private array $namespaceDirs = [];
 
@@ -76,6 +76,11 @@ class ReflectionNamespace implements LoggerAwareInterface
         return trim($namespace, '\\').'\\';
     }
 
+    /**
+     * @param array<mixed> $namespaces
+     *
+     * @return array<mixed>
+     */
     private function getSourcePaths(array $namespaces): array
     {
         $dirs = [];
@@ -161,7 +166,8 @@ class ReflectionNamespace implements LoggerAwareInterface
      * @param string   $cacheKey    Cache key
      * @param string[] $directories List of directories
      *
-     * @return array|null Cached data, null if cache is invalid or not exists
+     * @return array|null   Cached data, null if cache is invalid or not exists
+     * @return array<mixed>
      */
     private function getMetadataFromFileCache(string $cacheKey, array $directories): ?array
     {
@@ -226,7 +232,8 @@ class ReflectionNamespace implements LoggerAwareInterface
      *
      * @param string[] $directories List of directories
      *
-     * @return array Mapping from file path to modification time
+     * @return array        Mapping from file path to modification time
+     * @return array<mixed>
      */
     private function getFileSignatures(array $directories): array
     {

@@ -15,6 +15,9 @@ namespace kuiper\rpc\message;
 
 class RpcResponse implements RpcResponseInterface
 {
+    /**
+     * @param array<mixed> $result
+     */
     public function __construct(
         private readonly RpcRequestInterface $request,
         private readonly array $result = [],

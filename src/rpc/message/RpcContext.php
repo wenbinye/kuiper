@@ -18,16 +18,27 @@ final class RpcContext
     public const TRACE_ID = 'rpc.trace_id';
     public const SPAN_ID = 'rpc.span_id';
 
+    /**
+     * @param array<mixed> $attributes
+     */
     public function __construct(
         private readonly array $attributes,
     ) {
     }
 
+    /**
+     * @param array<mixed> $attrs
+     */
     public static function fromAttributes(array $attrs): self
     {
         return new self($attrs);
     }
 
+    /**
+     * @param array<mixed> $attrs
+     *
+     * @return array<mixed>
+     */
     public static function withTrace(array $attrs, string $traceId, ?string $spanId): array
     {
         $attrs[self::TRACE_ID] = $traceId;

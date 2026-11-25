@@ -99,6 +99,8 @@ class ExceptionNormalizer implements NormalizerInterface
 
     /**
      * 从数据重建异常对象.
+     *
+     * @param array<mixed> $data
      */
     private function reconstructException(array $data): \Exception
     {

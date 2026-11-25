@@ -105,6 +105,9 @@ class MetaModelFactory implements MetaModelFactoryInterface
         return $this->namingStrategy->toTableName($context);
     }
 
+    /**
+     * @return array<mixed>
+     */
     private function getProperties(\ReflectionClass $modelClass, ?MetaModelProperty $parent): array
     {
         $metaProperties = [];

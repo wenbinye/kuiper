@@ -39,7 +39,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     /**
      * The attributes for a lazy connection.
      *
-     * @var array
+     * @var array<mixed>
      */
     protected array $attributes = [
         \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
@@ -65,11 +65,11 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     /**
      * Constructor connection.
      *
-     * @param string      $dsn        The data source name for a lazy PDO connection,
-     * @param string|null $username   the username for a lazy connection
-     * @param string|null $password   the password for a lazy connection
-     * @param array       $options    driver-specific options for a lazy connection
-     * @param array       $attributes attributes to set after a lazy connection
+     * @param string       $dsn        The data source name for a lazy PDO connection,
+     * @param string|null  $username   the username for a lazy connection
+     * @param string|null  $password   the password for a lazy connection
+     * @param array<mixed> $options    driver-specific options for a lazy connection
+     * @param array<mixed> $attributes attributes to set after a lazy connection
      *
      * @see http://php.net/manual/en/pdo.construct.php
      *
@@ -202,6 +202,8 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
 
     /**
      * {@inheritdoc}
+     *
+     * @return array<mixed>
      */
     public function errorInfo(): array
     {
@@ -283,6 +285,8 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed> $options
      */
     public function prepare(string $query, array $options = []): \PDOStatement|false
     {
@@ -412,6 +416,8 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
 
     /**
      * {@inheritdoc}
+     *
+     * @return array<mixed>
      */
     public static function getAvailableDrivers(): array
     {

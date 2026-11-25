@@ -102,6 +102,9 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         }
     }
 
+    /**
+     * @param array<mixed> $redisConfig
+     */
     #[Bean]
     public function redis(ContainerInterface $container, #[Inject('application.redis')] ?array $redisConfig): \Redis
     {
@@ -137,6 +140,9 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         return new CacheItemPool(new FileDriver($options));
     }
 
+    /**
+     * @param array<mixed> $config
+     */
     #[Bean]
     public function stashEphemeralDriver(#[Inject('application.cache.memory')] ?array $config): Ephemeral
     {
@@ -152,6 +158,9 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         return new Ephemeral($config);
     }
 
+    /**
+     * @param array<mixed> $config
+     */
     #[Bean]
     public function stashFileDriver(#[Inject('application.cache.file')] ?array $config): FileDriver
     {

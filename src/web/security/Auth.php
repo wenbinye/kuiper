@@ -94,6 +94,8 @@ class Auth implements AuthInterface
 
     /**
      * 将 UserIdentity 序列化为数组用于会话存储.
+     *
+     * @return array<mixed>
      */
     private function normalizeIdentity(UserIdentity $identity): array
     {
@@ -110,6 +112,8 @@ class Auth implements AuthInterface
 
     /**
      * 从数组反序列化为 UserIdentity 对象.
+     *
+     * @param array<mixed> $data
      */
     private function denormalizeIdentity(array $data): UserIdentity
     {

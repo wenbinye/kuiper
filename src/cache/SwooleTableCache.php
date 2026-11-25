@@ -163,6 +163,8 @@ class SwooleTableCache implements CacheInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param iterable<mixed> $values
      */
     public function setMultiple(iterable $values, int|\DateInterval|null $ttl = null): bool
     {

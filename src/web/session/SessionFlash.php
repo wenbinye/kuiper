@@ -15,6 +15,9 @@ namespace kuiper\web\session;
 
 class SessionFlash implements FlashInterface
 {
+    /**
+     * @var array<mixed>
+     */
     private ?array $messages = null;
 
     public function __construct(
@@ -102,6 +105,9 @@ class SessionFlash implements FlashInterface
         $this->session->remove($this->sessionKey);
     }
 
+    /**
+     * @param array<mixed> $messages
+     */
     protected function setMessages(array $messages): void
     {
         $this->messages = $messages;
