@@ -148,7 +148,8 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     {
         $normalizerBuilder = new NormalizerBuilder();
 
-        return $normalizerBuilder->registerTransformer(DateTimeTransformer::class);
+        // 必须传实例：类字符串不是 callable，Valinor 会把它登记为属性型 transformer，全局转换失效
+        return $normalizerBuilder->registerTransformer(new DateTimeTransformer()); // @phpstan-ignore argument.type
     }
 
     /**

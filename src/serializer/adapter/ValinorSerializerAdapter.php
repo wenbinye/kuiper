@@ -19,6 +19,7 @@ use CuyZ\Valinor\MapperBuilder;
 use CuyZ\Valinor\Normalizer\Format;
 use CuyZ\Valinor\Normalizer\Normalizer;
 use CuyZ\Valinor\NormalizerBuilder;
+use kuiper\reflection\ReflectionType;
 use kuiper\reflection\ReflectionTypeInterface;
 use kuiper\reflection\type\ArrayType;
 use kuiper\reflection\type\CompositeType;
@@ -87,7 +88,11 @@ class ValinorSerializerAdapter implements SerializerInterface
         try {
             $data = json_decode($jsonString, true, 512, JSON_THROW_ON_ERROR);
 
-            return $this->denormalize($data, is_string($type) ? $type : '');
+            if ($type instanceof ReflectionTypeInterface || is_string($type)) {
+                return $this->denormalize($data, $type);
+            }
+
+            return $this->denormalize($data, ReflectionType::parse(get_class($type)));
         } catch (\JsonException $e) {
             throw new SerializeException('Failed to decode JSON', 0, $e);
         }

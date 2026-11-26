@@ -121,8 +121,12 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
         }
 
         $result = $data['result'] ?? [];
+        if (!is_array($result)) {
+            // JSON-RPC 允许 result 为任意类型，标量包装成单个返回值（null 已由 ?? 归为空结果）
+            $result = [$result];
+        }
 
-        return new RpcResponse($request, is_array($result) ? $result : []);
+        return new RpcResponse($request, $result);
     }
 
     /**

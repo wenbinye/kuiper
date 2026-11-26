@@ -100,7 +100,7 @@ class Serializer implements SerializerInterface
             throw new \InvalidArgumentException('JSON string exceeds maximum size of '.self::MAX_JSON_SIZE.' bytes');
         }
 
-        return $this->denormalize(self::decodeJson($jsonString), is_string($type) ? $type : '');
+        return $this->denormalize(self::decodeJson($jsonString), self::normalizeDataType($type));
     }
 
     /**
@@ -146,6 +146,18 @@ class Serializer implements SerializerInterface
         }
 
         return $this->toType($data, ReflectionType::parse($dataType));
+    }
+
+    /**
+     * 规范化目标类型：类型对象原样使用，普通对象按其类名反序列化.
+     */
+    private static function normalizeDataType(string|object $type): string|ReflectionTypeInterface
+    {
+        if ($type instanceof ReflectionTypeInterface || is_string($type)) {
+            return $type;
+        }
+
+        return ReflectionType::parse(get_class($type));
     }
 
     /**

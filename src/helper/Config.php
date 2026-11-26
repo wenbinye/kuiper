@@ -84,39 +84,110 @@ final class Config extends \ArrayIterator implements ConfigInterface
         $this->setValue($key, $value);
     }
 
+    /**
+     * 取值规则与 PHP 的 (int)/(float)/(bool) 强制转换一致；仅当键不存在时返回 $default.
+     */
     public function getInt(string $key, int $default = 0): int
     {
-        $value = $this->get($key, $default);
-
-        return is_numeric($value) ? (int) $value : $default;
+        return self::toInteger($this->get($key, $default));
     }
 
     public function getFloat(string $key, float $default = 0.0): float
     {
-        $value = $this->get($key, $default);
-
-        return is_numeric($value) ? (float) $value : $default;
+        return self::toFloat($this->get($key, $default));
     }
 
     public function getBool(string $key, bool $default = false): bool
     {
-        $value = $this->get($key, $default);
-
-        return is_scalar($value) ? (bool) $value : $default;
+        return self::toBoolean($this->get($key, $default));
     }
 
     public function getString(string $key, string $default = ''): string
     {
-        $value = $this->get($key, $default);
-
-        return is_scalar($value) ? (string) $value : $default;
+        return self::toString($this->get($key, $default));
     }
 
     public function getNumber(string $key, float $default = 0): float
     {
-        $value = $this->get($key, $default);
+        return self::toFloat($this->get($key, $default));
+    }
 
-        return is_numeric($value) ? (float) $value : $default;
+    /**
+     * 与 (int) 强制转换语义一致.
+     */
+    private static function toInteger(mixed $value): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+        if (is_bool($value)) {
+            return $value ? 1 : 0;
+        }
+        if (is_float($value) || is_string($value)) {
+            return (int) $value;
+        }
+        if (is_array($value)) {
+            return [] === $value ? 0 : 1;
+        }
+
+        return null === $value ? 0 : 1;
+    }
+
+    /**
+     * 与 (float) 强制转换语义一致.
+     */
+    private static function toFloat(mixed $value): float
+    {
+        if (is_float($value)) {
+            return $value;
+        }
+        if (is_int($value) || is_string($value) || is_bool($value)) {
+            return (float) $value;
+        }
+        if (is_array($value)) {
+            return [] === $value ? 0.0 : 1.0;
+        }
+
+        return null === $value ? 0.0 : 1.0;
+    }
+
+    /**
+     * 与 (bool) 强制转换语义一致.
+     */
+    private static function toBoolean(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+        if (is_int($value) || is_float($value)) {
+            return 0 !== $value;
+        }
+        if (is_string($value)) {
+            return '' !== $value && '0' !== $value;
+        }
+        if (is_array($value)) {
+            return [] !== $value;
+        }
+
+        return null !== $value;
+    }
+
+    /**
+     * 与 (string) 强制转换语义一致；数组和不可字符串化的对象没有字符串形式，返回空串.
+     */
+    private static function toString(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+        if (is_int($value) || is_float($value) || is_bool($value)) {
+            return (string) $value;
+        }
+        if ($value instanceof \Stringable) {
+            return $value->__toString();
+        }
+
+        return '';
     }
 
     /**

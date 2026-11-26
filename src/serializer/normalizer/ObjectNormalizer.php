@@ -32,6 +32,18 @@ class ObjectNormalizer implements NormalizerInterface
     /**
      * {@inheritdoc}
      */
+    /**
+     * 反序列化字段值；字段类型未知时原样返回.
+     */
+    private function denormalizeField(mixed $value, ?ReflectionTypeInterface $type): mixed
+    {
+        if (null === $type) {
+            return $value;
+        }
+
+        return $this->serializer->denormalize($value, $type);
+    }
+
     public function normalize(mixed $object): mixed
     {
         if (!is_object($object)) {
@@ -69,7 +81,7 @@ class ObjectNormalizer implements NormalizerInterface
                     Text::snakeCase($field->getSerializeName()),
                     Text::snakeCase($field->getSerializeName(), '-'), ] as $key) {
                     if (isset($data[$key])) {
-                        $args[$field->getName()] = $this->serializer->denormalize($data[$key], $field->getType() ?? '');
+                        $args[$field->getName()] = $this->denormalizeField($data[$key], $field->getType());
                         break;
                     }
                 }
@@ -83,7 +95,7 @@ class ObjectNormalizer implements NormalizerInterface
                 Text::snakeCase($setter->getSerializeName()),
                 Text::snakeCase($setter->getSerializeName(), '-'), ] as $key) {
                 if (isset($data[$key])) {
-                    $setter->setValue($object, $this->serializer->denormalize($data[$key], $setter->getType() ?? ''));
+                    $setter->setValue($object, $this->denormalizeField($data[$key], $setter->getType()));
                     break;
                 }
             }

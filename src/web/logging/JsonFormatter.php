@@ -29,12 +29,10 @@ class JsonFormatter implements LogFormatterInterface
         /** @var array<string> */
         private readonly array $fieldNames = self::MAIN,
         array $extra = ['query', 'body', 'pid'],
-        string|callable $dateFormat = 'Y-m-d\TH:i:s.v',
+        string|DateFormatterInterface $dateFormat = 'Y-m-d\TH:i:s.v',
     ) {
         $this->setExtra($extra);
-        $this->dateFormatter = self::createDateFormatter(
-            is_callable($dateFormat) ? 'Y-m-d\TH:i:s.v' : $dateFormat
-        );
+        $this->dateFormatter = self::createDateFormatter($dateFormat);
         $this->initializeDefaultFields($this->fieldNames);
     }
 

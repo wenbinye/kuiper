@@ -51,11 +51,22 @@ class GenericUserIdentity implements UserIdentity
     public function getAuthorities(): array
     {
         $authorities = $this->get('authorities', []);
-        if (!is_array($authorities)) {
+        if (null === $authorities) {
             return [];
         }
+        if (!is_array($authorities)) {
+            $authorities = [$authorities];
+        }
+        $result = [];
+        foreach ($authorities as $authority) {
+            if (is_string($authority)) {
+                $result[] = $authority;
+            } elseif (is_int($authority) || is_float($authority) || is_bool($authority)) {
+                $result[] = (string) $authority;
+            }
+        }
 
-        return array_values(array_filter($authorities, 'is_string'));
+        return $result;
     }
 
     /**

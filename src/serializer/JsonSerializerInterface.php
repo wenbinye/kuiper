@@ -18,9 +18,8 @@ interface JsonSerializerInterface
     /**
      * Serializes data into json.
      *
-     * @param array|object $data
-     * @param int          $options option for json_encode
-     * @param array<mixed> $data
+     * @param mixed $data    the data to serialize
+     * @param int   $options option for json_encode
      *
      * @throws exception\SerializeException
      */
