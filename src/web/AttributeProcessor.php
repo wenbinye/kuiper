@@ -86,6 +86,9 @@ class AttributeProcessor implements AttributeProcessorInterface
             : $controllerClass->toReflectionClass();
 
         $controller = $this->container->get($reflectionClass->getName());
+        if (!is_object($controller)) {
+            throw new \InvalidArgumentException(sprintf('Controller %s is not instantiable', $reflectionClass->getName()));
+        }
         foreach ($reflectionClass->getMethods() as $reflectionMethod) {
             if (!$reflectionMethod->isPublic() || $reflectionMethod->isStatic()) {
                 continue;
@@ -94,8 +97,10 @@ class AttributeProcessor implements AttributeProcessorInterface
             if (count($attributes) > 0) {
                 /** @var RequestMapping $requestMapping */
                 $requestMapping = $attributes[0]->newInstance();
-                /** @var array{0: object, 1: string} $handler */
-                $handler = [$controller, $reflectionMethod->getName()];
+                /** @var class-string $controllerClass */
+                $controllerClass = get_class($controller);
+                /** @var array{0: class-string, 1: string} $handler */
+                $handler = [$controllerClass, $reflectionMethod->getName()];
                 foreach ($requestMapping->getMapping() as $pattern) {
                     $methods = $requestMapping->getMethod();
                     if (count($methods) > 0) {

@@ -57,9 +57,9 @@ final class Text
     public static function snakeCase(string $str, ?string $delimiter = null): string
     {
         if (!ctype_lower($str)) {
-            $str = preg_replace('/\s+/u', '', ucwords($str));
+            $str = preg_replace('/\s+/u', '', ucwords($str)) ?? $str;
 
-            $str = strtolower(preg_replace('/(.)(?=[A-Z])/u', '$1'.($delimiter ?? '_'), $str));
+            $str = strtolower(preg_replace('/(.)(?=[A-Z])/u', '$1'.($delimiter ?? '_'), $str) ?? $str);
         }
 
         return $str;
@@ -204,7 +204,7 @@ final class Text
 
     public static function isInteger(?string $text): bool
     {
-        return (bool) preg_match('/^\d+$/', $text);
+        return null !== $text && (bool) preg_match('/^\d+$/', $text);
     }
 
     public static function truncate(string $value, int $maxLength, string $suffix = '...'): string

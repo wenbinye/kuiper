@@ -374,6 +374,9 @@ class CacheStoreSession implements SessionInterface
         $iv = random_bytes(12); // GCM 推荐的 IV 长度
         $tag = '';
 
+        if (null === $this->encryptionKey) {
+            throw new \RuntimeException('会话加密密钥未配置');
+        }
         $ciphertext = openssl_encrypt(
             $data,
             'aes-256-gcm',
@@ -416,6 +419,9 @@ class CacheStoreSession implements SessionInterface
             throw new \RuntimeException('无效的加密数据格式');
         }
 
+        if (null === $this->encryptionKey) {
+            throw new \RuntimeException('会话加密密钥未配置');
+        }
         $plaintext = openssl_decrypt(
             $ciphertext,
             'aes-256-gcm',

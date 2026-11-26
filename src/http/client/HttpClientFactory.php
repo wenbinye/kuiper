@@ -51,8 +51,19 @@ class HttpClientFactory implements HttpClientFactoryInterface, LoggerAwareInterf
             if (defined(MessageFormatter::class.'::'.$format)) {
                 $format = constant(MessageFormatter::class.'::'.$format);
             }
-            $formatter = new MessageFormatter($format);
-            $middleware = Middleware::log($this->logger, $formatter, strtolower($options['log_level'] ?? 'info'));
+            $formatter = new MessageFormatter(is_string($format) ? $format : null);
+            $logLevel = $options['log_level'] ?? 'info';
+            $level = match (is_string($logLevel) ? strtolower($logLevel) : 'info') {
+                'alert' => 'alert',
+                'critical' => 'critical',
+                'debug' => 'debug',
+                'emergency' => 'emergency',
+                'error' => 'error',
+                'notice' => 'notice',
+                'warning' => 'warning',
+                default => 'info',
+            };
+            $middleware = Middleware::log($this->logger ?? new \Psr\Log\NullLogger(), $formatter, $level);
             $options['handler']->push($middleware);
         }
         if (!empty($options['retry'])) {

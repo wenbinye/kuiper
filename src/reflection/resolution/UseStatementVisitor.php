@@ -16,15 +16,15 @@ class UseStatementVisitor extends NodeVisitorAbstract
 {
     private string $namespace = '';
     /**
-     * @var array<mixed>
+     * @var array<string, string>
      */
     private array $classes = [];
     /**
-     * @var array<mixed>
+     * @var array<string, string>
      */
     private array $functions = [];
     /**
-     * @var array<mixed>
+     * @var array<string, string>
      */
     private array $constants = [];
 

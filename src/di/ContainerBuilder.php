@@ -478,6 +478,7 @@ class ContainerBuilder implements ContainerBuilderInterface
 
             return $definitions;
         }, $sources);
+        /** @var list<DefinitionSource> $sources */
         $source = new SourceChain($sources);
 
         // Mutable definition source

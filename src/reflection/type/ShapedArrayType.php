@@ -218,7 +218,8 @@ class ShapedArrayType extends ReflectionType
             if ($this->isFieldOptional($key) !== $other->isFieldOptional($key)) {
                 return false;
             }
-            if (!$type->equals($other->getField($key))) {
+            $otherType = $other->getField($key);
+            if (!$otherType instanceof ReflectionTypeInterface || !$type->equals($otherType)) {
                 return false;
             }
         }

@@ -147,7 +147,8 @@ class ObjectShapeType extends ReflectionType
             if ($this->isPropertyOptional($key) !== $other->isPropertyOptional($key)) {
                 return false;
             }
-            if (!$type->equals($other->getProperty($key))) {
+            $otherType = $other->getProperty($key);
+            if (!$otherType instanceof ReflectionTypeInterface || !$type->equals($otherType)) {
                 return false;
             }
         }

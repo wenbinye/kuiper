@@ -85,6 +85,14 @@ final class JsonRpcHttpRequestHandler implements RequestHandlerInterface
 
         $response = $this->responseFactory->createResponse($statusCode);
         foreach ($headers as $name => $value) {
+            if (!is_string($name)) {
+                continue;
+            }
+            if (is_array($value)) {
+                $value = array_values(array_filter($value, 'is_string'));
+            } elseif (!is_string($value)) {
+                $value = '';
+            }
             $response = $response->withHeader($name, $value);
         }
         $response->getBody()->write($transportResponse->getContent());

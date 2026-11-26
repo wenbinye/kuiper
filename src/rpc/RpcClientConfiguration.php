@@ -19,6 +19,8 @@ use kuiper\rpc\client\ProxyGenerator;
 use kuiper\rpc\client\RpcExecutorFactory;
 use kuiper\rpc\codec\CodecRegistry;
 use kuiper\rpc\codec\HttpJsonRpcCodec;
+use kuiper\rpc\codec\RequestCodecInterface;
+use kuiper\rpc\codec\ResponseCodecInterface;
 use kuiper\rpc\transporter\GuzzleHttpTransporter;
 use kuiper\serializer\SerializerInterface;
 use Psr\Container\ContainerInterface;
@@ -63,8 +65,12 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
             $rpcClientAttribute = $component->getComponentAttribute();
             $definitions[$interfaceName] = factory(
                 function (ContainerInterface $container) use ($self, $interfaceName, $rpcClientAttribute) {
+                    if (!$rpcClientAttribute instanceof RpcClient) {
+                        throw new \InvalidArgumentException(sprintf('Invalid RpcClient attribute for %s', $interfaceName));
+                    }
                     $executorFactory = $self->createExecutorFactory($container, $rpcClientAttribute);
                     $proxyGenerator = new ProxyGenerator();
+                    /** @var class-string $interfaceName */
                     $generated = $proxyGenerator->generate($interfaceName);
                     $generated->eval();
 
@@ -85,11 +91,31 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         $defaultConfig = $rpcConfig['default'] ?? [];
 
         // 从 services 数组中匹配配置
-        $serviceConfig = $this->matchServiceConfig($rpcConfig['services'] ?? [], $rpcClient);
+        $services = $rpcConfig['services'] ?? [];
+        $normalizedServices = [];
+        if (is_array($services)) {
+            foreach ($services as $serviceConfig) {
+                if (!is_array($serviceConfig)) {
+                    continue;
+                }
+                $entry = [];
+                foreach ($serviceConfig as $key => $value) {
+                    if (is_string($key)) {
+                        $entry[$key] = $value;
+                    }
+                }
+                $normalizedServices[] = $entry;
+            }
+        }
+        $serviceConfig = $this->matchServiceConfig($normalizedServices, $rpcClient);
 
         // Env 覆盖（Env > serviceConfig > default）
         $envOptions = $this->envOptions($rpcClient);
-        $config = array_merge($defaultConfig, $serviceConfig, $envOptions);
+        $config = array_merge(
+            is_array($defaultConfig) ? $defaultConfig : [],
+            $serviceConfig,
+            $envOptions
+        );
 
         // 构建 endpoint（使用 protocol 配置）
         $protocol = $config['protocol'] ?? 'http';
@@ -117,7 +143,13 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
         // 获取依赖
         $serializer = $container->get(SerializerInterface::class);
+        if (!$serializer instanceof SerializerInterface) {
+            throw new \RuntimeException('SerializerInterface is not available');
+        }
         $reflectionFactory = $container->get(ReflectionDocBlockFactoryInterface::class);
+        if (!$reflectionFactory instanceof ReflectionDocBlockFactoryInterface) {
+            $reflectionFactory = null;
+        }
 
         return new RpcExecutorFactory(
             $handler,
@@ -129,7 +161,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     }
 
     /**
-     * @return array<mixed>
+     * @return array<int, RequestCodecInterface&ResponseCodecInterface>
      */
     private function createCodecs(RpcClient $rpcClient): array
     {

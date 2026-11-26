@@ -95,7 +95,7 @@ class Service
     }
 
     /**
-     * @param string[] $interfaces
+     * @param class-string[] $interfaces
      *
      * @return array<string, callable>
      */

@@ -33,6 +33,9 @@ class NormalizeArguments implements MiddlewareInterface
 
         $arguments = $request->getRpcMethod()->getArguments();
         $normalized = $this->normalizer->normalize($arguments);
+        if (!is_array($normalized)) {
+            $normalized = $arguments;
+        }
         if ($normalized !== $arguments) {
             $request = $request->withRpcMethod(
                 $request->getRpcMethod()->withArguments($normalized)

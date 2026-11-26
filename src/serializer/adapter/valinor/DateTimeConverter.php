@@ -65,7 +65,7 @@ class DateTimeConverter
      */
     private function parseDateTimeArray(array $value): \DateTimeInterface
     {
-        if (isset($value['date'], $value['timezone']) && is_string($value['timezone'])) {
+        if (isset($value['date'], $value['timezone']) && is_string($value['timezone']) && is_string($value['date'])) {
             $dateTimeClass = \DateTimeImmutable::class;
 
             return new $dateTimeClass($value['date'], new \DateTimeZone($value['timezone']));

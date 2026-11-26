@@ -222,7 +222,10 @@ class ConfigurationDefinitionLoader
 
             /** @var Inject $inject */
             $inject = $attributes[0]->newInstance();
-            $parameters[$parameter->getName()] = get($inject->getName());
+            $injectName = $inject->getName();
+            if (is_string($injectName)) {
+                $parameters[$parameter->getName()] = get($injectName);
+            }
         }
     }
 }

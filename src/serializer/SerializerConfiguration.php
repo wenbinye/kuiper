@@ -148,7 +148,7 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     {
         $normalizerBuilder = new NormalizerBuilder();
 
-        return $normalizerBuilder->registerTransformer(new DateTimeTransformer());
+        return $normalizerBuilder->registerTransformer(DateTimeTransformer::class);
     }
 
     /**

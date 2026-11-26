@@ -29,7 +29,8 @@ class ConsoleApplicationConfiguration implements DefinitionConfiguration, Config
     #[Bean]
     public function consoleApplication(ContainerInterface $container): SymfonyConsoleApplication
     {
-        $console = new SymfonyConsoleApplication($this->config->get('application.name', 'app'));
+        $appName = $this->config->get('application.name', 'app');
+        $console = new SymfonyConsoleApplication(is_string($appName) ? $appName : 'app');
 
         $factory = static function ($id) use ($container): callable {
             return static function () use ($container, $id) {

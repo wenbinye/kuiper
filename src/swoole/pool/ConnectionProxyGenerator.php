@@ -27,7 +27,7 @@ class ConnectionProxyGenerator
     /**
      * @var array<mixed>
      */
-    /** @var array<class-string, class-string> */
+    /** @var array<class-string, string> */
     private array $generatedClassCache = [];
     private readonly string $cacheDir;
 
@@ -116,7 +116,7 @@ class ConnectionProxyGenerator
     /**
      * Get proxy file path.
      *
-     * @param class-string $proxyClassName
+     * @param string $proxyClassName
      */
     private function getProxyFilePath(string $proxyClassName): string
     {
@@ -154,7 +154,7 @@ class ConnectionProxyGenerator
      * Generate proxy class code and save to file.
      *
      * @param class-string $className
-     * @param class-string $proxyClassName
+     * @param string       $proxyClassName
      */
     private function generateAndSaveProxy(
         string $className,
@@ -196,7 +196,7 @@ class ConnectionProxyGenerator
      * Returns the generated class code as string.
      *
      * @param class-string $className
-     * @param class-string $proxyClassName
+     * @param string       $proxyClassName
      */
     private function createClassGenerator(string $className, string $proxyClassName): string
     {
@@ -284,8 +284,9 @@ class ConnectionProxyGenerator
                 $signature = '...'.$signature;
             }
 
-            if ($param->hasType()) {
-                $signature = $this->normalizeType($param->getType()).' '.$signature;
+            $paramType = $param->getType();
+            if ($param->hasType() && null !== $paramType) {
+                $signature = $this->normalizeType($paramType).' '.$signature;
             }
 
             if ($param->isPassedByReference()) {

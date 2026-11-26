@@ -125,12 +125,32 @@ class UseStatementMap
      */
     public static function fromArray(array $data): self
     {
+        $namespace = $data['namespace'] ?? '';
+
         return new self(
-            $data['classes'] ?? [],
-            $data['functions'] ?? [],
-            $data['constants'] ?? [],
-            $data['namespace'] ?? ''
+            self::normalizeMap($data['classes'] ?? []),
+            self::normalizeMap($data['functions'] ?? []),
+            self::normalizeMap($data['constants'] ?? []),
+            is_string($namespace) ? $namespace : ''
         );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function normalizeMap(mixed $data): array
+    {
+        if (!is_array($data)) {
+            return [];
+        }
+        $result = [];
+        foreach ($data as $key => $value) {
+            if (is_string($key) && is_string($value)) {
+                $result[$key] = $value;
+            }
+        }
+
+        return $result;
     }
 
     /**

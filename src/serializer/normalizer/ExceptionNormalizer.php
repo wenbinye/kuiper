@@ -46,7 +46,9 @@ class ExceptionNormalizer implements NormalizerInterface
         }
 
         // 使用 base64 编码 JSON 字符串
-        return base64_encode(json_encode($data));
+        $json = json_encode($data);
+
+        return base64_encode(false === $json ? '' : $json);
     }
 
     /**
@@ -85,7 +87,8 @@ class ExceptionNormalizer implements NormalizerInterface
         }
 
         // 如果就是目标异常类型，尝试重建异常
-        if (is_a($exceptionClass, $className, true)) {
+        $targetClass = is_string($className) ? $className : \Exception::class;
+        if (is_a($exceptionClass, $targetClass, true)) {
             return $this->reconstructException($exceptionData);
         }
 

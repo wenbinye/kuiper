@@ -110,7 +110,7 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
         }
         /** @var array<string, mixed> $rootLoggerConfig */
         $levelName = $rootLoggerConfig['level'] ?? 'error';
-        $loggerLevel = Level::fromName(is_string($levelName) ? $levelName : 'error');
+        $loggerLevel = Level::fromName(self::normalizeLevelName(is_string($levelName) ? $levelName : 'error'));
         $handlers = [];
         if (!empty($rootLoggerConfig['console'])) {
             $handlers[] = $this->createStreamHandler('php://stderr', $loggerLevel);
@@ -212,7 +212,11 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
         }
 
         // Verify the full path is within the base path
-        if (false === $realFullPath || 0 !== strpos($realFullPath, $realPath)) {
+        if (false === $realFullPath) {
+            throw new \InvalidArgumentException("Invalid log file path: '$logFile'. Path must be within base directory: $basePath");
+        }
+        $baseRealPath = is_string($realPath) ? $realPath : $basePath;
+        if (0 !== strpos($realFullPath, $baseRealPath)) {
             throw new \InvalidArgumentException("Invalid log file path: '$logFile'. Path must be within base directory: $basePath");
         }
 
@@ -263,5 +267,28 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
         }
 
         return $logger;
+    }
+
+    /**
+     * 将日志级别名称规范化为 Monolog 支持的字面量.
+     *
+     * 未知级别抛出 UnhandledMatchError，与 Monolog Level::fromName 的行为保持一致.
+     */
+    /**
+     * @return 'alert'|'critical'|'debug'|'emergency'|'error'|'info'|'notice'|'warning'
+     */
+    private static function normalizeLevelName(string $levelName): string
+    {
+        return match (strtolower($levelName)) {
+            'debug' => 'debug',
+            'info' => 'info',
+            'notice' => 'notice',
+            'warning' => 'warning',
+            'error' => 'error',
+            'critical' => 'critical',
+            'alert' => 'alert',
+            'emergency' => 'emergency',
+            default => throw new \UnhandledMatchError(sprintf('Unhandled log level "%s"', $levelName)),
+        };
     }
 }

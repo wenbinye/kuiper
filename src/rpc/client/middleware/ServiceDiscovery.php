@@ -16,6 +16,7 @@ namespace kuiper\rpc\client\middleware;
 use kuiper\rpc\exception\ResolveAddressFailedException;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\message\RpcResponseInterface;
+use kuiper\rpc\message\ServiceLocatorInterface;
 use kuiper\rpc\RpcRequestHandlerInterface;
 use kuiper\rpc\servicediscovery\ServiceEndpoint;
 use kuiper\rpc\servicediscovery\ServiceResolverInterface;
@@ -49,11 +50,8 @@ class ServiceDiscovery implements MiddlewareInterface
         return $handler->handle($request->withEndpoint($endpoint));
     }
 
-    private function resolve(mixed $serviceLocator): Endpoint
+    private function resolve(ServiceLocatorInterface $serviceLocator): Endpoint
     {
-        if (!is_scalar($serviceLocator) && !$serviceLocator instanceof \Stringable) {
-            throw new \InvalidArgumentException('Service locator must be stringable, got '.get_debug_type($serviceLocator));
-        }
         $key = (string) $serviceLocator;
 
         // 尝试从缓存获取
@@ -75,7 +73,14 @@ class ServiceDiscovery implements MiddlewareInterface
         }
 
         // 负载均衡选择
-        return $this->selectEndpoint($endpoints, $key);
+        $validEndpoints = [];
+        foreach ($endpoints as $endpoint) {
+            if ($endpoint instanceof Endpoint) {
+                $validEndpoints[] = $endpoint;
+            }
+        }
+
+        return $this->selectEndpoint($validEndpoints, $key);
     }
 
     /**

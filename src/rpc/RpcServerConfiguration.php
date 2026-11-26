@@ -182,11 +182,12 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
             $handler->setLogger($logger);
         }
         foreach ((array) $this->config->get('application.rpc.server.middleware', []) as $middleware) {
-            $handler->addMiddleware(
-                $middleware instanceof middleware\MiddlewareInterface
-                    ? $middleware
-                    : $container->get($middleware)
-            );
+            $resolved = $middleware instanceof middleware\MiddlewareInterface
+                ? $middleware
+                : (is_string($middleware) ? $container->get($middleware) : null);
+            if ($resolved instanceof middleware\MiddlewareInterface) {
+                $handler->addMiddleware($resolved);
+            }
         }
 
         return new RpcServer($codecRegistry, $handler);
@@ -220,7 +221,9 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
             }
         }
 
-        return new MappedRequestHandler($webHandler ?? $rpcHandler, $routes);
+        $fallback = $webHandler instanceof RequestHandlerInterface ? $webHandler : $rpcHandler;
+
+        return new MappedRequestHandler($fallback, $routes);
     }
 
     public function createHttpRequestHandler(
@@ -236,11 +239,15 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
         ResponseFactoryInterface $responseFactory,
     ): JsonRpcHttpApplication {
         $rpcPaths = $this->config->get('application.rpc.server.paths');
+        $paths = null;
+        if (is_array($rpcPaths)) {
+            $paths = array_values(array_filter($rpcPaths, 'is_string'));
+        }
 
         return new JsonRpcHttpApplication(
             $requestHandler,
             $responseFactory,
-            is_array($rpcPaths) ? array_values($rpcPaths) : null
+            $paths
         );
     }
 

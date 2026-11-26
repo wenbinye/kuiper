@@ -66,6 +66,9 @@ class Retry implements MiddlewareInterface
         $methodName = $method->getMethodName();
 
         foreach ($this->idempotentPatterns as $pattern) {
+            if (!is_string($pattern)) {
+                continue;
+            }
             if ('*' === $pattern || $pattern === $methodName) {
                 return true;
             }

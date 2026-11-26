@@ -15,6 +15,7 @@ namespace kuiper\swoole\pool;
 
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
+use Psr\Log\LoggerInterface;
 
 class PoolFactory implements PoolFactoryInterface, LoggerAwareInterface
 {
@@ -59,7 +60,9 @@ class PoolFactory implements PoolFactoryInterface, LoggerAwareInterface
         } else {
             $pool = new SingleConnectionPool($poolName, $connectionFactory, $poolConfig);
         }
-        $pool->setLogger($this->logger);
+        if ($this->logger instanceof LoggerInterface) {
+            $pool->setLogger($this->logger);
+        }
 
         return $pool;
     }

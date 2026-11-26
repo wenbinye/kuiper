@@ -197,9 +197,16 @@ class ReflectionNamespace implements LoggerAwareInterface
         if (isset($cached['metadata']) && is_array($cached['metadata'])) {
             $metadata = [];
             foreach ($cached['metadata'] as $data) {
-                if (is_array($data)) {
-                    $metadata[] = ClassMetadata::fromArray($data);
+                if (!is_array($data)) {
+                    continue;
                 }
+                $normalized = [];
+                foreach ($data as $key => $value) {
+                    if (is_string($key)) {
+                        $normalized[$key] = $value;
+                    }
+                }
+                $metadata[] = ClassMetadata::fromArray($normalized);
             }
 
             return $metadata;

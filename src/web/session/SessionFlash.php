@@ -123,7 +123,16 @@ class SessionFlash implements FlashInterface
      */
     protected function setMessages(array $messages): void
     {
-        $this->messages = $messages;
-        $this->session->set($this->sessionKey, $messages);
+        $normalized = [];
+        foreach ($messages as $type => $list) {
+            if (!is_string($type) || !is_array($list)) {
+                continue;
+            }
+            /** @var array<int, string> $strings */
+            $strings = array_values(array_filter($list, 'is_string'));
+            $normalized[$type] = $strings;
+        }
+        $this->messages = $normalized;
+        $this->session->set($this->sessionKey, $normalized);
     }
 }

@@ -77,12 +77,12 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
             }
 
             $context->update($response);
-            $this->logger?->info(...$this->formatter->format($context));
+            $this->log($context);
 
             return $response;
         } catch (\Exception $error) {
             $context->update(null, $error);
-            $this->logger?->info(...$this->formatter->format($context));
+            $this->log($context);
             throw $error;
         }
     }
@@ -92,6 +92,19 @@ class AccessLog implements MiddlewareInterface, LoggerAwareInterface
      *
      * 使用 cryptographically secure 的随机数生成器确保采样的随机性
      */
+    private function log(LogContext $context): void
+    {
+        $args = array_values($this->formatter->format($context));
+        $message = $args[0] ?? '';
+        $args[0] = is_string($message) ? $message : (is_scalar($message) ? (string) $message : '');
+        if (isset($args[1]) && is_array($args[1])) {
+            $this->logger?->info($args[0], $args[1]);
+
+            return;
+        }
+        $this->logger?->info($args[0]);
+    }
+
     private function shouldSample(): bool
     {
         if ($this->sampleRate <= 0.0) {

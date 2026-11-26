@@ -296,7 +296,17 @@ class LoggerFactory implements LoggerFactoryInterface
         $logLevel = $this->parseLogLevel(is_string($level) ? $level : 'error');
 
         if (!empty($settings['console'])) {
-            $logger->pushHandler(new StreamHandler('php://stderr', $logLevel));
+            $logger->pushHandler(new StreamHandler('php://stderr', match ($logLevel) {
+                100 => 100,
+                200 => 200,
+                250 => 250,
+                300 => 300,
+                400 => 400,
+                500 => 500,
+                550 => 550,
+                600 => 600,
+                default => 400,
+            }));
         }
         if (isset($settings['file'])) {
             $logger->pushHandler($this->createFileHandler($settings['file'], $logLevel, $settings['rotate'] ?? null));
@@ -396,6 +406,7 @@ class LoggerFactory implements LoggerFactoryInterface
                 $args = [];
             }
             if (!empty($args) && !isset($args[0])) {
+                /** @var class-string $class */
                 $args = $this->resolveConstructorParameters($class, $args);
             }
 
@@ -405,6 +416,7 @@ class LoggerFactory implements LoggerFactoryInterface
     }
 
     /**
+     * @param class-string $class
      * @param array<mixed> $args
      *
      * @return array<mixed>

@@ -74,7 +74,7 @@ class SimpleTypeParser implements TypeParserInterface
         if (preg_match('/(\[])+$/', $type, $matches)) {
             $suffixLength = strlen($matches[0]);
 
-            return new ArrayType(self::forName(substr($type, 0, -1 * $suffixLength)), $suffixLength / 2, $allowsNull);
+            return new ArrayType(self::forName(substr($type, 0, -1 * $suffixLength)), intdiv($suffixLength, 2), $allowsNull);
         }
 
         if (self::isClassName($type)) {

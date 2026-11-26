@@ -183,8 +183,11 @@ class ClassNodeVisitor extends NodeVisitorAbstract
         );
     }
 
-    private function resolveName(Name $name): string
+    private function resolveName(Name|Expr $name): string
     {
+        if (!$name instanceof Name) {
+            return '';
+        }
         if ($name instanceof FullyQualified) {
             return $name->toString();
         }

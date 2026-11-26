@@ -43,7 +43,15 @@ class GuzzleHttpTransporter implements TransporterInterface
             throw new \InvalidArgumentException('GuzzleHttpTransporter requires HttpTransportRequest');
         }
 
-        $headers = $request->getHeaders();
+        $headers = [];
+        foreach ($request->getHeaders() as $name => $value) {
+            if (!is_string($name)) {
+                continue;
+            }
+            $headers[$name] = is_array($value)
+                ? array_values(array_filter($value, 'is_string'))
+                : (is_string($value) ? $value : '');
+        }
         unset($headers['Host']);
 
         $guzzleRequest = new \GuzzleHttp\Psr7\Request(

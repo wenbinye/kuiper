@@ -100,7 +100,9 @@ class UseStatementCache implements LoggerAwareInterface
             return null;
         }
 
-        return UseStatementMap::fromArray($cached['map']);
+        $map = $cached['map'] ?? [];
+
+        return UseStatementMap::fromArray(is_array($map) ? $map : []);
     }
 
     private function saveToPersistentCache(

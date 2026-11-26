@@ -90,7 +90,7 @@ class ComponentScanner implements LoggerAwareInterface
     private function registerComponent(string $className, ReflectionClassInterface $reflectionClass): void
     {
         foreach (self::$COMPONENT_ATTRIBUTES as $attributeClass) {
-            if (!class_exists($attributeClass)) {
+            if (!is_string($attributeClass) || !class_exists($attributeClass)) {
                 continue;
             }
 

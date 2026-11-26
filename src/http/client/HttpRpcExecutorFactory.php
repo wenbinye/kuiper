@@ -76,7 +76,9 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
         $response = $this->httpClient->send($request, $options);
 
         if (null !== $this->responseFactory) {
-            $httpClient = $this->getAttribute(new \ReflectionClass($this->interfaceClass), HttpClient::class);
+            /** @var class-string $interfaceClass */
+            $interfaceClass = $this->interfaceClass;
+            $httpClient = $this->getAttribute(new \ReflectionClass($interfaceClass), HttpClient::class);
             $locator = new ServiceLocatorImpl(
                 null !== $httpClient && '' !== $httpClient->getService() ? $httpClient->getService() : $this->interfaceClass,
                 null !== $httpClient ? $httpClient->getNamespace() : '',
@@ -142,7 +144,7 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
             $uri = $httpClient->getUrl().$httpClient->getPath().$uri;
         }
 
-        $request = new Psr7\Request($mapping->getMethod(), $uri, $headers);
+        $request = new Psr7\Request($mapping->getMethod(), is_string($uri) ? $uri : '', $headers);
 
         return [$request, $this->buildOptions($request, $parameters)];
     }

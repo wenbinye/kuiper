@@ -35,7 +35,8 @@ class ComposerJson
     public static function detect(?string $basePath = null): string
     {
         if (null === $basePath) {
-            $basePath = getcwd();
+            $cwd = getcwd();
+            $basePath = false === $cwd ? '.' : $cwd;
         }
         $realBasePath = realpath($basePath);
         $basePath = false === $realBasePath ? $basePath : $realBasePath;

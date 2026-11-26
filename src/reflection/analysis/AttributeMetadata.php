@@ -91,7 +91,7 @@ class AttributeMetadata implements ReflectionAttributeInterface
      * Creates instance with named parameters.
      *
      * @param \ReflectionClass<object> $reflectionClass
-     * @param array<string, mixed>     $args
+     * @param array<int|string, mixed> $args
      *
      * @return object
      */
@@ -214,9 +214,28 @@ class AttributeMetadata implements ReflectionAttributeInterface
      */
     public static function fromArray(array $data): self
     {
+        $name = $data['name'] ?? '';
+        $arguments = $data['arguments'] ?? [];
+
+        $normalized = [];
+        if (is_array($arguments)) {
+            foreach ($arguments as $argument) {
+                if (!is_array($argument)) {
+                    continue;
+                }
+                $type = $argument['type'] ?? '';
+                $value = $argument['value'] ?? null;
+                $argumentName = $argument['name'] ?? '';
+                if (!is_string($type) || !is_string($argumentName)) {
+                    continue;
+                }
+                $normalized[] = ['type' => $type, 'value' => $value, 'name' => $argumentName];
+            }
+        }
+
         return new self(
-            $data['name'],
-            $data['arguments'] ?? []
+            is_string($name) ? $name : '',
+            $normalized
         );
     }
 }

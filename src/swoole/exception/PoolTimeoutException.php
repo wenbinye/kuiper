@@ -37,11 +37,11 @@ class PoolTimeoutException extends PoolException
         if (!empty($stats)) {
             $message .= sprintf(
                 '. Active: %d, Idle: %d, Waiting: %d, Max: %d, Avg wait: %.4fs',
-                $stats['active_connections'] ?? 0,
-                $stats['idle_connections'] ?? 0,
-                $stats['waiting_coroutines'] ?? 0,
-                $stats['max_connections'] ?? 0,
-                $stats['average_wait_time'] ?? 0
+                is_numeric($stats['active_connections'] ?? null) ? (int) $stats['active_connections'] : 0,
+                is_numeric($stats['idle_connections'] ?? null) ? (int) $stats['idle_connections'] : 0,
+                is_numeric($stats['waiting_coroutines'] ?? null) ? (int) $stats['waiting_coroutines'] : 0,
+                is_numeric($stats['max_connections'] ?? null) ? (int) $stats['max_connections'] : 0,
+                is_numeric($stats['average_wait_time'] ?? null) ? (float) $stats['average_wait_time'] : 0.0
             );
         }
 

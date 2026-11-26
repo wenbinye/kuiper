@@ -42,6 +42,6 @@ class PhpEnumNormalizer implements NormalizerInterface
             return EnumHelper::tryFromName($class, $data) ?? EnumHelper::tryFrom($class, $data);
         }
 
-        return EnumHelper::tryFrom($class, $data);
+        return is_int($data) ? EnumHelper::tryFrom($class, $data) : null;
     }
 }

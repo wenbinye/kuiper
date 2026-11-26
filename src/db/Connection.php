@@ -267,13 +267,19 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
             unset($args[3]);
         }
 
+        $queryArgs = array_values($args);
+        $query = array_shift($queryArgs);
+        if (!is_string($query)) {
+            $query = '';
+        }
+
         $this->beforeQuery();
         try {
-            $sth = @$this->requirePdo()->query(...array_values($args));
+            $sth = @$this->requirePdo()->query($query, ...$queryArgs);
         } catch (\PDOException $e) {
             if (ErrorCode::isRetryable($e)) {
                 $this->reconnect();
-                $sth = $this->requirePdo()->query(...array_values($args));
+                $sth = $this->requirePdo()->query($query, ...$queryArgs);
             } else {
                 throw $e;
             }

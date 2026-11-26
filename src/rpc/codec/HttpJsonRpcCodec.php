@@ -85,7 +85,13 @@ class HttpJsonRpcCodec extends AbstractJsonRpcCodec
         if (null === $request) {
             throw new \InvalidArgumentException('HttpJsonRpcCodec decodeResponse requires RpcRequestInterface');
         }
+        $normalized = [];
+        foreach ($data as $key => $value) {
+            if (is_string($key)) {
+                $normalized[$key] = $value;
+            }
+        }
 
-        return $this->parseJsonRpcResponse($data, $request);
+        return $this->parseJsonRpcResponse($normalized, $request);
     }
 }

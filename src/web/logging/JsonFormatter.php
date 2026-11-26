@@ -22,16 +22,19 @@ class JsonFormatter implements LogFormatterInterface
         'http_user_agent', 'http_x_forwarded_for', 'request_time', 'extra', ];
 
     /**
-     * @param array<mixed> $fieldNames
-     * @param array<mixed> $extra
+     * @param array<string> $fieldNames
+     * @param array<mixed>  $extra
      */
     public function __construct(
+        /** @var array<string> */
         private readonly array $fieldNames = self::MAIN,
         array $extra = ['query', 'body', 'pid'],
         string|callable $dateFormat = 'Y-m-d\TH:i:s.v',
     ) {
         $this->setExtra($extra);
-        $this->dateFormatter = self::createDateFormatter($dateFormat);
+        $this->dateFormatter = self::createDateFormatter(
+            is_callable($dateFormat) ? 'Y-m-d\TH:i:s.v' : $dateFormat
+        );
         $this->initializeDefaultFields($this->fieldNames);
     }
 

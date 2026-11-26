@@ -119,7 +119,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
             // 每个接口有独立的工厂类
             $baseClass = $config['class'] ?? '';
             $position = is_string($baseClass) ? strrpos($baseClass, '\\') : false;
-            $namespace = false === $position ? '' : substr($baseClass, 0, $position);
+            $namespace = false === $position || !is_string($baseClass) ? '' : substr($baseClass, 0, $position);
 
             return [
                 RequestFactoryInterface::class => get($namespace.'\\RequestFactory'),

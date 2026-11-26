@@ -270,7 +270,7 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
     }
 
     /**
-     * @return array<mixed>
+     * @return array{0: string, 1: \ReflectionClass<object>}
      */
     private function getMethodDocComment(\ReflectionMethod $method): array
     {

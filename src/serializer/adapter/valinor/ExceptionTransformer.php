@@ -42,7 +42,9 @@ class ExceptionTransformer
                 ];
             }
 
-            return base64_encode(json_encode($data));
+            $json = json_encode($data);
+
+            return base64_encode(false === $json ? '' : $json);
         }
 
         return $next();

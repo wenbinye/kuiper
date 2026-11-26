@@ -36,15 +36,16 @@ class DateTimeNormalizer implements NormalizerInterface
      */
     public function denormalize(mixed $data, string|ReflectionTypeInterface $className): mixed
     {
-        $dateTimeClass = Text::isNotEmpty($className)
-            && (\DateTimeInterface::class === $className || is_a($className, \DateTimeImmutable::class, true))
+        $classNameText = is_string($className) ? $className : '';
+        $dateTimeClass = Text::isNotEmpty($classNameText)
+            && (\DateTimeInterface::class === $classNameText || is_a($classNameText, \DateTimeImmutable::class, true))
             ? \DateTimeImmutable::class
             : \DateTime::class;
         if (is_string($data)) {
             return new $dateTimeClass($data);
         }
 
-        if (is_array($data) && isset($data['date'], $data['timezone'])) {
+        if (is_array($data) && isset($data['date'], $data['timezone']) && is_string($data['date']) && is_string($data['timezone'])) {
             // \DateTime array
             return new $dateTimeClass($data['date'], new \DateTimeZone($data['timezone']));
         }

@@ -49,7 +49,12 @@ class Runtime extends SymfonyRuntime
      */
     public function __construct(array $options = [])
     {
-        parent::__construct($options);
+        $debug = $options['debug'] ?? null;
+        $env = $options['env'] ?? null;
+        parent::__construct([
+            'debug' => null === $debug || is_bool($debug) ? $debug : null,
+            'env' => is_string($env) ? $env : null,
+        ]);
     }
 
     public function getContainer(): ContainerInterface
@@ -160,11 +165,22 @@ class Runtime extends SymfonyRuntime
     {
         $container ??= $this->getContainer();
 
+        $serverRequestFactory = $container->get(ServerRequestFactoryInterface::class);
+        $uriFactory = $container->get(UriFactoryInterface::class);
+        $uploadedFileFactory = $container->get(UploadedFileFactoryInterface::class);
+        $streamFactory = $container->get(StreamFactoryInterface::class);
+        if (!$serverRequestFactory instanceof ServerRequestFactoryInterface
+            || !$uriFactory instanceof UriFactoryInterface
+            || !$uploadedFileFactory instanceof UploadedFileFactoryInterface
+            || !$streamFactory instanceof StreamFactoryInterface) {
+            throw new \RuntimeException('PSR-17 factories are not available');
+        }
+
         return new ServerRequestCreator(
-            $container->get(ServerRequestFactoryInterface::class),
-            $container->get(UriFactoryInterface::class),
-            $container->get(UploadedFileFactoryInterface::class),
-            $container->get(StreamFactoryInterface::class)
+            $serverRequestFactory,
+            $uriFactory,
+            $uploadedFileFactory,
+            $streamFactory
         );
     }
 

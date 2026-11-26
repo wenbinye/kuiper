@@ -61,7 +61,13 @@ class ClassMetadataFactory implements LoggerAwareInterface
                     try {
                         $cachedData = $item->get();
                         if (is_array($cachedData)) {
-                            $metadata = $this->unserializeMetadata($cachedData);
+                            $normalized = [];
+                            foreach ($cachedData as $key => $value) {
+                                if (is_string($key)) {
+                                    $normalized[$key] = $value;
+                                }
+                            }
+                            $metadata = $this->unserializeMetadata($normalized);
 
                             return $this->save($className, $metadata);
                         }
@@ -84,6 +90,7 @@ class ClassMetadataFactory implements LoggerAwareInterface
 
         // 3. 创建新元数据
         $metadata = new ClassMetadata($className);
+        /** @var class-string $className */
         $class = new \ReflectionClass($className);
         $this->parseConstructor($class, $metadata);
         $this->parseMethods($class, $metadata);
@@ -144,7 +151,10 @@ class ClassMetadataFactory implements LoggerAwareInterface
                 continue;
             }
             $field = new Field($metadata->getClassName(), $name);
-            $field->setType($parameterTypes[$name] ?? null);
+            $parameterType = $parameterTypes[$name] ?? null;
+            if (null !== $parameterType) {
+                $field->setType($parameterType);
+            }
             $serializeName = $this->getSerializeName($parameter);
             if (null !== $serializeName) {
                 $field->setSerializeName($serializeName);
@@ -240,8 +250,9 @@ class ClassMetadataFactory implements LoggerAwareInterface
             }
             $getter = $metadata->getGetter($property->getName());
             if (null !== $getter) {
-                if (true === $getter->getType()?->isUnknown()) {
-                    $getter->setType($field->getType());
+                $fieldType = $field->getType();
+                if (true === $getter->getType()?->isUnknown() && null !== $fieldType) {
+                    $getter->setType($fieldType);
                 }
                 $getter->setSerializeName($field->getSerializeName());
             } else {
@@ -249,8 +260,9 @@ class ClassMetadataFactory implements LoggerAwareInterface
             }
             $setter = $metadata->getSetter($property->getName());
             if (null !== $setter) {
-                if (true === $setter->getType()?->isUnknown()) {
-                    $setter->setType($field->getType());
+                $fieldType = $field->getType();
+                if (true === $setter->getType()?->isUnknown() && null !== $fieldType) {
+                    $setter->setType($fieldType);
                 }
                 $setter->setSerializeName($field->getSerializeName());
             } elseif (!$property->isReadOnly()) {

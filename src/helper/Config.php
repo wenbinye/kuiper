@@ -120,9 +120,6 @@ final class Config extends \ArrayIterator implements ConfigInterface
     }
 
     /**
-     * @return array<mixed>
-     */
-    /**
      * @return array{0: string|int, 1: string|null}
      */
     private function parseKey(string $key): array
@@ -132,7 +129,7 @@ final class Config extends \ArrayIterator implements ConfigInterface
         if (false === $pos && false === $posBracket) {
             return [$key, null];
         }
-        if (false === $pos || (false !== $posBracket && $posBracket < $pos)) {
+        if (false !== $posBracket && (false === $pos || $posBracket < $pos)) {
             if (0 === $posBracket) {
                 $posRight = strpos($key, ']');
                 if (false === $posRight) {
@@ -147,9 +144,11 @@ final class Config extends \ArrayIterator implements ConfigInterface
                 $current = substr($key, 0, $posBracket);
                 $rest = substr($key, $posBracket);
             }
-        } else {
+        } elseif (false !== $pos) {
             $current = substr($key, 0, $pos);
             $rest = substr($key, $pos + 1);
+        } else {
+            return [$key, null];
         }
 
         return [$current, $rest];
@@ -311,15 +310,20 @@ final class Config extends \ArrayIterator implements ConfigInterface
                 if (null !== $predicate && !$predicate($prefix.'.'.$key)) {
                     continue;
                 }
+                $current = $value;
                 do {
                     try {
-                        $value = preg_replace_callback($re, $replacer, $value);
+                        $replaced = preg_replace_callback($re, $replacer, $current);
                     } catch (\InvalidArgumentException $e) {
                         throw new \InvalidArgumentException("Fail to replace placeholder $prefix.$key: ".$e->getMessage());
                     }
-                } while (preg_match(self::PLACEHOLDER_REGEXP, $value));
+                    if (null === $replaced) {
+                        break;
+                    }
+                    $current = $replaced;
+                } while (preg_match(self::PLACEHOLDER_REGEXP, $current));
 
-                $properties[$key] = $value;
+                $properties[$key] = $current;
             } elseif ($value instanceof self) {
                 $this->replacePlaceholderRecursive($value, $replacer, $predicate, ('' === $prefix ? '' : $prefix.'.').$key);
             }

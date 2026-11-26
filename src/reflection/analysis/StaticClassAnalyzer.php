@@ -115,6 +115,7 @@ class StaticClassAnalyzer
             $traverser->addVisitor($visitor);
             $traverser->traverse($ast);
 
+            /** @var array<int, ClassMetadata> $classes */
             $classes = $visitor->getClasses();
 
             // Cache the result
@@ -200,10 +201,24 @@ class StaticClassAnalyzer
         }
 
         // Reconstruct ClassMetadata objects
-        return array_map(
-            fn ($data) => ClassMetadata::fromArray($data),
-            $cached['classes'] ?? []
-        );
+        $classes = [];
+        $cachedClasses = $cached['classes'] ?? [];
+        if (is_array($cachedClasses)) {
+            foreach ($cachedClasses as $data) {
+                if (!is_array($data)) {
+                    continue;
+                }
+                $normalized = [];
+                foreach ($data as $key => $value) {
+                    if (is_string($key)) {
+                        $normalized[$key] = $value;
+                    }
+                }
+                $classes[] = ClassMetadata::fromArray($normalized);
+            }
+        }
+
+        return $classes;
     }
 
     /**

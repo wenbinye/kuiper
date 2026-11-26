@@ -77,16 +77,17 @@ class BeanAwareInjection
     }
 
     /**
+     * @param class-string $awareInterfaceName
+     *
      * @throws \InvalidArgumentException if the interface is not valid for bean-aware injection
      * @throws \ReflectionException      if the interface does not exist
      */
     public static function create(string $awareInterfaceName): BeanAwareInjection
     {
-        try {
-            $reflectionClass = new \ReflectionClass($awareInterfaceName);
-        } catch (\ReflectionException $e) {
-            throw new \InvalidArgumentException(sprintf('Interface %s does not exist', $awareInterfaceName), 0, $e);
+        if (!interface_exists($awareInterfaceName)) {
+            throw new \InvalidArgumentException(sprintf('Interface %s does not exist', $awareInterfaceName));
         }
+        $reflectionClass = new \ReflectionClass($awareInterfaceName);
 
         // Only check public methods for security
         $methods = $reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC);

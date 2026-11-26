@@ -49,7 +49,7 @@ class SwooleTcpTransporter implements TransporterInterface
         $this->socket->send($request->getContent());
         $response = $this->socket->recv();
 
-        return new TcpTransportResponse($response ?: '');
+        return new TcpTransportResponse(is_string($response) ? $response : '');
     }
 
     /**
@@ -63,6 +63,6 @@ class SwooleTcpTransporter implements TransporterInterface
         $connection->send($request->getContent());
         $response = $connection->recv();
 
-        return new TcpTransportResponse($response ?: '');
+        return new TcpTransportResponse(is_string($response) ? $response : '');
     }
 }

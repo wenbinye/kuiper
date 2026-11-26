@@ -21,6 +21,7 @@ use Laminas\Code\Generator\ParameterGenerator;
 class ProxyGenerator implements ProxyGeneratorInterface
 {
     /**
+     * @param class-string $interfaceName
      * @param array<mixed> $context
      */
     public function generate(string $interfaceName, array $context = []): GeneratedClass

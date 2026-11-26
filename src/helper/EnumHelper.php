@@ -22,11 +22,13 @@ class EnumHelper
     private static array $reflectionCache = [];
 
     /**
+     * @param class-string $enumClass
+     *
      * @return \ReflectionEnum<\UnitEnum>
      */
     private static function getReflectionEnum(string $enumClass): \ReflectionEnum
     {
-        /** @var class-string $enumClass */
+        /** @var class-string<\UnitEnum> $enumClass */
         return self::$reflectionCache[$enumClass] ??= new \ReflectionEnum($enumClass);
     }
 
@@ -107,6 +109,9 @@ class EnumHelper
         return $default;
     }
 
+    /**
+     * @param class-string $enumClass
+     */
     public static function hasName(string $enumClass, string $name): bool
     {
         return self::getReflectionEnum($enumClass)->hasCase($name);

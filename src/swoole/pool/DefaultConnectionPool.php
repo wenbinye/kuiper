@@ -398,7 +398,11 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
         $this->logger?->debug(self::TAG.sprintf('Creating connection %s#%d', $this->poolName, $id));
 
         $resource = null;
-        $ret = \call_user_func_array($this->connectionFactory, [$id, &$resource]);
+        $factory = $this->connectionFactory;
+        if (null === $factory) {
+            throw new \RuntimeException('connection factory is not available');
+        }
+        $ret = \call_user_func_array($factory, [$id, &$resource]);
 
         // @phpstan-ignore isset.variable
         if (!isset($resource)) {

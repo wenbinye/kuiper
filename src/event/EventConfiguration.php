@@ -91,7 +91,7 @@ class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwa
                     $dispatcher->addListener($event, $eventListener);
                     $logger?->debug(static::TAG."add event listener {$listenerName} for {$event}");
                 }
-            } elseif (is_string($eventName)) {
+            } elseif (is_string($eventName) && is_callable($eventListener)) {
                 $dispatcher->addListener($eventName, $eventListener);
                 $logger?->debug(static::TAG."add event listener {$listenerName} for {$eventName}");
             }
@@ -103,10 +103,14 @@ class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwa
             $addListener($attribute->getEventName(), $component->getComponentClass()->getName());
         }
         foreach ((array) $config->get('application.bootstrap_listeners', []) as $key => $listener) {
-            $addListener(is_string($key) ? $key : null, $listener);
+            if (is_string($listener) || is_object($listener)) {
+                $addListener(is_string($key) ? $key : null, $listener);
+            }
         }
         foreach ((array) $config->get('application.listeners', []) as $key => $listener) {
-            $addListener(is_string($key) ? $key : null, $listener);
+            if (is_string($listener) || is_object($listener)) {
+                $addListener(is_string($key) ? $key : null, $listener);
+            }
         }
     }
 }
