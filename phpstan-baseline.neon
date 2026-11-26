@@ -1471,13 +1471,7 @@ parameters:
 			path: src/helper/Config.php
 
 		-
-			message: '#^Method kuiper\\helper\\EnumHelper\:\:getReflectionEnum\(\) return type with generic class ReflectionEnum does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/helper/EnumHelper.php
-
-		-
-			message: '#^Method kuiper\\helper\\EnumHelper\:\:getReflectionEnum\(\) should return ReflectionEnum but returns mixed\.$#'
+			message: '#^Method kuiper\\helper\\EnumHelper\:\:getReflectionEnum\(\) should return ReflectionEnum\<UnitEnum\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/helper/EnumHelper.php
@@ -2752,24 +2746,6 @@ parameters:
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 3
-			path: src/serializer/ClassMetadataFactory.php
-
-		-
-			message: '#^Method kuiper\\serializer\\ClassMetadataFactory\:\:parseConstructor\(\) has parameter \$class with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/serializer/ClassMetadataFactory.php
-
-		-
-			message: '#^Method kuiper\\serializer\\ClassMetadataFactory\:\:parseMethods\(\) has parameter \$class with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/serializer/ClassMetadataFactory.php
-
-		-
-			message: '#^Method kuiper\\serializer\\ClassMetadataFactory\:\:parseProperties\(\) has parameter \$class with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
 			path: src/serializer/ClassMetadataFactory.php
 
 		-

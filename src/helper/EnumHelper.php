@@ -20,6 +20,9 @@ class EnumHelper
      */
     private static array $reflectionCache = [];
 
+    /**
+     * @return \ReflectionEnum<\UnitEnum>
+     */
     private static function getReflectionEnum(string $enumClass): \ReflectionEnum
     {
         return self::$reflectionCache[$enumClass] ??= new \ReflectionEnum($enumClass);

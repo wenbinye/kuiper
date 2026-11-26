@@ -126,6 +126,9 @@ class ClassMetadataFactory implements LoggerAwareInterface
         }
     }
 
+    /**
+     * @param \ReflectionClass<object> $class
+     */
     private function parseConstructor(\ReflectionClass $class, ClassMetadata $metadata): void
     {
         $reflectionMethod = $class->getConstructor();
@@ -153,6 +156,9 @@ class ClassMetadataFactory implements LoggerAwareInterface
         }
     }
 
+    /**
+     * @param \ReflectionClass<object> $class
+     */
     private function parseMethods(\ReflectionClass $class, ClassMetadata $metadata): void
     {
         $isException = $class->isSubclassOf(\Exception::class);
@@ -212,6 +218,9 @@ class ClassMetadataFactory implements LoggerAwareInterface
         }
     }
 
+    /**
+     * @param \ReflectionClass<object> $class
+     */
     private function parseProperties(\ReflectionClass $class, ClassMetadata $metadata): void
     {
         foreach ($class->getProperties() as $property) {
