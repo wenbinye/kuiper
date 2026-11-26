@@ -13,12 +13,18 @@ use kuiper\reflection\ReflectionAttributeInterface;
 class AttributeMetadata implements ReflectionAttributeInterface
 {
     private string $name;
-    /** @var array<array{type: string, value: mixed, name: string|null}> */
+    /**
+     * 每个参数至少含 type，其余键随 type 而定：
+     * value（scalar/array/constant/expression）、name（命名参数名，位置参数为 null）、
+     * class + constant（class_constant）.
+     *
+     * @var array<array<string, mixed>>
+     */
     private array $arguments;
 
     /**
-     * @param string                                                      $name      Fully qualified attribute class name
-     * @param array<array{type: string, value: mixed, name: string|null}> $arguments Serialized arguments
+     * @param string                      $name      Fully qualified attribute class name
+     * @param array<array<string, mixed>> $arguments Serialized arguments
      */
     public function __construct(string $name, array $arguments = [])
     {
@@ -32,7 +38,7 @@ class AttributeMetadata implements ReflectionAttributeInterface
     }
 
     /**
-     * @return array<array{type: string, value: mixed, name: string|null}>
+     * @return array<array<string, mixed>>
      */
     public function getArguments(): array
     {
@@ -73,9 +79,9 @@ class AttributeMetadata implements ReflectionAttributeInterface
         $args = [];
         foreach ($this->arguments as $arg) {
             $value = $this->convertArgumentValue($arg);
-            $paramName = $arg['name'];
+            $paramName = $arg['name'] ?? null;
 
-            if (null !== $paramName) {
+            if (is_string($paramName) && '' !== $paramName) {
                 // Named parameter
                 $args[$paramName] = $value;
             } else {
@@ -157,13 +163,13 @@ class AttributeMetadata implements ReflectionAttributeInterface
     /**
      * Converts stored argument value to actual value.
      *
-     * @param array{type: string, value?: mixed, name: string|null, class?: string, constant?: string} $arg
+     * @param array<string, mixed> $arg
      *
      * @return mixed
      */
     private function convertArgumentValue(array $arg): mixed
     {
-        return match ($arg['type']) {
+        return match ($arg['type'] ?? '') {
             'scalar', 'array' => $arg['value'] ?? null,
             'constant' => match ($arg['value'] ?? null) {
                 'true', 'TRUE' => true,
@@ -178,7 +184,7 @@ class AttributeMetadata implements ReflectionAttributeInterface
     }
 
     /**
-     * @param array{class?: string, constant?: string} $arg
+     * @param array<string, mixed> $arg
      */
     private function resolveClassConstant(array $arg): mixed
     {
@@ -217,19 +223,14 @@ class AttributeMetadata implements ReflectionAttributeInterface
         $name = $data['name'] ?? '';
         $arguments = $data['arguments'] ?? [];
 
+        // 原样保留每个参数：位置参数的 name 必须保持 null，
+        // class_constant 依赖 class/constant 两个字段，不能改写成固定形状
         $normalized = [];
         if (is_array($arguments)) {
             foreach ($arguments as $argument) {
-                if (!is_array($argument)) {
-                    continue;
+                if (is_array($argument) && isset($argument['type']) && is_string($argument['type'])) {
+                    $normalized[] = $argument;
                 }
-                $type = $argument['type'] ?? '';
-                $value = $argument['value'] ?? null;
-                $argumentName = $argument['name'] ?? '';
-                if (!is_string($type) || !is_string($argumentName)) {
-                    continue;
-                }
-                $normalized[] = ['type' => $type, 'value' => $value, 'name' => $argumentName];
             }
         }
 

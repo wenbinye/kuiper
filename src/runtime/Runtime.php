@@ -45,16 +45,30 @@ class Runtime extends SymfonyRuntime
     private ?ContainerInterface $container = null;
 
     /**
-     * @param array<mixed> $options
+     * 运行时选项全量透传给 SymfonyRuntime，project_dir 等键在 getBasePath() 中读取.
+     *
+     * @param array{
+     *   debug?: ?bool,
+     *   env?: ?string,
+     *   disable_dotenv?: ?bool,
+     *   project_dir?: ?string,
+     *   prod_envs?: ?string[],
+     *   dotenv_path?: ?string,
+     *   test_envs?: ?string[],
+     *   use_putenv?: ?bool,
+     *   runtimes?: ?array<class-string, GenericRuntime>,
+     *   error_handler?: string|false,
+     *   env_var_name?: string,
+     *   debug_var_name?: string,
+     *   project_dir_var?: string|false,
+     *   dotenv_overload?: ?bool,
+     *   dotenv_extra_paths?: ?string[],
+     *   worker_loop_max?: int,
+     * } $options
      */
     public function __construct(array $options = [])
     {
-        $debug = $options['debug'] ?? null;
-        $env = $options['env'] ?? null;
-        parent::__construct([
-            'debug' => null === $debug || is_bool($debug) ? $debug : null,
-            'env' => is_string($env) ? $env : null,
-        ]);
+        parent::__construct($options);
     }
 
     public function getContainer(): ContainerInterface

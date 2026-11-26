@@ -17,7 +17,7 @@ class ReflectionNamespace implements LoggerAwareInterface
 {
     use LoggerAwareTrait;
     /**
-     * @var array<string, array<int|string, ReflectionClassInterface>>
+     * @var array<string, array<string, ReflectionClassInterface>>
      */
     private array $localCache = [];
 
@@ -115,7 +115,7 @@ class ReflectionNamespace implements LoggerAwareInterface
      *
      * @param string[] $namespaces List of namespaces
      *
-     * @return array<array-key, ReflectionClassInterface>
+     * @return array<string, ReflectionClassInterface>
      */
     public function getClasses(array $namespaces): array
     {
@@ -167,7 +167,7 @@ class ReflectionNamespace implements LoggerAwareInterface
      * @param string   $cacheKey    Cache key
      * @param string[] $directories List of directories
      *
-     * @return array<int, ReflectionClassInterface>|null Cached data, null if cache is invalid or not exists
+     * @return array<string, ReflectionClassInterface>|null Cached data, null if cache is invalid or not exists
      */
     private function getMetadataFromFileCache(string $cacheKey, array $directories): ?array
     {
@@ -193,11 +193,12 @@ class ReflectionNamespace implements LoggerAwareInterface
             }
         }
 
-        // Rebuild ClassMetadata objects
+        // Rebuild ClassMetadata objects，键必须保持为 class-string：
+        // ComponentScanner 直接把键当作类名使用
         if (isset($cached['metadata']) && is_array($cached['metadata'])) {
             $metadata = [];
-            foreach ($cached['metadata'] as $data) {
-                if (!is_array($data)) {
+            foreach ($cached['metadata'] as $className => $data) {
+                if (!is_string($className) || !is_array($data)) {
                     continue;
                 }
                 $normalized = [];
@@ -206,7 +207,7 @@ class ReflectionNamespace implements LoggerAwareInterface
                         $normalized[$key] = $value;
                     }
                 }
-                $metadata[] = ClassMetadata::fromArray($normalized);
+                $metadata[$className] = ClassMetadata::fromArray($normalized);
             }
 
             return $metadata;
