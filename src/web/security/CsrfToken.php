@@ -19,12 +19,12 @@ use Psr\Http\Message\ServerRequestInterface;
 class CsrfToken implements CsrfTokenInterface
 {
     /**
-     * @var array<mixed>
+     * @var array{tokenParamKey: string, tokenValueSessionId: string, tokenValueLength: int}
      */
     private array $options;
 
     /**
-     * @var array<mixed>
+     * @var array{tokenParamKey: string, tokenValueSessionId: string, tokenValueLength: int}
      */
     private static array $DEFAULT_OPTIONS = [
         'tokenParamKey' => '_token',
@@ -39,7 +39,14 @@ class CsrfToken implements CsrfTokenInterface
         private readonly SessionInterface $session,
         array $options = [],
     ) {
-        $this->options = array_merge(self::$DEFAULT_OPTIONS, $options);
+        $tokenParamKey = $options['tokenParamKey'] ?? null;
+        $tokenValueSessionId = $options['tokenValueSessionId'] ?? null;
+        $tokenValueLength = $options['tokenValueLength'] ?? null;
+        $this->options = [
+            'tokenParamKey' => is_string($tokenParamKey) ? $tokenParamKey : self::$DEFAULT_OPTIONS['tokenParamKey'],
+            'tokenValueSessionId' => is_string($tokenValueSessionId) ? $tokenValueSessionId : self::$DEFAULT_OPTIONS['tokenValueSessionId'],
+            'tokenValueLength' => is_numeric($tokenValueLength) ? (int) $tokenValueLength : self::$DEFAULT_OPTIONS['tokenValueLength'],
+        ];
     }
 
     /**
@@ -47,7 +54,9 @@ class CsrfToken implements CsrfTokenInterface
      */
     public function getTokenKey(): string
     {
-        return $this->options['tokenParamKey'];
+        $key = $this->options['tokenParamKey'] ?? null;
+
+        return is_string($key) ? $key : 'csrf_token';
     }
 
     /**

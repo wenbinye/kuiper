@@ -74,7 +74,7 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 
     public function createPropertyDocBlock(\ReflectionProperty $property): ReflectionPropertyDocBlockInterface
     {
-        return $this->getCached($property, function () use ($property): ReflectionPropertyDocBlock {
+        $docBlock = $this->getCached($property, function () use ($property): ReflectionPropertyDocBlock {
             $type = ReflectionType::fromPhpType($property->getType());
             if ($type->isUnknown()) {
                 $type = $this->parseTypeFromDocBlock(
@@ -86,13 +86,23 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 
             return new ReflectionPropertyDocBlock($property, $type);
         }, 'property:');
+        if (!$docBlock instanceof ReflectionPropertyDocBlockInterface) {
+            throw new \RuntimeException('Failed to create property doc block');
+        }
+
+        return $docBlock;
     }
 
     public function createMethodDocBlock(\ReflectionMethod $method): ReflectionMethodDocBlockInterface
     {
-        return $this->getCached($method, function () use ($method): ReflectionMethodDocBlock {
+        $docBlock = $this->getCached($method, function () use ($method): ReflectionMethodDocBlock {
             return new ReflectionMethodDocBlock($method, $this->getParameterTypes($method), $this->getReturnType($method));
         }, 'method:');
+        if (!$docBlock instanceof ReflectionMethodDocBlockInterface) {
+            throw new \RuntimeException('Failed to create method doc block');
+        }
+
+        return $docBlock;
     }
 
     /**

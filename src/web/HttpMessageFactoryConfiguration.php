@@ -71,8 +71,9 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
      */
     private function autoDetectPsr7Factory(array $factories): array
     {
-        foreach ($factories as $name => $config) {
-            if (class_exists($config['class'])) {
+        foreach ($factories as $config) {
+            $className = $config['class'] ?? '';
+            if (is_string($className) && class_exists($className)) {
                 return $this->createFactoryDefinitions($config);
             }
         }
@@ -116,8 +117,9 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
     {
         if ($config['separate']) {
             // 每个接口有独立的工厂类
-            $baseClass = $config['class'];
-            $namespace = substr($baseClass, 0, strrpos($baseClass, '\\'));
+            $baseClass = $config['class'] ?? '';
+            $position = is_string($baseClass) ? strrpos($baseClass, '\\') : false;
+            $namespace = false === $position ? '' : substr($baseClass, 0, $position);
 
             return [
                 RequestFactoryInterface::class => get($namespace.'\\RequestFactory'),
@@ -130,7 +132,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
         }
 
         // 单一工厂类实现所有接口
-        $def = get($config['class']);
+        $def = get(is_string($config['class'] ?? null) ? $config['class'] : '');
 
         return [
             RequestFactoryInterface::class => $def,

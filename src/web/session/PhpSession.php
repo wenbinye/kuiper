@@ -96,7 +96,7 @@ class PhpSession implements SessionInterface
      */
     public function getId(): string
     {
-        return session_id();
+        return session_id() ?: '';
     }
 
     /**
@@ -126,7 +126,7 @@ class PhpSession implements SessionInterface
         if ($result && ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
             setcookie(
-                session_name(),
+                session_name() ?: '',
                 '',
                 time() - 42000,
                 $params['path'],

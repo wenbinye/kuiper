@@ -26,7 +26,7 @@ class TcpConnectionHealthCheck implements ConnectionHealthCheckInterface
 
         // Check Swoole Client connection state
         if ($resource instanceof \Swoole\Client) {
-            return $resource->isConnected();
+            return true === $resource->isConnected();
         }
 
         // Check PDO connection

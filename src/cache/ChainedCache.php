@@ -100,6 +100,9 @@ class ChainedCache implements CacheInterface
     public function setMultiple(iterable $values, int|\DateInterval|null $ttl = null): bool
     {
         foreach ($values as $key => $value) {
+            if (!is_string($key)) {
+                continue;
+            }
             $this->set($key, $value, $ttl);
         }
 

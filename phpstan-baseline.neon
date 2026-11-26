@@ -1,262 +1,16 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Parameter \#1 \$callback of function call_user_func expects callable\(\)\: mixed, array\<mixed, mixed\>\|\(callable\(\)\: mixed\)\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/ArrayCache.php
-
-		-
-			message: '#^Method kuiper\\cache\\CacheConfiguration\:\:redis\(\) should return Redis but returns object\.$#'
-			identifier: return.type
-			count: 1
-			path: src/cache/CacheConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$key of method kuiper\\cache\\ChainedCache\:\:set\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/ChainedCache.php
-
-		-
-			message: '#^Method kuiper\\cache\\RedisFactory\:\:createConnection\(\) should return Redis\|RedisCluster but returns Predis\\ClientInterface\|Redis\|RedisArray\|RedisCluster\.$#'
-			identifier: return.type
-			count: 1
-			path: src/cache/RedisFactory.php
-
-		-
-			message: '#^Parameter \#1 \$url of function parse_url expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/RedisFactory.php
-
-		-
-			message: '#^Parameter \#2 \$subject of function preg_match expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/RedisFactory.php
-
-		-
-			message: '#^Parameter \#3 \$subject of function preg_replace expects array\<float\|int\|string\>\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/RedisFactory.php
-
-		-
-			message: '#^Parameter \#1 \$keys of method Psr\\Cache\\CacheItemPoolInterface\:\:deleteItems\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/SimpleCache.php
-
-		-
-			message: '#^Parameter \#1 \$keys of method Psr\\Cache\\CacheItemPoolInterface\:\:getItems\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/SimpleCache.php
-
-		-
-			message: '#^Parameter \#1 \$data of method kuiper\\cache\\SwooleTableCache\:\:unserialize\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/SwooleTableCache.php
-
-		-
-			message: '#^Parameter \#1 \$key of method kuiper\\cache\\SwooleTableCache\:\:set\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/SwooleTableCache.php
-
-		-
-			message: '#^Parameter \#1 \$key of method kuiper\\cache\\stash\\DriverInterface\:\:clear\(\) expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/stash/driver/Composite.php
-
-		-
-			message: '#^Parameter \#1 \$key of method kuiper\\cache\\stash\\DriverInterface\:\:storeData\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/stash/driver/Composite.php
-
-		-
-			message: '#^Parameter \#3 \$expiration of method kuiper\\cache\\stash\\DriverInterface\:\:storeData\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/cache/stash/driver/Composite.php
-
-		-
-			message: '#^Parameter \#1 \$data of function unserialize expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/stash/driver/Ephemeral.php
-
-		-
-			message: '#^Parameter \#1 \$data of function unserialize expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/cache/stash/driver/RedisDriver.php
-
-		-
 			message: '#^Parameter \#1 \$name of class Symfony\\Component\\Console\\Application constructor expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/console/ConsoleApplicationConfiguration.php
 
 		-
-			message: '#^Method kuiper\\db\\AbstractCrudRepository\:\:findAllBy\(\) should return array\<object\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/db/AbstractCrudRepository.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function call_user_func_array expects callable\(\)\: mixed, array\{PDO\|null, ''query''\} given\.$#'
+			message: '#^Parameter \#1 \$query of method PDO\:\:query\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 2
 			path: src/db/Connection.php
-
-		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/db/Criteria.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, Closure\(kuiper\\db\\criteria\\Sort\)\: string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/Criteria.php
-
-		-
-			message: '#^Parameter \#1 \$clause of method kuiper\\db\\Criteria\:\:merge\(\) expects kuiper\\db\\criteria\\CriteriaClauseInterface, kuiper\\db\\criteria\\CriteriaClauseInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/Criteria.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/Criteria.php
-
-		-
-			message: '#^Property kuiper\\db\\Criteria\:\:\$columns \(array\<string\>\) does not accept array\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: src/db/Criteria.php
-
-		-
-			message: '#^Parameter \#2 \$username of class kuiper\\db\\Connection constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
-			message: '#^Parameter \#3 \$password of class kuiper\\db\\Connection constructor expects string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
-			message: '#^Parameter \#3 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
-			message: '#^Parameter \#5 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/DbConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$db of class Aura\\SqlQuery\\QueryFactory constructor expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/QueryBuilder.php
-
-		-
-			message: '#^Parameter \#3 \$eventDispatcher of class kuiper\\db\\Statement constructor expects Psr\\EventDispatcher\\EventDispatcherInterface, Psr\\EventDispatcher\\EventDispatcherInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/QueryBuilder.php
-
-		-
-			message: '#^Method kuiper\\db\\Statement\:\:fetch\(\) should return array\<mixed\>\|false but returns mixed\.$#'
-			identifier: return.type
-			count: 2
-			path: src/db/Statement.php
-
-		-
-			message: '#^Parameter \#1 \$timeString of method kuiper\\db\\DateTimeFactoryInterface\:\:stringToTime\(\) expects string, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/AbstractDateTimeConverter.php
-
-		-
-			message: '#^Parameter \#1 \$separator of function explode expects non\-empty\-string, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/JoinerConverter.php
-
-		-
-			message: '#^Parameter \#1 \$string of function trim expects string, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/JoinerConverter.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/JsonConverter.php
-
-		-
-			message: '#^Parameter \#1 \$data of method kuiper\\serializer\\JsonSerializerInterface\:\:toJson\(\) expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/JsonObjectConverter.php
-
-		-
-			message: '#^Parameter \#1 \$jsonString of method kuiper\\serializer\\JsonSerializerInterface\:\:fromJson\(\) expects string, int\|string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/JsonObjectConverter.php
-
-		-
-			message: '#^Parameter \#2 \$name of static method kuiper\\helper\\EnumHelper\:\:hasName\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/PhpEnumConverter.php
-
-		-
-			message: '#^Parameter \#2 \$name of static method kuiper\\helper\\EnumHelper\:\:tryFromName\(\) expects string, int\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/PhpEnumConverter.php
-
-		-
-			message: '#^Parameter \#2 \$value of static method kuiper\\helper\\EnumHelper\:\:tryFrom\(\) expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/converter/PhpEnumConverter.php
-
-		-
-			message: '#^Parameter \#2 \$array of function array_map expects array, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/db/criteria/MetaModelCriteriaFilter.php
 
 		-
 			message: '#^Parameter \#1 \$string of function strlen expects string, string\|null given\.$#'
@@ -271,96 +25,6 @@ parameters:
 			path: src/db/event/listener/LogStatementQuery.php
 
 		-
-			message: '#^Parameter \#1 \$dbData of method kuiper\\db\\converter\\AttributeConverterInterface\:\:convertToEntityAttribute\(\) expects int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/metadata/Column.php
-
-		-
-			message: '#^Parameter \#1 \$arr of static method kuiper\\helper\\Arrays\:\:filter\(\) expects array\<mixed\>, array\<mixed\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_keys expects array, array\<mixed\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
-			message: '#^Parameter \#1 \$value of function count expects array\|Countable, array\<mixed\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
-			message: '#^Parameter \#2 \$columns of method kuiper\\db\\metadata\\MetaModel\:\:getColumnValues\(\) expects array\<kuiper\\db\\metadata\\Column\>, array\<kuiper\\db\\metadata\\Column\>\|kuiper\\db\\metadata\\Column given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
-			message: '#^Parameter \#1 \$children of method kuiper\\db\\metadata\\MetaModelProperty\:\:setChildren\(\) expects array\<kuiper\\db\\metadata\\MetaModelProperty\>, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/metadata/MetaModelFactory.php
-
-		-
-			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
-			identifier: argument.type
-			count: 4
-			path: src/db/metadata/MetaModelFactory.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\NamingContext\:\:getEntityClass\(\) should return ReflectionClass\<object\> but returns ReflectionClass\<object\>\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/db/metadata/NamingContext.php
-
-		-
-			message: '#^Parameter \#1 \$str of static method kuiper\\helper\\Text\:\:snakeCase\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/metadata/NamingStrategy.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\AbstractShardingCrudRepository\:\:batchUpdate\(\) should return array\<object\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/db/sharding/AbstractShardingCrudRepository.php
-
-		-
-			message: '#^Method kuiper\\db\\sharding\\AbstractShardingCrudRepository\:\:findAllByNaturalId\(\) should return array\<object\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/db/sharding/AbstractShardingCrudRepository.php
-
-		-
-			message: '#^Parameter \#1 \$entity of method kuiper\\db\\metadata\\MetaModelInterface\:\:getNaturalIdValues\(\) expects object, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/sharding/AbstractShardingCrudRepository.php
-
-		-
-			message: '#^Parameter \#1 \$entity of method kuiper\\db\\sharding\\AbstractShardingCrudRepository\:\:getShardFields\(\) expects object, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/sharding/AbstractShardingCrudRepository.php
-
-		-
-			message: '#^Parameter \#1 \$example of method kuiper\\db\\sharding\\AbstractShardingCrudRepository\:\:findByNaturalId\(\) expects object, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/sharding/AbstractShardingCrudRepository.php
-
-		-
-			message: '#^Parameter \#5 \$eventDispatcher of class kuiper\\db\\sharding\\Statement constructor expects Psr\\EventDispatcher\\EventDispatcherInterface, Psr\\EventDispatcher\\EventDispatcherInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/db/sharding/Cluster.php
-
-		-
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -373,12 +37,6 @@ parameters:
 			path: src/di/ComponentCollection.php
 
 		-
-			message: '#^Method kuiper\\di\\ComponentDefinitionSource\:\:getDefinitions\(\) should return array\<string, DI\\Definition\\Definition\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/di/ComponentDefinitionSource.php
-
-		-
 			message: '#^Parameter \#1 \$class of function class_exists expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -389,12 +47,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/di/ConfigurationDefinitionLoader.php
-
-		-
-			message: '#^Method kuiper\\di\\ContainerBuilder\:\:componentScan\(\) return type with generic class kuiper\\di\\ContainerBuilder does not specify its types\: ContainerClass$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/di/ContainerBuilder.php
 
 		-
 			message: '#^Parameter \#1 \$sources of class DI\\Definition\\Source\\SourceChain constructor expects list\<DI\\Definition\\Source\\DefinitionSource\>, array\<DI\\Definition\\Source\\DefinitionSource\> given\.$#'
@@ -413,30 +65,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/event/EventConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$arr of static method kuiper\\helper\\Arrays\:\:flatten\(\) expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/helper/Arrays.php
-
-		-
-			message: '#^Parameter \#1 \$key of function array_key_exists expects int\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/helper/Arrays.php
-
-		-
-			message: '#^Parameter \#1 \$arr of static method kuiper\\helper\\Config\:\:create\(\) expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/helper/ComposerJson.php
-
-		-
-			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/helper/ComposerJson.php
 
 		-
 			message: '#^Parameter \#1 \$path of function dirname expects string, string\|false given\.$#'
@@ -475,26 +103,8 @@ parameters:
 			path: src/helper/Config.php
 
 		-
-			message: '#^Method kuiper\\helper\\EnumHelper\:\:fromName\(\) should return T but returns UnitEnum\.$#'
-			identifier: return.type
-			count: 1
-			path: src/helper/EnumHelper.php
-
-		-
-			message: '#^Parameter \#1 \$enumClass of static method kuiper\\helper\\EnumHelper\:\:tryFromName\(\) expects class\-string\<UnitEnum\>, class\-string\<T\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/helper/EnumHelper.php
-
-		-
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionEnum constructor expects class\-string\<UnitEnum\>\|UnitEnum, class\-string given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/helper/EnumHelper.php
-
-		-
-			message: '#^Unable to resolve the template type T in call to method static method kuiper\\helper\\EnumHelper\:\:tryFromName\(\)$#'
-			identifier: argument.templateType
 			count: 1
 			path: src/helper/EnumHelper.php
 
@@ -517,12 +127,6 @@ parameters:
 			path: src/helper/Text.php
 
 		-
-			message: '#^Binary operation "\+\=" between mixed and array\<mixed\> results in an error\.$#'
-			identifier: assignOp.invalid
-			count: 1
-			path: src/http/client/HttpClientConfiguration.php
-
-		-
 			message: '#^Parameter \#1 \$logger of static method GuzzleHttp\\Middleware\:\:log\(\) expects Psr\\Log\\LoggerInterface, Psr\\Log\\LoggerInterface\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -541,12 +145,6 @@ parameters:
 			path: src/http/client/HttpClientFactory.php
 
 		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, object given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/http/client/HttpRpcExecutorFactory.php
-
-		-
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -559,21 +157,9 @@ parameters:
 			path: src/http/client/HttpRpcExecutorFactory.php
 
 		-
-			message: '#^Parameter \#1 \$name of method kuiper\\logger\\LoggerConfiguration\:\:createRootLogger\(\) expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$name of static method Monolog\\Level\:\:fromName\(\) expects ''ALERT''\|''Alert''\|''alert''\|''CRITICAL''\|''Critical''\|''critical''\|''DEBUG''\|''Debug''\|''debug''\|''EMERGENCY''\|''Emergency''\|''emergency''\|''ERROR''\|''Error''\|''error''\|''INFO''\|''Info''\|''info''\|''NOTICE''\|''Notice''\|''notice''\|''WARNING''\|''Warning''\|''warning'', string given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/logger/LoggerConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$name of static method Monolog\\Level\:\:fromName\(\) expects ''ALERT''\|''Alert''\|''alert''\|''CRITICAL''\|''Critical''\|''critical''\|''DEBUG''\|''Debug''\|''debug''\|''EMERGENCY''\|''Emergency''\|''emergency''\|''ERROR''\|''Error''\|''error''\|''INFO''\|''Info''\|''info''\|''NOTICE''\|''Notice''\|''notice''\|''WARNING''\|''Warning''\|''warning'', mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/logger/LoggerConfiguration.php
-
-		-
-			message: '#^Parameter \#2 \$logFile of method kuiper\\logger\\LoggerConfiguration\:\:validateLogPath\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
 			path: src/logger/LoggerConfiguration.php
 
 		-
@@ -583,19 +169,13 @@ parameters:
 			path: src/logger/LoggerConfiguration.php
 
 		-
-			message: '#^Method kuiper\\logger\\LoggerFactory\:\:parseLogLevel\(\) should return int\<0, 600\> but returns int\.$#'
-			identifier: return.type
-			count: 1
-			path: src/logger/LoggerFactory.php
-
-		-
 			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/logger/LoggerFactory.php
 
 		-
-			message: '#^Parameter \#2 \$level of class Monolog\\Handler\\StreamHandler constructor expects 100\|200\|250\|300\|400\|500\|550\|600\|''ALERT''\|''alert''\|''CRITICAL''\|''critical''\|''DEBUG''\|''debug''\|''EMERGENCY''\|''emergency''\|''ERROR''\|''error''\|''INFO''\|''info''\|''NOTICE''\|''notice''\|''WARNING''\|''warning''\|Monolog\\Level, int\<0, 600\> given\.$#'
+			message: '#^Parameter \#2 \$level of class Monolog\\Handler\\StreamHandler constructor expects 100\|200\|250\|300\|400\|500\|550\|600\|''ALERT''\|''alert''\|''CRITICAL''\|''critical''\|''DEBUG''\|''debug''\|''EMERGENCY''\|''emergency''\|''ERROR''\|''error''\|''INFO''\|''info''\|''NOTICE''\|''notice''\|''WARNING''\|''warning''\|Monolog\\Level, int given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/logger/LoggerFactory.php
@@ -605,18 +185,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/logger/processor/JsonUnescapeUnicode.php
-
-		-
-			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:createMethodDocBlock\(\) should return kuiper\\reflection\\ReflectionMethodDocBlockInterface but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/reflection/ReflectionDocBlockFactory.php
-
-		-
-			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:createPropertyDocBlock\(\) should return kuiper\\reflection\\ReflectionPropertyDocBlockInterface but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/reflection/ReflectionDocBlockFactory.php
 
 		-
 			message: '#^Parameter \#1 \$docBlock of method kuiper\\reflection\\ReflectionDocBlockFactory\:\:parseTypeFromDocBlock\(\) expects string, mixed given\.$#'
@@ -649,32 +217,8 @@ parameters:
 			path: src/reflection/ReflectionDocBlockFactory.php
 
 		-
-			message: '#^Method kuiper\\reflection\\ReflectionNamespace\:\:getClasses\(\) should return array\<class\-string, kuiper\\reflection\\ReflectionClass\> but returns array\<string, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Method kuiper\\reflection\\ReflectionNamespace\:\:getMetadataFromFileCache\(\) never returns array\<string, mixed\> so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Method kuiper\\reflection\\ReflectionNamespace\:\:getMetadataFromFileCache\(\) should return array\<string, mixed\>\|null but returns list\<kuiper\\reflection\\analysis\\ClassMetadata\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
 			message: '#^Parameter \#1 \$data of static method kuiper\\reflection\\analysis\\ClassMetadata\:\:fromArray\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Property kuiper\\reflection\\ReflectionNamespace\:\:\$localCache \(array\<string, array\<string, kuiper\\reflection\\ReflectionClassInterface\>\>\) does not accept array\<string, array\<string, mixed\>\>\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: src/reflection/ReflectionNamespace.php
 
@@ -701,12 +245,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: src/reflection/analysis/ClassNodeVisitor.php
-
-		-
-			message: '#^Method kuiper\\reflection\\analysis\\StaticClassAnalyzer\:\:analyzeFile\(\) should return array\<kuiper\\reflection\\ReflectionClassInterface\> but returns array\<mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/reflection/analysis/StaticClassAnalyzer.php
 
 		-
 			message: '#^Parameter \#1 \$data of static method kuiper\\reflection\\analysis\\ClassMetadata\:\:fromArray\(\) expects array\<string, mixed\>, mixed given\.$#'
@@ -865,12 +403,6 @@ parameters:
 			path: src/rpc/client/ProxyGenerator.php
 
 		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/rpc/client/RpcRequestFactory.php
-
-		-
 			message: '#^Parameter \#1 \$args of method kuiper\\rpc\\message\\RpcMethodInterface\:\:withArguments\(\) expects array\<mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -985,58 +517,10 @@ parameters:
 			path: src/serializer/ClassMetadataFactory.php
 
 		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/Serializer.php
-
-		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\normalizer\\ObjectNormalizer\:\:normalize\(\) expects array\<mixed\>, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/Serializer.php
-
-		-
-			message: '#^Parameter \#1 \$value of method kuiper\\serializer\\Serializer\:\:toArrayType\(\) expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/Serializer.php
-
-		-
-			message: '#^Parameter \#2 \$dataType of method kuiper\\serializer\\Serializer\:\:denormalize\(\) expects kuiper\\reflection\\ReflectionTypeInterface\|string, object\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/Serializer.php
-
-		-
-			message: '#^Parameter \#2 \$normalizer of method kuiper\\serializer\\Serializer\:\:addObjectNormalizer\(\) expects kuiper\\serializer\\NormalizerInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/Serializer.php
-
-		-
 			message: '#^Parameter \#1 \$transformer of method CuyZ\\Valinor\\NormalizerBuilder\:\:registerTransformer\(\) expects \(pure\-callable\(\)\: mixed\)\|class\-string, kuiper\\serializer\\adapter\\valinor\\DateTimeTransformer given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/serializer/SerializerConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\adapter\\ValinorSerializerAdapter\:\:normalize\(\) expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/adapter/ValinorSerializerAdapter.php
-
-		-
-			message: '#^Parameter \#1 \$string of function base64_encode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/adapter/ValinorSerializerAdapter.php
-
-		-
-			message: '#^Parameter \#2 \$dataType of method kuiper\\serializer\\adapter\\ValinorSerializerAdapter\:\:denormalize\(\) expects kuiper\\reflection\\ReflectionTypeInterface\|string, object\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/adapter/ValinorSerializerAdapter.php
 
 		-
 			message: '#^Parameter \#1 \$datetime of class DateTimeImmutable constructor expects string, mixed given\.$#'
@@ -1081,48 +565,6 @@ parameters:
 			path: src/serializer/normalizer/ExceptionNormalizer.php
 
 		-
-			message: '#^Part \$exceptionClass \(mixed\) of encapsed string cannot be cast to string\.$#'
-			identifier: encapsedStringPart.nonString
-			count: 1
-			path: src/serializer/normalizer/ExceptionNormalizer.php
-
-		-
-			message: '#^Parameter \#1 \$className of method kuiper\\serializer\\ClassMetadataFactory\:\:create\(\) expects string, false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/normalizer/ObjectNormalizer.php
-
-		-
-			message: '#^Parameter \#1 \$object of function get_class expects object, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/normalizer/ObjectNormalizer.php
-
-		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\Field\:\:getValue\(\) expects object, array\<mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/normalizer/ObjectNormalizer.php
-
-		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/normalizer/ObjectNormalizer.php
-
-		-
-			message: '#^Parameter \#1 \$objectOrClass of class ReflectionClass constructor expects class\-string\<T of object\>\|T of object, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/serializer/normalizer/ObjectNormalizer.php
-
-		-
-			message: '#^Parameter \#2 \$dataType of method kuiper\\serializer\\NormalizerInterface\:\:denormalize\(\) expects kuiper\\reflection\\ReflectionTypeInterface\|string, kuiper\\reflection\\ReflectionTypeInterface\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/serializer/normalizer/ObjectNormalizer.php
-
-		-
 			message: '#^Parameter \#2 \$value of static method kuiper\\helper\\EnumHelper\:\:tryFrom\(\) expects int\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1159,24 +601,6 @@ parameters:
 			path: src/swoole/exception/PoolTimeoutException.php
 
 		-
-			message: '#^Method kuiper\\swoole\\pool\\ConnectionProxyGenerator\:\:generateProxyClass\(\) should return class\-string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/swoole/pool/ConnectionProxyGenerator.php
-
-		-
-			message: '#^Method kuiper\\swoole\\pool\\ConnectionProxyGenerator\:\:generateProxyClass\(\) should return class\-string but returns string\.$#'
-			identifier: return.type
-			count: 1
-			path: src/swoole/pool/ConnectionProxyGenerator.php
-
-		-
-			message: '#^PHPDoc tag @return with type T is not subtype of native type object\.$#'
-			identifier: return.phpDocType
-			count: 1
-			path: src/swoole/pool/ConnectionProxyGenerator.php
-
-		-
 			message: '#^Parameter \#1 \$proxyClassName of method kuiper\\swoole\\pool\\ConnectionProxyGenerator\:\:getProxyFilePath\(\) expects class\-string, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1195,10 +619,10 @@ parameters:
 			path: src/swoole/pool/ConnectionProxyGenerator.php
 
 		-
-			message: '#^Method kuiper\\swoole\\pool\\DefaultConnectionPool\:\:popConnectionWithTimeout\(\) should return kuiper\\swoole\\pool\\ConnectionInterface but returns mixed\.$#'
-			identifier: return.type
+			message: '#^Property kuiper\\swoole\\pool\\ConnectionProxyGenerator\:\:\$generatedClassCache \(array\<class\-string, class\-string\>\) does not accept array\<class\-string, string\>\.$#'
+			identifier: assign.propertyType
 			count: 1
-			path: src/swoole/pool/DefaultConnectionPool.php
+			path: src/swoole/pool/ConnectionProxyGenerator.php
 
 		-
 			message: '#^Parameter \#1 \$callback of function call_user_func_array expects callable\(\)\: mixed, \(callable\(\)\: mixed\)\|null given\.$#'
@@ -1237,136 +661,22 @@ parameters:
 			path: src/swoole/pool/PoolFactory.php
 
 		-
-			message: '#^Method kuiper\\swoole\\pool\\TcpConnectionHealthCheck\:\:isHealthy\(\) should return bool but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/swoole/pool/TcpConnectionHealthCheck.php
-
-		-
-			message: '#^Parameter \#2 \$callable of method Slim\\Interfaces\\RouteCollectorProxyInterface\<Psr\\Container\\ContainerInterface\>\:\:any\(\) expects array\{class\-string, string\}\|\(callable\(\)\: mixed\)\|string, array\{mixed, non\-empty\-string\} given\.$#'
+			message: '#^Parameter \#2 \$callable of method Slim\\Interfaces\\RouteCollectorProxyInterface\<Psr\\Container\\ContainerInterface\>\:\:any\(\) expects array\{class\-string, string\}\|\(callable\(\)\: mixed\)\|string, array\{object, string\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/AttributeProcessor.php
 
 		-
-			message: '#^Parameter \#3 \$callable of method Slim\\Interfaces\\RouteCollectorProxyInterface\<Psr\\Container\\ContainerInterface\>\:\:map\(\) expects array\{class\-string, string\}\|\(callable\(\)\: mixed\)\|string, array\{mixed, non\-empty\-string\} given\.$#'
+			message: '#^Parameter \#3 \$callable of method Slim\\Interfaces\\RouteCollectorProxyInterface\<Psr\\Container\\ContainerInterface\>\:\:map\(\) expects array\{class\-string, string\}\|\(callable\(\)\: mixed\)\|string, array\{object, string\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/AttributeProcessor.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\{kuiper\\web\\controller\\ControllerInterface, string\} is not subtype of native type callable\(\)\: mixed\.$#'
-			identifier: varTag.nativeType
-			count: 1
-			path: src/web/ControllerInvocationStrategy.php
-
-		-
-			message: '#^Parameter \#1 \$class of function class_exists expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/HttpMessageFactoryConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$entryName of function DI\\get expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/HttpMessageFactoryConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$haystack of function strrpos expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/HttpMessageFactoryConfiguration.php
 
 		-
 			message: '#^Parameter \#1 \$string of function substr expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/HttpMessageFactoryConfiguration.php
-
-		-
-			message: '#^Parameter \#3 \$length of function substr expects int\|null, int\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/HttpMessageFactoryConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$paths of class Twig\\Loader\\FilesystemLoader constructor expects array\<string\>\|string, array\<mixed, mixed\>\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Parameter \#1 \$acl of class kuiper\\web\\middleware\\PreAuthorize constructor expects kuiper\\web\\security\\AclInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/attribute/PreAuthorize.php
-
-		-
-			message: '#^Parameter \#1 \$limiter of class kuiper\\web\\middleware\\RateLimit constructor expects kuiper\\web\\ratelimit\\RateLimiterInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/attribute/RateLimit.php
-
-		-
-			message: '#^Method kuiper\\web\\controller\\AbstractController\:\:getRequest\(\) should return Psr\\Http\\Message\\ServerRequestInterface but returns Psr\\Http\\Message\\ServerRequestInterface\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/controller/AbstractController.php
-
-		-
-			message: '#^Method kuiper\\web\\controller\\AbstractController\:\:getResponse\(\) should return Psr\\Http\\Message\\ResponseInterface but returns Psr\\Http\\Message\\ResponseInterface\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/controller/AbstractController.php
-
-		-
-			message: '#^Method kuiper\\web\\handler\\ErrorHandler\:\:determineContentType\(\) should return string\|null but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/handler/ErrorHandler.php
-
-		-
-			message: '#^Method kuiper\\web\\handler\\ErrorHandler\:\:renderError\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/handler/ErrorHandler.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function call_user_func expects callable\(\)\: mixed, Slim\\Interfaces\\ErrorRendererInterface\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/handler/ErrorHandler.php
-
-		-
-			message: '#^Parameter \#1 \$string of static method kuiper\\web\\http\\ResponseHelper\:\:splitOnAttributeDelimiter\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/http/ResponseHelper.php
-
-		-
-			message: '#^Parameter \#2 \$value of method Psr\\Http\\Message\\MessageInterface\:\:withAddedHeader\(\) expects array\<string\>\|string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/http/ResponseHelper.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/http/ResponseHelper.php
-
-		-
-			message: '#^Method kuiper\\web\\http\\ServerRequestHolder\:\:getRequest\(\) should return Psr\\Http\\Message\\ServerRequestInterface\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/http/ServerRequestHolder.php
-
-		-
-			message: '#^Method kuiper\\web\\logging\\JsonFormatter\:\:getJwtPayload\(\) should return array\<string, mixed\>\|null but returns array\<mixed, mixed\>\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/logging/JsonFormatter.php
 
 		-
 			message: '#^Parameter \#1 \$dateFormatter of static method kuiper\\web\\logging\\JsonFormatter\:\:createDateFormatter\(\) expects kuiper\\web\\logging\\DateFormatterInterface\|string, \(callable\)\|string given\.$#'
@@ -1381,172 +691,10 @@ parameters:
 			path: src/web/logging/JsonFormatter.php
 
 		-
-			message: '#^Method kuiper\\web\\logging\\TextFormatter\:\:getJwtPayload\(\) should return array\<string, mixed\>\|null but returns array\<mixed, mixed\>\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/logging/TextFormatter.php
-
-		-
 			message: '#^Parameter \#1 \$message of method Psr\\Log\\LoggerInterface\:\:info\(\) expects string\|Stringable, mixed given\.$#'
 			identifier: argument.type
 			count: 2
 			path: src/web/middleware/AccessLog.php
-
-		-
-			message: '#^Method kuiper\\web\\middleware\\RemoteAddress\:\:get\(\) should return string\|null but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/middleware/RemoteAddress.php
-
-		-
-			message: '#^Parameter \#2 \$className of method kuiper\\web\\security\\UserIdentityNormalizerInterface\:\:denormalize\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/security/Auth.php
-
-		-
-			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/security/Auth.php
-
-		-
-			message: '#^Method kuiper\\web\\security\\CsrfToken\:\:getTokenKey\(\) should return string but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/security/CsrfToken.php
-
-		-
-			message: '#^Parameter \#1 \$bytes of method kuiper\\web\\security\\CsrfToken\:\:generateRandomString\(\) expects int, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/security/CsrfToken.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\SessionInterface\:\:get\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/security/CsrfToken.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\SessionInterface\:\:remove\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/security/CsrfToken.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\SessionInterface\:\:set\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/security/CsrfToken.php
-
-		-
-			message: '#^Method kuiper\\web\\security\\GenericUserIdentity\:\:getAuthorities\(\) should return array\<string\> but returns array\<mixed, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/security/GenericUserIdentity.php
-
-		-
-			message: '#^Parameter \#1 \$role of method kuiper\\web\\security\\AclInterface\:\:isAllowed\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/web/security/PermissionEvaluator.php
-
-		-
-			message: '#^Parameter \#2 \$authority of method kuiper\\web\\security\\AclInterface\:\:isAllowed\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: src/web/security/PermissionEvaluator.php
-
-		-
-			message: '#^Method kuiper\\web\\security\\SecurityContext\:\:fromRequest\(\) should return kuiper\\web\\security\\SecurityContext but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/security/SecurityContext.php
-
-		-
-			message: '#^Method kuiper\\web\\security\\SecurityContext\:\:getAuth\(\) should return kuiper\\web\\security\\AuthInterface but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/security/SecurityContext.php
-
-		-
-			message: '#^Method kuiper\\web\\security\\SecurityContext\:\:getCsrfToken\(\) should return kuiper\\web\\security\\CsrfTokenInterface but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/security/SecurityContext.php
-
-		-
-			message: '#^Method kuiper\\web\\security\\SecurityContext\:\:getFlash\(\) should return kuiper\\web\\session\\FlashInterface but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/security/SecurityContext.php
-
-		-
-			message: '#^Parameter \#2 \$session of static method kuiper\\web\\security\\SecurityContext\:\:createComponent\(\) expects kuiper\\web\\session\\SessionInterface, mixed given\.$#'
-			identifier: argument.type
-			count: 3
-			path: src/web/security/SecurityContext.php
-
-		-
-			message: '#^Method kuiper\\web\\security\\UserIdentityNormalizer\:\:denormalize\(\) should return kuiper\\web\\security\\UserIdentity but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/security/UserIdentityNormalizer.php
-
-		-
-			message: '#^Parameter \#1 \$object of method kuiper\\serializer\\NormalizerInterface\:\:normalize\(\) expects array\<mixed\>, kuiper\\web\\security\\UserIdentity given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/security/UserIdentityNormalizer.php
-
-		-
-			message: '#^Method kuiper\\web\\session\\CacheSessionHandler\:\:read\(\) should return string\|false but returns mixed\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/session/CacheSessionHandler.php
-
-		-
-			message: '#^Parameter \#1 \$length of function random_bytes expects int\<1, max\>, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheSessionHandler.php
-
-		-
-			message: '#^Method kuiper\\web\\session\\CacheStoreSession\:\:encode\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
-
-		-
-			message: '#^Parameter \#1 \$data of method kuiper\\web\\session\\CacheStoreSession\:\:decode\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
-
-		-
-			message: '#^Parameter \#1 \$data of method kuiper\\web\\session\\CacheStoreSession\:\:encryptData\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
-
-		-
-			message: '#^Parameter \#1 \$data of method kuiper\\web\\session\\CacheStoreSession\:\:generateSignature\(\) expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\CacheStoreSession\:\:set\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
-
-		-
-			message: '#^Parameter \#3 \$key of function hash_hmac expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
 
 		-
 			message: '#^Parameter \#3 \$passphrase of function openssl_decrypt expects string, string\|null given\.$#'
@@ -1561,43 +709,7 @@ parameters:
 			path: src/web/session/CacheStoreSession.php
 
 		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\EphemeralSession\:\:set\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/EphemeralSession.php
-
-		-
-			message: '#^Method kuiper\\web\\session\\PhpSession\:\:getId\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/session/PhpSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\PhpSession\:\:set\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/PhpSession.php
-
-		-
-			message: '#^Parameter \#1 \$name of function setcookie expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/PhpSession.php
-
-		-
-			message: '#^Parameter \#2 \$value of function ini_set expects bool\|float\|int\|string\|null, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/PhpSessionFactory.php
-
-		-
-			message: '#^Method kuiper\\web\\session\\SessionFlash\:\:getMessages\(\) should return array\<string, array\<int, string\>\> but returns array\<mixed\>\.$#'
-			identifier: return.type
+			message: '#^Property kuiper\\web\\session\\SessionFlash\:\:\$messages \(array\<string, array\<int, string\>\>\|null\) does not accept array\<mixed\>\.$#'
+			identifier: assign.propertyType
 			count: 1
 			path: src/web/session/SessionFlash.php
-
-		-
-			message: '#^Method kuiper\\web\\view\\PhpView\:\:render\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: src/web/view/PhpView.php

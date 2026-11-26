@@ -47,6 +47,11 @@ class UserIdentityNormalizer implements UserIdentityNormalizerInterface
         }
 
         // 使用 Serializer 反序列化对象
-        return $this->serializer->denormalize($data, $className);
+        $identity = $this->serializer->denormalize($data, $className);
+        if (!$identity instanceof UserIdentity) {
+            throw new \InvalidArgumentException(sprintf('User identity class "%s" must implement UserIdentity.', $className));
+        }
+
+        return $identity;
     }
 }

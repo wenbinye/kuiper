@@ -45,7 +45,7 @@ class StaticClassAnalyzer
      *
      * @param string $filePath Absolute path to PHP file
      *
-     * @return ReflectionClassInterface[] Array of class metadata (empty if parse fails)
+     * @return array<int, ReflectionClassInterface> Array of class metadata (empty if parse fails)
      */
     public function analyzeFile(string $filePath): array
     {
@@ -87,7 +87,8 @@ class StaticClassAnalyzer
         // Try AST cache if available
         if ($this->astCache) {
             $cached = $this->getFromAstCache($realPath, $fileHash);
-            if (null !== $cached) {
+            if (is_array($cached)) {
+                /** @var array<int, ReflectionClassInterface> $cached */
                 return $cached;
             }
         }

@@ -474,7 +474,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     {
         $basePath = $this->config->get('application.base_path');
         $loaderPath = $options['path'] ?? $basePath ?? getcwd();
-        if (!is_string($loaderPath) && !is_array($loaderPath)) {
+        if (is_array($loaderPath)) {
+            $loaderPath = array_values(array_filter($loaderPath, 'is_string'));
+        } elseif (!is_string($loaderPath)) {
             $loaderPath = (string) getcwd();
         }
 

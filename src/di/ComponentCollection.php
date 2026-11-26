@@ -23,7 +23,7 @@ final class ComponentCollection
     /**
      * Instance-level component storage.
      *
-     * @var Component[][]
+     * @var array<string, array<string, Component>>
      */
     private array $components = [];
 
@@ -119,7 +119,10 @@ final class ComponentCollection
             return $this->resolveInstanceOf($componentClass);
         }
 
-        return array_values($this->components[$componentClass] ?? []);
+        $components = $this->components[$componentClass] ?? [];
+
+        /** @var array<int, Component> $components */
+        return array_values($components);
     }
 
     /**

@@ -87,7 +87,7 @@ class ValinorSerializerAdapter implements SerializerInterface
         try {
             $data = json_decode($jsonString, true, 512, JSON_THROW_ON_ERROR);
 
-            return $this->denormalize($data, $type);
+            return $this->denormalize($data, is_string($type) ? $type : '');
         } catch (\JsonException $e) {
             throw new SerializeException('Failed to decode JSON', 0, $e);
         }
@@ -108,7 +108,9 @@ class ValinorSerializerAdapter implements SerializerInterface
                     'code' => $object->getCode(),
                 ];
 
-                return base64_encode(json_encode($data));
+                $json = json_encode($data);
+
+                return base64_encode(false === $json ? '' : $json);
             }
 
             // DateTimeInterface 和 UnitEnum 使用 Valinor 内置处理

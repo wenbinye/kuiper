@@ -40,7 +40,9 @@ class ServerRequestHolder
      */
     public static function getRequest(): ?ServerRequestInterface
     {
-        return Coroutine::getContext()[self::REQUEST_CONTEXT_KEY];
+        $request = Coroutine::getContext()[self::REQUEST_CONTEXT_KEY] ?? null;
+
+        return $request instanceof ServerRequestInterface ? $request : null;
     }
 
     /**

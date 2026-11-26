@@ -17,7 +17,7 @@ class ReflectionNamespace implements LoggerAwareInterface
 {
     use LoggerAwareTrait;
     /**
-     * @var array<string, array<string, ReflectionClassInterface>>
+     * @var array<string, array<int|string, ReflectionClassInterface>>
      */
     private array $localCache = [];
 
@@ -115,9 +115,7 @@ class ReflectionNamespace implements LoggerAwareInterface
      *
      * @param string[] $namespaces List of namespaces
      *
-     * @return array<class-string, ReflectionClass>
-     *
-     * @phpstan-ignore class.notFound
+     * @return array<array-key, ReflectionClassInterface>
      */
     public function getClasses(array $namespaces): array
     {
@@ -125,7 +123,7 @@ class ReflectionNamespace implements LoggerAwareInterface
         $id = hash('sha256', implode("\0", $directories));
 
         if (isset($this->localCache[$id])) {
-            return $this->localCache[$id]; // @phpstan-ignore return.type
+            return $this->localCache[$id];
         }
 
         // Check file cache
@@ -160,7 +158,7 @@ class ReflectionNamespace implements LoggerAwareInterface
             $this->saveMetadataToFileCache($id, $classes, $directories);
         }
 
-        return $classes; // @phpstan-ignore return.type
+        return $classes;
     }
 
     /**
@@ -169,7 +167,7 @@ class ReflectionNamespace implements LoggerAwareInterface
      * @param string   $cacheKey    Cache key
      * @param string[] $directories List of directories
      *
-     * @return array<string, mixed>|null Cached data, null if cache is invalid or not exists
+     * @return array<int, ReflectionClassInterface>|null Cached data, null if cache is invalid or not exists
      */
     private function getMetadataFromFileCache(string $cacheKey, array $directories): ?array
     {

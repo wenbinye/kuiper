@@ -45,6 +45,9 @@ class MetaModelFactory implements MetaModelFactoryInterface
      */
     public function create(string $entityClass): MetaModelInterface
     {
+        /** @var class-string $entityClass */
+        $entityClass = func_get_arg(0);
+
         return $this->createInterval(new \ReflectionClass($entityClass));
     }
 
@@ -53,6 +56,9 @@ class MetaModelFactory implements MetaModelFactoryInterface
      */
     public function createFromRepository(string $repositoryClass): MetaModelInterface
     {
+        /** @var class-string $repositoryClass */
+        $repositoryClass = func_get_arg(0);
+
         return $this->createInterval($this->getEntityClass(new \ReflectionClass($repositoryClass)));
     }
 
@@ -95,7 +101,12 @@ class MetaModelFactory implements MetaModelFactoryInterface
         /** @var Repository $attribute */
         $attribute = $attributes[0]->newInstance();
 
-        return new \ReflectionClass($attribute->getEntityClass());
+        $entityClass = $attribute->getEntityClass();
+        if (!class_exists($entityClass)) {
+            throw new MetaModelException("Entity class '$entityClass' does not exist");
+        }
+
+        return new \ReflectionClass($entityClass);
     }
 
     /**
@@ -119,7 +130,7 @@ class MetaModelFactory implements MetaModelFactoryInterface
     /**
      * @param \ReflectionClass<object> $modelClass
      *
-     * @return array<mixed>
+     * @return array<MetaModelProperty>
      */
     private function getProperties(\ReflectionClass $modelClass, ?MetaModelProperty $parent): array
     {
@@ -169,7 +180,11 @@ class MetaModelFactory implements MetaModelFactoryInterface
             if (!$type->isClass()) {
                 throw new MetaModelException(sprintf('Unsupported type %s for %s property %s', $type->getName(), $metaProperty->getEntityClass()->getName(), $metaProperty->getPath()));
             }
-            $reflectionClass = new \ReflectionClass($type->getName());
+            $embeddableClass = $type->getName();
+            if (!class_exists($embeddableClass)) {
+                throw new MetaModelException(sprintf('%s property %s type class %s does not exist', $metaProperty->getEntityClass()->getName(), $metaProperty->getPath(), $embeddableClass));
+            }
+            $reflectionClass = new \ReflectionClass($embeddableClass);
             if (0 === count($reflectionClass->getAttributes(Embeddable::class))) {
                 throw new MetaModelException(sprintf('%s property %s type class %s is not annotated with %s', $metaProperty->getEntityClass()->getName(), $metaProperty->getPath(), $type->getName(), Embeddable::class));
             }

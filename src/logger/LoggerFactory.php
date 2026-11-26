@@ -258,7 +258,7 @@ class LoggerFactory implements LoggerFactoryInterface
      * @throws \InvalidArgumentException if the log level name is invalid
      */
     /**
-     * @return int<0, 600>
+     * @return int
      */
     private function parseLogLevel(string $level): int
     {

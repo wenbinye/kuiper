@@ -279,7 +279,9 @@ class MetaModel implements MetaModelInterface
         if (!isset($this->annotatedColumns[$idAnnotation])) {
             return null;
         }
-        $values = $this->getColumnValues($entity, $this->annotatedColumns[$idAnnotation]);
+        $annotated = $this->annotatedColumns[$idAnnotation] ?? [];
+        $columns = $annotated instanceof Column ? [$annotated] : $annotated;
+        $values = $this->getColumnValues($entity, $columns) ?? [];
         $nonNullValues = Arrays::filter($values);
         if (empty($nonNullValues)) {
             return null;

@@ -269,11 +269,11 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
 
         $this->beforeQuery();
         try {
-            $sth = @call_user_func_array([$this->pdo, 'query'], $args);
+            $sth = @$this->requirePdo()->query(...array_values($args));
         } catch (\PDOException $e) {
             if (ErrorCode::isRetryable($e)) {
                 $this->reconnect();
-                $sth = call_user_func_array([$this->pdo, 'query'], $args);
+                $sth = $this->requirePdo()->query(...array_values($args));
             } else {
                 throw $e;
             }

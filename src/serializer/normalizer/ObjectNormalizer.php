@@ -34,6 +34,9 @@ class ObjectNormalizer implements NormalizerInterface
      */
     public function normalize(mixed $object): mixed
     {
+        if (!is_object($object)) {
+            return $object;
+        }
         $metadata = $this->classMetadataFactory->create(get_class($object));
         $data = [];
         foreach ($metadata->getGetters() as $getter) {
@@ -56,6 +59,7 @@ class ObjectNormalizer implements NormalizerInterface
             throw new \InvalidArgumentException('Expected class name, got '.gettype($className));
         }
         $metadata = $this->classMetadataFactory->create($className);
+        /** @var class-string $className */
         $class = new \ReflectionClass($className);
         if ($metadata->hasConstructor()) {
             $args = [];
@@ -65,7 +69,7 @@ class ObjectNormalizer implements NormalizerInterface
                     Text::snakeCase($field->getSerializeName()),
                     Text::snakeCase($field->getSerializeName(), '-'), ] as $key) {
                     if (isset($data[$key])) {
-                        $args[$field->getName()] = $this->serializer->denormalize($data[$key], $field->getType());
+                        $args[$field->getName()] = $this->serializer->denormalize($data[$key], $field->getType() ?? '');
                         break;
                     }
                 }
@@ -79,7 +83,7 @@ class ObjectNormalizer implements NormalizerInterface
                 Text::snakeCase($setter->getSerializeName()),
                 Text::snakeCase($setter->getSerializeName(), '-'), ] as $key) {
                 if (isset($data[$key])) {
-                    $setter->setValue($object, $this->serializer->denormalize($data[$key], $setter->getType()));
+                    $setter->setValue($object, $this->serializer->denormalize($data[$key], $setter->getType() ?? ''));
                     break;
                 }
             }

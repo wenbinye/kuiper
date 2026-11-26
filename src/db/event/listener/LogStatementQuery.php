@@ -46,7 +46,8 @@ class LogStatementQuery implements EventListenerInterface, LoggerAwareInterface
             $level = 'error';
             $message = 'fail query because '.$e->getMessage();
         }
-        $sql = preg_replace('/\s+/', ' ', $stmt->getStatement());
+        $statement = $stmt->getStatement();
+        $sql = preg_replace('/\s+/', ' ', $statement ?? '');
         if (strlen($sql) > 500) {
             $sql = substr($sql, 0, 500).sprintf('...(with %d chars)', strlen($sql));
         }

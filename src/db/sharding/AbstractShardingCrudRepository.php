@@ -67,7 +67,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
             $result[] = parent::batchInsert($partEntities);
         }
 
-        return Arrays::flatten($result);
+        return $this->flattenGroups($result);
     }
 
     /**
@@ -97,7 +97,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
             $result[] = $partEntities;
         }
 
-        return Arrays::flatten($result);
+        return $this->flattenGroups($result);
     }
 
     /**
@@ -116,7 +116,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
             ->offset(0);
         $stmt->shardBy($this->getShardFields($example));
         $row = $this->doQuery($stmt)->fetch(\PDO::FETCH_ASSOC);
-        if (!empty($row)) {
+        if (is_array($row)) {
             return $this->metaModel->thaw($row);
         }
 
@@ -126,7 +126,9 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
     /**
      * {@inheritdoc}
      *
-     * @param array<mixed> $examples
+     * @param array<int, object> $examples
+     *
+     * @return array<object>
      */
     public function findAllByNaturalId(array $examples): array
     {
@@ -167,7 +169,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
             }
         }
 
-        return Arrays::flatten($result);
+        return $this->flattenGroups($result);
     }
 
     public function getShardingId(object $entity): string
@@ -231,5 +233,29 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
         }
 
         return $shard;
+    }
+
+    /**
+     * 将按分片分组后的实体展开为一维数组.
+     *
+     * @param array<int, array<int, mixed>> $groups
+     *
+     * @return array<int, object>
+     */
+    private function flattenGroups(array $groups): array
+    {
+        $entities = [];
+        foreach ($groups as $group) {
+            if (!is_array($group)) {
+                continue;
+            }
+            foreach ($group as $entity) {
+                if (is_object($entity)) {
+                    $entities[] = $entity;
+                }
+            }
+        }
+
+        return $entities;
     }
 }

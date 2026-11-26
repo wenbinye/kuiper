@@ -68,7 +68,7 @@ class RedisFactory
      *
      * @param array<mixed> $options See self::$defaultConnectionOptions
      *
-     * @return \Redis|\RedisCluster According to the "class" option
+     * @return \Redis|\RedisArray|\RedisCluster|\Predis\ClientInterface According to the "class" option
      *
      * @throws \InvalidArgumentException when the DSN is invalid
      */
@@ -98,7 +98,7 @@ class RedisFactory
             return 'file:'.($m[1] ?? '');
         }, $dsn);
 
-        if (false === $params = parse_url($params)) {
+        if (null === $params || false === $params = parse_url($params)) {
             throw new \InvalidArgumentException(sprintf('Invalid Redis DSN: "%s".', $dsn));
         }
 
@@ -173,6 +173,7 @@ class RedisFactory
                 $host = 'tls://'.$host;
             }
 
+            $error = '';
             try {
                 $redis->{$connect}($host, $port, $params['timeout'], (string) $params['persistent_id'], $params['retry_interval'], $params['read_timeout']);
 
@@ -185,14 +186,17 @@ class RedisFactory
                 restore_error_handler();
 
                 if (!$isConnected) {
-                    $error = preg_match('/^Redis::p?connect\(\): (.*)/', $error, $error) ? sprintf(' (%s)', $error[1]) : '';
-                    throw new \InvalidArgumentException(sprintf('Redis connection "%s" failed: ', $dsn).$error.'.');
+                    $errorDetail = '';
+                    if (preg_match('/^Redis::p?connect\(\): (.*)/', $error, $matches)) {
+                        $errorDetail = sprintf(' (%s)', $matches[1]);
+                    }
+                    throw new \InvalidArgumentException(sprintf('Redis connection "%s" failed: ', $dsn).$errorDetail.'.');
                 }
 
                 if ((null !== $auth && !$redis->auth($auth))
                     || ($params['dbindex'] && !$redis->select((int) $params['dbindex']))
                 ) {
-                    $e = preg_replace('/^ERR /', '', $redis->getLastError());
+                    $e = preg_replace('/^ERR /', '', $redis->getLastError() ?? '') ?? '';
                     throw new \InvalidArgumentException(sprintf('Redis connection "%s" failed: ', $dsn).$e.'.');
                 }
 

@@ -257,6 +257,9 @@ class Arrays
 
         $items = [];
         foreach ($arr as $item) {
+            if (!is_array($item)) {
+                throw new \InvalidArgumentException('element type is not array');
+            }
             $items[] = self::flatten($item, $depth - 1, $keepKeys);
         }
 
@@ -299,7 +302,7 @@ class Arrays
             }
         } else {
             foreach ($includedKeys as $key) {
-                if (is_array($arr) && array_key_exists($key, $arr)) {
+                if ((is_string($key) || is_int($key)) && is_array($arr) && array_key_exists($key, $arr)) {
                     $ret[$key] = $arr[$key];
                 }
             }

@@ -345,10 +345,9 @@ class ContainerBuilder implements ContainerBuilderInterface
      * @param array<mixed> $namespaces
      */
     /**
-     * @return ContainerBuilder<ContainerClass>
-     */
-    /**
      * @param array<int, string> $namespaces
+     *
+     * @return ContainerBuilder<ContainerClass>
      */
     public function componentScan(array $namespaces): self
     {

@@ -194,6 +194,9 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
             $this->logPoolTimeout();
             throw new PoolTimeoutException($this, $this->poolConfig->getWaitTimeout());
         }
+        if (!$connection instanceof ConnectionInterface) {
+            throw new PoolTimeoutException($this, $this->poolConfig->getWaitTimeout());
+        }
 
         return $connection;
     }

@@ -44,7 +44,11 @@ class ArrayCache implements CacheInterface
 
     private function currentTime(): int
     {
-        $now = call_user_func($this->timeFactory);
+        $factory = $this->timeFactory;
+        if (!is_callable($factory)) {
+            return time();
+        }
+        $now = $factory();
 
         return is_int($now) ? $now : time();
     }

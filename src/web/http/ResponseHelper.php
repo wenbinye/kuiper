@@ -26,6 +26,9 @@ class ResponseHelper
     {
         $cookies = [];
         foreach ($setCookies as $setCookie) {
+            if (!is_string($setCookie)) {
+                throw new \InvalidArgumentException(sprintf('The provided cookie must be a string, "%s" given', get_debug_type($setCookie)));
+            }
             $rawAttributes = self::splitOnAttributeDelimiter($setCookie);
 
             $rawAttribute = array_shift($rawAttributes);
@@ -89,7 +92,10 @@ class ResponseHelper
     {
         $modified = $response->withoutHeader('set-cookie');
         foreach ($cookies as $cookie) {
-            $modified = $modified->withAddedHeader('set-cookie', $cookie);
+            $headerValue = is_array($cookie)
+                ? array_values(array_filter($cookie, 'is_string'))
+                : (is_string($cookie) ? $cookie : (is_scalar($cookie) ? (string) $cookie : ''));
+            $modified = $modified->withAddedHeader('set-cookie', $headerValue);
         }
 
         return $modified;

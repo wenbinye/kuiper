@@ -27,7 +27,7 @@ class JsonObjectConverter implements AttributeConverterInterface
      */
     public function convertToDatabaseColumn(mixed $attribute, ColumnInterface $column): mixed
     {
-        return $this->serializer->toJson($attribute, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return $this->serializer->toJson(is_array($attribute) ? $attribute : [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     /**
@@ -35,6 +35,6 @@ class JsonObjectConverter implements AttributeConverterInterface
      */
     public function convertToEntityAttribute(mixed $dbData, ColumnInterface $column): mixed
     {
-        return $this->serializer->fromJson($dbData, $column->getType());
+        return is_string($dbData) ? $this->serializer->fromJson($dbData, $column->getType()) : null;
     }
 }

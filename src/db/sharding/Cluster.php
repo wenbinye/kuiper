@@ -105,6 +105,10 @@ class Cluster implements ClusterInterface, EventDispatcherAwareInterface
             throw new \InvalidArgumentException("Table '{$table}' strategy was not configured, call setTableStrategy first");
         }
 
+        if (null === $this->eventDispatcher) {
+            throw new \LogicException('event dispatcher is not set');
+        }
+
         return new Statement(new ClusterConnectionPool($this->poolList), $query, $table, $this->tables[$table], $this->eventDispatcher);
     }
 }

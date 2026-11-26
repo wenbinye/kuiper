@@ -89,7 +89,8 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
         if (!is_array($loggers)) {
             $loggers = [];
         }
-        $loggers['root'] = $this->createRootLogger($this->config->get('application.name', 'app'), $loggingConfig);
+        $appName = $this->config->get('application.name', 'app');
+        $loggers['root'] = $this->createRootLogger(is_string($appName) ? $appName : 'app', $loggingConfig);
         $loggingConfig['loggers'] = $loggers;
 
         return new LoggerFactory($container, $loggingConfig);
@@ -108,21 +109,24 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
             $rootLoggerConfig = [];
         }
         /** @var array<string, mixed> $rootLoggerConfig */
-        $loggerLevel = Level::fromName($rootLoggerConfig['level'] ?? 'error');
+        $levelName = $rootLoggerConfig['level'] ?? 'error';
+        $loggerLevel = Level::fromName(is_string($levelName) ? $levelName : 'error');
         $handlers = [];
         if (!empty($rootLoggerConfig['console'])) {
             $handlers[] = $this->createStreamHandler('php://stderr', $loggerLevel);
         }
         if (isset($config['path'])) {
-            if (!empty($rootLoggerConfig['log_file'])) {
+            $logFile = $rootLoggerConfig['log_file'] ?? null;
+            if (!empty($logFile) && is_string($logFile) && isset($config['path']) && is_string($config['path'])) {
                 $handlers[] = $this->createStreamHandler(
-                    $this->validateLogPath($config['path'], $rootLoggerConfig['log_file']),
+                    $this->validateLogPath($config['path'], $logFile),
                     $loggerLevel
                 );
             }
-            if (!empty($rootLoggerConfig['error_log_file'])) {
+            $errorLogFile = $rootLoggerConfig['error_log_file'] ?? null;
+            if (!empty($errorLogFile) && is_string($errorLogFile) && isset($config['path']) && is_string($config['path'])) {
                 $handlers[] = $this->createStreamHandler(
-                    $this->validateLogPath($config['path'], $rootLoggerConfig['error_log_file']),
+                    $this->validateLogPath($config['path'], $errorLogFile),
                     Level::Error
                 );
             }

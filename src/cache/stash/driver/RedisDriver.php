@@ -56,7 +56,7 @@ class RedisDriver extends AbstractDriver
     public function getData(string $key): array
     {
         $data = $this->redis->get($this->makeKeyString($key));
-        if (false === $data) {
+        if (!is_string($data)) {
             return [];
         }
 

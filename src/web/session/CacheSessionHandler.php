@@ -66,7 +66,7 @@ class CacheSessionHandler implements \SessionHandlerInterface, \SessionIdInterfa
 
         // 使用 cryptographically secure 的随机数生成器
         // random_bytes 比 uniqid + hash 更安全,具有更高的熵值
-        return bin2hex(random_bytes((int) ceil($len / 2)));
+        return bin2hex(random_bytes(max(1, (int) ceil($len / 2))));
     }
 
     /**
@@ -90,7 +90,9 @@ class CacheSessionHandler implements \SessionHandlerInterface, \SessionIdInterfa
      */
     public function read(string $id): string|false
     {
-        return $this->cache->getItem($this->prefix.$id)->get() ?? '';
+        $data = $this->cache->getItem($this->prefix.$id)->get();
+
+        return is_string($data) ? $data : '';
     }
 
     /**

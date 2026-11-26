@@ -79,9 +79,9 @@ class ExceptionNormalizer implements NormalizerInterface
             throw new UnexpectedValueException('Missing class name in exception data');
         }
 
-        $exceptionClass = $exceptionData['class'];
+        $exceptionClass = $exceptionData['class'] ?? null;
         if (!is_string($exceptionClass) || (!class_exists($exceptionClass) && !interface_exists($exceptionClass))) {
-            throw new UnexpectedValueException("Class '$exceptionClass' does not exist");
+            throw new UnexpectedValueException('Exception class "'.(is_string($exceptionClass) ? $exceptionClass : get_debug_type($exceptionClass)).'" does not exist');
         }
 
         // 如果就是目标异常类型，尝试重建异常

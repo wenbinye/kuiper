@@ -16,7 +16,7 @@ namespace kuiper\web\session;
 class SessionFlash implements FlashInterface
 {
     /**
-     * @var array<mixed>
+     * @var array<string, array<int, string>>|null
      */
     private ?array $messages = null;
 
@@ -92,7 +92,17 @@ class SessionFlash implements FlashInterface
     {
         if (null === $this->messages) {
             $messages = $this->session->get($this->sessionKey);
-            $this->messages = is_array($messages) ? $messages : [];
+            $normalized = [];
+            if (is_array($messages)) {
+                foreach ($messages as $type => $list) {
+                    if (is_string($type) && is_array($list)) {
+                        /** @var array<int, string> $strings */
+                        $strings = array_values(array_filter($list, 'is_string'));
+                        $normalized[$type] = $strings;
+                    }
+                }
+            }
+            $this->messages = $normalized;
             $this->session->remove($this->sessionKey);
         }
 

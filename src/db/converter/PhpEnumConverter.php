@@ -38,14 +38,14 @@ class PhpEnumConverter implements AttributeConverterInterface
         $attributeText = is_scalar($attribute) ? (string) $attribute : get_debug_type($attribute);
         $enumType = $column->getType()->getName();
         if (is_a($enumType, \BackedEnum::class, true)) {
-            if (null !== EnumHelper::tryFrom($enumType, $attribute)) {
+            if ((is_int($attribute) || is_string($attribute)) && null !== EnumHelper::tryFrom($enumType, $attribute)) {
                 return $attribute;
             }
             throw new \InvalidArgumentException("enum $enumType does not has value $attributeText");
         }
 
         if (is_a($enumType, \UnitEnum::class, true)) {
-            if (EnumHelper::hasName($enumType, $attribute)) {
+            if (is_string($attribute) && EnumHelper::hasName($enumType, $attribute)) {
                 return $attribute;
             }
             throw new \InvalidArgumentException("enum $enumType does not has name $attributeText");
@@ -64,11 +64,11 @@ class PhpEnumConverter implements AttributeConverterInterface
         $enumType = $column->getType()->getName();
 
         if (is_a($enumType, \BackedEnum::class, true)) {
-            return EnumHelper::tryFrom($enumType, $dbData);
+            return is_int($dbData) || is_string($dbData) ? EnumHelper::tryFrom($enumType, $dbData) : null;
         }
 
         if (is_a($enumType, \UnitEnum::class, true)) {
-            return EnumHelper::tryFromName($enumType, $dbData);
+            return is_string($dbData) ? EnumHelper::tryFromName($enumType, $dbData) : null;
         }
         throw new \InvalidArgumentException('attribute is not enum type');
     }

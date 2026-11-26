@@ -296,8 +296,17 @@ trait LogFormatterTrait
                     return null;
                 }
                 $decoded = json_decode($payload, true);
+                if (!is_array($decoded)) {
+                    return null;
+                }
+                $result = [];
+                foreach ($decoded as $key => $value) {
+                    if (is_string($key)) {
+                        $result[$key] = $value;
+                    }
+                }
 
-                return is_array($decoded) ? $decoded : null;
+                return $result;
             }
         }
 

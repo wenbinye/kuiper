@@ -33,7 +33,8 @@ class QueryBuilder implements QueryBuilderInterface, EventDispatcherAwareInterfa
             $this->queryFactory = $queryFactory;
         } else {
             $connection = $this->pool->take();
-            $this->queryFactory = new QueryFactory($connection->getAttribute(\PDO::ATTR_DRIVER_NAME));
+            $driverName = $connection->getAttribute(\PDO::ATTR_DRIVER_NAME);
+            $this->queryFactory = new QueryFactory(is_string($driverName) ? $driverName : 'mysql');
             $this->pool->release($connection);
         }
     }
@@ -91,6 +92,6 @@ class QueryBuilder implements QueryBuilderInterface, EventDispatcherAwareInterfa
 
     protected function createStatement(string $table, QueryInterface $query): StatementInterface
     {
-        return (new Statement($this->pool, $query, $this->eventDispatcher))->table($table);
+        return (new Statement($this->pool, $query, $this->getEventDispatcher()))->table($table);
     }
 }

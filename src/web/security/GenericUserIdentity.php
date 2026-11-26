@@ -45,9 +45,17 @@ class GenericUserIdentity implements UserIdentity
         return is_scalar($value) ? (string) $value : $default;
     }
 
+    /**
+     * @return array<string>
+     */
     public function getAuthorities(): array
     {
-        return (array) $this->get('authorities', []);
+        $authorities = $this->get('authorities', []);
+        if (!is_array($authorities)) {
+            return [];
+        }
+
+        return array_values(array_filter($authorities, 'is_string'));
     }
 
     /**

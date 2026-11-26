@@ -235,7 +235,7 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         $stmt = $this->buildQueryStatement($criteria)->limit(1)
             ->offset(0);
         $row = $this->doQuery($stmt)->fetch(\PDO::FETCH_ASSOC);
-        if (!empty($row)) {
+        if (is_array($row)) {
             return $this->metaModel->thaw($row);
         }
 
@@ -319,7 +319,14 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     {
         $stmt = $this->buildQueryStatement($criteria);
 
-        return array_map(fn (mixed $row): mixed => is_array($row) ? $this->metaModel->thaw($row) : $row, $this->doQuery($stmt)->fetchAll(\PDO::FETCH_ASSOC));
+        $entities = [];
+        foreach ($this->doQuery($stmt)->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            if (is_array($row)) {
+                $entities[] = $this->metaModel->thaw($row);
+            }
+        }
+
+        return $entities;
     }
 
     /**

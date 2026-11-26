@@ -17,12 +17,15 @@ class ComposerJson
 
         try {
             $content = file_get_contents($file);
+            if (!is_string($content)) {
+                throw new \InvalidArgumentException("Cannot read composer.json from {$file}");
+            }
             $json = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
             throw new \InvalidArgumentException("Failed to parse composer.json from {$file}: {$e->getMessage()}", 0, $e);
         }
 
-        if (empty($json)) {
+        if (!is_array($json) || empty($json)) {
             throw new \InvalidArgumentException("invalid composer.json read from {$file}");
         }
 
@@ -34,7 +37,8 @@ class ComposerJson
         if (null === $basePath) {
             $basePath = getcwd();
         }
-        $basePath = realpath($basePath);
+        $realBasePath = realpath($basePath);
+        $basePath = false === $realBasePath ? $basePath : $realBasePath;
         while (!file_exists($basePath.'/composer.json')) {
             $parentDir = dirname($basePath);
             if ($parentDir === $basePath) {

@@ -27,6 +27,7 @@ class ConnectionProxyGenerator
     /**
      * @var array<mixed>
      */
+    /** @var array<class-string, class-string> */
     private array $generatedClassCache = [];
     private readonly string $cacheDir;
 
@@ -37,7 +38,7 @@ class ConnectionProxyGenerator
     }
 
     /**
-     * @template T
+     * @template T of object
      *
      * @param PoolFactoryInterface $poolFactory
      * @param class-string<T>      $className
@@ -57,7 +58,10 @@ class ConnectionProxyGenerator
 
         $pool = $poolFactory->create($className, $connectionFactory);
 
-        return new $proxyClassName($pool);
+        /** @var T $proxy */
+        $proxy = new $proxyClassName($pool);
+
+        return $proxy;
     }
 
     /**
@@ -66,7 +70,7 @@ class ConnectionProxyGenerator
      *
      * @param class-string $className
      *
-     * @return class-string proxy class name
+     * @return string proxy class name
      */
     public function generateProxyClass(string $className): string
     {

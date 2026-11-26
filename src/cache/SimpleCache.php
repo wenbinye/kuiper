@@ -131,20 +131,20 @@ class SimpleCache implements CacheInterface
      *
      * @param iterable<mixed> $keys
      *
-     * @return array<mixed>
+     * @return array<string>
      *
      * @throws \InvalidArgumentException
      */
     private function normalizeKeys(iterable $keys): array
     {
-        if ($keys instanceof \Traversable) {
-            $keys = iterator_to_array($keys, false);
-        }
-        // @phpstan-ignore function.alreadyNarrowedType
-        elseif (!\is_array($keys)) {
-            throw new \InvalidArgumentException(sprintf('Cache keys must be array or Traversable, "%s" given.', get_debug_type($keys)));
+        $normalized = [];
+        foreach ($keys as $key) {
+            if (!is_string($key) && !is_int($key)) {
+                throw new \InvalidArgumentException(sprintf('Cache keys must be strings, "%s" given.', get_debug_type($key)));
+            }
+            $normalized[] = (string) $key;
         }
 
-        return $keys;
+        return $normalized;
     }
 }

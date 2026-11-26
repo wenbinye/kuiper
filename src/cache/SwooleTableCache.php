@@ -89,8 +89,9 @@ class SwooleTableCache implements CacheInterface
     {
         /** @var array{data: mixed, expires: int}|false $result */
         $result = $this->table->get($key);
-        if ($result && time() < $result[self::KEY_EXPIRES]) {
-            return $this->unserialize($result[self::KEY_DATA]);
+        $data = $result[self::KEY_DATA] ?? null;
+        if ($result && is_string($data) && time() < $result[self::KEY_EXPIRES]) {
+            return $this->unserialize($data);
         }
 
         return $default;
@@ -170,6 +171,9 @@ class SwooleTableCache implements CacheInterface
     public function setMultiple(iterable $values, int|\DateInterval|null $ttl = null): bool
     {
         foreach ($values as $key => $value) {
+            if (!is_string($key)) {
+                continue;
+            }
             $this->set($key, $value, $ttl);
         }
 

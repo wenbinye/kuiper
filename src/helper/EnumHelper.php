@@ -68,6 +68,13 @@ class EnumHelper
      *
      * @throws \ReflectionException
      */
+    /**
+     * @template T of \UnitEnum
+     *
+     * @param class-string<T> $enumClass
+     *
+     * @return T
+     */
     public static function fromName(string $enumClass, string $name)
     {
         $result = self::tryFromName($enumClass, $name);

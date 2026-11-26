@@ -111,8 +111,13 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         if (!isset($redisConfig)) {
             $redisConfig = [];
         }
-        $connect = static function () use ($redisConfig) {
-            return RedisFactory::createConnection(RedisFactory::buildDsn($redisConfig), $redisConfig);
+        $connect = static function () use ($redisConfig): \Redis {
+            $connection = RedisFactory::createConnection(RedisFactory::buildDsn($redisConfig), $redisConfig);
+            if (!$connection instanceof \Redis) {
+                throw new \RuntimeException('Redis cluster connection is not supported by the redis bean');
+            }
+
+            return $connection;
         };
         if (Coroutine::isEnabled()) {
             $poolFactory = $container->get(PoolFactoryInterface::class);
@@ -123,12 +128,7 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
             return ConnectionProxyGenerator::create($poolFactory, \Redis::class, $connect);
         }
 
-        $connection = $connect();
-        if (!$connection instanceof \Redis) {
-            throw new \RuntimeException('Redis cluster connection is not supported by the redis bean');
-        }
-
-        return $connection;
+        return $connect();
     }
 
     #[Bean('memoryCache')]

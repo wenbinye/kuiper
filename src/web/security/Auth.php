@@ -119,6 +119,9 @@ class Auth implements AuthInterface
     {
         $className = $data['_class'] ?? GenericUserIdentity::class;
         unset($data['_class']);
+        if (!is_string($className)) {
+            throw new \InvalidArgumentException('User identity class name must be a string');
+        }
 
         if (null !== $this->normalizer) {
             return $this->normalizer->denormalize($data, $className);

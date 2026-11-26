@@ -94,11 +94,14 @@ class AttributeProcessor implements AttributeProcessorInterface
             if (count($attributes) > 0) {
                 /** @var RequestMapping $requestMapping */
                 $requestMapping = $attributes[0]->newInstance();
+                /** @var array{0: object, 1: string} $handler */
+                $handler = [$controller, $reflectionMethod->getName()];
                 foreach ($requestMapping->getMapping() as $pattern) {
-                    if (count($requestMapping->getMethod()) > 0) {
-                        $route = $routeCollector->map($requestMapping->getMethod(), $pattern, [$controller, $reflectionMethod->getName()]);
+                    $methods = $requestMapping->getMethod();
+                    if (count($methods) > 0) {
+                        $route = $routeCollector->map($methods, $pattern, $handler);
                     } else {
-                        $route = $routeCollector->any($pattern, [$controller, $reflectionMethod->getName()]);
+                        $route = $routeCollector->any($pattern, $handler);
                     }
                     $this->addRouteMiddleware($route, $reflectionMethod);
                     if (Text::isNotEmpty($requestMapping->getName())) {

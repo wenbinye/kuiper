@@ -174,7 +174,7 @@ interface StatementInterface
     public function withConnection(callable $call): void;
 
     /**
-     * @return array<mixed>|false
+     * @return mixed
      */
     public function fetch(?int $fetchStyle = null): mixed;
 

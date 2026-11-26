@@ -39,6 +39,9 @@ class AbstractDateTimeConverter implements AttributeConverterInterface
      */
     public function convertToEntityAttribute(mixed $dbData, ColumnInterface $column): ?\DateTimeInterface
     {
+        if (!is_string($dbData)) {
+            return null;
+        }
         try {
             return $this->dateTimeFactory->stringToTime($dbData);
         } catch (\Exception $e) {

@@ -112,10 +112,12 @@ class DbConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     private function createConnection(EventDispatcherInterface $eventDispatcher): ConnectionInterface
     {
         $config = (array) $this->config->get('application.database', []);
+        $user = $config['user'] ?? 'root';
+        $password = $config['password'] ?? '';
         $connection = new Connection(
             $this->buildDsn($config),
-            $config['user'] ?? 'root',
-            $config['password'] ?? ''
+            is_string($user) ? $user : 'root',
+            is_string($password) ? $password : ''
         );
         $connection->setEventDispatcher($eventDispatcher);
 
@@ -167,12 +169,16 @@ class DbConfiguration implements DefinitionConfiguration, ConfigAwareInterface
      */
     protected function buildDsn(array $config): string
     {
+        $driver = $config['driver'] ?? 'mysql';
+        $name = $config['name'] ?? 'test';
+        $host = $config['host'] ?? 'localhost';
+        $port = $config['port'] ?? 3306;
         $dsn = sprintf(
             '%s:dbname=%s;host=%s;port=%d;',
-            $config['driver'] ?? 'mysql',
-            $config['name'] ?? 'test',
-            $config['host'] ?? 'localhost',
-            $config['port'] ?? 3306
+            is_scalar($driver) ? (string) $driver : 'mysql',
+            is_scalar($name) ? (string) $name : 'test',
+            is_scalar($host) ? (string) $host : 'localhost',
+            is_numeric($port) ? (int) $port : 3306
         );
         if (isset($config['charset'])) {
             $dsn .= 'charset='.$config['charset'];

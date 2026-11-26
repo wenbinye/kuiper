@@ -62,7 +62,7 @@ class CacheStoreSession implements SessionInterface
         if (isset($cookies[$this->cookieName]) && $this->validateSessionId($cookies[$this->cookieName])) {
             $this->sessionId = $cookies[$this->cookieName];
             $sessionDataRead = $this->sessionHandler->read($this->sessionId);
-            $this->sessionData = $this->decode($sessionDataRead);
+            $this->sessionData = $this->decode(is_string($sessionDataRead) ? $sessionDataRead : '');
             $this->originalDataHash = $this->calculateDataHash($this->sessionData);
         } else {
             $this->sessionId = null;
@@ -321,9 +321,15 @@ class CacheStoreSession implements SessionInterface
             $jsonData = json_encode($session, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
             if (null !== $this->encryptionKey) {
+                if (false === $jsonData) {
+                    throw new \RuntimeException('Failed to encode session data');
+                }
                 $jsonData = $this->encryptData($jsonData);
             }
 
+            if (false === $jsonData) {
+                throw new \RuntimeException('Failed to encode session data');
+            }
             if (null !== $this->signingKey) {
                 $signature = $this->generateSignature($jsonData);
 
@@ -343,6 +349,10 @@ class CacheStoreSession implements SessionInterface
      */
     private function generateSignature(string $data): string
     {
+        if (null === $this->signingKey) {
+            throw new \RuntimeException('signing key is not configured');
+        }
+
         return hash_hmac('sha256', $data, $this->signingKey);
     }
 

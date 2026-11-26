@@ -162,7 +162,7 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
             if ('default' === $name || isset($definitions[$name])) {
                 continue;
             }
-            $options += $defaultOptions;
+            $options = (is_array($options) ? $options : []) + $defaultOptions;
             $definitions[$name] = factory(function (ContainerInterface $container) use ($self, $options): ClientInterface {
                 $httpClientFactory = $container->get(HttpClientFactoryInterface::class);
                 if (!$httpClientFactory instanceof HttpClientFactoryInterface) {

@@ -30,6 +30,11 @@ class RateLimit extends AbstractMiddlewareFactory
 
     public function create(ContainerInterface $container): MiddlewareInterface
     {
-        return new RateLimitMiddleware($container->get(RateLimiterInterface::class));
+        $limiter = $container->get(RateLimiterInterface::class);
+        if (!$limiter instanceof RateLimiterInterface) {
+            throw new \RuntimeException('RateLimiterInterface is not available');
+        }
+
+        return new RateLimitMiddleware($limiter);
     }
 }

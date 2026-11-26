@@ -48,6 +48,10 @@ abstract class AbstractController implements ControllerInterface
      */
     public function getRequest(): ServerRequestInterface
     {
+        if (null === $this->request) {
+            throw new \LogicException('request is not set');
+        }
+
         return $this->request;
     }
 
@@ -67,6 +71,10 @@ abstract class AbstractController implements ControllerInterface
      */
     public function getResponse(): ResponseInterface
     {
+        if (null === $this->response) {
+            throw new \LogicException('response is not set');
+        }
+
         return $this->response;
     }
 }

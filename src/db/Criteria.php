@@ -256,7 +256,10 @@ class Criteria
             } else {
                 $criteria->and(self::create()->matchesInternal($group, $columns));
             }
-            $match->merge($criteria->getClause(), false);
+            $subClause = $criteria->getClause();
+            if (null !== $subClause) {
+                $match->merge($subClause, false);
+            }
         }
 
         $clause = $match->getClause();
@@ -381,13 +384,15 @@ class Criteria
         $copy = clone $this;
 
         if (!empty($this->columns)) {
-            $copy->columns = array_map(static function (mixed $column) use ($columnAlias): mixed {
+            $aliased = [];
+            foreach ($this->columns as $column) {
                 if (!is_string($column)) {
-                    return $column;
+                    continue;
                 }
-
-                return $columnAlias[$column] ?? $column;
-            }, $this->columns);
+                $alias = $columnAlias[$column] ?? $column;
+                $aliased[] = is_string($alias) ? $alias : $column;
+            }
+            $copy->columns = $aliased;
         }
 
         if (!empty($this->groupBy)) {
@@ -436,8 +441,8 @@ class Criteria
             }
         }
         if (!empty($this->orderBy)) {
-            $stmt->orderBy(array_map(static function (Sort $sort): string {
-                return (string) $sort;
+            $stmt->orderBy(array_map(static function (mixed $sort): string {
+                return $sort instanceof Sort ? (string) $sort : '';
             }, $this->getOrderBy()));
         }
         if (!empty($this->groupBy)) {
@@ -492,7 +497,7 @@ class Criteria
         if ($clause instanceof NotClause) {
             $stmt = $this->buildQuery($clause->getClause());
 
-            return [sprintf('!(%s)', $stmt[0]), $stmt[1]];
+            return [sprintf('!(%s)', is_scalar($stmt[0]) ? (string) $stmt[0] : ''), $stmt[1]];
         }
         if ($clause instanceof RawClause) {
             return array_merge([$clause->getExpression()], $clause->getBindValues());

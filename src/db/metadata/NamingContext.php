@@ -29,6 +29,10 @@ class NamingContext
      */
     public function getEntityClass(): \ReflectionClass
     {
+        if (null === $this->entityClass) {
+            throw new \LogicException('entity class is not set');
+        }
+
         return $this->entityClass;
     }
 

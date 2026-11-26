@@ -38,6 +38,11 @@ class PreAuthorize extends AbstractMiddlewareFactory
      */
     public function create(ContainerInterface $container): MiddlewareInterface
     {
-        return new PreAuthorizeMiddleware($container->get(AclInterface::class), $this->requiredAuthorities, $this->anyAuthorities);
+        $acl = $container->get(AclInterface::class);
+        if (!$acl instanceof AclInterface) {
+            throw new \RuntimeException('AclInterface is not available');
+        }
+
+        return new PreAuthorizeMiddleware($acl, $this->requiredAuthorities, $this->anyAuthorities);
     }
 }

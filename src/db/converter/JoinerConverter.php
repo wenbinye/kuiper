@@ -33,9 +33,15 @@ class JoinerConverter implements AttributeConverterInterface
 
     public function convertToEntityAttribute(mixed $dbData, ColumnInterface $column): mixed
     {
-        $trim = trim($dbData, $this->delimiter);
-        if (empty($trim)) {
+        if (!is_string($dbData)) {
             return [];
+        }
+        $trim = trim($dbData, $this->delimiter);
+        if ('' === $trim) {
+            return [];
+        }
+        if ('' === $this->delimiter) {
+            return [$trim];
         }
 
         return explode($this->delimiter, $trim);

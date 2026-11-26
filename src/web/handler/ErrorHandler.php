@@ -104,7 +104,13 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
 
     protected function renderError(ServerRequestInterface $request, \Throwable $exception): string
     {
-        return call_user_func($this->logErrorRenderer, $exception, $this->getIncludeStacktrace($request, $exception));
+        $renderer = $this->logErrorRenderer;
+        if (null === $renderer) {
+            return $exception->getMessage();
+        }
+        $content = call_user_func($renderer, $exception, $this->getIncludeStacktrace($request, $exception));
+
+        return is_string($content) ? $content : '';
     }
 
     /**
@@ -176,7 +182,9 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
              * when multiple content types are provided via Accept header.
              */
             if ('text/plain' === $current && $count > 1) {
-                return next($selectedContentTypes);
+                $next = next($selectedContentTypes);
+
+                return false === $next ? $current : $next;
             }
 
             return $current;

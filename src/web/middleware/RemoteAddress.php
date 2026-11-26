@@ -53,8 +53,9 @@ class RemoteAddress implements MiddlewareInterface
     public static function get(ServerRequestInterface $request): ?string
     {
         $ips = self::getAll($request);
+        $ip = $ips[0] ?? null;
 
-        return $ips[0] ?? null;
+        return is_string($ip) ? $ip : null;
     }
 
     /**

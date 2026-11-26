@@ -69,6 +69,9 @@ class Serializer implements SerializerInterface
 
         $this->objectNormalizer = new ObjectNormalizer($classMetadataFactory, $this);
         foreach ($normalizers as $className => $normalizer) {
+            if (!is_string($className) || !$normalizer instanceof NormalizerInterface) {
+                continue;
+            }
             $this->addObjectNormalizer($className, $normalizer);
         }
     }
@@ -97,7 +100,7 @@ class Serializer implements SerializerInterface
             throw new \InvalidArgumentException('JSON string exceeds maximum size of '.self::MAX_JSON_SIZE.' bytes');
         }
 
-        return $this->denormalize(self::decodeJson($jsonString), $type);
+        return $this->denormalize(self::decodeJson($jsonString), is_string($type) ? $type : '');
     }
 
     /**
@@ -234,7 +237,7 @@ class Serializer implements SerializerInterface
             }
         } else {
             foreach ($value as $item) {
-                $result[] = $this->toArrayType($item, $valueType, $dimension - 1);
+                $result[] = is_array($item) ? $this->toArrayType($item, $valueType, $dimension - 1) : $this->toType($item, $valueType);
             }
         }
 

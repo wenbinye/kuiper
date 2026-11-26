@@ -31,7 +31,7 @@ class PhpView implements ViewInterface
         ob_start();
         include $this->baseDir.'/'.$name.$this->extension;
 
-        return ob_get_clean();
+        return ob_get_clean() ?: '';
     }
 
     /**

@@ -77,9 +77,12 @@ class PermissionEvaluator
         }
 
         foreach ($authorities as $authority) {
+            if (!is_string($authority)) {
+                continue;
+            }
             $allow = false;
             foreach ($roles as $role) {
-                if ($this->acl->isAllowed($role, $authority)) {
+                if (is_string($role) && $this->acl->isAllowed($role, $authority)) {
                     $allow = true;
                     break;
                 }
@@ -107,8 +110,11 @@ class PermissionEvaluator
         }
 
         foreach ($authorities as $authority) {
+            if (!is_string($authority)) {
+                continue;
+            }
             foreach ($roles as $role) {
-                if ($this->acl->isAllowed($role, $authority)) {
+                if (is_string($role) && $this->acl->isAllowed($role, $authority)) {
                     return true;
                 }
             }

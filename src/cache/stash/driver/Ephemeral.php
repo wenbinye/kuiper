@@ -73,7 +73,7 @@ class Ephemeral extends AbstractDriver
             return [];
         }
         $data = $this->store[$key];
-        if ($this->serialized && isset($data['data'])) {
+        if ($this->serialized && isset($data['data']) && is_string($data['data'])) {
             try {
                 $data['data'] = unserialize($data['data'], ['allowed_classes' => $this->allowedClasses]);
             } catch (\Exception $e) {

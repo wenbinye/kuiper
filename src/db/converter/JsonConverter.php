@@ -38,6 +38,6 @@ class JsonConverter implements AttributeConverterInterface
      */
     public function convertToEntityAttribute(mixed $dbData, ColumnInterface $column): mixed
     {
-        return json_decode($dbData, $this->assoc);
+        return is_string($dbData) ? json_decode($dbData, $this->assoc) : null;
     }
 }
