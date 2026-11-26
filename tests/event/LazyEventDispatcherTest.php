@@ -34,6 +34,28 @@ class LazyEventDispatcherTest extends TestCase
         $dispatcher->dispatch(new LazyEvent());
         $this->assertSame(1, $initialized);
     }
+
+    public function testDispatchDuringInitializationDoesNotReinitialize(): void
+    {
+        // 监听器在注册过程中再次 dispatch 时，不能重新执行初始化（否则会重复注册甚至无限递归）
+        $registry = new EventDispatcher();
+        $initialized = 0;
+        $dispatcher = null;
+        $dispatcher = new LazyEventDispatcher(
+            $registry,
+            static function () use ($registry, &$dispatcher, &$initialized): void {
+                ++$initialized;
+                $registry->addListener(LazyEvent::class, static function (LazyEvent $event): void {
+                    $event->handled = true;
+                });
+                $dispatcher->dispatch(new LazyEvent());
+            }
+        );
+
+        $dispatcher->dispatch(new LazyEvent());
+
+        $this->assertSame(1, $initialized);
+    }
 }
 
 class LazyEvent

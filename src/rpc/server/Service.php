@@ -13,7 +13,13 @@ declare(strict_types=1);
 
 namespace kuiper\rpc\server;
 
+use kuiper\di\ContainerBuilderAwareInterface;
+use kuiper\event\EventDispatcherAwareInterface;
+use kuiper\event\EventListenerInterface;
+use kuiper\event\EventSubscriberInterface;
+use kuiper\helper\ConfigAwareInterface;
 use kuiper\rpc\message\ServiceLocatorInterface;
+use kuiper\web\view\ViewAwareInterface;
 use Psr\Log\LoggerAwareInterface;
 
 class Service
@@ -23,6 +29,12 @@ class Service
      */
     private const IGNORED_INTERFACES = [
         LoggerAwareInterface::class,
+        ConfigAwareInterface::class,
+        ContainerBuilderAwareInterface::class,
+        EventDispatcherAwareInterface::class,
+        EventListenerInterface::class,
+        EventSubscriberInterface::class,
+        ViewAwareInterface::class,
     ];
 
     /**

@@ -49,6 +49,16 @@ class ConditionalBeanTest extends TestCase
         $this->assertArrayNotHasKey(ConditionalMissingBean::class, $definitions);
     }
 
+    public function testDisabledBeanDoesNotSuppressMissingBeanFallback(): void
+    {
+        // 被 #[ConditionalOnClass] 禁用的 Bean 不应该抑制 #[ConditionalOnMissingBean] 的兜底实现
+        $loader = new ConfigurationDefinitionLoader();
+        $definitions = $loader->getDefinitions(new ConditionalDisabledPrimaryConfiguration());
+
+        $this->assertArrayNotHasKey(ConditionalPresentBean::class, $definitions);
+        $this->assertArrayHasKey(ConditionalMissingBean::class, $definitions);
+    }
+
     /**
      * @param string[] $defined
      */
@@ -77,6 +87,23 @@ class ConditionalBeanTest extends TestCase
                 return in_array($name, $this->defined, true);
             }
         };
+    }
+}
+
+class ConditionalDisabledPrimaryConfiguration
+{
+    #[Bean]
+    #[ConditionalOnClass(\Kuiper\Missing\OptionalDependency::class)]
+    public function primary(): ConditionalPresentBean
+    {
+        return new ConditionalPresentBean();
+    }
+
+    #[Bean]
+    #[ConditionalOnMissingBean(ConditionalPresentBean::class)]
+    public function fallback(): ConditionalMissingBean
+    {
+        return new ConditionalMissingBean();
     }
 }
 

@@ -76,14 +76,14 @@ class ProxyGenerator implements ProxyGeneratorInterface
         }
 
         $returnType = $method->getReturnType();
-        $returnTypeName = $returnType instanceof \ReflectionNamedType
-            ? ('void' === $returnType->getName() ? '' : ltrim($returnType->getName(), '\\'))
-            : '';
+        // 只有具名返回类型才能声明；联合/交叉类型不声明返回类型，但仍然要返回值
+        $namedReturnType = $returnType instanceof \ReflectionNamedType ? $returnType : null;
+        $isVoid = null !== $namedReturnType && 'void' === $namedReturnType->getName();
 
         $methodName = $method->getName();
         $callArgs = $this->buildCallArguments($method);
 
-        if ('void' === $returnTypeName || '' === $returnTypeName) {
+        if ($isVoid) {
             $body = "\$this->rpcExecutorFactory->createExecutor(\$this, '{$methodName}', [{$callArgs}])->execute();";
         } else {
             $body = "\$result = \$this->rpcExecutorFactory->createExecutor(\$this, '{$methodName}', [{$callArgs}])->execute();\n    return \$result;";
@@ -91,8 +91,8 @@ class ProxyGenerator implements ProxyGeneratorInterface
 
         $methodGenerator->setBody($body);
 
-        if ($returnType) {
-            $methodGenerator->setReturnType((string) $returnType);
+        if (null !== $namedReturnType) {
+            $methodGenerator->setReturnType($namedReturnType->getName());
         }
 
         return $methodGenerator;

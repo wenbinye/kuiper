@@ -127,7 +127,11 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
                 if ($parameterTypes[$name]->isUnknown()
                     || ($parameterTypes[$name]->isArray() && $this->isSpecificArrayType($docType))) {
                     // 未知类型，或 docblock 提供了比 array 更具体的元素类型（Foo[]、array<K,V>）
-                    $parameterTypes[$name] = $this->parseType($docType, $declaringClass);
+                    try {
+                        $parameterTypes[$name] = $this->parseType($docType, $declaringClass);
+                    } catch (ClassNotFoundException $e) {
+                        // docblock 引用了未安装的可选依赖：保留原生类型，不影响整体构建
+                    }
                 }
             }
         }

@@ -95,6 +95,16 @@ class RpcServerRpcRequestHandlerTest extends TestCase
         $this->assertErrorCode(JsonRpcErrorCode::METHOD_NOT_FOUND, $response);
     }
 
+    public function testBusinessExceptionIsReportedAsInternalError(): void
+    {
+        // 业务方法自己抛出的异常不是“参数非法”，应归为服务端内部错误
+        $this->registry->register('TestService', new TestFailingService());
+
+        $response = $this->handler->handle($this->createRequest('boom', []));
+
+        $this->assertErrorCode(JsonRpcErrorCode::INTERNAL_ERROR, $response);
+    }
+
     private function createRequest(string $methodName, array $arguments): RpcRequest
     {
         $locator = new ServiceLocatorImpl('TestService', 'default', '1.0');
@@ -122,6 +132,14 @@ class TestGreetingService implements LoggerAwareInterface
     public function nullable(?string $name): ?string
     {
         return $name;
+    }
+}
+
+class TestFailingService
+{
+    public function boom(): string
+    {
+        throw new \InvalidArgumentException('business failure');
     }
 }
 

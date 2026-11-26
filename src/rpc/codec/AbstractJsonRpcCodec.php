@@ -142,10 +142,23 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
         }
         $params = $data['params'] ?? [];
         $lastDot = strrpos($fullMethod, '.');
-        // JSON-RPC method 的格式为 "service.method"，service 名本身可能包含点（如 demo.DemoService）
-        $serviceName = false !== $lastDot ? substr($fullMethod, 0, $lastDot) : $fullMethod;
+        // JSON-RPC method 的格式为 "service.method"，
+        // 也支持 "ns:service:version.method" 以便精确定位版本
+        $servicePath = false !== $lastDot ? substr($fullMethod, 0, $lastDot) : $fullMethod;
         $methodName = false !== $lastDot ? substr($fullMethod, $lastDot + 1) : $fullMethod;
-        $serviceLocator = new \kuiper\rpc\message\ServiceLocatorImpl($serviceName, $serviceName, '1.0.0');
+
+        $namespace = '';
+        $version = '1.0';
+        $serviceName = $servicePath;
+        $parts = explode(':', $servicePath);
+        if (3 === count($parts)) {
+            // ns:service:version
+            [$namespace, $serviceName, $version] = $parts;
+        } elseif (2 === count($parts)) {
+            // service:version
+            [$serviceName, $version] = $parts;
+        }
+        $serviceLocator = new \kuiper\rpc\message\ServiceLocatorImpl($serviceName, $namespace, $version);
         $rpcMethod = new \kuiper\rpc\message\RpcMethod(
             $fullMethod,
             $serviceLocator,

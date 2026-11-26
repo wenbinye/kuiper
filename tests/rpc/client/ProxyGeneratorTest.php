@@ -74,9 +74,25 @@ class ProxyGeneratorTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $generator->generate(\stdClass::class);
     }
+
+    public function testUnionReturnTypeIsNotDeclaredOnProxy(): void
+    {
+        // 联合返回类型不能声明成具体类型，否则代理方法返回时类型不匹配
+        $generator = new ProxyGenerator();
+
+        $code = $generator->generate(UnionReturnServiceInterface::class)->getCode();
+
+        $this->assertStringNotContainsString(': int|string', $code);
+        $this->assertStringContainsString('return $result;', $code);
+    }
 }
 
 interface TestServiceInterface
 {
     public function testMethod(string $arg): string;
+}
+
+interface UnionReturnServiceInterface
+{
+    public function value(): int|string;
 }

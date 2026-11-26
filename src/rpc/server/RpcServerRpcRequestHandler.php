@@ -100,11 +100,17 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface, Logge
                 $arguments = $this->argumentResolver->resolve($reflectionMethod, $arguments);
             }
             $this->argumentValidator->validate($reflectionMethod, $arguments);
-            $result = $reflectionMethod->invokeArgs($serviceObj, $arguments);
         } catch (\TypeError|\ArgumentCountError|\InvalidArgumentException|SerializeException $e) {
             return $this->errorResponse($request, JsonRpcErrorCode::INVALID_PARAMS, $e->getMessage(), $e);
         } catch (\ReflectionException $e) {
             return $this->errorResponse($request, JsonRpcErrorCode::METHOD_NOT_FOUND, $e->getMessage(), $e);
+        }
+
+        try {
+            // 业务方法自身抛出的异常属于服务端错误，不能算作参数非法
+            $result = $reflectionMethod->invokeArgs($serviceObj, $arguments);
+        } catch (\Throwable $e) {
+            return $this->errorResponse($request, JsonRpcErrorCode::INTERNAL_ERROR, $e->getMessage(), $e);
         }
 
         return $this->responseFactory->createResponse($request, $result);

@@ -18,6 +18,11 @@ final class LazyEventDispatcher implements EventDispatcherInterface
     private bool $initialized = false;
 
     /**
+     * 初始化进行中，避免构造监听器时再次 dispatch 造成重复注册.
+     */
+    private bool $initializing = false;
+
+    /**
      * @param \Closure(): void $initializer
      */
     public function __construct(
@@ -35,12 +40,17 @@ final class LazyEventDispatcher implements EventDispatcherInterface
 
     private function initialize(): void
     {
-        if ($this->initialized) {
+        if ($this->initialized || $this->initializing) {
             return;
         }
 
-        // 初始化成功后再置位；失败时保持未初始化，下次 dispatch 可重试
-        ($this->initializer)();
-        $this->initialized = true;
+        $this->initializing = true;
+        try {
+            // 初始化成功后再置位；失败时保持未初始化，下次 dispatch 可重试
+            ($this->initializer)();
+            $this->initialized = true;
+        } finally {
+            $this->initializing = false;
+        }
     }
 }

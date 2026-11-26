@@ -21,6 +21,7 @@ use kuiper\rpc\client\RpcResponseFactoryInterface;
 use kuiper\rpc\message\RpcMethod;
 use kuiper\rpc\message\RpcRequest;
 use kuiper\rpc\message\ServiceLocatorImpl;
+use kuiper\rpc\transporter\message\HttpTransportResponse;
 use kuiper\serializer\NormalizerInterface;
 use Psr\Http\Message\RequestInterface;
 
@@ -73,7 +74,13 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
     {
         $reflectionMethod = new \ReflectionMethod($this->interfaceClass, $method);
         [$request, $options] = $this->buildRequest($reflectionMethod, $args);
-        $response = $this->httpClient->send($request, $options);
+        try {
+            $response = $this->httpClient->send($request, $options);
+        } catch (\GuzzleHttp\Exception\ConnectException $e) {
+            throw new HttpClientException('Failed to connect: '.$e->getMessage(), $e);
+        } catch (\GuzzleHttp\Exception\RequestException $e) {
+            throw new HttpClientException('HTTP request failed: '.$e->getMessage(), $e);
+        }
 
         if (null !== $this->responseFactory) {
             /** @var class-string $interfaceClass */
@@ -85,7 +92,13 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
                 null !== $httpClient && '' !== $httpClient->getVersion() ? $httpClient->getVersion() : '1.0'
             );
             $rpcRequest = new RpcRequest(new RpcMethod($this->interfaceClass, $locator, $method, $args));
-            $rpcResponse = $this->responseFactory->createResponse($rpcRequest, $response);
+            // 保持旧的响应工厂契约：传入传输层响应而不是 PSR-7 响应
+            $transportResponse = new HttpTransportResponse(
+                $response->getStatusCode(),
+                (string) $response->getBody(),
+                $response->getHeaders(),
+            );
+            $rpcResponse = $this->responseFactory->createResponse($rpcRequest, $transportResponse);
             $result = $rpcResponse->getResult();
 
             return $result[0] ?? null;
@@ -145,8 +158,14 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
         }
 
         $request = new Psr7\Request($mapping->getMethod(), is_string($uri) ? $uri : '', $headers);
+        $options = $this->buildOptions($request, $parameters);
+        if (isset($options['multipart'])) {
+            // Guzzle 只在请求没有 Content-Type 时才补上 boundary，
+            // 否则会发出缺少 boundary 的 multipart 请求，服务端无法解析
+            $request = $request->withoutHeader('Content-Type');
+        }
 
-        return [$request, $this->buildOptions($request, $parameters)];
+        return [$request, $options];
     }
 
     /**
@@ -219,19 +238,24 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
             return null;
         }
 
+        $type = $this->resolveReturnType($method);
+        $expectsStructured = null !== $type && ($type->isClass() || $type->isArray());
+
         $data = $body;
-        if (str_contains(strtolower($contentType), 'json')) {
+        // 目标类型是数组/对象时，即使响应头没写 json 也尝试解析
+        if (str_contains(strtolower($contentType), 'json') || $expectsStructured) {
             $decoded = json_decode($body, true);
             if (JSON_ERROR_NONE === json_last_error()) {
                 $data = $decoded;
+            } elseif ($expectsStructured) {
+                throw new \RuntimeException(sprintf('Cannot decode response body as %s: %s', $type->getName(), substr($body, 0, 200)));
             }
         }
 
-        $type = $this->resolveReturnType($method);
         if (null === $type || $type->isUnknown() || $type->isNull()) {
             return $data;
         }
-        if (($type->isClass() || $type->isArray()) && is_array($data)) {
+        if ($expectsStructured && is_array($data)) {
             return $this->normalizer->denormalize($data, $type);
         }
 

@@ -48,7 +48,6 @@ class ConfigurationDefinitionLoader
         // 先收集当前配置类声明的所有 Bean 名称，
         // #[ConditionalOnMissingBean] 需要能识别同一配置类后续方法的 Bean
         $beans = [];
-        $allBeanNames = [];
         $reflectionClass = new \ReflectionClass($configuration);
         foreach ($reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
             $reflectionAttributes = $method->getAttributes(Bean::class);
@@ -59,15 +58,17 @@ class ConfigurationDefinitionLoader
             $bean = $reflectionAttributes[0]->newInstance();
             $name = $this->resolveBeanName($bean, $method);
             $beans[] = [$method, $bean, $name];
-            $allBeanNames[] = $name;
         }
 
         $definitions = [];
+        // 只记录真正启用的 Bean：被其它条件禁用的 Bean 不应抑制 #[ConditionalOnMissingBean]
+        $enabledBeanNames = [];
         foreach ($beans as [$method, $bean, $name]) {
-            if (!$this->isEnabled($method, $name, $allBeanNames)) {
+            if (!$this->isEnabled($method, $name, $enabledBeanNames)) {
                 continue;
             }
             $definitions[$name] = $this->createDefinition($bean, $configuration, $method);
+            $enabledBeanNames[] = $name;
         }
         foreach ($configuredDefinitions as $name => $def) {
             $definitions[$name] = $def;

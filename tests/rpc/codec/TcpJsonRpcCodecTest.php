@@ -85,7 +85,9 @@ class TcpJsonRpcCodecTest extends TestCase
 
         $this->assertInstanceOf(\kuiper\rpc\message\RpcRequestInterface::class, $rpcRequest);
         $method = $rpcRequest->getRpcMethod();
-        $this->assertEquals('order', $method->getServiceLocator()->getNamespace());
+        // 客户端只发送服务名，命名空间不在线上传输
+        $this->assertEquals('order', $method->getServiceLocator()->getName());
+        $this->assertEquals('', $method->getServiceLocator()->getNamespace());
         $this->assertEquals('createOrder', $method->getMethodName());
     }
 

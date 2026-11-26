@@ -90,10 +90,11 @@ class DemoResponseFactory implements RpcResponseFactoryInterface
 {
     public function createResponse(RpcRequestInterface $request, mixed $result): RpcResponseInterface
     {
-        if (!$result instanceof \Psr\Http\Message\ResponseInterface) {
-            throw new \InvalidArgumentException('Expected HTTP response');
+        // 响应工厂收到的是传输层响应（与 v0.8 的 HttpJsonResponseFactory 契约一致）
+        if (!$result instanceof \kuiper\rpc\transporter\message\TransportResponseInterface) {
+            throw new \InvalidArgumentException('Expected transport response');
         }
-        $data = json_decode((string) $result->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $data = json_decode($result->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
         return new RpcResponse($request, [$data['data']]);
     }

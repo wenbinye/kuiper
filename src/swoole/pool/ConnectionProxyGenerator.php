@@ -276,21 +276,26 @@ class ConnectionProxyGenerator
         $paramNames = [];
         $closureUses = [];
         foreach ($method->getParameters() as $param) {
-            $signature = '$'.$param->getName();
-            $paramNames[] = '$'.$param->getName();
-            $closureUses[] = ($param->isPassedByReference() ? '&' : '').'$'.$param->getName();
+            $name = '$'.$param->getName();
+            $paramNames[] = $name;
+            $closureUses[] = ($param->isPassedByReference() ? '&' : '').$name;
 
+            // 引用参数的正确写法是 "Type &$name" / "Type &...$name"，
+            // "&" 放在类型前会生成非法语法（phpredis 的 scan 系列即带引用参数）
+            $prefix = '';
+            if ($param->isPassedByReference()) {
+                $prefix .= '&';
+            }
             if ($param->isVariadic()) {
-                $signature = '...'.$signature;
+                $prefix .= '...';
             }
 
+            $signature = $name;
             $paramType = $param->getType();
             if ($param->hasType() && null !== $paramType) {
-                $signature = $this->normalizeType($paramType).' '.$signature;
-            }
-
-            if ($param->isPassedByReference()) {
-                $signature = '&'.$signature;
+                $signature = $this->normalizeType($paramType).' '.$prefix.$name;
+            } elseif ('' !== $prefix) {
+                $signature = $prefix.$name;
             }
 
             if ($param->isDefaultValueAvailable()) {
@@ -312,15 +317,23 @@ class ConnectionProxyGenerator
             $callArgs[] = ($param->isVariadic() ? '...' : '').'$'.$param->getName();
         }
         $args = implode(', ', $callArgs);
-        $useClause = empty($closureUses) ? '' : ' use ('.implode(', ', $closureUses).')';
+        // 闭包参数名不能与被代理方法的参数同名，否则 PHP 编译期直接失败
+        $closureParam = '$__kuiperConnection';
+        $useVars = [];
+        foreach ($closureUses as $use) {
+            if ($use !== $closureParam) {
+                $useVars[] = $use;
+            }
+        }
+        $useClause = empty($useVars) ? '' : ' use ('.implode(', ', $useVars).')';
 
         if ('void' === $returnType?->__toString()) {
-            $body = 'PoolHelper::call($this->pool, function ($conn)'.$useClause.' {'."\n"
-                ."    \$conn->$methodName($args);\n"
+            $body = 'PoolHelper::call($this->pool, function ('.$closureParam.')'.$useClause.' {'."\n"
+                .'    '.$closureParam."->$methodName($args);\n"
                 .'});';
         } else {
-            $body = 'return PoolHelper::call($this->pool, function ($conn)'.$useClause.' {'."\n"
-                ."    return \$conn->$methodName($args);\n"
+            $body = 'return PoolHelper::call($this->pool, function ('.$closureParam.')'.$useClause.' {'."\n"
+                .'    return '.$closureParam."->$methodName($args);\n"
                 .'});';
         }
 
@@ -344,11 +357,12 @@ class ConnectionProxyGenerator
     {
         if ($type instanceof \ReflectionNamedType) {
             $name = $type->getName();
-            if (!$type->isBuiltin()) {
+            // self/static/parent 不是类名，加命名空间前缀会生成非法类名
+            if (!$type->isBuiltin() && !in_array($name, ['self', 'static', 'parent'], true)) {
                 $name = '\\'.ltrim($name, '\\');
             }
 
-            return ($type->allowsNull() && !in_array($name, ['mixed', 'null'], true) ? '?' : '').$name;
+            return ($type->allowsNull() && !in_array($name, ['mixed', 'null', 'self', 'static', 'parent'], true) ? '?' : '').$name;
         }
 
         if ($type instanceof \ReflectionUnionType) {

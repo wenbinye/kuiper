@@ -60,6 +60,10 @@ class EventConfiguration implements DefinitionConfiguration, ContainerBuilderAwa
         return new LazyEventDispatcher(
             $registry,
             function () use ($container, $registry): void {
+                // 上一次初始化失败时可能已经注册了一部分监听器，先清空再注册，避免重复
+                if ($registry instanceof EventDispatcher) {
+                    $registry->reset();
+                }
                 $this->registerListeners($container, $registry);
             }
         );
