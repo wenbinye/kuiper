@@ -203,6 +203,9 @@ class ContainerBuilder implements ContainerBuilderInterface
         return false;
     }
 
+    /**
+     * @return ContainerBuilder<ContainerClass>
+     */
     public function addBeanAwareInjection(BeanAwareInjection $injection): self
     {
         $this->autowiring->add($injection);
@@ -215,6 +218,9 @@ class ContainerBuilder implements ContainerBuilderInterface
      *
      * @throws \RuntimeException         if circular dependency is detected
      * @throws \InvalidArgumentException if a dependent configuration class is invalid
+     */
+    /**
+     * @return ContainerBuilder<ContainerClass>
      */
     public function addConfiguration(object $configuration): self
     {
@@ -338,6 +344,9 @@ class ContainerBuilder implements ContainerBuilderInterface
     /**
      * @param array<mixed> $namespaces
      */
+    /**
+     * @return ContainerBuilder<ContainerClass>
+     */
     public function componentScan(array $namespaces): self
     {
         $this->ensureNotLocked();
@@ -346,6 +355,9 @@ class ContainerBuilder implements ContainerBuilderInterface
         return $this;
     }
 
+    /**
+     * @return ContainerBuilder<ContainerClass>
+     */
     public function componentScanExclude(string $namespace): self
     {
         $this->ensureNotLocked();

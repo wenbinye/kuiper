@@ -15,6 +15,10 @@ namespace kuiper\web\session;
 
 use Psr\Http\Message\ResponseInterface;
 
+/**
+ * @extends \ArrayAccess<string, mixed>
+ * @extends \Iterator<string, mixed>
+ */
 interface SessionInterface extends \ArrayAccess, \Iterator
 {
     /**

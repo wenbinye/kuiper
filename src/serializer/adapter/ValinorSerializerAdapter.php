@@ -40,8 +40,14 @@ class ValinorSerializerAdapter implements SerializerInterface
 {
     private readonly TreeMapper $mapper;
 
+    /**
+     * @var Normalizer<mixed>
+     */
     private readonly Normalizer $arrayNormalizer;
 
+    /**
+     * @var Normalizer<mixed>
+     */
     private readonly Normalizer $jsonNormalizer;
 
     public function __construct(

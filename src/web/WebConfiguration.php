@@ -206,6 +206,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return $definitions;
     }
 
+    /**
+     * @return App<ContainerInterface>
+     */
     #[Bean]
     public function slimApp(ContainerInterface $container): App
     {
@@ -215,6 +218,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return $app;
     }
 
+    /**
+     * @param App<ContainerInterface> $app
+     */
     #[Bean]
     public function requestHandler(ContainerInterface $container, App $app, AttributeProcessorInterface $annotationProcessor): RequestHandlerInterface
     {
@@ -281,6 +287,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 
     /**
      * @param array<mixed> $options
+     */
+    /**
+     * @param App<ContainerInterface> $app
      */
     #[Bean]
     public function errorMiddleware(

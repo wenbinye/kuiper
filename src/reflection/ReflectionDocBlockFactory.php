@@ -163,6 +163,9 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
         return $value;
     }
 
+    /**
+     * @param \ReflectionClass<object> $declaringClass
+     */
     private function parseTypeFromDocBlock(string $docBlock, \ReflectionClass $declaringClass, string $annotationTag): ?ReflectionTypeInterface
     {
         if ('' !== $docBlock && preg_match(self::getDocTagRegexp($annotationTag), $docBlock, $matches)) {
@@ -184,6 +187,8 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
     /**
      * Parses the type.
      *
+     * @param \ReflectionClass<object> $declaringClass
+     *
      * @return ReflectionTypeInterface
      */
     private function parseType(string $type, \ReflectionClass $declaringClass): ReflectionTypeInterface
@@ -200,6 +205,8 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
     }
 
     /**
+     * @param \ReflectionClass<object> $declaringClass
+     *
      * @throws exception\SyntaxErrorException
      * @throws ClassNotFoundException
      * @throws exception\FileNotFoundException
@@ -287,6 +294,9 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
         throw new ClassNotFoundException("Class '$className' does not exist");
     }
 
+    /**
+     * @return \ReflectionClass<object>
+     */
     protected function getPropertyDeclaringClass(\ReflectionProperty $property): \ReflectionClass
     {
         foreach ($property->getDeclaringClass()->getTraits() as $trait) {

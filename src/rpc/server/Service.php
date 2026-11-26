@@ -115,6 +115,8 @@ class Service
     }
 
     /**
+     * @param \ReflectionClass<object> $reflectionClass
+     *
      * @return array<string, callable>
      */
     private static function collectPublicMethods(object $service, \ReflectionClass $reflectionClass): array
@@ -147,6 +149,8 @@ class Service
     }
 
     /**
+     * @param \ReflectionClass<object> $reflectionClass
+     *
      * @return array<string, true>
      */
     private static function getIgnoredMethods(\ReflectionClass $reflectionClass): array

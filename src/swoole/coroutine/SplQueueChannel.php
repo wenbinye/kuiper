@@ -16,7 +16,7 @@ namespace kuiper\swoole\coroutine;
 class SplQueueChannel implements ChannelInterface
 {
     /**
-     * @var \SplQueue
+     * @var \SplQueue<mixed>
      */
     private $queue;
 

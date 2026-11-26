@@ -26,6 +26,8 @@ interface MetaModelInterface extends EntityMapperInterface
 
     /**
      * Gets the class.
+     *
+     * @return \ReflectionClass<object>
      */
     public function getEntityClass(): \ReflectionClass;
 

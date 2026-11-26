@@ -17,7 +17,7 @@ class ReflectionNamespace implements LoggerAwareInterface
 {
     use LoggerAwareTrait;
     /**
-     * @var array<string, array<class-string, \ReflectionClass>>
+     * @var array<string, array<class-string, \ReflectionClass<object>>>
      */
     private array $localCache = [];
 

@@ -51,7 +51,8 @@ class MetaModel implements MetaModelInterface
     private ?string $naturalIdIndex = null;
 
     /**
-     * @param array<mixed> $properties
+     * @param array<mixed>             $properties
+     * @param \ReflectionClass<object> $entityClass
      */
     public function __construct(
         private readonly string $table,
@@ -100,6 +101,8 @@ class MetaModel implements MetaModelInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @return \ReflectionClass<object>
      */
     public function getEntityClass(): \ReflectionClass
     {

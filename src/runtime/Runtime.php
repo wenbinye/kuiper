@@ -260,6 +260,9 @@ class Runtime extends SymfonyRuntime
      * - COMPONENT_SCAN_CACHE_TYPE: "ephemeral" (memory) or "file" (default: "ephemeral")
      * - COMPONENT_SCAN_CACHE_DIR: Directory for file cache (default: sys_get_temp_dir()/kuiper-component-scan)
      */
+    /**
+     * @param ContainerBuilder<Container> $builder
+     */
     private function configureComponentScanCache(ContainerBuilder $builder): void
     {
         // Check if caching is enabled via environment variable (default: true)

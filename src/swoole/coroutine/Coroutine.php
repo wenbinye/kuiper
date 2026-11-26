@@ -26,6 +26,9 @@ final class Coroutine
      */
     private static int $HOOK_FLAGS = 0;
 
+    /**
+     * @var \ArrayObject<string, mixed>|null
+     */
     private static ?\ArrayObject $CONTEXT = null;
 
     public static function isEnabled(): bool
@@ -68,6 +71,9 @@ final class Coroutine
         self::$HOOK_FLAGS = $flags;
     }
 
+    /**
+     * @return \ArrayObject<string, mixed>
+     */
     public static function getContext(?int $coroutineId = null): \ArrayObject
     {
         if (self::isEnabled()) {

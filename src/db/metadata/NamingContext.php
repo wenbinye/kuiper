@@ -15,17 +15,26 @@ namespace kuiper\db\metadata;
 
 class NamingContext
 {
+    /**
+     * @var \ReflectionClass<object>|null
+     */
     private ?\ReflectionClass $entityClass = null;
 
     private ?string $annotationValue = null;
 
     private ?string $propertyName = null;
 
+    /**
+     * @return \ReflectionClass<object>
+     */
     public function getEntityClass(): \ReflectionClass
     {
         return $this->entityClass;
     }
 
+    /**
+     * @param \ReflectionClass<object> $entityClass
+     */
     public function setEntityClass(\ReflectionClass $entityClass): void
     {
         $this->entityClass = $entityClass;

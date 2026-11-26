@@ -29,6 +29,9 @@ class MetaModelProperty
      */
     private array $children = [];
 
+    /**
+     * @var \ReflectionClass<object>|null
+     */
     private ?\ReflectionClass $modelClass = null;
 
     private readonly string $path;
@@ -182,6 +185,9 @@ class MetaModelProperty
         return null !== $this->getAttribute($attributeName);
     }
 
+    /**
+     * @return \ReflectionClass<object>
+     */
     public function getEntityClass(): \ReflectionClass
     {
         return null !== $this->parent

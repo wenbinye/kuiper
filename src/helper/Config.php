@@ -23,6 +23,9 @@ namespace kuiper\helper;
  *     ]);
  *     echo $array->get('redis.host');   // 'localhost'
  */
+/**
+ * @extends \ArrayIterator<string, mixed>
+ */
 final class Config extends \ArrayIterator implements ConfigInterface
 {
     private const PLACEHOLDER_REGEXP = '#\{([^{}]+)}#';

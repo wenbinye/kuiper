@@ -119,7 +119,10 @@ interface ReflectionClassInterface
      * Converts to \ReflectionClass.
      * This is the ONLY point where the class is actually loaded.
      *
-     * @return \ReflectionClass the reflection class object
+     * @return \ReflectionClass<object> the reflection class object
+     */
+    /**
+     * @return \ReflectionClass<object>
      */
     public function toReflectionClass(): \ReflectionClass;
 

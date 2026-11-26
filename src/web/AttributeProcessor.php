@@ -30,6 +30,7 @@ class AttributeProcessor implements AttributeProcessorInterface
 
     public function __construct(
         private readonly ContainerInterface $container,
+        /** @var RouteCollectorProxyInterface<ContainerInterface> */
         private readonly RouteCollectorProxyInterface $routeCollector,
         private readonly ?string $contextUrl = null,
         private readonly ?string $namespace = null,
@@ -74,6 +75,9 @@ class AttributeProcessor implements AttributeProcessorInterface
         $this->processed = true;
     }
 
+    /**
+     * @param RouteCollectorProxyInterface<ContainerInterface> $routeCollector
+     */
     private function addMapping(RouteCollectorProxyInterface $routeCollector, ReflectionClassInterface $controllerClass): void
     {
         // 转换为 ReflectionClass 以访问方法信息

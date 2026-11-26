@@ -90,8 +90,8 @@ class AttributeMetadata implements ReflectionAttributeInterface
     /**
      * Creates instance with named parameters.
      *
-     * @param \ReflectionClass     $reflectionClass
-     * @param array<string, mixed> $args
+     * @param \ReflectionClass<object> $reflectionClass
+     * @param array<string, mixed>     $args
      *
      * @return object
      */
@@ -105,7 +105,7 @@ class AttributeMetadata implements ReflectionAttributeInterface
     /**
      * Builds named arguments list matching constructor signature.
      *
-     * @param \ReflectionClass         $reflectionClass
+     * @param \ReflectionClass<object> $reflectionClass
      * @param array<int|string, mixed> $args
      *
      * @return array<string, mixed>

@@ -56,6 +56,9 @@ class MetaModelFactory implements MetaModelFactoryInterface
         return $this->createInterval($this->getEntityClass(new \ReflectionClass($repositoryClass)));
     }
 
+    /**
+     * @param \ReflectionClass<object> $entityClass
+     */
     private function createInterval(\ReflectionClass $entityClass): MetaModelInterface
     {
         if (isset($this->cache[$entityClass->getName()])) {
@@ -69,6 +72,11 @@ class MetaModelFactory implements MetaModelFactoryInterface
         );
     }
 
+    /**
+     * @param \ReflectionClass<object> $reflectionClass
+     *
+     * @return \ReflectionClass<object>
+     */
     private function getEntityClass(\ReflectionClass $reflectionClass): \ReflectionClass
     {
         $attributes = $reflectionClass->getAttributes(Repository::class);
@@ -90,6 +98,9 @@ class MetaModelFactory implements MetaModelFactoryInterface
         return new \ReflectionClass($attribute->getEntityClass());
     }
 
+    /**
+     * @param \ReflectionClass<object> $entityClass
+     */
     private function getTableName(\ReflectionClass $entityClass): string
     {
         $context = new NamingContext();
@@ -106,6 +117,8 @@ class MetaModelFactory implements MetaModelFactoryInterface
     }
 
     /**
+     * @param \ReflectionClass<object> $modelClass
+     *
      * @return array<mixed>
      */
     private function getProperties(\ReflectionClass $modelClass, ?MetaModelProperty $parent): array

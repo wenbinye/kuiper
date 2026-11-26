@@ -877,18 +877,6 @@ parameters:
 			path: src/db/metadata/MetaModel.php
 
 		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModel\:\:__construct\(\) has parameter \$entityClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModel\:\:getEntityClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModel.php
-
-		-
 			message: '#^Method kuiper\\db\\metadata\\MetaModel\:\:getValue\(\) should return int\|string\|null but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -919,36 +907,6 @@ parameters:
 			path: src/db/metadata/MetaModel.php
 
 		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelFactory\:\:createInterval\(\) has parameter \$entityClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModelFactory.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelFactory\:\:getEntityClass\(\) has parameter \$reflectionClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModelFactory.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelFactory\:\:getEntityClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModelFactory.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelFactory\:\:getProperties\(\) has parameter \$modelClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModelFactory.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelFactory\:\:getTableName\(\) has parameter \$entityClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModelFactory.php
-
-		-
 			message: '#^Parameter \#1 \$children of method kuiper\\db\\metadata\\MetaModelProperty\:\:setChildren\(\) expects array\<kuiper\\db\\metadata\\MetaModelProperty\>, array\<mixed\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -959,18 +917,6 @@ parameters:
 			identifier: argument.type
 			count: 4
 			path: src/db/metadata/MetaModelFactory.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelInterface\:\:getEntityClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModelInterface.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\MetaModelProperty\:\:getEntityClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModelProperty.php
 
 		-
 			message: '#^Parameter \#1 \$attributeName of method kuiper\\db\\metadata\\MetaModelProperty\:\:getAttribute\(\) expects class\-string\<mixed\>, string given\.$#'
@@ -1003,38 +949,14 @@ parameters:
 			path: src/db/metadata/MetaModelProperty.php
 
 		-
-			message: '#^Property kuiper\\db\\metadata\\MetaModelProperty\:\:\$modelClass with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/MetaModelProperty.php
-
-		-
 			message: '#^Unable to resolve the template type T in call to method kuiper\\db\\metadata\\MetaModelProperty\:\:getAttribute\(\)$#'
 			identifier: argument.templateType
 			count: 1
 			path: src/db/metadata/MetaModelProperty.php
 
 		-
-			message: '#^Method kuiper\\db\\metadata\\NamingContext\:\:getEntityClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/NamingContext.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\NamingContext\:\:getEntityClass\(\) should return ReflectionClass but returns ReflectionClass\|null\.$#'
+			message: '#^Method kuiper\\db\\metadata\\NamingContext\:\:getEntityClass\(\) should return ReflectionClass\<object\> but returns ReflectionClass\<object\>\|null\.$#'
 			identifier: return.type
-			count: 1
-			path: src/db/metadata/NamingContext.php
-
-		-
-			message: '#^Method kuiper\\db\\metadata\\NamingContext\:\:setEntityClass\(\) has parameter \$entityClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/db/metadata/NamingContext.php
-
-		-
-			message: '#^Property kuiper\\db\\metadata\\NamingContext\:\:\$entityClass with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/db/metadata/NamingContext.php
 
@@ -1249,32 +1171,8 @@ parameters:
 			path: src/di/ConfigurationDefinitionLoader.php
 
 		-
-			message: '#^Method kuiper\\di\\ContainerBuilder\:\:addBeanAwareInjection\(\) return type with generic class kuiper\\di\\ContainerBuilder does not specify its types\: ContainerClass$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/di/ContainerBuilder.php
-
-		-
-			message: '#^Method kuiper\\di\\ContainerBuilder\:\:addConfiguration\(\) return type with generic class kuiper\\di\\ContainerBuilder does not specify its types\: ContainerClass$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/di/ContainerBuilder.php
-
-		-
-			message: '#^Method kuiper\\di\\ContainerBuilder\:\:componentScan\(\) return type with generic class kuiper\\di\\ContainerBuilder does not specify its types\: ContainerClass$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/di/ContainerBuilder.php
-
-		-
-			message: '#^Method kuiper\\di\\ContainerBuilder\:\:componentScanExclude\(\) return type with generic class kuiper\\di\\ContainerBuilder does not specify its types\: ContainerClass$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/di/ContainerBuilder.php
-
-		-
-			message: '#^Parameter \#1 \$namespaces of method kuiper\\di\\ComponentScannerBuilder\:\:addNamespaces\(\) expects array\<string\>, array\<mixed\> given\.$#'
-			identifier: argument.type
+			message: '#^Method kuiper\\di\\ContainerBuilder\:\:componentScan\(\) has parameter \$namespaces with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: src/di/ContainerBuilder.php
 
@@ -1425,12 +1323,6 @@ parameters:
 		-
 			message: '#^Cannot cast mixed to string\.$#'
 			identifier: cast.string
-			count: 1
-			path: src/helper/Config.php
-
-		-
-			message: '#^Class kuiper\\helper\\Config extends generic class ArrayIterator but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/helper/Config.php
 
@@ -1843,12 +1735,6 @@ parameters:
 			path: src/reflection/DefaultTypeFilterRegistry.php
 
 		-
-			message: '#^Method kuiper\\reflection\\ReflectionClassInterface\:\:toReflectionClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/reflection/ReflectionClassInterface.php
-
-		-
 			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:createMethodDocBlock\(\) should return kuiper\\reflection\\ReflectionMethodDocBlockInterface but returns mixed\.$#'
 			identifier: return.type
 			count: 1
@@ -1861,43 +1747,19 @@ parameters:
 			path: src/reflection/ReflectionDocBlockFactory.php
 
 		-
-			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:getPropertyDeclaringClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/reflection/ReflectionDocBlockFactory.php
-
-		-
-			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:parseType\(\) has parameter \$declaringClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/reflection/ReflectionDocBlockFactory.php
-
-		-
-			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:parseTypeFromDocBlock\(\) has parameter \$declaringClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/reflection/ReflectionDocBlockFactory.php
-
-		-
-			message: '#^Method kuiper\\reflection\\ReflectionDocBlockFactory\:\:resolveFqcn\(\) has parameter \$declaringClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/reflection/ReflectionDocBlockFactory.php
-
-		-
 			message: '#^Parameter \#1 \$docBlock of method kuiper\\reflection\\ReflectionDocBlockFactory\:\:parseTypeFromDocBlock\(\) expects string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/reflection/ReflectionDocBlockFactory.php
 
 		-
-			message: '#^Parameter \#2 \$declaringClass of method kuiper\\reflection\\ReflectionDocBlockFactory\:\:parseType\(\) expects ReflectionClass, mixed given\.$#'
+			message: '#^Parameter \#2 \$declaringClass of method kuiper\\reflection\\ReflectionDocBlockFactory\:\:parseType\(\) expects ReflectionClass\<object\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/reflection/ReflectionDocBlockFactory.php
 
 		-
-			message: '#^Parameter \#2 \$declaringClass of method kuiper\\reflection\\ReflectionDocBlockFactory\:\:parseTypeFromDocBlock\(\) expects ReflectionClass, mixed given\.$#'
+			message: '#^Parameter \#2 \$declaringClass of method kuiper\\reflection\\ReflectionDocBlockFactory\:\:parseTypeFromDocBlock\(\) expects ReflectionClass\<object\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/reflection/ReflectionDocBlockFactory.php
@@ -1981,34 +1843,16 @@ parameters:
 			path: src/reflection/ReflectionNamespace.php
 
 		-
-			message: '#^Property kuiper\\reflection\\ReflectionNamespace\:\:\$localCache \(array\<string, array\<class\-string, ReflectionClass\>\>\) does not accept array\<string, array\<mixed\>\>\.$#'
+			message: '#^Property kuiper\\reflection\\ReflectionNamespace\:\:\$localCache \(array\<string, array\<class\-string, ReflectionClass\<object\>\>\>\) does not accept array\<string, array\<mixed\>\>\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: src/reflection/ReflectionNamespace.php
 
 		-
-			message: '#^Property kuiper\\reflection\\ReflectionNamespace\:\:\$localCache \(array\<string, array\<class\-string, ReflectionClass\>\>\) does not accept array\<string, array\<string, kuiper\\reflection\\ReflectionClassInterface\|ReflectionClass\>\>\.$#'
+			message: '#^Property kuiper\\reflection\\ReflectionNamespace\:\:\$localCache \(array\<string, array\<class\-string, ReflectionClass\<object\>\>\>\) does not accept array\<string, array\<string, kuiper\\reflection\\ReflectionClassInterface\|ReflectionClass\<object\>\>\>\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Property kuiper\\reflection\\ReflectionNamespace\:\:\$localCache with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/reflection/ReflectionNamespace.php
-
-		-
-			message: '#^Method kuiper\\reflection\\analysis\\AttributeMetadata\:\:buildNamedArgsList\(\) has parameter \$reflectionClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/reflection/analysis/AttributeMetadata.php
-
-		-
-			message: '#^Method kuiper\\reflection\\analysis\\AttributeMetadata\:\:createInstanceWithNamedParams\(\) has parameter \$reflectionClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/reflection/analysis/AttributeMetadata.php
 
 		-
 			message: '#^Method kuiper\\reflection\\analysis\\AttributeMetadata\:\:prepareConstructorArguments\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
@@ -2031,12 +1875,6 @@ parameters:
 		-
 			message: '#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
-			count: 1
-			path: src/reflection/analysis/ClassMetadata.php
-
-		-
-			message: '#^Method kuiper\\reflection\\analysis\\ClassMetadata\:\:toReflectionClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/reflection/analysis/ClassMetadata.php
 
@@ -2635,20 +2473,8 @@ parameters:
 			path: src/rpc/server/Service.php
 
 		-
-			message: '#^Method kuiper\\rpc\\server\\Service\:\:collectPublicMethods\(\) has parameter \$reflectionClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/rpc/server/Service.php
-
-		-
 			message: '#^Method kuiper\\rpc\\server\\Service\:\:collectPublicMethods\(\) should return array\<string, callable\(\)\: mixed\> but returns array\<non\-empty\-string, array\{object, non\-empty\-string\}\>\.$#'
 			identifier: return.type
-			count: 1
-			path: src/rpc/server/Service.php
-
-		-
-			message: '#^Method kuiper\\rpc\\server\\Service\:\:getIgnoredMethods\(\) has parameter \$reflectionClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/rpc/server/Service.php
 
@@ -2695,14 +2521,14 @@ parameters:
 			path: src/runtime/Runtime.php
 
 		-
-			message: '#^Method kuiper\\runtime\\Runtime\:\:configureComponentScanCache\(\) has parameter \$builder with generic class kuiper\\di\\ContainerBuilder but does not specify its types\: ContainerClass$#'
-			identifier: missingType.generics
+			message: '#^Method kuiper\\runtime\\Runtime\:\:createComponentScanLogger\(\) should return Psr\\Log\\LoggerInterface\|null but returns mixed\.$#'
+			identifier: return.type
 			count: 1
 			path: src/runtime/Runtime.php
 
 		-
-			message: '#^Method kuiper\\runtime\\Runtime\:\:createComponentScanLogger\(\) should return Psr\\Log\\LoggerInterface\|null but returns mixed\.$#'
-			identifier: return.type
+			message: '#^Parameter \#1 \$builder of method kuiper\\runtime\\Runtime\:\:configureComponentScanCache\(\) expects kuiper\\di\\ContainerBuilder\<kuiper\\runtime\\Container\>, kuiper\\di\\ContainerBuilder\<DI\\Container\> given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/runtime/Runtime.php
 
@@ -2733,6 +2559,18 @@ parameters:
 		-
 			message: '#^Parameter \#4 \$streamFactory of class Nyholm\\Psr7Server\\ServerRequestCreator constructor expects Psr\\Http\\Message\\StreamFactoryInterface, mixed given\.$#'
 			identifier: argument.type
+			count: 1
+			path: src/runtime/Runtime.php
+
+		-
+			message: '#^Parameter \$builder of method kuiper\\runtime\\Runtime\:\:configureComponentScanCache\(\) has invalid type kuiper\\runtime\\Container\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/runtime/Runtime.php
+
+		-
+			message: '#^Type kuiper\\runtime\\Container in generic type kuiper\\di\\ContainerBuilder\<kuiper\\runtime\\Container\> in PHPDoc tag @param for parameter \$builder is not subtype of template type ContainerClass of DI\\Container of class kuiper\\di\\ContainerBuilder\.$#'
+			identifier: generics.notSubtype
 			count: 1
 			path: src/runtime/Runtime.php
 
@@ -2859,18 +2697,6 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$dataType of method kuiper\\serializer\\adapter\\ValinorSerializerAdapter\:\:denormalize\(\) expects kuiper\\reflection\\ReflectionTypeInterface\|string, object\|string given\.$#'
 			identifier: argument.type
-			count: 1
-			path: src/serializer/adapter/ValinorSerializerAdapter.php
-
-		-
-			message: '#^Property kuiper\\serializer\\adapter\\ValinorSerializerAdapter\:\:\$arrayNormalizer with generic interface CuyZ\\Valinor\\Normalizer\\Normalizer does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/serializer/adapter/ValinorSerializerAdapter.php
-
-		-
-			message: '#^Property kuiper\\serializer\\adapter\\ValinorSerializerAdapter\:\:\$jsonNormalizer with generic interface CuyZ\\Valinor\\Normalizer\\Normalizer does not specify its types\: T$#'
-			identifier: missingType.generics
 			count: 1
 			path: src/serializer/adapter/ValinorSerializerAdapter.php
 
@@ -3067,13 +2893,7 @@ parameters:
 			path: src/swoole/coroutine/Channel.php
 
 		-
-			message: '#^Method kuiper\\swoole\\coroutine\\Coroutine\:\:getContext\(\) return type with generic class ArrayObject does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/swoole/coroutine/Coroutine.php
-
-		-
-			message: '#^Method kuiper\\swoole\\coroutine\\Coroutine\:\:getContext\(\) should return ArrayObject but returns mixed\.$#'
+			message: '#^Method kuiper\\swoole\\coroutine\\Coroutine\:\:getContext\(\) should return ArrayObject\<string, mixed\> but returns mixed\.$#'
 			identifier: return.type
 			count: 1
 			path: src/swoole/coroutine/Coroutine.php
@@ -3083,18 +2903,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: src/swoole/coroutine/Coroutine.php
-
-		-
-			message: '#^Property kuiper\\swoole\\coroutine\\Coroutine\:\:\$CONTEXT with generic class ArrayObject does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/swoole/coroutine/Coroutine.php
-
-		-
-			message: '#^Property kuiper\\swoole\\coroutine\\SplQueueChannel\:\:\$queue with generic class SplQueue does not specify its types\: TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/swoole/coroutine/SplQueueChannel.php
 
 		-
 			message: '#^Parameter \#2 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, mixed given\.$#'
@@ -3229,25 +3037,13 @@ parameters:
 			path: src/swoole/pool/TcpConnectionHealthCheck.php
 
 		-
-			message: '#^Method kuiper\\web\\AttributeProcessor\:\:__construct\(\) has parameter \$routeCollector with generic interface Slim\\Interfaces\\RouteCollectorProxyInterface but does not specify its types\: TContainerInterface$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/AttributeProcessor.php
-
-		-
-			message: '#^Method kuiper\\web\\AttributeProcessor\:\:addMapping\(\) has parameter \$routeCollector with generic interface Slim\\Interfaces\\RouteCollectorProxyInterface but does not specify its types\: TContainerInterface$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/AttributeProcessor.php
-
-		-
-			message: '#^Parameter \#2 \$callable of method Slim\\Interfaces\\RouteCollectorProxyInterface\<Psr\\Container\\ContainerInterface\|null\>\:\:any\(\) expects array\{class\-string, string\}\|\(callable\(\)\: mixed\)\|string, array\{mixed, non\-empty\-string\} given\.$#'
+			message: '#^Parameter \#2 \$callable of method Slim\\Interfaces\\RouteCollectorProxyInterface\<Psr\\Container\\ContainerInterface\>\:\:any\(\) expects array\{class\-string, string\}\|\(callable\(\)\: mixed\)\|string, array\{mixed, non\-empty\-string\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/AttributeProcessor.php
 
 		-
-			message: '#^Parameter \#3 \$callable of method Slim\\Interfaces\\RouteCollectorProxyInterface\<Psr\\Container\\ContainerInterface\|null\>\:\:map\(\) expects array\{class\-string, string\}\|\(callable\(\)\: mixed\)\|string, array\{mixed, non\-empty\-string\} given\.$#'
+			message: '#^Parameter \#3 \$callable of method Slim\\Interfaces\\RouteCollectorProxyInterface\<Psr\\Container\\ContainerInterface\>\:\:map\(\) expects array\{class\-string, string\}\|\(callable\(\)\: mixed\)\|string, array\{mixed, non\-empty\-string\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/AttributeProcessor.php
@@ -3355,20 +3151,8 @@ parameters:
 			path: src/web/WebConfiguration.php
 
 		-
-			message: '#^Method kuiper\\web\\WebConfiguration\:\:errorMiddleware\(\) has parameter \$app with generic class Slim\\App but does not specify its types\: TContainerInterface$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Method kuiper\\web\\WebConfiguration\:\:requestHandler\(\) has parameter \$app with generic class Slim\\App but does not specify its types\: TContainerInterface$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Method kuiper\\web\\WebConfiguration\:\:slimApp\(\) return type with generic class Slim\\App does not specify its types\: TContainerInterface$#'
-			identifier: missingType.generics
+			message: '#^Method kuiper\\web\\WebConfiguration\:\:errorMiddleware\(\) has parameter \$options with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
 			count: 1
 			path: src/web/WebConfiguration.php
 
@@ -3391,7 +3175,7 @@ parameters:
 			path: src/web/WebConfiguration.php
 
 		-
-			message: '#^Parameter \#1 \$middleware of method Slim\\App\<Psr\\Container\\ContainerInterface\|null\>\:\:add\(\) expects \(callable\(\)\: mixed\)\|Psr\\Http\\Server\\MiddlewareInterface\|string, mixed given\.$#'
+			message: '#^Parameter \#1 \$middleware of method Slim\\App\<Psr\\Container\\ContainerInterface\>\:\:add\(\) expects \(callable\(\)\: mixed\)\|Psr\\Http\\Server\\MiddlewareInterface\|string, mixed given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/WebConfiguration.php
@@ -3449,24 +3233,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/web/WebConfiguration.php
-
-		-
-			message: '#^Method kuiper\\web\\attribute\\ErrorHandler\:\:getComponentClass\(\) return type with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/attribute/ErrorHandler.php
-
-		-
-			message: '#^Method kuiper\\web\\attribute\\ErrorHandler\:\:setComponentClass\(\) has parameter \$componentClass with generic class ReflectionClass but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/attribute/ErrorHandler.php
-
-		-
-			message: '#^Property kuiper\\web\\attribute\\ErrorHandler\:\:\$componentClass with generic class ReflectionClass does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/attribute/ErrorHandler.php
 
 		-
 			message: '#^Parameter \#1 \$acl of class kuiper\\web\\middleware\\PreAuthorize constructor expects kuiper\\web\\security\\AclInterface, mixed given\.$#'
@@ -3871,25 +3637,7 @@ parameters:
 			path: src/web/session/CacheStoreSession.php
 
 		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\CacheStoreSession\:\:get\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\CacheStoreSession\:\:has\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\CacheStoreSession\:\:remove\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/CacheStoreSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\CacheStoreSession\:\:set\(\) expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\CacheStoreSession\:\:set\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/session/CacheStoreSession.php
@@ -3919,25 +3667,7 @@ parameters:
 			path: src/web/session/CacheStoreSessionFactory.php
 
 		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\EphemeralSession\:\:get\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/EphemeralSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\EphemeralSession\:\:has\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/EphemeralSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\EphemeralSession\:\:remove\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/EphemeralSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\EphemeralSession\:\:set\(\) expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\EphemeralSession\:\:set\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/session/EphemeralSession.php
@@ -3949,25 +3679,7 @@ parameters:
 			path: src/web/session/PhpSession.php
 
 		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\PhpSession\:\:get\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/PhpSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\PhpSession\:\:has\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/PhpSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\PhpSession\:\:remove\(\) expects string, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/web/session/PhpSession.php
-
-		-
-			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\PhpSession\:\:set\(\) expects string, mixed given\.$#'
+			message: '#^Parameter \#1 \$index of method kuiper\\web\\session\\PhpSession\:\:set\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/web/session/PhpSession.php
@@ -3989,18 +3701,6 @@ parameters:
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: src/web/session/SessionFlash.php
-
-		-
-			message: '#^Interface kuiper\\web\\session\\SessionInterface extends generic interface ArrayAccess but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/session/SessionInterface.php
-
-		-
-			message: '#^Interface kuiper\\web\\session\\SessionInterface extends generic interface Iterator but does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/web/session/SessionInterface.php
 
 		-
 			message: '#^Cannot access offset ''__helpers'' on mixed\.$#'
