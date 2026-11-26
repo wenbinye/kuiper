@@ -44,7 +44,7 @@ class DateTimeNormalizer implements NormalizerInterface
             return new $dateTimeClass($data);
         }
 
-        if (isset($data['date'], $data['timezone']) && is_array($data)) {
+        if (is_array($data) && isset($data['date'], $data['timezone'])) {
             // \DateTime array
             return new $dateTimeClass($data['date'], new \DateTimeZone($data['timezone']));
         }

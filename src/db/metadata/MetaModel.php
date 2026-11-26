@@ -35,7 +35,7 @@ class MetaModel implements MetaModelInterface
     private array $columns = [];
 
     /**
-     * @var array<mixed>
+     * @var array<class-string, Column|Column[]>
      */
     private array $annotatedColumns = [];
 
@@ -75,9 +75,15 @@ class MetaModel implements MetaModelInterface
             foreach ($property->getColumns() as $column) {
                 $this->columns[$column->getName()] = $column;
                 if ($column->isId()) {
-                    $this->annotatedColumns[Id::class][] = $column;
+                    /** @var array<int, Column> $idColumns */
+                    $idColumns = $this->annotatedColumns[Id::class] ?? [];
+                    $idColumns[] = $column;
+                    $this->annotatedColumns[Id::class] = $idColumns;
                 } elseif ($column->isNaturalId()) {
-                    $this->annotatedColumns[NaturalId::class][] = $column;
+                    /** @var array<int, Column> $naturalIdColumns */
+                    $naturalIdColumns = $this->annotatedColumns[NaturalId::class] ?? [];
+                    $naturalIdColumns[] = $column;
+                    $this->annotatedColumns[NaturalId::class] = $naturalIdColumns;
                 }
                 if ($column->isCreationTimestamp()) {
                     $this->annotatedColumns[CreationTimestamp::class] = $column;
@@ -178,8 +184,9 @@ class MetaModel implements MetaModelInterface
      */
     public function getCreationTimestamp(): ?string
     {
-        return isset($this->annotatedColumns[CreationTimestamp::class])
-            ? $this->annotatedColumns[CreationTimestamp::class]->getName() : null;
+        $column = $this->annotatedColumns[CreationTimestamp::class] ?? null;
+
+        return $column instanceof Column ? $column->getName() : null;
     }
 
     /**
@@ -187,8 +194,9 @@ class MetaModel implements MetaModelInterface
      */
     public function getUpdateTimestamp(): ?string
     {
-        return isset($this->annotatedColumns[UpdateTimestamp::class])
-            ? $this->annotatedColumns[UpdateTimestamp::class]->getName() : null;
+        $column = $this->annotatedColumns[UpdateTimestamp::class] ?? null;
+
+        return $column instanceof Column ? $column->getName() : null;
     }
 
     /**

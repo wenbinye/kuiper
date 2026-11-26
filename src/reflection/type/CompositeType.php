@@ -34,7 +34,7 @@ class CompositeType extends ReflectionType
     }
 
     /**
-     * @param array<mixed> $types
+     * @param array<int, ReflectionTypeInterface> $types
      */
     public static function create(array $types): ReflectionTypeInterface
     {

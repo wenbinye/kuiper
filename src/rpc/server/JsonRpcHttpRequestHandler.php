@@ -58,15 +58,15 @@ final class JsonRpcHttpRequestHandler implements RequestHandlerInterface
         try {
             $transportResponse = $this->rpcServer->handle($transportRequest);
         } catch (\JsonException $e) {
-            $this->logger?->warning('Invalid JSON-RPC request: malformed json', ['exception' => $e]);
+            $this->logger->warning('Invalid JSON-RPC request: malformed json', ['exception' => $e]);
 
             return $this->createErrorResponse(JsonRpcErrorCode::PARSE_ERROR, 'Parse error');
         } catch (\InvalidArgumentException $e) {
-            $this->logger?->warning('Invalid JSON-RPC request', ['exception' => $e]);
+            $this->logger->warning('Invalid JSON-RPC request', ['exception' => $e]);
 
             return $this->createErrorResponse(JsonRpcErrorCode::INVALID_REQUEST, 'Invalid request');
         } catch (\Throwable $e) {
-            $this->logger?->error('JSON-RPC internal error', ['exception' => $e]);
+            $this->logger->error('JSON-RPC internal error', ['exception' => $e]);
 
             return $this->createErrorResponse(JsonRpcErrorCode::INTERNAL_ERROR, 'Internal error');
         }

@@ -28,7 +28,8 @@ class CacheRateLimitStorage implements RateLimitStorageInterface
     public function increment(string $key, int $step, int $ttl): int
     {
         $item = $this->cache->getItem($key);
-        $value = $item->isHit() ? (int) $item->get() + $step : $step;
+        $cached = $item->get();
+        $value = $item->isHit() && is_numeric($cached) ? (int) $cached + $step : $step;
 
         $item->set($value);
         $item->expiresAfter($ttl);
@@ -41,7 +42,9 @@ class CacheRateLimitStorage implements RateLimitStorageInterface
     {
         $item = $this->cache->getItem($key);
 
-        return $item->isHit() ? (int) $item->get() : null;
+        $value = $item->get();
+
+        return $item->isHit() && is_numeric($value) ? (int) $value : null;
     }
 
     public function reset(string $key): void

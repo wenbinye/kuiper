@@ -94,6 +94,9 @@ class SimpleCache implements CacheInterface
         }
         $ok = true;
         foreach ($values as $key => $value) {
+            if (!is_string($key) && !is_int($key)) {
+                throw new \InvalidArgumentException('Cache key must be string or int, got '.get_debug_type($key));
+            }
             $item = $this->pool->getItem((string) $key);
             $item->set($value);
             if (null !== $ttl) {

@@ -80,7 +80,7 @@ class ExceptionNormalizer implements NormalizerInterface
         }
 
         $exceptionClass = $exceptionData['class'];
-        if (!class_exists($exceptionClass) && !interface_exists($exceptionClass)) {
+        if (!is_string($exceptionClass) || (!class_exists($exceptionClass) && !interface_exists($exceptionClass))) {
             throw new UnexpectedValueException("Class '$exceptionClass' does not exist");
         }
 
@@ -104,14 +104,22 @@ class ExceptionNormalizer implements NormalizerInterface
      */
     private function reconstructException(array $data): \Exception
     {
-        $className = $data['class'];
+        $className = $data['class'] ?? null;
+        if (!is_string($className)) {
+            throw new UnexpectedValueException('Exception class name must be a string');
+        }
         $message = $data['message'] ?? '';
         $code = $data['code'] ?? 0;
 
         try {
             // 尝试使用标准 Exception 构造函数创建异常实例
             // Exception::__construct(string $message = "", int $code = 0, ?Throwable $previous = null)
-            return new $className($message, $code);
+            $exception = new $className($message, $code);
+            if (!$exception instanceof \Exception) {
+                throw new UnexpectedValueException("Class '$className' is not an Exception");
+            }
+
+            return $exception;
         } catch (\TypeError $e) {
             throw new UnexpectedValueException("Failed to reconstruct exception $className: ".$e->getMessage());
         }

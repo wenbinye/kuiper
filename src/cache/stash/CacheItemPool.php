@@ -296,7 +296,7 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
     private function logDebug(string $message, array $context = []): void
     {
         if ($this->logger) {
-            $this->logger?->debug($message, $context);
+            $this->logger->debug($message, $context);
         }
     }
 
@@ -308,7 +308,7 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
     private function logInfo(string $message, array $context = []): void
     {
         if ($this->logger) {
-            $this->logger?->info($message, $context);
+            $this->logger->info($message, $context);
         }
     }
 
@@ -320,7 +320,7 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
     private function logWarning(string $message, array $context = []): void
     {
         if ($this->logger) {
-            $this->logger?->warning($message, $context);
+            $this->logger->warning($message, $context);
         }
     }
 
@@ -332,7 +332,7 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface, Cac
     private function logError(string $message, array $context = []): void
     {
         if ($this->logger) {
-            $this->logger?->error($message, $context);
+            $this->logger->error($message, $context);
         }
     }
 }

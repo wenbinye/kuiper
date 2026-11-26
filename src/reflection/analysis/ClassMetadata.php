@@ -29,9 +29,9 @@ class ClassMetadata implements ReflectionClassInterface
     private array $attributes;
 
     /**
-     * @param array<mixed> $traits
-     * @param array<mixed> $attributes
-     * @param array<mixed> $interfaces
+     * @param array<string>                       $traits
+     * @param array<ReflectionAttributeInterface> $attributes
+     * @param array<string>                       $interfaces
      */
     public function __construct(
         string $className,
@@ -275,7 +275,10 @@ class ClassMetadata implements ReflectionClassInterface
             require_once $this->fileName;
         }
 
-        return new \ReflectionClass($this->className);
+        /** @var class-string $className */
+        $className = $this->className;
+
+        return new \ReflectionClass($className);
     }
 
     /**
@@ -308,23 +311,33 @@ class ClassMetadata implements ReflectionClassInterface
     public static function fromArray(array $data): self
     {
         $attributes = [];
-        if (isset($data['attributes'])) {
+        if (isset($data['attributes']) && is_array($data['attributes'])) {
             foreach ($data['attributes'] as $attrData) {
-                $attributes[] = AttributeMetadata::fromArray($attrData);
+                if (is_array($attrData)) {
+                    $attributes[] = AttributeMetadata::fromArray($attrData);
+                }
             }
         }
 
+        $className = $data['className'] ?? '';
+        $namespace = $data['namespace'] ?? '';
+        $fileName = $data['fileName'] ?? '';
+        $type = $data['type'] ?? 'class';
+        $parentClass = $data['parentClass'] ?? null;
+        $interfaces = $data['interfaces'] ?? [];
+        $traits = $data['traits'] ?? [];
+
         return new self(
-            $data['className'],
-            $data['namespace'],
-            $data['fileName'],
-            $data['type'],
-            $data['parentClass'] ?? null,
-            $data['interfaces'] ?? [],
-            $data['traits'] ?? [],
-            $data['abstract'] ?? false,
-            $data['final'] ?? false,
-            $data['readonly'] ?? false,
+            is_string($className) ? $className : '',
+            is_string($namespace) ? $namespace : '',
+            is_string($fileName) ? $fileName : '',
+            is_string($type) ? $type : 'class',
+            is_string($parentClass) ? $parentClass : null,
+            is_array($interfaces) ? array_values(array_filter($interfaces, 'is_string')) : [],
+            is_array($traits) ? array_values(array_filter($traits, 'is_string')) : [],
+            true === ($data['abstract'] ?? false),
+            true === ($data['final'] ?? false),
+            true === ($data['readonly'] ?? false),
             $attributes
         );
     }

@@ -17,7 +17,7 @@ class ReflectionNamespace implements LoggerAwareInterface
 {
     use LoggerAwareTrait;
     /**
-     * @var array<string, array<class-string, \ReflectionClass<object>>>
+     * @var array<string, array<string, ReflectionClassInterface>>
      */
     private array $localCache = [];
 
@@ -29,7 +29,7 @@ class ReflectionNamespace implements LoggerAwareInterface
     private StaticClassAnalyzer $staticAnalyzer;
 
     /**
-     * @var array<mixed>
+     * @var array<string, array<string, true>>
      */
     private array $namespaceDirs = [];
 
@@ -79,12 +79,15 @@ class ReflectionNamespace implements LoggerAwareInterface
     /**
      * @param array<mixed> $namespaces
      *
-     * @return array<mixed>
+     * @return array<int, string>
      */
     private function getSourcePaths(array $namespaces): array
     {
         $dirs = [];
         foreach ($namespaces as $namespace) {
+            if (!is_string($namespace)) {
+                continue;
+            }
             $namespace = $this->normalizeNamespace($namespace);
 
             // Find all matching prefixes for this namespace
@@ -166,8 +169,7 @@ class ReflectionNamespace implements LoggerAwareInterface
      * @param string   $cacheKey    Cache key
      * @param string[] $directories List of directories
      *
-     * @return array|null   Cached data, null if cache is invalid or not exists
-     * @return array<mixed>
+     * @return array<string, mixed>|null Cached data, null if cache is invalid or not exists
      */
     private function getMetadataFromFileCache(string $cacheKey, array $directories): ?array
     {
@@ -179,6 +181,7 @@ class ReflectionNamespace implements LoggerAwareInterface
             return null;
         }
 
+        /** @var array<string, mixed> $cached */
         $cached = $item->get();
 
         // Check if file signatures have changed
@@ -193,11 +196,15 @@ class ReflectionNamespace implements LoggerAwareInterface
         }
 
         // Rebuild ClassMetadata objects
-        if (isset($cached['metadata'])) {
-            return array_map(
-                fn ($data) => ClassMetadata::fromArray($data),
-                $cached['metadata']
-            );
+        if (isset($cached['metadata']) && is_array($cached['metadata'])) {
+            $metadata = [];
+            foreach ($cached['metadata'] as $data) {
+                if (is_array($data)) {
+                    $metadata[] = ClassMetadata::fromArray($data);
+                }
+            }
+
+            return $metadata;
         }
 
         return null;

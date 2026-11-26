@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\web\exception;
 
+use Psr\Http\Message\ServerRequestInterface;
 use Slim\Exception\HttpException;
 
 /**
@@ -23,7 +24,7 @@ class HttpRateLimitExceededException extends HttpException
     private readonly int $reset;
 
     public function __construct(
-        $request,
+        ServerRequestInterface $request,
         string $message = 'Rate limit exceeded',
         int $reset = 0,
     ) {

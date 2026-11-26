@@ -119,6 +119,9 @@ class Criteria
         return $this->merge(new ExpressionClause($column, $op, $value));
     }
 
+    /**
+     * @param mixed ...$bindValues
+     */
     public function expression(string $expression, ...$bindValues): self
     {
         return $this->merge(new RawClause($expression, $bindValues));
@@ -174,8 +177,9 @@ class Criteria
 
     public function and(Criteria $criteria): self
     {
-        if (null !== $criteria->getClause()) {
-            $this->merge($criteria->getClause());
+        $clause = $criteria->getClause();
+        if (null !== $clause) {
+            $this->merge($clause);
         }
 
         return $this;
@@ -183,16 +187,18 @@ class Criteria
 
     public function not(Criteria $criteria): self
     {
-        if (null !== $criteria->clause) {
-            $this->merge(new NotClause($criteria->getClause()));
+        $clause = $criteria->getClause();
+        if (null !== $clause) {
+            $this->merge(new NotClause($clause));
         }
 
         return $this;
     }
 
     /**
-     * @param array<mixed> $columns
-     * @param array<mixed> $naturalIds
+     * @param array<mixed>                            $columns
+     * @param array<int|string, array<string, mixed>> $naturalIds
+     * @param array<int, string>                      $columns
      */
     public function matches(array $naturalIds, array $columns): self
     {
@@ -218,8 +224,8 @@ class Criteria
     }
 
     /**
-     * @param array<mixed> $columns
-     * @param array<mixed> $naturalIds
+     * @param array<int|string, array<string, mixed>> $naturalIds
+     * @param array<int, string>                      $columns
      */
     private function matchesInternal(array $naturalIds, array $columns): self
     {
@@ -234,6 +240,9 @@ class Criteria
         asort($groupCounts);
         $columns = array_keys($groupCounts);
         $column = array_shift($columns);
+        if (null === $column) {
+            return $this;
+        }
         $match = self::create();
         foreach (Arrays::groupBy($naturalIds, $column) as $columnValue => $group) {
             // $columnValue type may change to int, should use original value
@@ -250,7 +259,9 @@ class Criteria
             $match->merge($criteria->getClause(), false);
         }
 
-        return $this->merge($match->getClause());
+        $clause = $match->getClause();
+
+        return null !== $clause ? $this->merge($clause) : $this;
     }
 
     private function merge(CriteriaClauseInterface $clause, bool $and = true): self
@@ -370,22 +381,29 @@ class Criteria
         $copy = clone $this;
 
         if (!empty($this->columns)) {
-            $copy->columns = array_map(static function (string $column) use ($columnAlias) {
+            $copy->columns = array_map(static function (mixed $column) use ($columnAlias): mixed {
+                if (!is_string($column)) {
+                    return $column;
+                }
+
                 return $columnAlias[$column] ?? $column;
             }, $this->columns);
         }
 
         if (!empty($this->groupBy)) {
-            $copy->groupBy = array_map(static function (string $column) use ($columnAlias) {
-                return $columnAlias[$column] ?? $column;
+            $copy->groupBy = array_map(static function (mixed $column) use ($columnAlias): mixed {
+                return is_string($column) ? ($columnAlias[$column] ?? $column) : $column;
             }, $this->groupBy);
         }
 
         if (!empty($this->orderBy)) {
-            $copy->orderBy = array_map(static function (Sort $sort) use ($columnAlias): Sort {
-                return isset($columnAlias[$sort->getColumn()])
-                    ? Sort::of($columnAlias[$sort->getColumn()], $sort->getDirection())
-                    : $sort;
+            $copy->orderBy = array_map(static function (mixed $sort) use ($columnAlias): mixed {
+                if (!$sort instanceof Sort) {
+                    return $sort;
+                }
+                $alias = $columnAlias[$sort->getColumn()] ?? null;
+
+                return is_string($alias) ? Sort::of($alias, $sort->getDirection()) : $sort;
             }, $this->orderBy);
         }
 
@@ -406,9 +424,15 @@ class Criteria
             $stmt->select(...$this->getColumns());
         }
         if (isset($this->limit)) {
-            $stmt->limit($this->getLimit());
+            $limit = $this->getLimit();
+            if (null !== $limit) {
+                $stmt->limit($limit);
+            }
             if (isset($this->offset)) {
-                $stmt->offset($this->getOffset());
+                $offset = $this->getOffset();
+                if (null !== $offset) {
+                    $stmt->offset($offset);
+                }
             }
         }
         if (!empty($this->orderBy)) {
@@ -435,7 +459,12 @@ class Criteria
             $stmtRight = array_shift($right);
             $bindValues = array_merge($left, $right);
             $op = $clause instanceof AndClause ? 'AND' : 'OR';
-            $stmt = sprintf('(%s) %s (%s)', $stmtLeft, $op, $stmtRight);
+            $stmt = sprintf(
+                '(%s) %s (%s)',
+                is_scalar($stmtLeft) ? (string) $stmtLeft : '',
+                $op,
+                is_scalar($stmtRight) ? (string) $stmtRight : ''
+            );
             array_unshift($bindValues, $stmt);
 
             return $bindValues;

@@ -64,7 +64,7 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
         #[Inject('application.http_client.default')]
         ?array $options,
     ): ClientInterface {
-        if (isset($options['middleware'])) {
+        if (isset($options['middleware']) && is_array($options['middleware'])) {
             foreach ($options['middleware'] as $i => $middleware) {
                 if (is_string($middleware)) {
                     $options['middleware'][$i] = $container->get($middleware);
@@ -104,42 +104,72 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
             $definitions[$componentId] = factory(function (ContainerInterface $container) use ($self, $component, $componentId) {
                 /** @var HttpClient $attribute */
                 $attribute = $component->getComponentAttribute();
+                /** @var array<string, mixed> $options */
                 $options = $container->get('application.http_client');
-                $clientOptions = array_merge($this->envOptions($componentId), $options[$componentId] ?? []);
+                $componentOptions = $options[$componentId] ?? [];
+                $defaultOptions = $options['default'] ?? [];
+                $clientOptions = array_merge($this->envOptions($componentId), is_array($componentOptions) ? $componentOptions : []);
                 if (empty($clientOptions)) {
                     $httpClient = $container->get(ClientInterface::class);
                 } else {
+                    $httpClientFactory = $container->get(HttpClientFactoryInterface::class);
+                    if (!$httpClientFactory instanceof HttpClientFactoryInterface) {
+                        throw new \RuntimeException('HttpClientFactoryInterface is not available');
+                    }
                     $httpClient = $self->httpClient(
                         $container,
-                        $container->get(HttpClientFactoryInterface::class),
-                        array_merge($options['default'] ?? [], $clientOptions)
+                        $httpClientFactory,
+                        array_merge(is_array($defaultOptions) ? $defaultOptions : [], $clientOptions)
                     );
+                }
+                if (!$httpClient instanceof ClientInterface) {
+                    throw new \RuntimeException('Http client is not available');
+                }
+                $normalizer = $container->get(\kuiper\serializer\NormalizerInterface::class);
+                if (!$normalizer instanceof \kuiper\serializer\NormalizerInterface) {
+                    throw new \RuntimeException('NormalizerInterface is not available');
+                }
+                $docBlockFactory = $container->has(\kuiper\reflection\ReflectionDocBlockFactoryInterface::class)
+                    ? $container->get(\kuiper\reflection\ReflectionDocBlockFactoryInterface::class)
+                    : null;
+                if (null !== $docBlockFactory && !$docBlockFactory instanceof \kuiper\reflection\ReflectionDocBlockFactoryInterface) {
+                    $docBlockFactory = null;
                 }
                 $factory = new HttpProxyClientFactory(
                     $httpClient,
-                    $container->get(\kuiper\serializer\NormalizerInterface::class),
-                    $container->has(\kuiper\reflection\ReflectionDocBlockFactoryInterface::class)
-                        ? $container->get(\kuiper\reflection\ReflectionDocBlockFactoryInterface::class)
-                        : null
+                    $normalizer,
+                    $docBlockFactory
                 );
 
                 if ('' !== $attribute->getResponseParser()) {
-                    $factory->setRpcResponseFactory($container->get($attribute->getResponseParser()));
+                    $responseFactory = $container->get($attribute->getResponseParser());
+                    if ($responseFactory instanceof \kuiper\rpc\client\RpcResponseFactoryInterface) {
+                        $factory->setRpcResponseFactory($responseFactory);
+                    }
                 }
 
-                return $factory->create($component->getComponentClass()->getName());
+                /** @var class-string $className */
+                $className = $component->getComponentClass()->getName();
+
+                return $factory->create($className);
             });
         }
 
+        /** @var array<string, mixed> $httpClients */
         $httpClients = $this->config->get('application.http_client', []);
-        $defaultOptions = $httpClients['default'] ?? [];
+        $defaultOptions = is_array($httpClients['default'] ?? null) ? $httpClients['default'] : [];
         foreach ($httpClients as $name => $options) {
             if ('default' === $name || isset($definitions[$name])) {
                 continue;
             }
             $options += $defaultOptions;
             $definitions[$name] = factory(function (ContainerInterface $container) use ($self, $options): ClientInterface {
-                return $self->httpClient($container, $container->get(HttpClientFactoryInterface::class), $options);
+                $httpClientFactory = $container->get(HttpClientFactoryInterface::class);
+                if (!$httpClientFactory instanceof HttpClientFactoryInterface) {
+                    throw new \RuntimeException('HttpClientFactoryInterface is not available');
+                }
+
+                return $self->httpClient($container, $httpClientFactory, $options);
             });
         }
 

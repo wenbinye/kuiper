@@ -28,7 +28,7 @@ class RpcExecutor implements RpcExecutorInterface
     use MiddlewareSupport;
 
     /**
-     * @param array<mixed> $middlewares
+     * @param array<int, \kuiper\rpc\middleware\MiddlewareInterface> $middlewares
      */
     public function __construct(
         private readonly RequestHandlerInterface $requestHandler,

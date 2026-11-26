@@ -80,6 +80,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         ContainerInterface $container,
         RpcClient $rpcClient,
     ): RpcExecutorFactory {
+        /** @var array<string, mixed> $rpcConfig */
         $rpcConfig = $this->config->get('application.rpc', []);
         $defaultConfig = $rpcConfig['default'] ?? [];
 
@@ -92,6 +93,9 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
         // 构建 endpoint（使用 protocol 配置）
         $protocol = $config['protocol'] ?? 'http';
+        if (!is_string($protocol)) {
+            throw new \InvalidArgumentException('RPC protocol must be a string, got '.get_debug_type($protocol));
+        }
         $host = $config['host'] ?? 'localhost';
         $port = (int) ($config['port'] ?? 8080);
         $path = $config['path'] ?? '/rpc';
@@ -140,7 +144,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     /**
      * 从 services 数组中匹配配置（匹配 ns + service，version 精确匹配优先）.
      *
-     * @param array<mixed> $services
+     * @param array<int, array<string, mixed>> $services
      *
      * @return array<mixed>
      */

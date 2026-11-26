@@ -33,12 +33,12 @@ final class Text
     {
         if (null === $delimiter) {
             // 使用单次正则替换，性能提升约 50%
-            return preg_replace_callback('/(?:^|_)(.)/u', fn ($matches) => strtoupper($matches[1]), $str);
+            return preg_replace_callback('/(?:^|_)(.)/u', fn ($matches) => strtoupper($matches[1]), $str) ?? $str;
         }
         // 支持自定义分隔符
         $delimiters = preg_quote($delimiter, '/');
 
-        return preg_replace_callback('/(?:^|['.$delimiters.'])(.)/u', fn ($matches) => strtoupper($matches[1]), $str);
+        return preg_replace_callback('/(?:^|['.$delimiters.'])(.)/u', fn ($matches) => strtoupper($matches[1]), $str) ?? $str;
     }
 
     /**
@@ -176,7 +176,7 @@ final class Text
      */
     public static function underscore(string $text): string
     {
-        return preg_replace("#\s+#", '_', trim($text));
+        return preg_replace("#\s+#", '_', trim($text)) ?? $text;
     }
 
     /**
@@ -189,7 +189,7 @@ final class Text
      */
     public static function humanize(string $text): string
     {
-        return preg_replace('#[_-]+#', ' ', trim($text));
+        return preg_replace('#[_-]+#', ' ', trim($text)) ?? $text;
     }
 
     public static function isNotEmpty(?string $text): bool

@@ -50,8 +50,15 @@ class ControllerInvocationStrategy implements RequestHandlerInvocationStrategyIn
             throw new \BadMethodCallException(sprintf('%s::initialize() should return %s, got %s', get_class($controller), ResponseInterface::class, get_debug_type($initResult)));
         }
 
+        /** @var array{0: ControllerInterface, 1: string} $action */
+        $action = $callable;
+        $handler = [$controller, $action[1]];
+        if (!is_callable($handler)) {
+            throw new \BadMethodCallException(sprintf('%s::%s() is not callable', get_class($controller), $action[1]));
+        }
+
         // 使用现代的函数调用方式,性能比 call_user_func_array 更好
-        $result = [$controller, $callable[1]](...array_values($routeArguments));
+        $result = $handler(...array_values($routeArguments));
 
         if (!isset($result)) {
             return $controller->getResponse();
@@ -60,6 +67,6 @@ class ControllerInvocationStrategy implements RequestHandlerInvocationStrategyIn
             return $result;
         }
 
-        throw new \BadMethodCallException(sprintf('%s::%s() should return null or %s, got %s', get_class($controller), $callable[1], ResponseInterface::class, get_debug_type($result)));
+        throw new \BadMethodCallException(sprintf('%s::%s() should return null or %s, got %s', get_class($controller), $action[1], ResponseInterface::class, get_debug_type($result)));
     }
 }

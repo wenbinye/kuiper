@@ -107,7 +107,10 @@ class SocketTcpTransporter implements TransporterInterface
         }
 
         $lengthData = unpack('Nlen', $header);
-        $length = $lengthData['len'];
+        if (!is_array($lengthData) || !isset($lengthData['len'])) {
+            throw new ConnectionException($this, 'Failed to parse response length header');
+        }
+        $length = is_numeric($lengthData['len']) ? (int) $lengthData['len'] : 0;
 
         $response = '';
         $remaining = $length;

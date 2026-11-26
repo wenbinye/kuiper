@@ -23,7 +23,7 @@ interface AttributeConverterInterface
      *
      * @param mixed $attribute the entity attribute value to be converted
      *
-     * @return string|float|int|null the converted data to be stored in the database column
+     * @return mixed the converted data to be stored in the database column
      */
     public function convertToDatabaseColumn(mixed $attribute, ColumnInterface $column): mixed;
 

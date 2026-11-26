@@ -110,19 +110,19 @@ class PoolConfig
         foreach ($options as $key => $value) {
             $key = lcfirst(Text::camelCase($key, '_-'));
             if ('maxConnections' === $key) {
-                $this->maxConnections = (int) $value;
+                $this->maxConnections = self::toInt($value, $this->maxConnections);
             } elseif ('waitTimeout' === $key) {
-                $this->waitTimeout = (float) $value;
+                $this->waitTimeout = self::toFloat($value, $this->waitTimeout);
             } elseif ('agedTimeout' === $key) {
-                $this->agedTimeout = (float) $value;
+                $this->agedTimeout = self::toFloat($value, $this->agedTimeout);
             } elseif ('minConnections' === $key) {
-                $this->minConnections = (int) $value;
+                $this->minConnections = self::toInt($value, $this->minConnections);
             } elseif ('connectTimeout' === $key) {
-                $this->connectTimeout = (float) $value;
+                $this->connectTimeout = self::toFloat($value, $this->connectTimeout);
             } elseif ('heartbeat' === $key) {
-                $this->heartbeat = (float) $value;
+                $this->heartbeat = self::toFloat($value, $this->heartbeat);
             } elseif ('maxIdleTime' === $key) {
-                $this->maxIdleTime = (float) $value;
+                $this->maxIdleTime = self::toFloat($value, $this->maxIdleTime);
             } elseif ('healthCheck' === $key && $value instanceof ConnectionHealthCheckInterface) {
                 $this->healthCheck = $value;
             } elseif ('warmup' === $key && $value instanceof ConnectionWarmupInterface) {
@@ -241,5 +241,15 @@ class PoolConfig
     public function setWarmup(?ConnectionWarmupInterface $warmup): void
     {
         $this->warmup = $warmup;
+    }
+
+    private static function toInt(mixed $value, int $default): int
+    {
+        return is_numeric($value) ? (int) $value : $default;
+    }
+
+    private static function toFloat(mixed $value, float $default): float
+    {
+        return is_numeric($value) ? (float) $value : $default;
     }
 }

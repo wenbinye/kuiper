@@ -52,7 +52,7 @@ class StaticClassAnalyzer
         // Validate and sanitize file path to prevent path traversal attacks
         $realPath = realpath($filePath);
         if (false === $realPath) {
-            $this->logger?->warning('File does not exist or path is invalid', ['path' => $filePath]);
+            $this->logger->warning('File does not exist or path is invalid', ['path' => $filePath]);
 
             return [];
         }
@@ -60,7 +60,7 @@ class StaticClassAnalyzer
         // Ensure path is within allowed base directory if configured
         if (null !== $this->allowedBasePath) {
             if (0 !== strpos($realPath, $this->allowedBasePath)) {
-                $this->logger?->error('File path outside allowed directory', [
+                $this->logger->error('File path outside allowed directory', [
                     'path' => $filePath,
                     'realPath' => $realPath,
                     'allowedBasePath' => $this->allowedBasePath,
@@ -73,7 +73,7 @@ class StaticClassAnalyzer
         // Validate file extension
         $extension = pathinfo($realPath, PATHINFO_EXTENSION);
         if (!in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
-            $this->logger?->error('Invalid file extension', [
+            $this->logger->error('Invalid file extension', [
                 'path' => $filePath,
                 'extension' => $extension,
                 'allowed' => self::ALLOWED_EXTENSIONS,
@@ -95,7 +95,7 @@ class StaticClassAnalyzer
         // Read and parse file
         $code = file_get_contents($realPath);
         if (false === $code) {
-            $this->logger?->error('Failed to read file', ['path' => $realPath]);
+            $this->logger->error('Failed to read file', ['path' => $realPath]);
 
             return [];
         }
@@ -103,7 +103,7 @@ class StaticClassAnalyzer
         try {
             $ast = $this->parser->parse($code);
             if (null === $ast) {
-                $this->logger?->warning('Empty AST', ['path' => $filePath]);
+                $this->logger->warning('Empty AST', ['path' => $filePath]);
 
                 return [];
             }
@@ -123,7 +123,7 @@ class StaticClassAnalyzer
 
             return $classes;
         } catch (Error $e) {
-            $this->logger?->error('Parse error', [
+            $this->logger->error('Parse error', [
                 'path' => $realPath,
                 'error' => $e->getMessage(),
             ]);
@@ -190,6 +190,7 @@ class StaticClassAnalyzer
             return null;
         }
 
+        /** @var array<string, mixed> $cached */
         $cached = $item->get();
 
         // Validate file still matches
@@ -205,7 +206,7 @@ class StaticClassAnalyzer
     }
 
     /**
-     * @param array<mixed> $classes
+     * @param array<int, ClassMetadata> $classes
      */
     private function saveToAstCache(string $filePath, string $fileHash, array $classes): void
     {

@@ -64,7 +64,9 @@ class MetaModelProperty
                 if (!$metaProperty->type->isClass()) {
                     throw new MetaModelException($metaProperty->type.' not class');
                 }
-                $metaProperty->modelClass = new \ReflectionClass($metaProperty->type->getName());
+                /** @var class-string $modelClass */
+                $modelClass = $metaProperty->type->getName();
+                $metaProperty->modelClass = new \ReflectionClass($modelClass);
             }
             $ancestors[] = $metaProperty;
             $metaProperty = $metaProperty->parent;
@@ -135,7 +137,7 @@ class MetaModelProperty
     {
         if (null !== $this->parent) {
             $value = $this->parent->getValue($entity);
-            if (!isset($value)) {
+            if (!is_object($value)) {
                 return null;
             }
             $entity = $value;
@@ -149,7 +151,7 @@ class MetaModelProperty
         $model = $entity;
         foreach ($this->ancestors as $path) {
             $propertyValue = $path->property->getValue($model);
-            if (!isset($propertyValue)) {
+            if (!is_object($propertyValue)) {
                 if (null === $path->modelClass) {
                     throw new \RuntimeException('Model class is not resolved');
                 }
@@ -182,6 +184,8 @@ class MetaModelProperty
 
     public function hasAttribute(string $attributeName): bool
     {
+        /** @var class-string $attributeName */
+
         return null !== $this->getAttribute($attributeName);
     }
 
@@ -218,7 +222,7 @@ class MetaModelProperty
         return $this->children[$parts[0]]->getSubProperty($parts[1]);
     }
 
-    public function createColumn(string $columnName, ?AttributeConverterInterface $attributeConverter): void
+    public function createColumn(string $columnName, AttributeConverterInterface $attributeConverter): void
     {
         $this->column = new Column($columnName, $this, $attributeConverter);
     }

@@ -85,6 +85,9 @@ class SessionFlash implements FlashInterface
     /**
      * {@inheritdoc}
      */
+    /**
+     * @return array<string, array<int, string>>
+     */
     public function getMessages(): array
     {
         if (null === $this->messages) {

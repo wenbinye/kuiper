@@ -60,7 +60,9 @@ final class Coroutine
     public static function getCoroutineId(): int
     {
         if (self::isEnabled()) {
-            return \Swoole\Coroutine::getCid();
+            $cid = \Swoole\Coroutine::getCid();
+
+            return is_int($cid) ? $cid : self::NOT_COROUTINE_ID;
         }
 
         return self::NOT_COROUTINE_ID;
@@ -77,9 +79,14 @@ final class Coroutine
     public static function getContext(?int $coroutineId = null): \ArrayObject
     {
         if (self::isEnabled()) {
-            return isset($coroutineId)
+            $context = isset($coroutineId)
                 ? \Swoole\Coroutine::getContext($coroutineId)
                 : \Swoole\Coroutine::getContext();
+            if (!$context instanceof \ArrayObject) {
+                return new \ArrayObject();
+            }
+
+            return $context;
         }
 
         // 修复 bug: 使用 !isset 而不是 isset

@@ -21,7 +21,7 @@ class ClusterConnectionPool implements ConnectionPoolInterface
     private int $connectionId = -1;
 
     /**
-     * @param array<mixed> $poolList
+     * @param array<int, ConnectionPoolInterface> $poolList
      */
     public function __construct(private readonly array $poolList)
     {

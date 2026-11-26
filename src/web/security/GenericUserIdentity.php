@@ -35,7 +35,14 @@ class GenericUserIdentity implements UserIdentity
 
     public function getUsername(): string
     {
-        return (string) $this->get('username', '');
+        return $this->getString('username');
+    }
+
+    private function getString(string $key, string $default = ''): string
+    {
+        $value = $this->get($key, $default);
+
+        return is_scalar($value) ? (string) $value : $default;
     }
 
     public function getAuthorities(): array
@@ -56,7 +63,7 @@ class GenericUserIdentity implements UserIdentity
      */
     public function getName(): string
     {
-        return (string) $this->get('name', $this->getUsername());
+        return $this->getString('name', $this->getUsername());
     }
 
     /**

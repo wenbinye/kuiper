@@ -119,6 +119,7 @@ class DefaultTypeFilterRegistry implements TypeFilterRegistryInterface
             return null;
         }
 
+        /** @var class-string<TypeFilterInterface> $filterClass */
         $filterClass = $this->filters[$typeClass];
 
         // Create singleton instance for stateless filters

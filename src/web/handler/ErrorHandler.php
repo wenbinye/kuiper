@@ -35,7 +35,7 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
     private readonly ?ErrorRendererInterface $logErrorRenderer;
 
     /**
-     * @param array<mixed> $errorRenderers
+     * @param array<string, ErrorRendererInterface> $errorRenderers
      */
     public function __construct(
         private readonly ResponseFactoryInterface $responseFactory,
@@ -45,7 +45,8 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
         private readonly string $defaultContentType = MediaType::TEXT_HTML,
         private readonly string $includeStacktraceStrategy = IncludeStacktrace::NEVER,
     ) {
-        $this->logErrorRenderer = $logErrorRenderer ?? $errorRenderers[MediaType::TEXT_PLAIN] ?? null;
+        $fallbackRenderer = $errorRenderers[MediaType::TEXT_PLAIN] ?? null;
+        $this->logErrorRenderer = $logErrorRenderer ?? ($fallbackRenderer instanceof ErrorRendererInterface ? $fallbackRenderer : null);
         if (!isset($errorRenderers[$this->defaultContentType])) {
             throw new \InvalidArgumentException("error renderer for $this->defaultContentType not found");
         }

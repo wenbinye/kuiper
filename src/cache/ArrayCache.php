@@ -24,7 +24,7 @@ class ArrayCache implements CacheInterface
     public const KEY_EXPIRE = 1;
 
     /**
-     * @var array<mixed>
+     * @var array<string, array{0: mixed, 1: int}>
      */
     private array $values = [];
 
@@ -44,7 +44,9 @@ class ArrayCache implements CacheInterface
 
     private function currentTime(): int
     {
-        return call_user_func($this->timeFactory);
+        $now = call_user_func($this->timeFactory);
+
+        return is_int($now) ? $now : time();
     }
 
     protected function purge(): void

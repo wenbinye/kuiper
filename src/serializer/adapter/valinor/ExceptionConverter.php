@@ -53,7 +53,10 @@ class ExceptionConverter
      */
     private function reconstructException(array $data): \Exception
     {
-        $className = $data['class'];
+        $className = $data['class'] ?? null;
+        if (!is_string($className)) {
+            throw new \InvalidArgumentException('Exception class name must be a string');
+        }
         $message = $data['message'] ?? '';
         $code = $data['code'] ?? 0;
 
@@ -63,7 +66,12 @@ class ExceptionConverter
         }
 
         try {
-            return new $className($message, $code);
+            $exception = new $className($message, $code);
+            if (!$exception instanceof \Exception) {
+                throw new \InvalidArgumentException("Class '$className' is not an Exception");
+            }
+
+            return $exception;
         } catch (\Throwable $e) {
             throw new \InvalidArgumentException("Failed to reconstruct exception $className: ".$e->getMessage());
         }

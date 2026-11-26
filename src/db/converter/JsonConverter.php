@@ -28,7 +28,9 @@ class JsonConverter implements AttributeConverterInterface
      */
     public function convertToDatabaseColumn(mixed $attribute, ColumnInterface $column): mixed
     {
-        return json_encode($attribute, $this->options);
+        $json = json_encode($attribute, $this->options);
+
+        return false === $json ? null : $json;
     }
 
     /**

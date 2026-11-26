@@ -84,6 +84,7 @@ class UseStatementCache implements LoggerAwareInterface
             return null;
         }
 
+        /** @var array<string, mixed> $cached */
         $cached = $item->get();
 
         // Validate file hasn't changed

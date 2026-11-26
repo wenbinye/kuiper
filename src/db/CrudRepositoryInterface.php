@@ -30,9 +30,9 @@ interface CrudRepositoryInterface
     /**
      * Batch insert entities.
      *
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function batchInsert(array $entities): array;
 
@@ -48,9 +48,9 @@ interface CrudRepositoryInterface
     /**
      * Batch update entities.
      *
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function batchUpdate(array $entities): array;
 
@@ -66,9 +66,9 @@ interface CrudRepositoryInterface
     /**
      * Batch save entities.
      *
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function batchSave(array $entities): array;
 
@@ -120,7 +120,7 @@ interface CrudRepositoryInterface
     /**
      * Find all entities by fields annotated with @{@see NaturalId}.
      *
-     * @param array<mixed> $examples
+     * @param array<int, object> $examples
      *
      * @return object[] the entity
      */
@@ -138,10 +138,9 @@ interface CrudRepositoryInterface
     /**
      * Returns all entities match the criteria.
      *
-     * @param array|callable|Criteria $criteria
-     * @param array<mixed>            $criteria
+     * @param array<mixed>|callable|Criteria $criteria
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function findAllBy(mixed $criteria): array;
 
@@ -194,7 +193,7 @@ interface CrudRepositoryInterface
     /**
      * Deletes all entities.
      *
-     * @param object[] $entities
+     * @param array<int, object> $entities
      *
      * @return void
      */
@@ -203,7 +202,7 @@ interface CrudRepositoryInterface
     /**
      * Delete all matched.
      *
-     * @param Criteria|callable $criteria
+     * @param array<mixed>|Criteria|callable $criteria
      */
     public function deleteAllBy(mixed $criteria): void;
 

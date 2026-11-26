@@ -58,7 +58,7 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface, Logge
             return $this->responseFactory->createErrorResponse($request, $e);
         } catch (\Throwable $e) {
             if (isset($this->logger)) {
-                $this->logger?->error('RPC request failed', ['exception' => $e]);
+                $this->logger->error('RPC request failed', ['exception' => $e]);
             }
 
             return $this->responseFactory->createErrorResponse($request, $e);

@@ -16,7 +16,7 @@ namespace kuiper\web\security;
 class Acl implements AclInterface
 {
     /**
-     * @var array<mixed>
+     * @var array<string, array<string, bool>>
      */
     private array $allows = [];
 

@@ -50,10 +50,10 @@ class CacheStoreSessionFactory implements SessionFactoryInterface
      */
     public function __construct(\SessionHandlerInterface $handler, array $options = [])
     {
-        if (isset($options['cookie_lifetime'])) {
+        if (isset($options['cookie_lifetime']) && is_numeric($options['cookie_lifetime'])) {
             $this->cookieLifetime = (int) $options['cookie_lifetime'];
         }
-        if (isset($options['cookie_name'])) {
+        if (isset($options['cookie_name']) && is_string($options['cookie_name'])) {
             $this->cookieName = $options['cookie_name'];
         }
         $this->autoStart = !empty($options['auto_start']);

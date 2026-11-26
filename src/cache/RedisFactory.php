@@ -38,13 +38,17 @@ class RedisFactory
      */
     public static function buildDsn(array $options): string
     {
+        $password = $options['password'] ?? '';
+        $host = $options['host'] ?? 'localhost';
+        $port = $options['port'] ?? 6379;
         $dsn = sprintf(
             'redis://%s%s:%d',
-            isset($options['password']) ? $options['password'].'@' : '',
-            $options['host'] ?? 'localhost',
-            $options['port'] ?? 6379
+            is_scalar($password) && '' !== (string) $password ? $password.'@' : '',
+            is_scalar($host) ? (string) $host : 'localhost',
+            is_numeric($port) ? (int) $port : 6379
         );
-        $database = (int) ($options['database'] ?? 0);
+        $db = $options['database'] ?? 0;
+        $database = is_numeric($db) ? (int) $db : 0;
         if (0 !== $database) {
             $dsn .= '/'.$database;
         }

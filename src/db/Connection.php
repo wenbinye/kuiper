@@ -187,7 +187,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
 
-        return $this->pdo;
+        return $this->requirePdo();
     }
 
     /**
@@ -280,7 +280,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
         }
         $this->dispatch(new SqlQueriedEvent($this, $statement, $args));
 
-        return $sth;
+        return $sth instanceof \PDOStatement ? $sth : false;
     }
 
     /**

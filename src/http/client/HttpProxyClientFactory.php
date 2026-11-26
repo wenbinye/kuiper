@@ -44,12 +44,15 @@ class HttpProxyClientFactory
         $generatedClass->eval();
         $class = $generatedClass->getClassName();
 
-        return new $class(new HttpRpcExecutorFactory(
+        /** @var T $proxy */
+        $proxy = new $class(new HttpRpcExecutorFactory(
             $this->httpClient,
             $interfaceClass,
             $this->normalizer,
             $this->docBlockFactory,
             $this->rpcResponseFactory
         ));
+
+        return $proxy;
     }
 }

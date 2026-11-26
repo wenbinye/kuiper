@@ -35,9 +35,21 @@ class RedisDriver extends AbstractDriver
         if (!isset($options['redis'])) {
             throw new \InvalidArgumentException('redis is required');
         }
-        $this->redis = $options['redis'];
-        $this->prefix = $options['prefix'] ?? '';
-        $this->allowedClasses = $options['allowed_classes'] ?? true;
+        $redis = $options['redis'];
+        if (!$redis instanceof \Redis) {
+            throw new \InvalidArgumentException('redis option must be an instance of '.\Redis::class);
+        }
+        $this->redis = $redis;
+        $prefix = $options['prefix'] ?? '';
+        $this->prefix = is_string($prefix) ? $prefix : '';
+        $allowedClasses = $options['allowed_classes'] ?? true;
+        if (is_array($allowedClasses)) {
+            /** @var array<int, string> $classNames */
+            $classNames = array_values(array_filter($allowedClasses, 'is_string'));
+            $this->allowedClasses = $classNames;
+        } else {
+            $this->allowedClasses = true === $allowedClasses;
+        }
         $this->keyCache = new ArrayCache(100);
     }
 
@@ -49,7 +61,9 @@ class RedisDriver extends AbstractDriver
         }
 
         try {
-            return unserialize($data, ['allowed_classes' => $this->allowedClasses]);
+            $unserialized = unserialize($data, ['allowed_classes' => $this->allowedClasses]);
+
+            return is_array($unserialized) ? $unserialized : [];
         } catch (\Exception $e) {
             // 反序列化失败，返回空数组
             return [];
@@ -162,16 +176,22 @@ class RedisDriver extends AbstractDriver
         return $path ? $pathKey : $this->prefix.md5($keyString);
     }
 
-    public static function normalizeKeys($key, $hash = 'md5')
+    /**
+     * @param string|callable(string): string $hash
+     *
+     * @return array<int, string>
+     */
+    public static function normalizeKeys(string $key, string|callable $hash = 'md5')
     {
         $keys = explode('/', $key);
         $pKey = [];
+        $hashFn = static fn (string $value): string => is_callable($hash) ? (string) $hash($value) : hash($hash, $value);
         foreach ($keys as $keyPiece) {
             if ('' === $keyPiece) {
                 continue;
             }
             $prefix = str_starts_with($keyPiece, '@') ? '@' : '';
-            $pKeyPiece = $prefix.$hash($keyPiece);
+            $pKeyPiece = $prefix.$hashFn($keyPiece);
             $pKey[] = $pKeyPiece;
         }
 

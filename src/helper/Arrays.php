@@ -50,8 +50,10 @@ class Arrays
                 } else {
                     $ret[] = null;
                 }
-            } else {
+            } elseif (is_array($elem)) {
                 $ret[] = $elem[$name] ?? null;
+            } else {
+                $ret[] = null;
             }
         }
 
@@ -80,8 +82,8 @@ class Arrays
     /**
      * Creates associated array.
      *
-     * @param iterable<int|string, mixed> $arr
-     * @param callable|string             $name
+     * @param iterable<mixed, mixed> $arr
+     * @param callable|string        $name
      *
      * @return array<mixed>
      */
@@ -97,7 +99,7 @@ class Arrays
                 if (method_exists($elem, $method)) {
                     $ret[$elem->$method()] = $elem;
                 }
-            } else {
+            } elseif (is_array($elem)) {
                 $ret[$elem[$name] ?? null] = $elem;
             }
         }
@@ -136,6 +138,13 @@ class Arrays
      *
      * @return array<mixed>
      */
+    /**
+     * @template T
+     *
+     * @param iterable<T> $arr
+     *
+     * @return array<array-key, array<int, T>>
+     */
     public static function groupBy(iterable $arr, callable|string $groupBy): array
     {
         $ret = [];
@@ -149,13 +158,16 @@ class Arrays
                 } else {
                     $key = null;
                 }
-            } else {
+            } elseif (is_array($elem)) {
                 $key = $elem[$groupBy] ?? null;
+            } else {
+                $key = null;
             }
             if (null === $key || is_scalar($key)) {
                 $ret[$key][] = $elem;
             } else {
-                throw new \InvalidArgumentException("Cannot group by key '$groupBy', support only scalar type, got ".get_debug_type($key));
+                $groupByLabel = is_callable($groupBy) ? 'callable' : $groupBy;
+                throw new \InvalidArgumentException("Cannot group by key '$groupByLabel', support only scalar type, got ".get_debug_type($key));
             }
         }
 
@@ -179,7 +191,8 @@ class Arrays
             if (null === $key || is_scalar($key)) {
                 $ret[$key][] = $elem;
             } else {
-                throw new \InvalidArgumentException("Cannot group by key '$groupBy', support only scalar type, got ".get_debug_type($key));
+                $groupByLabel = $groupBy;
+                throw new \InvalidArgumentException("Cannot group by key '$groupByLabel', support only scalar type, got ".get_debug_type($key));
             }
         }
 
@@ -189,8 +202,8 @@ class Arrays
     /**
      * Excludes key in given keys.
      *
-     * @param array<mixed> $excludedKeys
-     * @param array<mixed> $arr
+     * @param array<int|string> $excludedKeys
+     * @param array<mixed>      $arr
      *
      * @return array<mixed>
      */
@@ -231,15 +244,15 @@ class Arrays
             return $arr;
         }
         if (1 === $depth) {
+            $items = [];
             foreach ($arr as $item) {
                 if (!is_array($item)) {
                     throw new \InvalidArgumentException('element type is not array');
                 }
+                $items[] = $keepKeys ? $item : array_values($item);
             }
 
-            return $keepKeys
-                ? array_merge(...array_values($arr))
-                : array_merge(...array_map('array_values', array_values($arr)));
+            return array_merge(...$items);
         }
 
         $items = [];
@@ -258,6 +271,11 @@ class Arrays
      *
      * @return array<mixed>
      */
+    /**
+     * @param array<mixed> $includedKeys
+     *
+     * @return array<string, mixed>
+     */
     public static function select(mixed $arr, array $includedKeys): array
     {
         $ret = [];
@@ -270,6 +288,9 @@ class Arrays
                 }
             } else {
                 foreach ($includedKeys as $name) {
+                    if (!is_string($name)) {
+                        continue;
+                    }
                     $method = 'get'.$name;
                     if (method_exists($arr, $method)) {
                         $ret[$name] = $arr->$method();
@@ -325,7 +346,7 @@ class Arrays
     }
 
     /**
-     * @param iterable<mixed> $attributes
+     * @param iterable<string, mixed> $attributes
      */
     public static function assign(object $bean, iterable $attributes, bool $onlyPublic = true): object
     {
@@ -434,8 +455,14 @@ class Arrays
     public static function merge(...$args): array
     {
         $res = array_shift($args);
+        if (!is_array($res)) {
+            $res = [];
+        }
         while (!empty($args)) {
             $next = array_shift($args);
+            if (!is_array($next)) {
+                continue;
+            }
             foreach ($next as $k => $v) {
                 if (is_int($k)) {
                     if (isset($res[$k])) {

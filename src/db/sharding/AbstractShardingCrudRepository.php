@@ -27,7 +27,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
     protected ClusterInterface $cluster;
 
     /**
-     * @var array<mixed>
+     * @var array<int, string>
      */
     protected array $shardKeys;
 
@@ -51,7 +51,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
     /**
      * {@inheritdoc}
      *
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
      * @return array<mixed>
      */
@@ -61,7 +61,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
             return [];
         }
         $result = [];
-        foreach (Arrays::groupBy($entities, function ($entity): string {
+        foreach (Arrays::groupBy($entities, function (object $entity): string {
             return $this->getShardingId($entity);
         }) as $partEntities) {
             $result[] = parent::batchInsert($partEntities);
@@ -73,9 +73,9 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
     /**
      * {@inheritdoc}
      *
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function batchUpdate(array $entities): array
     {
@@ -83,7 +83,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
             return [];
         }
         $result = [];
-        foreach (Arrays::groupBy($entities, function ($entity): string {
+        foreach (Arrays::groupBy($entities, function (object $entity): string {
             return $this->getShardingId($entity);
         }) as $partEntities) {
             if (1 === count($partEntities)) {
@@ -134,7 +134,7 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
             return [];
         }
         $result = [];
-        foreach (Arrays::groupBy($examples, function ($entity): string {
+        foreach (Arrays::groupBy($examples, function (object $entity): string {
             return $this->getShardingId($entity);
         }) as $partEntities) {
             if (1 === count($partEntities)) {
@@ -145,10 +145,11 @@ abstract class AbstractShardingCrudRepository extends AbstractCrudRepository
             } else {
                 $values = [];
                 foreach ($partEntities as $example) {
-                    $criteria = $values[] = $this->metaModel->getNaturalIdValues($example);
-                    if (!isset($criteria)) {
+                    $naturalIdValues = $this->metaModel->getNaturalIdValues($example);
+                    if (null === $naturalIdValues) {
                         throw new \InvalidArgumentException('Cannot extract unique constraint from input');
                     }
+                    $values[] = $naturalIdValues;
                 }
                 $shardFields = $this->getShardFields($partEntities[0]);
                 // 不能直接使用 Criteria 对象，因为  criteria 对象会被 filterCriteria 进行值转换

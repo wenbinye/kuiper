@@ -83,8 +83,14 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
                 ],
             ],
         ]);
+        /** @var array<string, mixed> $loggingConfig */
         $loggingConfig = $this->config->get('application.logging');
-        $loggingConfig['loggers']['root'] = $this->createRootLogger($this->config->get('application.name', 'app'), $loggingConfig);
+        $loggers = $loggingConfig['loggers'] ?? [];
+        if (!is_array($loggers)) {
+            $loggers = [];
+        }
+        $loggers['root'] = $this->createRootLogger($this->config->get('application.name', 'app'), $loggingConfig);
+        $loggingConfig['loggers'] = $loggers;
 
         return new LoggerFactory($container, $loggingConfig);
     }
@@ -96,7 +102,12 @@ class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterfa
      */
     protected function createRootLogger(string $name, array $config): array
     {
-        $rootLoggerConfig = $config['loggers']['root'] ?? [];
+        $loggerConfigs = $config['loggers'] ?? [];
+        $rootLoggerConfig = is_array($loggerConfigs) ? ($loggerConfigs['root'] ?? []) : [];
+        if (!is_array($rootLoggerConfig)) {
+            $rootLoggerConfig = [];
+        }
+        /** @var array<string, mixed> $rootLoggerConfig */
         $loggerLevel = Level::fromName($rootLoggerConfig['level'] ?? 'error');
         $handlers = [];
         if (!empty($rootLoggerConfig['console'])) {

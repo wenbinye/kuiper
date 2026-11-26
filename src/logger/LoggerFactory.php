@@ -44,19 +44,22 @@ class LoggerFactory implements LoggerFactoryInterface
     /**
      * Creates a new LoggerFactory instance.
      *
-     * @param ContainerInterface $container     The DI container for creating handlers and processors
-     * @param array<mixed>       $loggingConfig The logging configuration array
+     * @param ContainerInterface   $container     The DI container for creating handlers and processors
+     * @param array<string, mixed> $loggingConfig The logging configuration array
      *
      * @throws \InvalidArgumentException if 'loggers.root' is not configured
      */
     public function __construct(private readonly ContainerInterface $container, array $loggingConfig)
     {
-        if (!isset($loggingConfig['loggers'][self::ROOT_LOGGER])) {
+        $loggers = $loggingConfig['loggers'] ?? [];
+        if (!is_array($loggers) || !isset($loggers[self::ROOT_LOGGER])) {
             throw new \InvalidArgumentException('loggers.root is required');
         }
-        $this->createLoggers($loggingConfig['loggers']);
-        $this->logLevels = self::createLogConfig($loggingConfig['level'] ?? [], [$this, 'validateLogLevels']);
-        $this->logNames = self::createLogConfig($loggingConfig['logger'] ?? [], [$this, 'validateLogNames']);
+        $this->createLoggers($loggers);
+        $levels = $loggingConfig['level'] ?? [];
+        $logNames = $loggingConfig['logger'] ?? [];
+        $this->logLevels = self::createLogConfig(is_array($levels) ? $levels : [], [$this, 'validateLogLevels']);
+        $this->logNames = self::createLogConfig(is_array($logNames) ? $logNames : [], [$this, 'validateLogNames']);
     }
 
     /**
@@ -126,9 +129,31 @@ class LoggerFactory implements LoggerFactoryInterface
     }
 
     /**
-     * @param array<mixed> $config
+     * 将命名空间配置写入嵌套数组.
      *
-     * @return array<mixed>
+     * @param array<string, mixed> $config
+     * @param array<int, string>   $parts
+     */
+    private static function assignLogConfig(array &$config, array $parts, mixed $value): void
+    {
+        $first = array_shift($parts);
+        if (null === $first) {
+            $config[self::ROOT] = $value;
+
+            return;
+        }
+        $next = $config[$first] ?? [];
+        if (!is_array($next)) {
+            $next = [];
+        }
+        self::assignLogConfig($next, $parts, $value);
+        $config[$first] = $next;
+    }
+
+    /**
+     * @param array<array-key, mixed> $config
+     *
+     * @return array<string, mixed>
      */
     public static function createLogConfig(array $config, callable $checker): array
     {
@@ -142,20 +167,12 @@ class LoggerFactory implements LoggerFactoryInterface
                 $logConfig[$name] = $value;
             } else {
                 $checker([self::ROOT => $value], $name);
-                $subConfig = &$logConfig;
                 $parts = explode('\\', $name);
-                $parts = array_filter($parts, static fn ($part) => '' !== $part); // Filter empty strings
-                while ($parts) {
-                    $first = array_shift($parts);
-                    if (self::ROOT === $first) {
-                        throw new \InvalidArgumentException("The namespace '$name' is invalid");
-                    }
-                    if (!isset($subConfig[$first])) {
-                        $subConfig[$first] = [];
-                    }
-                    $subConfig = &$subConfig[$first];
+                $parts = array_values(array_filter($parts, static fn ($part) => '' !== $part)); // Filter empty strings
+                if (in_array(self::ROOT, $parts, true)) {
+                    throw new \InvalidArgumentException("The namespace '$name' is invalid");
                 }
-                $subConfig[self::ROOT] = $value;
+                self::assignLogConfig($logConfig, $parts, $value);
             }
         }
 
@@ -172,8 +189,8 @@ class LoggerFactory implements LoggerFactoryInterface
                 throw new \InvalidArgumentException('Log level should only contain string key');
             }
             if (self::ROOT === $item) {
-                if (null === Logger::getLevel($level)) {
-                    throw new \InvalidArgumentException("Invalid log level '$level' for '$prefix.$item'");
+                if (!is_string($level) || null === Logger::getLevel($level)) {
+                    throw new \InvalidArgumentException("Invalid log level '".get_debug_type($level)."' for '$prefix.$item'");
                 }
             } elseif (is_array($level)) {
                 self::validateLogLevels($level, $prefix.'.'.$item);
@@ -194,7 +211,8 @@ class LoggerFactory implements LoggerFactoryInterface
             }
             if (self::ROOT === $item) {
                 if (!isset($this->loggers[$name])) {
-                    throw new \InvalidArgumentException("Invalid log name '$name' for '$prefix.$item'");
+                    $nameText = is_scalar($name) ? (string) $name : get_debug_type($name);
+                    throw new \InvalidArgumentException("Invalid log name '$nameText' for '$prefix.$item'");
                 }
             } elseif (is_array($name)) {
                 self::validateLogNames($name, $prefix.'.'.$item);
@@ -251,7 +269,12 @@ class LoggerFactory implements LoggerFactoryInterface
             throw new \InvalidArgumentException("Invalid log level '$level'");
         }
 
-        return constant($constant);
+        $value = constant($constant);
+        if (!is_int($value)) {
+            throw new \InvalidArgumentException("Invalid log level '$level'");
+        }
+
+        return $value;
     }
 
     /**
@@ -265,10 +288,12 @@ class LoggerFactory implements LoggerFactoryInterface
      */
     private function createLogger(array $settings): LoggerInterface
     {
-        $logger = new \Monolog\Logger($settings['name'] ?? 'unnamed');
+        $name = $settings['name'] ?? 'unnamed';
+        $level = $settings['level'] ?? 'error';
+        $logger = new \Monolog\Logger(is_string($name) ? $name : 'unnamed');
         // disable infinite logging loops, because coroutine reenter addRecord function
         $logger->useLoggingLoopDetection(false);
-        $logLevel = $this->parseLogLevel($settings['level'] ?? 'error');
+        $logLevel = $this->parseLogLevel(is_string($level) ? $level : 'error');
 
         if (!empty($settings['console'])) {
             $logger->pushHandler(new StreamHandler('php://stderr', $logLevel));
@@ -287,7 +312,13 @@ class LoggerFactory implements LoggerFactoryInterface
         }
         if (isset($settings['processors']) && is_array($settings['processors'])) {
             foreach ($settings['processors'] as $processor) {
-                $logger->pushProcessor($this->createObject($processor));
+                if (!is_string($processor) && !is_array($processor)) {
+                    continue;
+                }
+                $processorObject = $this->createObject($processor);
+                if (is_callable($processorObject)) {
+                    $logger->pushProcessor($processorObject);
+                }
             }
         }
 
@@ -331,11 +362,16 @@ class LoggerFactory implements LoggerFactoryInterface
      */
     private function createHandler(array $handlerSetting): HandlerInterface
     {
+        $handlerDefinition = $handlerSetting['handler'] ?? null;
+        if (!is_string($handlerDefinition) && !is_array($handlerDefinition)) {
+            throw new \InvalidArgumentException('Invalid handler config');
+        }
         /** @var HandlerInterface $handler */
-        $handler = $this->createObject($handlerSetting['handler']);
+        $handler = $this->createObject($handlerDefinition);
         if (isset($handlerSetting['formatter']) && $handler instanceof FormattableHandlerInterface) {
+            $formatterDefinition = $handlerSetting['formatter'];
             /** @var FormatterInterface $formatter */
-            $formatter = $this->createObject($handlerSetting['formatter']);
+            $formatter = $this->createObject(is_string($formatterDefinition) || is_array($formatterDefinition) ? $formatterDefinition : []);
             $handler->setFormatter($formatter);
         }
 
@@ -352,7 +388,13 @@ class LoggerFactory implements LoggerFactoryInterface
         }
         if (isset($definition['class'])) {
             $class = $definition['class'];
+            if (!is_string($class)) {
+                throw new \InvalidArgumentException('Invalid handler class');
+            }
             $args = $definition['constructor'] ?? [];
+            if (!is_array($args)) {
+                $args = [];
+            }
             if (!empty($args) && !isset($args[0])) {
                 $args = $this->resolveConstructorParameters($class, $args);
             }

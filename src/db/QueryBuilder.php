@@ -45,6 +45,10 @@ class QueryBuilder implements QueryBuilderInterface, EventDispatcherAwareInterfa
 
     public function getEventDispatcher(): EventDispatcherInterface
     {
+        if (null === $this->eventDispatcher) {
+            throw new \LogicException('Event dispatcher is not set');
+        }
+
         return $this->eventDispatcher;
     }
 

@@ -51,11 +51,15 @@ final class RpcContext
 
     public function getTraceId(): ?string
     {
-        return $this->attributes[self::TRACE_ID] ?? null;
+        $traceId = $this->attributes[self::TRACE_ID] ?? null;
+
+        return is_string($traceId) ? $traceId : null;
     }
 
     public function getSpanId(): ?string
     {
-        return $this->attributes[self::SPAN_ID] ?? null;
+        $spanId = $this->attributes[self::SPAN_ID] ?? null;
+
+        return is_string($spanId) ? $spanId : null;
     }
 }

@@ -35,16 +35,16 @@ interface EntityMapperInterface
      * @param object $entity     entity
      * @param string $columnName the database column name
      *
-     * @return string|int|null the database column value
+     * @return mixed the database column value
      */
     public function getValue(object $entity, string $columnName): mixed;
 
     /**
      * Sets the entity property value.
      *
-     * @param object     $entity
-     * @param string     $columnName the database column name
-     * @param string|int $value      the database column name
+     * @param object $entity
+     * @param string $columnName the database column name
+     * @param mixed  $value      the column value
      */
     public function setValue(object $entity, string $columnName, mixed $value): void;
 

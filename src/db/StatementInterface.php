@@ -41,12 +41,16 @@ interface StatementInterface
     /**
      * Sets selected columns.
      *
+     * @param mixed ...$columns
+     *
      * @return static
      */
     public function select(...$columns);
 
     /**
      * Sets where statement.
+     *
+     * @param mixed ...$args
      *
      * @return static
      */
@@ -170,12 +174,12 @@ interface StatementInterface
     public function withConnection(callable $call): void;
 
     /**
-     * @return string[]|false
+     * @return array<mixed>|false
      */
     public function fetch(?int $fetchStyle = null): mixed;
 
     /**
-     * @return string|false
+     * @return int|string|false|null
      */
     public function fetchColumn(int $columnNumber = 0): mixed;
 

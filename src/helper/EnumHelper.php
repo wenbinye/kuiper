@@ -18,6 +18,7 @@ class EnumHelper
     /**
      * @var array<mixed>
      */
+    /** @var array<class-string, \ReflectionEnum<\UnitEnum>> */
     private static array $reflectionCache = [];
 
     /**
@@ -25,6 +26,7 @@ class EnumHelper
      */
     private static function getReflectionEnum(string $enumClass): \ReflectionEnum
     {
+        /** @var class-string $enumClass */
         return self::$reflectionCache[$enumClass] ??= new \ReflectionEnum($enumClass);
     }
 
@@ -77,11 +79,11 @@ class EnumHelper
     }
 
     /**
-     * @template T
+     * @template T of \UnitEnum
      *
-     * @param class-string $enumClass
-     * @param string       $name
-     * @param T|null       $default
+     * @param class-string<T> $enumClass
+     * @param string          $name
+     * @param T|null          $default
      *
      * @return T|null
      *
@@ -89,6 +91,7 @@ class EnumHelper
      */
     public static function tryFromName(string $enumClass, string $name, $default = null)
     {
+        /** @var \ReflectionEnum<T> $reflectionEnum */
         $reflectionEnum = self::getReflectionEnum($enumClass);
         if ($reflectionEnum->hasCase($name)) {
             return $reflectionEnum->getCase($name)->getValue();

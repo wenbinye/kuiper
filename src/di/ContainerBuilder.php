@@ -347,6 +347,9 @@ class ContainerBuilder implements ContainerBuilderInterface
     /**
      * @return ContainerBuilder<ContainerClass>
      */
+    /**
+     * @param array<int, string> $namespaces
+     */
     public function componentScan(array $namespaces): self
     {
         $this->ensureNotLocked();

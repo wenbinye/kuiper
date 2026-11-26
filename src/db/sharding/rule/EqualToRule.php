@@ -26,6 +26,8 @@ class EqualToRule implements RuleInterface
 
     public function getPartition(array $fields): int|string
     {
-        return $fields[$this->field];
+        $value = $fields[$this->field] ?? null;
+
+        return is_int($value) || is_string($value) ? $value : '';
     }
 }

@@ -125,7 +125,9 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
             );
         }
 
-        foreach ($this->config->get('application.rpc.server.services', []) as $key => $service) {
+        /** @var array<int|string, mixed> $services */
+        $services = $this->config->get('application.rpc.server.services', []);
+        foreach ($services as $key => $service) {
             if (is_string($service)) {
                 $service = ['class' => $service];
             }
@@ -133,14 +135,14 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
                 continue;
             }
             $implementation = $service['implementation'] ?? $service['class'];
-            $serviceName = (string) ($service['service'] ?? (is_string($key) ? $key : $service['class']));
-            $version = (string) ($service['version'] ?? '1.0');
+            $serviceName = self::configString($service['service'] ?? (is_string($key) ? $key : $service['class']));
+            $version = self::configString($service['version'] ?? '1.0', '1.0');
             $instance = $container->get($implementation);
             if (!is_object($instance)) {
                 continue;
             }
             $registry->registerService(
-                new ServiceLocatorImpl($serviceName, (string) ($service['ns'] ?? ''), $version),
+                new ServiceLocatorImpl($serviceName, self::configString($service['ns'] ?? ''), $version),
                 $instance
             );
         }
@@ -150,7 +152,7 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
     public function createCodecRegistry(): CodecRegistry
     {
-        $codec = (string) $this->config->get('application.rpc.server.codec', 'default');
+        $codec = self::configString($this->config->get('application.rpc.server.codec', 'default'), 'default');
         $httpCodec = in_array($codec, ['v08', 'legacy-v08'], true)
             ? new LegacyHttpJsonRpcCodec()
             : new HttpJsonRpcCodec();
@@ -197,10 +199,10 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
         ContainerInterface $container,
         JsonRpcHttpApplication $rpcHandler,
     ): MappedRequestHandler {
-        $rpcPath = (string) $this->config->get(
+        $rpcPath = self::configString($this->config->get(
             'application.http.rpc_path',
             $this->config->get('application.rpc.server.path', '/rpc')
-        );
+        ));
         $rpcPort = $this->config->get('application.http.rpc_port')
             ?? $this->config->get('application.rpc.server.port');
 
@@ -213,7 +215,7 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
             if ('' !== $rpcPath) {
                 $routes[] = [MappedRequestHandler::byPathPrefix($rpcPath), $rpcHandler];
             }
-            if (null !== $rpcPort) {
+            if (is_numeric($rpcPort)) {
                 $routes[] = [MappedRequestHandler::byPort((int) $rpcPort), $rpcHandler];
             }
         }
@@ -240,5 +242,13 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
             $responseFactory,
             is_array($rpcPaths) ? array_values($rpcPaths) : null
         );
+    }
+
+    /**
+     * 将 mixed 类型配置值转换为字符串.
+     */
+    private static function configString(mixed $value, string $default = ''): string
+    {
+        return is_scalar($value) ? (string) $value : $default;
     }
 }

@@ -87,10 +87,15 @@ class Runtime extends SymfonyRuntime
 
             if (self::MODE_FRANKENPHP === $mode
                 || (bool) ($_SERVER['FRANKENPHP_WORKER'] ?? $_ENV['FRANKENPHP_WORKER'] ?? false)) {
+                $loopMax = $_SERVER['FRANKENPHP_LOOP_MAX'] ?? $_ENV['FRANKENPHP_LOOP_MAX'] ?? 500;
+                if (!is_numeric($loopMax)) {
+                    $loopMax = 500;
+                }
+
                 return new FrankenPhpWorkerRunner(
                     $application,
                     $requestCreator,
-                    (int) ($_SERVER['FRANKENPHP_LOOP_MAX'] ?? $_ENV['FRANKENPHP_LOOP_MAX'] ?? 500)
+                    (int) $loopMax
                 );
             }
 
@@ -244,8 +249,9 @@ class Runtime extends SymfonyRuntime
             $loggerBuilder = new ContainerBuilder($classLoader, $config);
             $loggerBuilder->addConfiguration(new LoggerConfiguration());
             $tempContainer = $loggerBuilder->build();
+            $logger = $tempContainer->get(LoggerInterface::class);
 
-            return $tempContainer->get(LoggerInterface::class);
+            return $logger instanceof LoggerInterface ? $logger : null;
         } catch (\Throwable $e) {
             // If logger creation fails, return null to disable component scan logging
             return null;
@@ -261,7 +267,7 @@ class Runtime extends SymfonyRuntime
      * - COMPONENT_SCAN_CACHE_DIR: Directory for file cache (default: sys_get_temp_dir()/kuiper-component-scan)
      */
     /**
-     * @param ContainerBuilder<Container> $builder
+     * @param ContainerBuilder<\DI\Container> $builder
      */
     private function configureComponentScanCache(ContainerBuilder $builder): void
     {

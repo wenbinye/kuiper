@@ -11,6 +11,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
+use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\Float_;
 use PhpParser\Node\Scalar\Int_;
@@ -182,7 +183,7 @@ class ClassNodeVisitor extends NodeVisitorAbstract
         );
     }
 
-    private function resolveName($name): string
+    private function resolveName(Name $name): string
     {
         if ($name instanceof FullyQualified) {
             return $name->toString();

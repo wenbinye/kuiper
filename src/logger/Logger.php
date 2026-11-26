@@ -55,7 +55,7 @@ class Logger extends AbstractLogger
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         if (self::$LEVELS[$level] <= $this->logLevel) {
-            $this->logger?->log($level, $message, $context);
+            $this->logger->log($level, $message, $context);
         }
     }
 

@@ -55,6 +55,7 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
             throw new \InvalidArgumentException('Invalid JSON-RPC response');
         }
 
+        /** @var array<string, mixed> $data */
         return $this->parseJsonRpcResponse($data, $request);
     }
 
@@ -100,20 +101,28 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
     }
 
     /**
-     * @param array<mixed> $data
+     * @param array<string, mixed> $data
      */
     protected function parseJsonRpcResponse(array $data, RpcRequestInterface $request): RpcResponseInterface
     {
         if (isset($data['error'])) {
-            $errorMessage = $data['error']['message'] ?? 'Unknown error';
-            $errorCode = $data['error']['code'] ?? -32603;
-            $errorData = $data['error']['data'] ?? null;
+            $errorDetail = $data['error'];
+            if (!is_array($errorDetail)) {
+                $errorDetail = [];
+            }
+            $rawMessage = $errorDetail['message'] ?? 'Unknown error';
+            $rawCode = $errorDetail['code'] ?? -32603;
+            $errorMessage = is_string($rawMessage) ? $rawMessage : 'Unknown error';
+            $errorCode = is_int($rawCode) ? $rawCode : -32603;
+            $errorData = $errorDetail['data'] ?? null;
             $error = new RpcResponseException($errorCode, $errorData, $errorMessage, $errorCode);
 
             return new RpcResponse($request, [], $error);
         }
 
-        return new RpcResponse($request, $data['result'] ?? []);
+        $result = $data['result'] ?? [];
+
+        return new RpcResponse($request, is_array($result) ? $result : []);
     }
 
     /**
@@ -124,6 +133,10 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
     protected function parseJsonRpcRequest(array $data): RpcRequestInterface
     {
         $fullMethod = $data['method'] ?? '';
+        if (!is_string($fullMethod)) {
+            throw new \InvalidArgumentException('Invalid JSON-RPC method');
+        }
+        $params = $data['params'] ?? [];
         $lastDot = strrpos($fullMethod, '.');
         // JSON-RPC method 的格式为 "service.method"，service 名本身可能包含点（如 demo.DemoService）
         $serviceName = false !== $lastDot ? substr($fullMethod, 0, $lastDot) : $fullMethod;
@@ -133,7 +146,7 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
             $fullMethod,
             $serviceLocator,
             $methodName,
-            $data['params'] ?? []
+            is_array($params) ? $params : []
         );
 
         $request = new \kuiper\rpc\message\RpcRequest($rpcMethod);

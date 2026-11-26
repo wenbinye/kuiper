@@ -16,7 +16,7 @@ namespace kuiper\cache\stash\driver;
 class Ephemeral extends AbstractDriver
 {
     /**
-     * @var array<mixed>
+     * @var array<string, array{data: mixed, expiration: int}>
      */
     private array $store = [];
 
@@ -44,7 +44,8 @@ class Ephemeral extends AbstractDriver
     protected function setOptions(array $options = []): void
     {
         if (isset($options['maxItems'])) {
-            $this->maxItems = (int) $options['maxItems'];
+            $maxItems = $options['maxItems'];
+            $this->maxItems = is_numeric($maxItems) ? (int) $maxItems : $this->maxItems;
         }
         if (isset($options['serialized'])) {
             $this->serialized = (bool) $options['serialized'];

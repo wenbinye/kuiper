@@ -119,6 +119,9 @@ class Statement extends \kuiper\db\Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param mixed $condition
+     * @param mixed ...$args
      */
     public function where($condition, ...$args): static
     {

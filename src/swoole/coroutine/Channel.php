@@ -35,11 +35,11 @@ class Channel implements ChannelInterface
      */
     public function push($data, ?float $timeout = null): bool
     {
-        if (null === $timeout) {
-            return $this->channel->push($data);
-        }
+        $result = null === $timeout
+            ? $this->channel->push($data)
+            : $this->channel->push($data, $timeout);
 
-        return $this->channel->push($data, $timeout);
+        return true === $result;
     }
 
     /**
@@ -56,6 +56,8 @@ class Channel implements ChannelInterface
 
     public function size(): int
     {
-        return $this->channel->length();
+        $size = $this->channel->length();
+
+        return is_int($size) ? $size : 0;
     }
 }

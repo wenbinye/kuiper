@@ -87,6 +87,7 @@ class SwooleTableCache implements CacheInterface
      */
     public function get(string $key, mixed $default = null): mixed
     {
+        /** @var array{data: mixed, expires: int}|false $result */
         $result = $this->table->get($key);
         if ($result && time() < $result[self::KEY_EXPIRES]) {
             return $this->unserialize($result[self::KEY_DATA]);

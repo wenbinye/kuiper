@@ -31,7 +31,7 @@ class AbstractDateTimeConverter implements AttributeConverterInterface
             return $this->format($attribute);
         }
 
-        return $attribute;
+        return is_scalar($attribute) ? (string) $attribute : '';
     }
 
     /**

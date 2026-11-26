@@ -35,19 +35,20 @@ class PhpEnumConverter implements AttributeConverterInterface
             return $attribute->name;
         }
 
+        $attributeText = is_scalar($attribute) ? (string) $attribute : get_debug_type($attribute);
         $enumType = $column->getType()->getName();
         if (is_a($enumType, \BackedEnum::class, true)) {
             if (null !== EnumHelper::tryFrom($enumType, $attribute)) {
                 return $attribute;
             }
-            throw new \InvalidArgumentException("enum $enumType does not has value $attribute");
+            throw new \InvalidArgumentException("enum $enumType does not has value $attributeText");
         }
 
         if (is_a($enumType, \UnitEnum::class, true)) {
             if (EnumHelper::hasName($enumType, $attribute)) {
                 return $attribute;
             }
-            throw new \InvalidArgumentException("enum $enumType does not has name $attribute");
+            throw new \InvalidArgumentException("enum $enumType does not has name $attributeText");
         }
         throw new \InvalidArgumentException('attribute is not enum type');
     }

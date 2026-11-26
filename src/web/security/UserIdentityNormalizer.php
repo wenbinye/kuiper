@@ -28,6 +28,7 @@ class UserIdentityNormalizer implements UserIdentityNormalizerInterface
     public function normalize(UserIdentity $identity): array
     {
         // 使用 Serializer 序列化对象
+        /** @var array<string, mixed> $data */
         $data = $this->serializer->normalize($identity);
         // 添加类名标记用于反序列化
         $data['_class'] = get_class($identity);

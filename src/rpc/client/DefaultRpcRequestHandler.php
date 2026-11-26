@@ -31,6 +31,9 @@ class DefaultRpcRequestHandler implements RequestHandlerInterface
         $endpoint = $request->getEndpoint();
         $protocol = null !== $endpoint ? $endpoint->getProtocol() : 'http';
         $serialization = $request->getAttribute('serialization', 'jsonrpc');
+        if (!is_string($serialization)) {
+            $serialization = 'jsonrpc';
+        }
 
         $codec = $this->codecRegistry->getRequestCodec($protocol, $serialization);
         $responseCodec = $this->codecRegistry->getResponseCodec($protocol, $serialization);

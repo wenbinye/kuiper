@@ -117,7 +117,7 @@ class PhpstanTypeParser implements TypeParserInterface
             return $this->fromTypeNode($typeNode);
         } catch (\PHPStan\PhpDocParser\Parser\ParserException $e) {
             // Catch only parser-specific exceptions
-            $this->logger?->debug('PHPStan type parser failed, falling back to simple parser', [
+            $this->logger->debug('PHPStan type parser failed, falling back to simple parser', [
                 'type' => $typeString,
                 'error' => $e->getMessage(),
             ]);
@@ -129,7 +129,7 @@ class PhpstanTypeParser implements TypeParserInterface
             return $this->simpleTypeParser->parse($typeString);
         } catch (\Throwable $e) {
             // Log but don't hide serious errors (memory issues, system errors, etc.)
-            $this->logger?->error('Unexpected error in type parser', [
+            $this->logger->error('Unexpected error in type parser', [
                 'type' => $typeString,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -206,6 +206,6 @@ class PhpstanTypeParser implements TypeParserInterface
         }
 
         // 处理字符串和整数常量表达式
-        return (string) $keyName;
+        return is_scalar($keyName) ? (string) $keyName : '';
     }
 }

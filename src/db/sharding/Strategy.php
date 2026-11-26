@@ -64,6 +64,8 @@ class Strategy implements StrategyInterface
      */
     public function getDb(array $fields): int
     {
-        return $this->dbRule->getPartition($fields);
+        $partition = $this->dbRule->getPartition($fields);
+
+        return is_int($partition) ? $partition : (int) $partition;
     }
 }

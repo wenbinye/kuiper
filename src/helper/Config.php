@@ -86,31 +86,44 @@ final class Config extends \ArrayIterator implements ConfigInterface
 
     public function getInt(string $key, int $default = 0): int
     {
-        return (int) $this->get($key, $default);
+        $value = $this->get($key, $default);
+
+        return is_numeric($value) ? (int) $value : $default;
     }
 
     public function getFloat(string $key, float $default = 0.0): float
     {
-        return (float) $this->get($key, $default);
+        $value = $this->get($key, $default);
+
+        return is_numeric($value) ? (float) $value : $default;
     }
 
     public function getBool(string $key, bool $default = false): bool
     {
-        return (bool) $this->get($key, $default);
+        $value = $this->get($key, $default);
+
+        return is_scalar($value) ? (bool) $value : $default;
     }
 
     public function getString(string $key, string $default = ''): string
     {
-        return (string) $this->get($key, $default);
+        $value = $this->get($key, $default);
+
+        return is_scalar($value) ? (string) $value : $default;
     }
 
     public function getNumber(string $key, float $default = 0): float
     {
-        return (float) $this->get($key, $default);
+        $value = $this->get($key, $default);
+
+        return is_numeric($value) ? (float) $value : $default;
     }
 
     /**
      * @return array<mixed>
+     */
+    /**
+     * @return array{0: string|int, 1: string|null}
      */
     private function parseKey(string $key): array
     {

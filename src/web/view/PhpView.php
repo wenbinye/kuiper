@@ -47,7 +47,8 @@ class PhpView implements ViewInterface
     private function prepareContext(array $context): array
     {
         if ($this->autoEscape) {
-            $context = $this->escapeContext($context);
+            $escaped = $this->escapeContext($context);
+            $context = is_array($escaped) ? $escaped : [];
         }
 
         if ($this->includeHelpers) {

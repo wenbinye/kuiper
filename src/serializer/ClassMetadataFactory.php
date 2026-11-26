@@ -342,14 +342,20 @@ class ClassMetadataFactory implements LoggerAwareInterface
         $metadata = new ClassMetadata($className);
 
         // 手动设置字段
-        foreach ($data['getters'] ?? [] as $field) {
-            $metadata->addGetter($field);
+        foreach (is_array($data['getters'] ?? null) ? $data['getters'] : [] as $field) {
+            if ($field instanceof Field) {
+                $metadata->addGetter($field);
+            }
         }
-        foreach ($data['setters'] ?? [] as $field) {
-            $metadata->addSetter($field);
+        foreach (is_array($data['setters'] ?? null) ? $data['setters'] : [] as $field) {
+            if ($field instanceof Field) {
+                $metadata->addSetter($field);
+            }
         }
-        foreach ($data['constructorArgs'] ?? [] as $field) {
-            $metadata->addConstructorArg($field);
+        foreach (is_array($data['constructorArgs'] ?? null) ? $data['constructorArgs'] : [] as $field) {
+            if ($field instanceof Field) {
+                $metadata->addConstructorArg($field);
+            }
         }
 
         return $metadata;

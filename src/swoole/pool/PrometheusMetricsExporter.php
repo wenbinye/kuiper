@@ -99,15 +99,19 @@ class PrometheusMetricsExporter
      * Formats a metric line with labels and value.
      *
      * @param string               $metric Metric name
-     * @param int|float            $value  Metric value
+     * @param mixed                $value  Metric value
      * @param array<string, mixed> $stats  Stats for label values
      *
      * @return string Formatted metric line
      */
-    private function formatMetric(string $metric, int|float $value, array $stats): string
+    private function formatMetric(string $metric, mixed $value, array $stats): string
     {
+        if (!is_numeric($value)) {
+            $value = 0;
+        }
+        $poolName = $stats['pool_name'] ?? 'unknown';
         $labels = [
-            'pool' => $stats['pool_name'] ?? 'unknown',
+            'pool' => is_scalar($poolName) ? (string) $poolName : 'unknown',
         ];
 
         $labelStr = $this->formatLabels($labels);

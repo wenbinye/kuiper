@@ -30,7 +30,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * Interface StatementInterface.
  *
  * @method $this leftJoin(string $table, string $cond)
- * @method $this bindValues(array<mixed>$bindValues)
+ * @method $this bindValues(array<mixed> $bindValues)
  * @method $this set(string $column, string $expression)
  * @method $this union()
  * @method $this unionAll()
@@ -131,6 +131,10 @@ class Statement implements StatementInterface
 
     protected function getTableName(): string
     {
+        if (null === $this->table) {
+            throw new \InvalidArgumentException('table is not set');
+        }
+
         return $this->table;
     }
 
@@ -166,6 +170,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param mixed ...$columns
      */
     public function select(...$columns): static
     {
@@ -179,6 +185,8 @@ class Statement implements StatementInterface
 
     /**
      * {@inheritdoc}
+     *
+     * @param mixed ...$args
      */
     public function where(mixed $condition, ...$args): static
     {
@@ -213,7 +221,7 @@ class Statement implements StatementInterface
     public function orWhere(mixed $condition, ...$args): static
     {
         if (is_string($condition)) {
-            call_user_func_array([$this->query, 'orWhere'], func_get_args());
+            call_user_func_array([$this->query, 'orWhere'], func_get_args()); // @phpstan-ignore argument.type
         } elseif (is_array($condition)) {
             $this->addWhere($condition, self::OPERATOR_OR);
         } else {
@@ -400,7 +408,7 @@ class Statement implements StatementInterface
      */
     public function __call(string $method, array $args)
     {
-        call_user_func_array([$this->query, $method], $args);
+        $this->query->$method(...$args);
 
         return $this;
     }
@@ -415,7 +423,7 @@ class Statement implements StatementInterface
     {
         $this->checkPdoStatement();
 
-        return $this->pdoStatement;
+        return $this->requirePdoStatement();
     }
 
     /**

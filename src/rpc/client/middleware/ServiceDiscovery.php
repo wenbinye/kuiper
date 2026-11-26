@@ -25,7 +25,7 @@ use Psr\SimpleCache\CacheInterface;
 class ServiceDiscovery implements MiddlewareInterface
 {
     /**
-     * @var array<mixed>
+     * @var array<string, int>
      */
     private array $roundRobinIndexes = [];
 
@@ -51,6 +51,9 @@ class ServiceDiscovery implements MiddlewareInterface
 
     private function resolve(mixed $serviceLocator): Endpoint
     {
+        if (!is_scalar($serviceLocator) && !$serviceLocator instanceof \Stringable) {
+            throw new \InvalidArgumentException('Service locator must be stringable, got '.get_debug_type($serviceLocator));
+        }
         $key = (string) $serviceLocator;
 
         // 尝试从缓存获取

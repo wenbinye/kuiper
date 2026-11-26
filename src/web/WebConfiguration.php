@@ -63,6 +63,7 @@ use kuiper\web\view\ViewInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\App;
 use Slim\Error\Renderers\HtmlErrorRenderer;
@@ -91,10 +92,11 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
      */
     private function validateConfig(): void
     {
+        /** @var array<string, mixed> $webConfig */
         $webConfig = $this->config->get('application.web');
 
         // 验证日志采样率
-        if (isset($webConfig['log_sample_rate'])) {
+        if (isset($webConfig['log_sample_rate']) && is_numeric($webConfig['log_sample_rate'])) {
             $sampleRate = (float) $webConfig['log_sample_rate'];
             if ($sampleRate < 0.0 || $sampleRate > 1.0) {
                 throw new \InvalidArgumentException(\sprintf('配置项 application.web.log_sample_rate 必须在 0.0 到 1.0 之间,当前值: %f', $sampleRate));
@@ -102,23 +104,28 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         }
 
         // 验证请求体大小限制
-        if (isset($webConfig['log_max_body_size'])) {
+        if (isset($webConfig['log_max_body_size']) && is_numeric($webConfig['log_max_body_size'])) {
             $maxBodySize = (int) $webConfig['log_max_body_size'];
             if ($maxBodySize < 0) {
                 throw new \InvalidArgumentException(\sprintf('配置项 application.web.log_max_body_size 必须大于等于 0,当前值: %d', $maxBodySize));
             }
         }
 
+        $sessionConfig = $webConfig['session'] ?? [];
+        if (!is_array($sessionConfig)) {
+            $sessionConfig = [];
+        }
+        /** @var array<string, mixed> $sessionConfig */
+
         // 验证会话生命周期
-        if (isset($webConfig['session']['cookie_lifetime'])) {
-            $lifetime = (int) $webConfig['session']['cookie_lifetime'];
+        if (isset($sessionConfig['cookie_lifetime']) && is_numeric($sessionConfig['cookie_lifetime'])) {
+            $lifetime = (int) $sessionConfig['cookie_lifetime'];
             if ($lifetime < 0) {
                 throw new \InvalidArgumentException(\sprintf('配置项 application.web.session.cookie_lifetime 必须大于等于 0,当前值: %d', $lifetime));
             }
         }
 
         // 验证会话安全密钥
-        $sessionConfig = $webConfig['session'] ?? [];
         if (isset($sessionConfig['encryption_key'])) {
             $key = $sessionConfig['encryption_key'];
             if (!is_string($key) || 32 !== strlen($key)) {
@@ -231,7 +238,10 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
             ksort($middlewares);
             $middlewares = array_reverse($middlewares);
             foreach ($middlewares as $middleware) {
-                $app->add(is_string($middleware) ? $container->get($middleware) : $middleware);
+                $resolved = is_string($middleware) ? $container->get($middleware) : $middleware;
+                if ($resolved instanceof MiddlewareInterface || is_callable($resolved)) {
+                    $app->add($resolved);
+                }
             }
         }
 
@@ -258,12 +268,16 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     public function rateLimiter(CacheItemPoolInterface $cache, #[Inject('application.web.rate_limit')] ?array $rateLimitConfig): RateLimiterInterface
     {
         $storage = new CacheRateLimitStorage($cache);
+        $config = $rateLimitConfig ?? [];
+        $requestKey = $config['request_key'] ?? 'ip';
+        $window = $config['window'] ?? 60;
+        $limit = $config['limit'] ?? 100;
 
         return new SlidingWindowRateLimiter(
             $storage,
-            new RequestKeyResolver($rateLimitConfig['request_key'], true),
-            $rateLimitConfig['window'],
-            $rateLimitConfig['limit']
+            new RequestKeyResolver(is_string($requestKey) ? $requestKey : 'ip', true),
+            is_numeric($window) ? (int) $window : 60,
+            is_numeric($limit) ? (int) $limit : 100
         );
     }
 
@@ -286,10 +300,8 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     }
 
     /**
-     * @param array<mixed> $options
-     */
-    /**
      * @param App<ContainerInterface> $app
+     * @param array<string, mixed>    $options
      */
     #[Bean]
     public function errorMiddleware(
@@ -309,15 +321,24 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
             $loggerFactory->create(ErrorMiddleware::class)
         );
         $errorHandlers = $options['handlers'] ?? [];
-        foreach ($errorHandlers as $type => $errorHandler) {
-            $errorMiddleware->setErrorHandler($type, $container->get($errorHandler));
+        if (is_array($errorHandlers)) {
+            foreach ($errorHandlers as $type => $errorHandler) {
+                if (is_string($type) && is_string($errorHandler)) {
+                    $resolved = $container->get($errorHandler);
+                    if (is_callable($resolved) || is_string($resolved)) {
+                        $errorMiddleware->setErrorHandler($type, $resolved);
+                    }
+                }
+            }
         }
         foreach (ComponentCollection::getComponents(attribute\ErrorHandler::class) as $component) {
             $errorHandler = $container->get($component->getComponentClass()->getName());
             /** @var attribute\ErrorHandler $handlerAttribute */
             $handlerAttribute = $component->getComponentAttribute();
             foreach ($handlerAttribute->getExceptions() as $type) {
-                $errorMiddleware->setErrorHandler($type, $errorHandler);
+                if (is_callable($errorHandler) || is_string($errorHandler)) {
+                    $errorMiddleware->setErrorHandler($type, $errorHandler);
+                }
             }
         }
         $errorMiddleware->setDefaultErrorHandler($defaultErrorHandler);
@@ -358,9 +379,16 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         // 根据配置和环境确定堆栈跟踪策略
         $strategy = $this->determineIncludeStacktraceStrategy($includeStacktrace);
 
+        $renderers = [];
+        foreach ($errorRenderers as $contentType => $renderer) {
+            if (is_string($contentType) && $renderer instanceof ErrorRendererInterface) {
+                $renderers[$contentType] = $renderer;
+            }
+        }
+
         return new ErrorHandler(
             $responseFactory,
-            $errorRenderers,
+            $renderers,
             $logErrorRenderer,
             $logger,
             includeStacktraceStrategy: $strategy
@@ -415,8 +443,10 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         $env = $_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? 'production';
         $debug = $_ENV['APP_DEBUG'] ?? $_SERVER['APP_DEBUG'] ?? 'false';
 
-        return in_array(strtolower($env), ['dev', 'development', 'local'], true)
-            || 'true' === strtolower((string) $debug);
+        $envName = is_string($env) ? strtolower($env) : '';
+
+        return in_array($envName, ['dev', 'development', 'local'], true)
+            || (is_scalar($debug) && 'true' === strtolower((string) $debug));
     }
 
     #[Bean]
@@ -431,7 +461,8 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     public function phpView(?array $options): ViewInterface
     {
         $basePath = $this->config->get('application.base_path');
-        $viewPath = rtrim($options['path'] ?? $basePath ?? getcwd(), '/');
+        $rawPath = $options['path'] ?? $basePath ?? getcwd();
+        $viewPath = rtrim(is_string($rawPath) ? $rawPath : (string) getcwd(), '/');
 
         return new PhpView($viewPath, $options['extension'] ?? '.php');
     }
@@ -443,6 +474,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     {
         $basePath = $this->config->get('application.base_path');
         $loaderPath = $options['path'] ?? $basePath ?? getcwd();
+        if (!is_string($loaderPath) && !is_array($loaderPath)) {
+            $loaderPath = (string) getcwd();
+        }
 
         $loader = new FilesystemLoader($loaderPath);
 
@@ -494,7 +528,8 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 
     private function addMiddleware(): void
     {
-        $middlewares = $this->config->get('application.web.middleware', []);
+        $configuredMiddlewares = $this->config->get('application.web.middleware', []);
+        $middlewares = is_array($configuredMiddlewares) ? $configuredMiddlewares : [];
         if ($this->config->getBool('application.web.health_check_enabled')
             && !in_array(HealthyStatus::class, $middlewares, true)) {
             $middlewares[] = HealthyStatus::class;
@@ -506,10 +541,14 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
             && $this->config->getBool('application.web.access_log_enabled')) {
             if (in_array(HealthyStatus::class, $middlewares, true)) {
                 $pos = array_search(HealthyStatus::class, $middlewares, true);
-                array_splice($middlewares, $pos + 1, 0, AccessLog::class);
+                if (is_int($pos)) {
+                    array_splice($middlewares, $pos + 1, 0, AccessLog::class);
+                }
             } else {
                 $pos = array_search(ErrorMiddleware::class, $middlewares, true);
-                array_splice($middlewares, $pos, 0, AccessLog::class);
+                if (is_int($pos)) {
+                    array_splice($middlewares, $pos, 0, AccessLog::class);
+                }
             }
         }
         if (!in_array(BodyParsingMiddleware::class, $middlewares, true)) {

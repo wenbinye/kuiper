@@ -93,7 +93,7 @@ trait LogFormatterTrait
      */
     private function setFields(array $fields): void
     {
-        $this->fields = Arrays::select(
+        $selectedFields = Arrays::select(
             [
                 'remote_addr' => [$this, 'getRemoteAddress'],
                 'remote_user' => [$this, 'getRemoteUser'],
@@ -112,6 +112,9 @@ trait LogFormatterTrait
             ],
             $fields
         );
+        /** @var array<string, callable> $filteredFields */
+        $filteredFields = array_filter($selectedFields, static fn ($field): bool => is_callable($field));
+        $this->fields = $filteredFields;
     }
 
     private function getRequestSize(LogContextInterface $context): int
@@ -133,7 +136,9 @@ trait LogFormatterTrait
     {
         $request = $context->getRequest();
         if ($request instanceof ServerRequestInterface) {
-            return RemoteAddress::getAll($request)[0] ?? '-';
+            $address = RemoteAddress::getAll($request)[0] ?? '-';
+
+            return is_string($address) ? $address : '-';
         }
 
         return '-';
@@ -165,7 +170,9 @@ trait LogFormatterTrait
     {
         $request = $context->getRequest();
         if ($request instanceof ServerRequestInterface) {
-            return RemoteAddress::getAll($request)[0] ?? '-';
+            $address = RemoteAddress::getAll($request)[0] ?? '-';
+
+            return is_string($address) ? $address : '-';
         }
 
         return '-';
@@ -215,7 +222,7 @@ trait LogFormatterTrait
      */
     private function setExtra(array $extra): void
     {
-        $this->extra = Arrays::select([
+        $selectedExtra = Arrays::select([
             'query' => [$this, 'getQueryString'],
             'body' => [$this, 'getRequestBody'],
             'headers' => [$this, 'getRequestHeaders'],
@@ -223,8 +230,11 @@ trait LogFormatterTrait
             'jwt' => [$this, 'getJwtPayload'],
             'pid' => [$this, 'getPid'],
         ], $extra);
+        /** @var array<string, callable> $filteredExtra */
+        $filteredExtra = array_filter($selectedExtra, static fn ($field): bool => is_callable($field));
+        $this->extra = $filteredExtra;
         foreach ($extra as $name) {
-            if (str_starts_with($name, 'header.')) {
+            if (is_string($name) && str_starts_with($name, 'header.')) {
                 $this->extra[$name] = $this->getRequestHeaderLine(substr($name, 7));
             }
         }
@@ -259,7 +269,10 @@ trait LogFormatterTrait
      */
     private function getRequestHeaders(LogContextInterface $context): array
     {
-        return $context->getRequest()->getHeaders();
+        $headers = $context->getRequest()->getHeaders();
+
+        /** @var array<string, list<string>> $headers */
+        return $headers;
     }
 
     private function getRequestHeaderLine(string $name): callable
@@ -278,7 +291,13 @@ trait LogFormatterTrait
         if (Text::isNotEmpty($tokenHeader) && str_starts_with($tokenHeader, 'Bearer ')) {
             $parts = explode('.', substr($tokenHeader, 7));
             if (isset($parts[1])) {
-                return json_decode(base64_decode($parts[1], true), true);
+                $payload = base64_decode($parts[1], true);
+                if (!is_string($payload)) {
+                    return null;
+                }
+                $decoded = json_decode($payload, true);
+
+                return is_array($decoded) ? $decoded : null;
             }
         }
 

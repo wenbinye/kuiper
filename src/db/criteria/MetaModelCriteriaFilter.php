@@ -47,8 +47,9 @@ class MetaModelCriteriaFilter implements CriteriaFilterInterface
         $columns = $property->getColumns();
         if (count($columns) > 1) {
             if ($clause->isEqualClause()) {
-                return Criteria::create($property->getColumnValues($clause->getValue()))
-                    ->getClause();
+                $equalClause = Criteria::create($property->getColumnValues($clause->getValue()))->getClause();
+
+                return $equalClause ?? $clause;
             }
             if ($clause->isInClause()) {
                 $fields = array_map(static function (Column $column): string {
@@ -58,9 +59,11 @@ class MetaModelCriteriaFilter implements CriteriaFilterInterface
                     return $property->getColumnValues($item);
                 }, $clause->getValue());
 
-                return Criteria::create()
+                $inClause = Criteria::create()
                     ->matches($values, $fields)
                     ->getClause();
+
+                return $inClause ?? $clause;
             }
             throw new \InvalidArgumentException('only = or in can apply to '.$property->getEntityClass()->getName().'.'.$property->getPath());
         }

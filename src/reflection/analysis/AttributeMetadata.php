@@ -66,7 +66,7 @@ class AttributeMetadata implements ReflectionAttributeInterface
     /**
      * Prepares constructor arguments from stored metadata.
      *
-     * @return array<string, mixed>
+     * @return array<int|string, mixed>
      */
     private function prepareConstructorArguments(): array
     {
@@ -210,7 +210,7 @@ class AttributeMetadata implements ReflectionAttributeInterface
     /**
      * Creates from cached array.
      *
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      */
     public static function fromArray(array $data): self
     {

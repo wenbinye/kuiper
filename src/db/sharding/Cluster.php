@@ -25,12 +25,12 @@ class Cluster implements ClusterInterface, EventDispatcherAwareInterface
     use EventDispatcherAwareTrait;
 
     /**
-     * @var array<mixed>
+     * @var array<string, StrategyInterface>
      */
     private array $tables;
 
     /**
-     * @param array<mixed> $poolList
+     * @param array<int, ConnectionPoolInterface> $poolList
      */
     public function __construct(
         private readonly array $poolList,

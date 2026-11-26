@@ -59,7 +59,7 @@ class CacheItem implements CacheItemInterface, CacheConstants
     {
         $this->get();
 
-        return $this->hit;
+        return $this->hit ?? false;
     }
 
     public function save(): bool

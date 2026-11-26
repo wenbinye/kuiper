@@ -107,7 +107,10 @@ class Service
                 if ($method->isStatic()) {
                     continue;
                 }
-                $methods[$method->getName()] = [$service, $method->getName()];
+                $callable = [$service, $method->getName()];
+                if (is_callable($callable)) {
+                    $methods[$method->getName()] = $callable;
+                }
             }
         }
 
@@ -132,7 +135,10 @@ class Service
                 || isset($ignoredMethods[$methodName])) {
                 continue;
             }
-            $methods[$methodName] = [$service, $methodName];
+            $callable = [$service, $methodName];
+            if (is_callable($callable)) {
+                $methods[$methodName] = $callable;
+            }
         }
 
         return $methods;

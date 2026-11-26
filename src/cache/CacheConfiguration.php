@@ -115,10 +115,20 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
             return RedisFactory::createConnection(RedisFactory::buildDsn($redisConfig), $redisConfig);
         };
         if (Coroutine::isEnabled()) {
-            return ConnectionProxyGenerator::create($container->get(PoolFactoryInterface::class), \Redis::class, $connect);
+            $poolFactory = $container->get(PoolFactoryInterface::class);
+            if (!$poolFactory instanceof PoolFactoryInterface) {
+                throw new \RuntimeException('PoolFactoryInterface is not available');
+            }
+
+            return ConnectionProxyGenerator::create($poolFactory, \Redis::class, $connect);
         }
 
-        return $connect();
+        $connection = $connect();
+        if (!$connection instanceof \Redis) {
+            throw new \RuntimeException('Redis cluster connection is not supported by the redis bean');
+        }
+
+        return $connection;
     }
 
     #[Bean('memoryCache')]
@@ -130,11 +140,17 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
     #[Bean('metadataCache')]
     public function metadataCache(ContainerInterface $container): CacheItemPoolInterface
     {
+        /** @var array<string, mixed> $options */
         $options = $container->get('application.cache.metadata');
 
         // 如果元数据缓存未启用，则返回内存缓存
         if (!isset($options['enabled']) || !$options['enabled']) {
-            return $container->get('memoryCache');
+            $memoryCache = $container->get('memoryCache');
+            if (!$memoryCache instanceof CacheItemPoolInterface) {
+                throw new \RuntimeException('memoryCache bean is not available');
+            }
+
+            return $memoryCache;
         }
 
         return new CacheItemPool(new FileDriver($options));
@@ -146,12 +162,15 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
     #[Bean]
     public function stashEphemeralDriver(#[Inject('application.cache.memory')] ?array $config): Ephemeral
     {
-        $config = Arrays::mapKeys($config, static function ($key) {
+        $config = Arrays::mapKeys($config ?? [], static function ($key) {
             return lcfirst(Text::camelCase($key));
         });
         $defaultLifetime = $config['lifetime'] ?? 1;
+        if (!is_numeric($defaultLifetime)) {
+            $defaultLifetime = 1;
+        }
         if (!isset($config['maxLifetime'])) {
-            $config['maxLifetime'] = $defaultLifetime * 2;
+            $config['maxLifetime'] = (int) $defaultLifetime * 2;
         }
         $config['allowed_classes'] = $config['allowed_classes'] ?? true;
 
@@ -174,36 +193,55 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
     #[Bean]
     public function cacheItemPool(ContainerInterface $container): CacheItemPoolInterface
     {
+        /** @var array<string, mixed> $options */
         $options = $container->get('application.cache');
         $drivers = [];
 
         // 1. 进程内内存缓存 (L1)
-        if (isset($options['memory']['enabled']) && $options['memory']['enabled']) {
-            $drivers[] = $container->get(Ephemeral::class);
+        $memoryOptions = $options['memory'] ?? null;
+        if (is_array($memoryOptions) && ($memoryOptions['enabled'] ?? false)) {
+            $memoryDriver = $container->get(Ephemeral::class);
+            if ($memoryDriver instanceof Ephemeral) {
+                $drivers[] = $memoryDriver;
+            }
         }
 
         // 2. 文件缓存 (L2)
-        if (isset($options['file']['enabled']) && $options['file']['enabled']) {
-            $drivers[] = $container->get(FileDriver::class);
+        $fileOptions = $options['file'] ?? null;
+        if (is_array($fileOptions) && ($fileOptions['enabled'] ?? false)) {
+            $fileDriver = $container->get(FileDriver::class);
+            if ($fileDriver instanceof FileDriver) {
+                $drivers[] = $fileDriver;
+            }
         }
 
         // 3. Redis 缓存 (L3)
         if (isset($options['redis'])) {
-            $redisDriver = new RedisDriver([
-                'redis' => $container->get(\Redis::class),
-                'prefix' => $options['namespace'] ?? '',
-                'allowed_classes' => $options['redis']['allowed_classes'] ?? true,
-            ]);
-            $drivers[] = $redisDriver;
+            $redis = $container->get(\Redis::class);
+            $redisOptions = $options['redis'];
+            $allowedClasses = is_array($redisOptions) ? ($redisOptions['allowed_classes'] ?? true) : true;
+            $prefix = $options['namespace'] ?? '';
+            if ($redis instanceof \Redis) {
+                $redisDriver = new RedisDriver([
+                    'redis' => $redis,
+                    'prefix' => is_string($prefix) ? $prefix : '',
+                    'allowed_classes' => $allowedClasses,
+                ]);
+                $drivers[] = $redisDriver;
+            }
         }
 
         // 如果没有启用任何缓存，使用默认的 Ephemeral
         if (empty($drivers)) {
-            $drivers[] = $container->get(Ephemeral::class);
+            $defaultDriver = $container->get(Ephemeral::class);
+            if ($defaultDriver instanceof Ephemeral) {
+                $drivers[] = $defaultDriver;
+            }
         }
 
         $cacheItemPool = new CacheItemPool(new Composite(['drivers' => $drivers]));
-        $lifetime = (int) ($options['lifetime'] ?? 0);
+        $rawLifetime = $options['lifetime'] ?? 0;
+        $lifetime = is_numeric($rawLifetime) ? (int) $rawLifetime : 0;
         if ($lifetime > 0) {
             $cacheItemPool->setDefaultTtl($lifetime);
         }

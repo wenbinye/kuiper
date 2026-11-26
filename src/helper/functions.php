@@ -15,7 +15,12 @@ namespace kuiper\helper;
 
 function env(string $name, ?string $default = null): ?string
 {
-    return $_ENV[$name] ?? $_SERVER[$name] ?? $default;
+    $value = $_ENV[$name] ?? $_SERVER[$name] ?? null;
+    if (null === $value) {
+        return $default;
+    }
+
+    return is_scalar($value) ? (string) $value : $default;
 }
 
 function describe_error(\Throwable $error): string

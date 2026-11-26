@@ -67,8 +67,9 @@ class FileDriver extends AbstractDriver
             return [];
         }
 
+        /** @var array<string, mixed>|null $data */
         $data = json_decode($content, true);
-        if (JSON_ERROR_NONE !== json_last_error()) {
+        if (!is_array($data) || JSON_ERROR_NONE !== json_last_error()) {
             // JSON 解析失败，删除损坏的缓存文件
             @unlink($filePath);
 
@@ -195,8 +196,9 @@ class FileDriver extends AbstractDriver
                 continue;
             }
 
+            /** @var array<string, mixed>|null $data */
             $data = json_decode($content, true);
-            if (isset($data['expiration']) && $now > $data['expiration']) {
+            if (is_array($data) && isset($data['expiration']) && $now > $data['expiration']) {
                 if (unlink($file)) {
                     ++$cleaned;
                 }

@@ -115,10 +115,15 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     {
         $type ??= 'kuiper';
 
-        return match ($type) {
+        $serializer = match ($type) {
             'valinor' => $container->get(ValinorSerializerAdapter::class),
             default => $container->get(Serializer::class),
         };
+        if (!$serializer instanceof SerializerInterface) {
+            throw new \InvalidArgumentException("Unknown serializer type '$type'");
+        }
+
+        return $serializer;
     }
 
     /**
@@ -190,11 +195,20 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
     #[Bean('serializer.normalizers')]
     public function serializerNormalizers(ContainerInterface $container): array
     {
+        $resolve = static function (ContainerInterface $container, string $id): NormalizerInterface {
+            $normalizer = $container->get($id);
+            if (!$normalizer instanceof NormalizerInterface) {
+                throw new \InvalidArgumentException("$id is not a NormalizerInterface");
+            }
+
+            return $normalizer;
+        };
+
         return [
-            \DateTimeInterface::class => $container->get(DateTimeNormalizer::class),
-            BinaryString::class => $container->get(BinaryStringNormalizer::class),
-            \Exception::class => $container->get(ExceptionNormalizer::class),
-            \UnitEnum::class => $container->get(PhpEnumNormalizer::class),
+            \DateTimeInterface::class => $resolve($container, DateTimeNormalizer::class),
+            BinaryString::class => $resolve($container, BinaryStringNormalizer::class),
+            \Exception::class => $resolve($container, ExceptionNormalizer::class),
+            \UnitEnum::class => $resolve($container, PhpEnumNormalizer::class),
         ];
     }
 }

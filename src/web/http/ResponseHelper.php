@@ -74,7 +74,7 @@ class ResponseHelper
             }
             if (is_bool($attribute)) {
                 $cookieStringParts[] = $name;
-            } else {
+            } elseif (is_scalar($attribute)) {
                 $cookieStringParts[] = $name.'='.$attribute;
             }
         }

@@ -47,7 +47,10 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         if (null !== $autoIncrementColumn) {
             $value = $this->metaModel->getValue($entity, $autoIncrementColumn);
             if (null === $value) {
-                $this->metaModel->setValue($entity, $autoIncrementColumn, $stmt->getLastInsertId());
+                $lastInsertId = $stmt->getLastInsertId();
+                if (null !== $lastInsertId) {
+                    $this->metaModel->setValue($entity, $autoIncrementColumn, $lastInsertId);
+                }
             }
         }
 
@@ -57,9 +60,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     /**
      * {@inheritdoc}
      *
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function batchInsert(array $entities): array
     {
@@ -116,9 +119,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     /**
      * {@inheritdoc}
      *
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function batchUpdate(array $entities): array
     {
@@ -151,9 +154,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     }
 
     /**
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function batchSave(array $entities): array
     {
@@ -257,7 +260,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     /**
      * {@inheritdoc}
      *
-     * @param array<mixed> $examples
+     * @param array<int, object> $examples
+     *
+     * @return array<object>
      */
     public function findAllByNaturalId(array $examples): array
     {
@@ -267,10 +272,11 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
         $values = [];
         foreach ($examples as $example) {
             $this->checkEntityClassMatch($example);
-            $criteria = $values[] = $this->metaModel->getNaturalIdValues($example);
-            if (!isset($criteria)) {
+            $naturalIdValues = $this->metaModel->getNaturalIdValues($example);
+            if (null === $naturalIdValues) {
                 throw new \InvalidArgumentException('Cannot extract unique constraint from input');
             }
+            $values[] = $naturalIdValues;
         }
 
         // 不能直接使用 Criteria 对象，因为  criteria 对象会被 filterCriteria 进行值转换
@@ -305,15 +311,15 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     /**
      * {@inheritdoc}
      *
-     * @param array<mixed> $criteria
+     * @param array<mixed>|Criteria|callable $criteria
      *
-     * @return array<mixed>
+     * @return array<object>
      */
     public function findAllBy($criteria): array
     {
         $stmt = $this->buildQueryStatement($criteria);
 
-        return array_map([$this->metaModel, 'thaw'], $this->doQuery($stmt)->fetchAll(\PDO::FETCH_ASSOC));
+        return array_map(fn (mixed $row): mixed => is_array($row) ? $this->metaModel->thaw($row) : $row, $this->doQuery($stmt)->fetchAll(\PDO::FETCH_ASSOC));
     }
 
     /**
@@ -396,13 +402,18 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     /**
      * {@inheritdoc}
      */
+    /**
+     * @param array<int, object> $entities
+     */
     public function deleteAll(array $entities): void
     {
-        $this->deleteAllById(array_map([$this->metaModel, 'getId'], $entities));
+        $this->deleteAllById(array_map(fn (object $entity): mixed => $this->metaModel->getId($entity), $entities));
     }
 
     /**
      * {@inheritdoc}
+     *
+     * @param array<mixed>|Criteria|callable $criteria
      */
     public function deleteAllBy($criteria): void
     {
@@ -530,7 +541,9 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     public function getLastStatement(): ?StatementInterface
     {
         if (class_exists(Coroutine::class)) {
-            return Coroutine::getContext()[self::DB_LAST_STATEMENT] ?? null;
+            $stmt = Coroutine::getContext()[self::DB_LAST_STATEMENT] ?? null;
+
+            return $stmt instanceof StatementInterface ? $stmt : null;
         }
 
         return $this->lastStatement;
@@ -589,7 +602,7 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     }
 
     /**
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      */
     protected function buildBatchUpdateStatement(array $entities): StatementInterface
     {
@@ -627,9 +640,14 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
     }
 
     /**
-     * @param array<mixed> $entities
+     * @param array<int, object> $entities
      *
      * @return array<mixed>
+     */
+    /**
+     * @param array<int, object> $entities
+     *
+     * @return array{0: string, 1: array<int, mixed>}
      */
     protected function extractIdValues(array $entities): array
     {

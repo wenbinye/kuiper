@@ -28,7 +28,7 @@ class HashRule extends AbstractRule
     protected function getPartitionFor(mixed $value): string|int
     {
         if (!\is_numeric($value) || $value != (int) $value) {
-            throw new \InvalidArgumentException("Value of column '{$this->getField()}' must be an integer, Got $value");
+            throw new \InvalidArgumentException("Value of column '{$this->getField()}' must be an integer, Got ".get_debug_type($value));
         }
 
         return $value % $this->bucket;

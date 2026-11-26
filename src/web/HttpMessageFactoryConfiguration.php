@@ -63,7 +63,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
     /**
      * 自动检测可用的 PSR-7 工厂实现.
      *
-     * @param array<mixed> $factories 工厂配置数组
+     * @param array<string, array<string, mixed>> $factories 工厂配置数组
      *
      * @return array<mixed> PSR-7 工厂定义
      *
@@ -83,8 +83,8 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
     /**
      * 使用指定的 PSR-7 工厂实现.
      *
-     * @param array<mixed> $factories 工厂配置数组
-     * @param string       $preferred 首选工厂名称
+     * @param array<string, array<string, mixed>> $factories 工厂配置数组
+     * @param string                              $preferred 首选工厂名称
      *
      * @return array<mixed> PSR-7 工厂定义
      *
@@ -97,8 +97,9 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
         }
 
         $config = $factories[$preferred];
-        if (!class_exists($config['class'])) {
-            throw new \InvalidArgumentException("PSR-7 factory class '{$config['class']}' not found. Please install the required package for '{$preferred}'");
+        $className = $config['class'] ?? '';
+        if (!is_string($className) || !class_exists($className)) {
+            throw new \InvalidArgumentException("PSR-7 factory class '".(is_string($className) ? $className : get_debug_type($className))."' not found. Please install the required package for '{$preferred}'");
         }
 
         return $this->createFactoryDefinitions($config);
@@ -107,7 +108,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
     /**
      * 创建 PSR-7 工厂定义.
      *
-     * @param array<mixed> $config 工厂配置
+     * @param array<string, mixed> $config 工厂配置
      *
      * @return array<mixed> 工厂定义数组
      */

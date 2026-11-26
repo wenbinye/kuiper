@@ -49,7 +49,7 @@ class SimpleTypeParser implements TypeParserInterface
     ];
 
     /**
-     * @var ReflectionTypeInterface[]
+     * @var array<string, array<int, ReflectionTypeInterface>>
      */
     private static array $SINGLETONS = [];
 
@@ -122,18 +122,19 @@ class SimpleTypeParser implements TypeParserInterface
 
     private static function getSingletonType(string $typeName, bool $allowsNull): ReflectionTypeInterface
     {
-        if (!isset(self::$SINGLETONS[$typeName][$allowsNull])) {
+        if (!isset(self::$SINGLETONS[$typeName][(int) $allowsNull])) {
             if ('array' === $typeName) {
                 $type = new ArrayType(new MixedType(), 1, $allowsNull);
             } elseif (isset(self::$TYPES[$typeName])) {
                 $className = self::$TYPES[$typeName];
+                /** @var ReflectionTypeInterface $type */
                 $type = new $className($allowsNull);
             } else {
                 $type = new ClassType($typeName, $allowsNull);
             }
-            self::$SINGLETONS[$typeName][$allowsNull] = $type;
+            self::$SINGLETONS[$typeName][(int) $allowsNull] = $type;
         }
 
-        return self::$SINGLETONS[$typeName][$allowsNull];
+        return self::$SINGLETONS[$typeName][(int) $allowsNull];
     }
 }

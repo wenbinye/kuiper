@@ -56,6 +56,8 @@ class HttpTransportRequest implements TransportRequestInterface
 
     public function getHeader(string $name): ?string
     {
-        return $this->headers[$name] ?? null;
+        $value = $this->headers[$name] ?? null;
+
+        return is_string($value) ? $value : null;
     }
 }

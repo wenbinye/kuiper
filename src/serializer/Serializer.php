@@ -49,8 +49,8 @@ class Serializer implements SerializerInterface
     private array $allowedClasses = [];
 
     /**
-     * @param array<mixed> $normalizers
-     * @param array<mixed> $allowedClasses
+     * @param array<mixed>  $normalizers
+     * @param array<string> $allowedClasses
      */
     public function __construct(
         ?ClassMetadataFactory $classMetadataFactory = null,
@@ -78,7 +78,9 @@ class Serializer implements SerializerInterface
      */
     public function toJson($data, int $options = 0): string
     {
-        return json_encode($this->normalize($data), $options);
+        $json = json_encode($this->normalize($data), $options);
+
+        return false === $json ? '' : $json;
     }
 
     /**
