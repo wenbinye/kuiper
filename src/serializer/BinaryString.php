@@ -8,7 +8,7 @@ namespace kuiper\serializer;
  * JSON 传输中的二进制数据.
  *
  * 序列化为 base64 字符串，字符串转换为原始字节，用于替代 v0.8
- * `kuiper\jsonrpc\core\BinaryString`。
+ * `kuiper\serializer\BinaryString`。
  */
 class BinaryString implements \JsonSerializable, \Stringable
 {

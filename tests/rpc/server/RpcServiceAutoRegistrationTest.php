@@ -7,7 +7,7 @@ namespace kuiper\rpc\tests\server;
 use kuiper\di\Component;
 use kuiper\di\ComponentCollection;
 use kuiper\helper\Config;
-use kuiper\jsonrpc\attribute\JsonRpcService;
+use kuiper\rpc\attribute\RpcService;
 use kuiper\reflection\ReflectionClassInterface;
 use kuiper\rpc\message\ServiceLocatorImpl;
 use kuiper\rpc\RpcServerConfiguration;
@@ -28,7 +28,7 @@ class RpcServiceAutoRegistrationTest extends TestCase
 
     public function testInterfaceAnnotationRegistersImplementationFromContainer(): void
     {
-        $this->registerMetadataComponent(TestDemoService::class, new JsonRpcService(service: 'demo.DemoService'));
+        $this->registerMetadataComponent(TestDemoService::class, new RpcService(service: 'demo.DemoService'));
 
         $implementation = new TestDemoServiceImpl();
         $registry = $this->createRegistry([TestDemoService::class => $implementation]);
@@ -41,7 +41,7 @@ class RpcServiceAutoRegistrationTest extends TestCase
 
     public function testInterfaceWithoutImplementationIsSkipped(): void
     {
-        $this->registerMetadataComponent(TestDemoService::class, new JsonRpcService(service: 'demo.DemoService'));
+        $this->registerMetadataComponent(TestDemoService::class, new RpcService(service: 'demo.DemoService'));
 
         $registry = $this->createRegistry([]);
 

@@ -606,25 +606,22 @@ JSON 格式错误异常。
 
 ## JSON-RPC 异常
 
-### JsonRpcRequestException
+### JsonRpcServerException
 
-JSON-RPC 请求异常。
+JSON-RPC 服务端异常，携带标准错误码（-32601 方法不存在、-32602 参数非法、-32603 内部错误）。
 
-**命名空间**: `kuiper\jsonrpc\exception`
-
-**使用场景**：
-- JSON-RPC 请求格式错误
-- 无效的 JSON-RPC 调用
-
-### ErrorCode
-
-错误码枚举。
-
-**命名空间**: `kuiper\jsonrpc\exception`
+**命名空间**: `kuiper\rpc\exception`
 
 **使用场景**：
-- JSON-RPC 标准错误码
-- 自定义错误码
+- 服务未找到 / 方法不存在
+- 参数校验失败
+- 业务方法执行失败
+
+### JsonRpcErrorCode
+
+JSON-RPC 标准错误码枚举。
+
+**命名空间**: `kuiper\rpc`
 
 ## 异常处理最佳实践
 

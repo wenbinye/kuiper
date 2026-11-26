@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  * 请求侧的服务定位必须与注册侧对齐：
  * 客户端发的是 "Service.method"，服务端要还原出同样的 name/namespace/version。
  */
-class JsonRpcServiceLocatorTest extends TestCase
+class JsonRpcLocatorTest extends TestCase
 {
     private HttpJsonRpcCodec $codec;
 

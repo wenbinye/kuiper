@@ -33,8 +33,8 @@ Kuiper 框架使用 PHP 8 Attribute（属性）进行声明式配置，避免使
 
 ### [RPC 框架属性](#rpc-框架属性)
 
-- [JsonRpcService](#jsonrpcservice)
-- [JsonRpcClient](#jsonrpcclient)
+- [RpcService](#rpcservice)
+- [RpcClient](#rpcclient)
 
 ## 依赖注入属性
 
@@ -586,42 +586,39 @@ class ErrorController
 
 ## RPC 框架属性
 
-### JsonRpcService
+### RpcService
 
-标记类为 JSON-RPC 服务。
+标记接口或类为 JSON-RPC 服务，实现类由容器绑定。
 
-**命名空间**: `kuiper\jsonrpc\attribute`
+**命名空间**: `kuiper\rpc\attribute`
 
 **用法**:
 
 ```php
-use kuiper\jsonrpc\attribute\JsonRpcService;
+use kuiper\rpc\attribute\RpcService;
 
-#[JsonRpcService]
-class UserService
+#[RpcService(service: 'UserService', ns: 'demo', version: '1.0')]
+interface UserService
 {
-    public function getUser(int $id): array
-    {
-        return ['id' => $id, 'name' => 'John'];
-    }
+    public function getUser(int $id): array;
 }
 ```
 
-### JsonRpcClient
+### RpcClient
 
 创建 JSON-RPC 客户端代理。
 
-**命名空间**: `kuiper\jsonrpc\attribute`
+**命名空间**: `kuiper\rpc\attribute`
 
 **用法**:
 
 ```php
-use kuiper\jsonrpc\attribute\JsonRpcClient;
+use kuiper\rpc\attribute\RpcClient;
 
 #[Configuration]
 class RpcConfiguration
 {
-    #[JsonRpcClient('http://service-endpoint/rpc')]
+    #[RpcClient(service: 'UserService', ns: 'demo')]
     public function userServiceClient(): UserServiceInterface
     {
         // 自动创建 RPC 客户端代理

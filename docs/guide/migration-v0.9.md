@@ -128,6 +128,8 @@ Swoole 启动钩子不再触发；监听器改为在首次 `dispatch()` 时惰�
 | `kuiper\serializer\normalizer\EnumNormalizer` | 由 `PhpEnumNormalizer` 取代 |
 | `kuiper\http\client\HttpJsonResponseFactory`、`HttpRpcRequestFactory` | 由 `#[HttpClient]` 执行器模型取代 |
 | `kuiper\Application` | 由 `kuiper\runtime\Runtime` + `public/index.php` 入口取代 |
+| `kuiper\jsonrpc\attribute\JsonRpcService` | 由 `kuiper\rpc\attribute\RpcService` 取代（tars-generator v0.9 已直接产出新注解） |
+| `kuiper\jsonrpc\core\BinaryString` | 由 `kuiper\serializer\BinaryString` 取代 |
 
 ## 四、运行时入口
 

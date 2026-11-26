@@ -91,7 +91,7 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
         /** @var array<string, true> 已注册的 ns|service|version，避免接口和实现重复标注时重复实例化 */
         $registered = [];
 
-        // IS_INSTANCEOF 以便同时收集 RpcService 及其子类（如 JsonRpcService）
+        // IS_INSTANCEOF 以便同时收集 RpcService 及其子类
         foreach (ComponentCollection::getComponents(RpcService::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
             /** @var RpcService $attribute */
             $attribute = $component->getComponentAttribute();
