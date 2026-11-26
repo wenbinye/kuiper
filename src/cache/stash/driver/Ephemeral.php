@@ -53,7 +53,16 @@ class Ephemeral extends AbstractDriver
             // CacheConfiguration 使用 serialize 作为配置键名
             $this->serialized = (bool) $options['serialize'];
         }
-        $this->allowedClasses = $options['allowed_classes'] ?? true;
+        $allowedClasses = $options['allowed_classes'] ?? $options['allowedClasses'] ?? true;
+        if (is_array($allowedClasses)) {
+            // unserialize 需要类名列表，兼容 ['Foo' => true] 这种映射写法
+            $this->allowedClasses = array_values(array_filter(
+                array_is_list($allowedClasses) ? $allowedClasses : array_values($allowedClasses),
+                'is_string'
+            ));
+        } else {
+            $this->allowedClasses = true === $allowedClasses;
+        }
         if (isset($options['fillRate'])) {
             $this->fillRate = (float) $options['fillRate'];
         }

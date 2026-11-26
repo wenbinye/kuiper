@@ -29,12 +29,11 @@ class ExceptionNormalizer implements NormalizerInterface
         // 统一使用 JSON 格式序列化
         if ($exception instanceof \Throwable) {
             // 对于 Serializable 异常，提取关键信息
+            // 不输出 file/line：异常会随 RPC 响应下发，泄露服务器绝对路径
             $data = [
                 'class' => get_class($exception),
                 'message' => $exception->getMessage(),
                 'code' => $exception->getCode(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
             ];
         } else {
             // 非 Throwable 对象/其他类型，尽量提取可用信息

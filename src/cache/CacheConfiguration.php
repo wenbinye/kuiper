@@ -78,7 +78,8 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
             ],
         ]);
 
-        $this->applyImplementation(env('CACHE_IMPLEMENTATION'));
+        // implementation 既可以来自环境变量默认值，也可以由应用配置显式指定
+        $this->applyImplementation($this->config->getString('application.cache.implementation', ''));
 
         return [];
     }
@@ -172,7 +173,10 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         if (!isset($config['maxLifetime'])) {
             $config['maxLifetime'] = (int) $defaultLifetime * 2;
         }
-        $config['allowed_classes'] = $config['allowed_classes'] ?? true;
+        // mapKeys 会把 allowed_classes 转成 allowedClasses，这里统一回驱动读取的下划线键
+        $allowedClasses = $config['allowed_classes'] ?? $config['allowedClasses'] ?? true;
+        unset($config['allowedClasses']);
+        $config['allowed_classes'] = $allowedClasses;
 
         return new Ephemeral($config);
     }
