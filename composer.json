@@ -80,7 +80,7 @@
         "slim/psr7": "^1.7",
         "swoole/ide-helper": "^6.0",
         "twig/twig": "^3.21",
-        "winwin/composer-phpcs-plugin": "^0.4.3",
+        "winwin/composer-phpcs-plugin": "^0.4",
         "phpspec/prophecy-phpunit": "^2.0",
         "mockery/mockery": "^1.6",
         "phpstan/phpstan": "^2.1",
