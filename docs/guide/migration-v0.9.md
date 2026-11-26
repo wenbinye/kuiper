@@ -54,11 +54,26 @@ $connection->connectToDatabase(); // 新
 
 不能再继承。需要定制请使用 `MiddlewareInterface` 组合能力。
 
-### 6. `HttpProxyClientFactory` 精简
+### 6. HTTP 客户端异常统一包装
+
+`#[HttpClient]` 代理在连接失败或服务端返回 4xx/5xx 时抛出
+`kuiper\http\client\HttpClientException`，原始的 Guzzle 异常通过 `getPrevious()` 取得：
+
+```php
+try {
+    $client->send();
+} catch (\kuiper\http\client\HttpClientException $e) {
+    $guzzleException = $e->getPrevious();
+}
+```
+
+### 7. `HttpProxyClientFactory` 精简
 
 - 删除 `getRpcResponseFactory()`、`getRpcResponseNormalizer()`
 - `create()` 返回类型由 `T` 改为 `object`
 - 默认响应工厂 `HttpJsonResponseFactory` 已删除，请改用 `#[HttpClient(responseParser: ...)]` 指定自己的实现
+- `responseParser` 收到的仍是**传输层响应**（`TransportResponseInterface`，可用 `getContent()` / `getMetadata()`），
+  与 v0.8 的 `HttpJsonResponseFactory` 契约一致
 
 ### 7. `RpcClient` 属性的 `$name` 提升到父类 `$value`
 
@@ -87,6 +102,11 @@ $attribute->value; // 新
 Swoole 启动钩子不再触发；监听器改为在首次 `dispatch()` 时惰性注册。
 
 ## 二、行为变更
+
+### RPC 服务定位
+
+客户端在 method 字段里发送的是 `服务名.方法名`（不含命名空间），服务端据此还原服务定位；
+需要精确指定版本时可使用 `服务名:版本.方法名` 或 `命名空间:服务名:版本.方法名`。
 
 | 位置 | 旧行为 | 新行为 |
 |---|---|---|
