@@ -56,8 +56,6 @@
 **PHP `eval()` 使用:**
 
 - `src/swoole/pool/GeneratedClass.php:42` - 使用 `eval()` 定义动态生成的代理类
-- `src/resilience/circuitbreaker/CircuitBreakerFactoryImpl.php:61` - 通过 `GeneratedClass::eval()` 调用
-- `src/resilience/retry/RetryFactoryImpl.php:48` - 同上
 - `src/http/client/HttpProxyClientFactory.php:74` - 同上
 
 **风险:** `eval()` 执行动态生成的代码，如果代码被污染可导致 RCE（远程代码执行）。
@@ -139,8 +137,6 @@ if (!is_dir($this->cacheDir) && !mkdir($this->cacheDir, 0755, true) && !is_dir($
 **每次请求生成新代理类:**
 
 - `src/http/client/HttpProxyClientFactory.php:72-75`
-- `src/resilience/circuitbreaker/CircuitBreakerFactoryImpl.php:60-62`
-- `src/resilience/retry/RetryFactoryImpl.php:47-49`
 
 每次工厂调用都会生成新的代理类（虽然有 class exists 检查避免重复 eval），但生成代码本身有开销。
 
@@ -198,15 +194,6 @@ private function verifySignature(string $data, string $signature): bool
 **修复路径:** 使用缓存层（已有 `LRUCache`）减少重复反射调用；考虑使用 `throw` 替代 null 返回。
 
 ---
-
-**CircuitBreaker 配置 Builder 过于复杂:**
-
-- `src/resilience/circuitbreaker/CircuitBreakerConfigBuilder.php` (388 行)
-- `src/resilience/circuitbreaker/CircuitBreakerImpl.php` (270 行)
-
-**问题:** 断路器实现复杂，状态机转换逻辑分散在多个方法中。
-
-**修复路径:** 使用有限状态机模式重构，明确状态转换。
 
 ---
 

@@ -29,7 +29,6 @@ src/
 ├── http/            # HTTP 客户端 (RPC)
 ├── logger/          # 日志系统
 ├── reflection/      # 反射和类型解析
-├── resilience/      # 弹性模式 (重试、断路器)
 ├── runtime/         # 运行时集成
 ├── serializer/      # 序列化器
 ├── swoole/          # Swoole 集成
@@ -81,10 +80,9 @@ src/
 - 实现: `ArrayCache.php`, `RedisCache.php`, `SwooleTableCache.php`, `ChainedCache.php`
 - PSR-6 实现: `src/cache/stash/CacheItemPool.php`, `src/cache/stash/driver/`
 
-**`src/resilience/` - 弹性模式:**
-- 重试: `src/resilience/retry/` - RetryPolicy, BackoffPolicy
-- 断路器: `src/resilience/circuitbreaker/` - CircuitBreaker, CircuitBreakerState
-- 核心: `src/resilience/core/` - ServiceLevelControl
+**弹性模式:**
+- v0.9 起不再内置 `src/resilience/`：重试、断路器需要时依赖独立包实现
+- 框架内仍提供的相关能力：`src/http/client/` 的 Guzzle 重试中间件、`src/rpc/client/middleware/Retry.php`
 
 **`src/reflection/` - 反射:**
 - 类型: `ReflectionType.php`, `ReflectionTypeInterface.php`
@@ -168,10 +166,6 @@ src/
 **新增序列化标准化器:**
 - 文件: `src/serializer/normalizer/XxxNormalizer.php`
 - 实现: `NormalizerInterface`
-
-**新增 Resilience 策略:**
-- 重试: `src/resilience/retry/XxxRetryPolicy.php`
-- 断路器: `src/resilience/circuitbreaker/XxxState.php`
 
 **新增测试:**
 - 单元测试: `tests/XxxTest.php`

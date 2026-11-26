@@ -77,7 +77,7 @@
 - Domain-specific exceptions in `src/{module}/exception/` directories
 - Base exceptions extend `\Exception` or `\RuntimeException`
 - All exception classes use `final class` modifier
-- Custom exceptions for: serialization, DI, web, database, cache, resilience patterns
+- Custom exceptions for: serialization, DI, web, database, cache
 
 **Exception Hierarchy:**
 ```

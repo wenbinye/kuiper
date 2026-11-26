@@ -33,17 +33,20 @@
         "guzzlehttp/guzzle": "^7.10",
         "laminas/laminas-code": "^4.16",
         "monolog/monolog": "^3.9",
+        "nesbot/carbon": "^3.0",
         "nikic/php-parser": "^5.3.0",
         "nyholm/psr7-server": "^1.1",
         "php": ">=8.1",
         "php-di/php-di": "^7.1",
         "phpdocumentor/reflection-docblock": "^5.6",
+        "predis/predis": "^2.2",
         "psr/cache": "^3.0",
         "psr/simple-cache": "^3.0",
         "slim/slim": "^4.15",
         "symfony/console": "^7.3",
         "symfony/dotenv": "^7.3",
-        "symfony/runtime": "^7.3"
+        "symfony/runtime": "^7.3",
+        "symfony/serializer": "^7.0"
     },
     "scripts": {
         "test": [
@@ -81,10 +84,7 @@
         "phpspec/prophecy-phpunit": "^2.0",
         "mockery/mockery": "^1.6",
         "phpstan/phpstan": "^2.1",
-        "phpstan/phpstan-phpunit": "^2.0",
-        "predis/predis": "^2.2",
-        "nesbot/carbon": "^3.0",
-        "symfony/serializer": "^7.0"
+        "phpstan/phpstan-phpunit": "^2.0"
     },
     "suggest": {
         "ext-swoole": "Required for SERVER_MODE=swoole and Swoole coroutine connection pools"

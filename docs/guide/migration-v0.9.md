@@ -1,0 +1,144 @@
+# v0.8 → v0.9 迁移说明
+
+本文列出 v0.9 相对 v0.8 的**破坏性变更**、**行为变更**与**已删除模块**，以及对应的迁移动作。
+
+- 破坏性变更：接口签名或可见性变化，升级后调用方/实现方需要同步修改。
+- 行为变更：签名不变，但运行结果与默认行为不同。
+
+## 一、破坏性 API 变更
+
+### 1. RPC 中间件接口参数收窄
+
+`kuiper\rpc\middleware\MiddlewareInterface::process()` 的第二个参数由
+`kuiper\rpc\client\RequestHandlerInterface` 改为 `kuiper\rpc\RpcRequestHandlerInterface`。
+
+```php
+// 旧
+public function process(RpcRequestInterface $request, \kuiper\rpc\client\RequestHandlerInterface $handler): RpcResponseInterface;
+
+// 新
+public function process(RpcRequestInterface $request, \kuiper\rpc\RpcRequestHandlerInterface $handler): RpcResponseInterface;
+```
+
+`kuiper\rpc\client\RequestHandlerInterface` 仍然存在（改为继承新接口），**类型标注**可以不改，
+但**按旧签名实现**的自定义中间件会在类加载时抛出：
+
+```
+Fatal error: Declaration of MyMiddleware::process(...) must be compatible with
+MiddlewareInterface::process(...RpcRequestHandlerInterface $handler)
+```
+
+迁移动作：把自定义中间件第二个参数类型改为 `\kuiper\rpc\RpcRequestHandlerInterface`。
+
+### 2. `ConnectionInterface::connect()` 更名为 `connectToDatabase()`
+
+```php
+$connection->connect();          // 旧
+$connection->connectToDatabase(); // 新
+```
+
+原因：PHP 8.4 起 `PDO::connect()` 是静态方法，`Connection extends \PDO` 无法再声明同名实例方法。
+
+迁移动作：全局替换 `->connect()` 为 `->connectToDatabase()`；自定义 `ConnectionInterface` 实现类必须同步改名。
+
+### 3. `StatementInterface` 新增 `getLastInsertId(): ?string`
+
+自定义 `StatementInterface` 实现类需要补齐该方法。
+
+### 4. `RpcServerRpcRequestHandler::serve()` 由 public 改为 private
+
+子类覆写不再生效，外部调用 `serve()` 会抛 `Error: Call to private method`。
+需要扩展时请改为覆写 `handle()` 或使用中间件。
+
+### 5. `RpcServer` 变为 final
+
+不能再继承。需要定制请使用 `MiddlewareInterface` 组合能力。
+
+### 6. `HttpProxyClientFactory` 精简
+
+- 删除 `getRpcResponseFactory()`、`getRpcResponseNormalizer()`
+- `create()` 返回类型由 `T` 改为 `object`
+- 默认响应工厂 `HttpJsonResponseFactory` 已删除，请改用 `#[HttpClient(responseParser: ...)]` 指定自己的实现
+
+### 7. `RpcClient` 属性的 `$name` 提升到父类 `$value`
+
+```php
+$attribute = new RpcClient('my-service');
+$attribute->name;  // 旧
+$attribute->value; // 新
+```
+
+### 8. 构造函数签名变化
+
+- `kuiper\db\AbstractCrudRepository::__construct()` 移除了未使用的 `EventDispatcherInterface` 参数
+  （手动 `new` 的子类需要同步；DI 自动装配不受影响）。
+- `kuiper\db\metadata\MetaModelProperty::createColumn()` 的 `$attributeConverter` 由可空收窄为不可空。
+- `kuiper\db\metadata\MetaModelFactory::getEntityClass()` 对不存在的实体类抛
+  `MetaModelException`（原为 `ReflectionException`），`catch (\ReflectionException)` 不再命中。
+
+### 9. `ConfigAwareTrait::$config` 改为不可空
+
+`setConfig()` 之前访问 `$this->config` 会抛 `Error: Typed property must not be accessed before initialization`
+（原先返回 `null`）。同时，若使用方重新声明 `protected ?ConfigInterface $config = null` 会与 trait 冲突。
+
+### 10. 事件配置不再实现 `Bootstrap`
+
+`kuiper\event\EventConfiguration` 移除了 `implements Bootstrap` 与 `boot()`，
+Swoole 启动钩子不再触发；监听器改为在首次 `dispatch()` 时惰性注册。
+
+## 二、行为变更
+
+| 位置 | 旧行为 | 新行为 |
+|---|---|---|
+| `kuiper\swoole\pool\PoolHelper::call()` | 异常也会 `release()` 归还连接 | 异常时 `discard()` 丢弃连接，避免长驻 worker 复用坏连接 |
+| `kuiper\swoole\pool\PoolConfig::$agedTimeout` | `-1`（永不过期） | `300`（连接 5 分钟后回收重建） |
+| `kuiper\cache\stash\driver\Ephemeral` | 反序列化固定 `allowed_classes => false` | 默认 `true`（与 symfony/cache 一致），可用 `application.cache.memory.allowed_classes` 收紧 |
+| `kuiper\serializer\normalizer\ExceptionNormalizer` | 载荷 `class`/`message`/`code` | 保持不变（曾短暂包含 `file`/`line`，已移除，避免泄露服务器路径） |
+| `CACHE_IMPLEMENTATION` | 仅环境变量 | 也可用 `application.cache.implementation` 配置项指定 |
+| `kuiper\rpc\server\Service::fromObject()` | 暴露服务类全部 public 方法 | 服务类实现业务接口时，只暴露该接口的方法 |
+| `kuiper\rpc\codec\AbstractJsonRpcCodec` | `result` 必须是数组 | 标量 `result` 会被包装为单个返回值 |
+
+## 三、已删除的模块与类
+
+| 模块 | 说明 |
+|---|---|
+| `src/resilience/` | 73 个类（重试、断路器、限流状态存储等）整体移除，功能请依赖独立包实现 |
+| `src/event/AsyncEventDispatcher`、`AsyncEventTask`、`AsyncEventTaskProcessor` | 异步事件体系移除；`AsyncEventDispatcherInterface` 与 `#[Async]` 仅作为占位保留，已标记 `@deprecated` |
+| `kuiper\db\converter\EnumConverter` | 移除；`#[Enumerated]` 保留但不再生效，已标记 `@deprecated` |
+| `kuiper\serializer\normalizer\EnumNormalizer` | 由 `PhpEnumNormalizer` 取代 |
+| `kuiper\http\client\HttpJsonResponseFactory`、`HttpRpcRequestFactory` | 由 `#[HttpClient]` 执行器模型取代 |
+| `kuiper\Application` | 由 `kuiper\runtime\Runtime` + `public/index.php` 入口取代 |
+
+## 四、运行时入口
+
+v0.9 统一通过 `SERVER_MODE` 选择运行模式：
+
+```bash
+SERVER_MODE=php        # php -S / php-fpm
+SERVER_MODE=swoole     # Swoole HTTP 服务器
+SERVER_MODE=frankenphp # FrankenPHP worker 模式
+```
+
+标准入口：
+
+```php
+<?php
+// public/index.php
+require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
+
+return function (Psr\Container\ContainerInterface $container) {
+    return $container->get(\kuiper\runtime\MappedRequestHandler::class);
+};
+```
+
+## 五、迁移动作清单
+
+1. 替换 `->connect()` 为 `->connectToDatabase()`。
+2. 自定义 RPC 中间件的 `process()` 第二参数改为 `\kuiper\rpc\RpcRequestHandlerInterface`。
+3. 自定义 `StatementInterface` 实现类补齐 `getLastInsertId(): ?string`。
+4. 检查所有 `#[RpcClient]` / `#[RpcService]` 属性的读取方式（`$name` → `$value`）。
+5. 自定义 `ConnectionInterface`、`HttpProxyClientFactory` 子类按新签名调整。
+6. 依赖 `src/resilience/` 的代码迁移到独立实现。
+7. 依赖 `#[Async]` / `#[Enumerated]` 的代码改为同步实现或新的等价方案。
+8. 升级后建议执行 `composer update`，并用 `COMPONENT_SCAN_CACHE_TYPE=file` 跑一次冷/热两次启动，
+   确认组件扫描缓存路径正常。

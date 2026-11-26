@@ -47,30 +47,30 @@ declare(strict_types=1);
 
 namespace tests\web;
 
-use kuiper\Application;
-use kuiper\web\attribute\GetMapping;
-use kuiper\web\attribute\Controller;
-use kuiper\di\attribute\Component;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+use kuiper\runtime\Runtime;
+use Psr\Container\ContainerInterface;
 
 class WebTest extends TestCase
 {
-    private Application $app;
+    private Runtime $runtime;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        // 创建测试应用
-        $this->app = Application::create();
-        $this->app->boot();
+        // v0.9 不再提供 Application：入口统一是 Runtime
+        // （public/index.php 通过 vendor/autoload_runtime.php 返回容器中的 RequestHandler）
+        $this->runtime = new Runtime([
+            'project_dir' => dirname(__DIR__, 2),
+            'env' => 'test',
+        ]);
     }
 
     public function testApplicationCanBoot(): void
     {
-        $this->assertInstanceOf(Application::class, $this->app);
-        $this->assertTrue($this->app->isBooted());
+        $container = $this->runtime->buildContainer();
+
+        $this->assertInstanceOf(ContainerInterface::class, $container);
     }
 }
 ```

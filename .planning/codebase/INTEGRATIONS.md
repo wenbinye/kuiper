@@ -6,9 +6,9 @@
 
 **Redis:**
 - Client: PHP `redis` extension (preferred) or `predis/predis` (via Composer, no native extension needed)
-- Used for: Cache (`RedisDriver`), resilience (rate limiting counter, circuit breaker state)
+- Used for: Cache (`RedisDriver`), 限流计数器 (`SwooleTableCache` / `RedisDriver`)
 - DSN format: `redis://[password@]host:port/database`
-- Files: `src/cache/stash/driver/RedisDriver.php`, `src/cache/RedisFactory.php`, `src/resilience/core/RedisCounterFactory.php`, `src/resilience/circuitbreaker/RedisStateStore.php`
+- Files: `src/cache/stash/driver/RedisDriver.php`, `src/cache/RedisFactory.php`
 - Config keys: `application.redis.host`, `application.redis.port`, `application.redis.password`, `application.redis.database`
 
 **File Storage:**
@@ -74,13 +74,9 @@
 
 ## Resilience
 
-**Retry:**
-- Guzzle retry middleware (built into `HttpClientFactory`)
-- `src/resilience/retry/` - Retry policies and event listeners
-
-**Circuit Breaker:**
-- `src/resilience/circuitbreaker/` - State store backed by Redis or in-memory
-- `RedisStateStore` for distributed circuit breaker state
+- v0.9 起不再内置 `src/resilience/`：重试策略与断路器需要时依赖独立包实现
+- 框架内保留：Guzzle 重试中间件（`src/http/client/HttpClientFactory.php`）、
+  RPC 重试中间件（`src/rpc/client/middleware/Retry.php`）
 
 ## Monitoring & Observability
 

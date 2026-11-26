@@ -1,6 +1,5 @@
 <?php
 
-use kuiper\Application;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Container\ContainerInterface;
 

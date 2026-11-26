@@ -70,8 +70,7 @@
 
 **弹性层:**
 - 定位: 重试和断路器模式
-- 位置: `src/resilience/`
-- 包含: retry、circuitbreaker 子模块
+- 状态: v0.9 起不再内置（`src/resilience/` 已移除），需要时依赖独立包实现
 
 **反射层:**
 - 定位: PHP 类型解析、DocBlock 解析
