@@ -56,7 +56,7 @@ class PreAuthorize implements MiddlewareInterface
      *
      * @param array<mixed> $authorities 权限数组
      *
-     * @return array 规范化后的权限字符串数组
+     * @return array<int, string> 规范化后的权限字符串数组
      *
      * @throws \InvalidArgumentException 如果权限值类型无效
      */

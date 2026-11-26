@@ -65,7 +65,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
      *
      * @param array<mixed> $factories 工厂配置数组
      *
-     * @return array PSR-7 工厂定义
+     * @return array<mixed> PSR-7 工厂定义
      *
      * @throws \InvalidArgumentException 如果没有找到任何可用的实现
      */
@@ -86,7 +86,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
      * @param array<mixed> $factories 工厂配置数组
      * @param string       $preferred 首选工厂名称
      *
-     * @return array PSR-7 工厂定义
+     * @return array<mixed> PSR-7 工厂定义
      *
      * @throws \InvalidArgumentException 如果指定的工厂不存在或类未安装
      */
@@ -109,7 +109,7 @@ class HttpMessageFactoryConfiguration implements DefinitionConfiguration, Config
      *
      * @param array<mixed> $config 工厂配置
      *
-     * @return array 工厂定义数组
+     * @return array<mixed> 工厂定义数组
      */
     private function createFactoryDefinitions(array $config): array
     {

@@ -34,8 +34,8 @@ class Arrays
     /**
      * Collects value from array.
      *
-     * @param array|\Iterator $arr
-     * @param string|int      $name
+     * @param iterable<int|string, mixed> $arr
+     * @param string|int                  $name
      *
      * @return array<mixed>
      */
@@ -59,7 +59,7 @@ class Arrays
     }
 
     /**
-     * @param array|\Iterator $arr
+     * @param iterable<int|string, mixed> $arr
      *
      * @return array<mixed>
      */
@@ -80,8 +80,8 @@ class Arrays
     /**
      * Creates associated array.
      *
-     * @param array|\Iterator $arr
-     * @param callable|string $name
+     * @param iterable<int|string, mixed> $arr
+     * @param callable|string             $name
      *
      * @return array<mixed>
      */
@@ -106,7 +106,7 @@ class Arrays
     }
 
     /**
-     * @param array|\Iterator $arr
+     * @param iterable<int|string, mixed> $arr
      *
      * @return array<mixed>
      */
@@ -163,7 +163,7 @@ class Arrays
     }
 
     /**
-     * @param array|\Iterator $arr
+     * @param iterable<int|string, mixed> $arr
      *
      * @return array<mixed>
      */
@@ -429,7 +429,7 @@ class Arrays
      *
      * @param array<mixed> $args arrays to be merged
      *
-     * @return array the merged array (the original arrays are not changed.)
+     * @return array<mixed> the merged array (the original arrays are not changed.)
      */
     public static function merge(...$args): array
     {

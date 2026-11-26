@@ -79,7 +79,7 @@ trait LogFormatterTrait
      *
      * @param LogContextInterface $context
      *
-     * @return array
+     * @return array<string, mixed>
      */
     private function createLogRecord(LogContextInterface $context): array
     {
@@ -88,6 +88,9 @@ trait LogFormatterTrait
         }, $this->fields);
     }
 
+    /**
+     * @param array<string, mixed> $fields
+     */
     private function setFields(array $fields): void
     {
         $this->fields = Arrays::select(
@@ -191,6 +194,9 @@ trait LogFormatterTrait
         return round($context->getRequestTime() * 1000, 2);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function getExtra(LogContextInterface $context): array
     {
         $extra = [];
@@ -204,6 +210,9 @@ trait LogFormatterTrait
         return $extra;
     }
 
+    /**
+     * @param array<string, mixed> $extra
+     */
     private function setExtra(array $extra): void
     {
         $this->extra = Arrays::select([
@@ -245,6 +254,9 @@ trait LogFormatterTrait
         return 'binary data with '.$bodySize.'bytes';
     }
 
+    /**
+     * @return array<string, list<string>>
+     */
     private function getRequestHeaders(LogContextInterface $context): array
     {
         return $context->getRequest()->getHeaders();
@@ -257,6 +269,9 @@ trait LogFormatterTrait
         };
     }
 
+    /**
+     * @return array<string, mixed>|null
+     */
     private function getJwtPayload(LogContextInterface $context): ?array
     {
         $tokenHeader = $context->getRequest()->getHeaderLine('Authorization');

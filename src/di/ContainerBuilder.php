@@ -47,8 +47,7 @@ class ContainerBuilder implements ContainerBuilderInterface
     private ?ContainerInterface $wrapperContainer = null;
 
     /**
-     * @var DefinitionSource[]|string[]|array[]
-     * @var array<mixed>
+     * @var array<DefinitionSource|string|array<mixed>>
      */
     private array $definitionSources = [];
 

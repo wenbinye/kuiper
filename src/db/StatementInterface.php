@@ -16,13 +16,13 @@ namespace kuiper\db;
 /**
  * Interface StatementInterface.
  *
- * @method $this  leftJoin(string $table, string $cond)
- * @method $this  bindValues(array $bindValues)
- * @method $this  set(string $column, string $expression)
- * @method string getStatement()
- * @method array  getBindValues()
- * @method $this  union()
- * @method $this  unionAll()
+ * @method $this        leftJoin(string $table, string $cond)
+ * @method $this        bindValues(array<mixed> $bindValues)
+ * @method $this        set(string $column, string $expression)
+ * @method string       getStatement()
+ * @method array<mixed> getBindValues()
+ * @method $this        union()
+ * @method $this        unionAll()
  */
 interface StatementInterface
 {
