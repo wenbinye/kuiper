@@ -296,6 +296,19 @@ class RpcClientConfigurationTest extends TestCase
         $this->assertSame('https://localhost:443/rpc', (string) $request->getEndpoint());
     }
 
+    public function testEnvOverridesDefaultWhenNoServicesConfigured(): void
+    {
+        // 生产调用方可以完全不配置 application.rpc.services，只靠环境变量指定服务地址
+        $this->setEnv('RPC_IPOBJ__HOST', '10.0.0.10');
+        $this->setEnv('RPC_IPOBJ__PORT', '9000');
+        $this->setEnv('RPC_IPOBJ__SERIALIZATION', 'tars');
+
+        [$request, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj', serialization: 'tars'));
+
+        $this->assertSame('http://10.0.0.10:9000/rpc', (string) $request->getEndpoint());
+        $this->assertInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
+    }
+
     public function testUnsupportedProtocolIsRejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
