@@ -37,6 +37,31 @@ class EndpointTest extends TestCase
         $this->assertFalse($endpoint1->equals($endpoint3));
     }
 
+    public function testFromStringKeepsPath(): void
+    {
+        $endpoint = Endpoint::fromString('http://127.0.0.1:8080/rpc');
+
+        $this->assertSame('/rpc', $endpoint->getPath());
+        $this->assertSame('http://127.0.0.1:8080/rpc', (string) $endpoint);
+    }
+
+    public function testPathIsOptional(): void
+    {
+        $endpoint = new Endpoint('http', '127.0.0.1', 8080);
+
+        $this->assertNull($endpoint->getPath());
+        $this->assertSame('http://127.0.0.1:8080', (string) $endpoint);
+    }
+
+    public function testPathIsPartOfIdentity(): void
+    {
+        $endpoint = Endpoint::fromString('http://127.0.0.1:8080');
+
+        $this->assertTrue($endpoint->withPath('/')->equals(Endpoint::fromString('http://127.0.0.1:8080/')));
+        $this->assertFalse($endpoint->withPath('/rpc')->equals($endpoint->withPath('/api')));
+        $this->assertSame('https://127.0.0.1:8080/rpc?x=1', (string) Endpoint::fromString('https://127.0.0.1:8080/rpc?x=1'));
+    }
+
     public function testFromStringWithOptions(): void
     {
         $endpoint = Endpoint::fromString('http://127.0.0.1:8080?pool_size=10&timeout=5');

@@ -49,6 +49,20 @@ class HttpJsonRpcCodecTest extends TestCase
         $this->assertEquals(['items' => []], $data['params']);
     }
 
+    public function testRequestUrlComesFromEndpoint(): void
+    {
+        $serviceLocator = new ServiceLocatorImpl('order.OrderService', 'order', '1.0.0');
+        $request = new RpcRequest(
+            new RpcMethod('order.OrderService', $serviceLocator, 'createOrder', []),
+            [],
+            Endpoint::fromString('https://127.0.0.1:18443/rpc')
+        );
+
+        // 请求 URL 的 scheme、host、port、path 都来自 endpoint
+        $this->assertSame('https://127.0.0.1:18443/rpc', $this->codec->encodeRequest($request)->getUri());
+        $this->assertTrue($this->codec->supports('https', 'jsonrpc'));
+    }
+
     public function testEncodeRpcResponse(): void
     {
         $serviceLocator = new ServiceLocatorImpl('order.OrderService', 'order', '1.0.0');

@@ -51,6 +51,11 @@ class ProxyGeneratorTest extends TestCase
                 {
                     return $this->response->getResult()[0] ?? null;
                 }
+
+                public function executeAll(): array
+                {
+                    return $this->response->getResult();
+                }
             });
 
         $generator = new ProxyGenerator();

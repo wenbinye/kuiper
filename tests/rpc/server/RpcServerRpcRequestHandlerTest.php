@@ -157,6 +157,14 @@ class TestResponseFactory implements \kuiper\rpc\server\RpcServerResponseFactory
         return new RpcResponse($request, is_array($result) ? $result : [$result]);
     }
 
+    public function createResultResponse(\kuiper\rpc\message\RpcRequestInterface $request, array $results): \kuiper\rpc\message\RpcResponseInterface
+    {
+        $this->lastRequest = $request;
+        $this->lastResult = $results;
+
+        return new RpcResponse($request, $results);
+    }
+
     public function createErrorResponse(\kuiper\rpc\message\RpcRequestInterface $request, \Throwable $error): \kuiper\rpc\message\RpcResponseInterface
     {
         $this->lastRequest = $request;

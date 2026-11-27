@@ -81,10 +81,12 @@ class RpcArgumentValidatorTest extends TestCase
         $this->validator->validate(new \ReflectionMethod($this->fixture, 'variadic'), ['a', 1]);
     }
 
-    public function testByReferenceParameterIsRejected(): void
+    public function testByReferenceParameterIsAcceptedAsOutParam(): void
     {
-        $this->expectException(\TypeError::class);
+        // 引用参数是 TARS 的 out 参数，由服务端回填，校验器不应拒绝
         $this->validator->validate(new \ReflectionMethod($this->fixture, 'byReference'), ['value' => 'a']);
+
+        $this->expectNotToPerformAssertions();
     }
 
     public function testUnknownNamedParameterIsRejected(): void

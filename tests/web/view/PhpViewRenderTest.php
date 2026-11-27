@@ -41,4 +41,15 @@ class PhpViewRenderTest extends TestCase
     {
         $this->assertSame('Hello &lt;b&gt;', (new PhpView($this->dir))->render('greet', ['who' => '<b>']));
     }
+
+    public function testTemplateVariablesShadowingInternalNamesAreNotDropped(): void
+    {
+        // 模板变量叫 name / context / content 时，不能被 PhpView 自己的参数或局部变量顶掉
+        file_put_contents($this->dir.'/shadow.php', '<?= $name ?>|<?= $context ?>|<?= $content ?>');
+
+        $this->assertSame(
+            'Alice|ctx|body',
+            (new PhpView($this->dir))->render('shadow', ['name' => 'Alice', 'context' => 'ctx', 'content' => 'body'])
+        );
+    }
 }

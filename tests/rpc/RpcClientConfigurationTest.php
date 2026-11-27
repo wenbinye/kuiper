@@ -6,13 +6,26 @@ namespace kuiper\rpc\tests;
 
 use kuiper\helper\Config;
 use kuiper\rpc\attribute\RpcClient;
+use kuiper\rpc\client\RpcExecutorFactory;
+use kuiper\rpc\codec\CodecRegistry;
+use kuiper\rpc\codec\HttpJsonRpcCodec;
+use kuiper\rpc\codec\RequestCodecInterface;
+use kuiper\rpc\codec\ResponseCodecInterface;
+use kuiper\rpc\codec\TarsHttpJsonRpcCodec;
+use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\RpcClientConfiguration;
+use kuiper\serializer\Serializer;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 class RpcClientConfigurationTest extends TestCase
 {
     private RpcClientConfiguration $configuration;
+    /** @var string[] */
     private array $envKeys = [];
+
+    /** @var string[] */
+    private array $processEnvKeys = [];
 
     protected function setUp(): void
     {
@@ -25,7 +38,11 @@ class RpcClientConfigurationTest extends TestCase
         foreach ($this->envKeys as $key) {
             unset($_ENV[$key]);
         }
+        foreach ($this->processEnvKeys as $key) {
+            putenv($key);
+        }
         $this->envKeys = [];
+        $this->processEnvKeys = [];
     }
 
     // --- matchServiceConfig 测试 ---
@@ -110,6 +127,28 @@ class RpcClientConfigurationTest extends TestCase
         $this->assertSame('special-host', $result['host']);
     }
 
+    public function testEnvOptionsReadProcessEnvironment(): void
+    {
+        // variables_order=GPCS 时 $_ENV 为空，环境变量只能通过 getenv() 读到
+        $this->setProcessEnv('RPC_ORDER_ORDERSERVICE__HOST', 'process-host');
+
+        $rpcClient = new RpcClient(ns: 'order', service: 'OrderService');
+        $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient]);
+
+        $this->assertSame('process-host', $result['host']);
+    }
+
+    public function testEnvOptionsReplaceHyphen(): void
+    {
+        // tars-generator 生成的 #[RpcClient(service: "EventBusObj", ns: "winwin-event-bus")]
+        $this->setEnv('RPC_WINWIN_EVENT_BUS_EVENTBUSOBJ__PORT', '9999');
+
+        $rpcClient = new RpcClient(ns: 'winwin-event-bus', service: 'EventBusObj');
+        $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient]);
+
+        $this->assertSame('9999', $result['port']);
+    }
+
     public function testEnvOptionsEmptyWhenNoEnvSet(): void
     {
         $rpcClient = new RpcClient(ns: 'order', service: 'OrderService');
@@ -157,7 +196,159 @@ class RpcClientConfigurationTest extends TestCase
         $this->assertSame('/rpc', $rpcConfig['default']['path']);
     }
 
+    // --- 报文格式（codec）选择 ---
+
+    public function testTarsClientUsesTarsCodec(): void
+    {
+        [, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj', serialization: 'tars'));
+
+        $this->assertInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
+    }
+
+    public function testTarsConfigSelectsTarsCodecForDefaultClient(): void
+    {
+        [, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj'), ['default' => ['serialization' => 'v08']]);
+
+        $this->assertInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
+    }
+
+    public function testDefaultClientUsesJsonRpcCodec(): void
+    {
+        [, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj'));
+
+        $this->assertInstanceOf(HttpJsonRpcCodec::class, $codec);
+        $this->assertNotInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
+    }
+
+    public function testUnknownSerializationFallsBackToJsonRpc(): void
+    {
+        [, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj'), ['default' => ['serialization' => 'hessian']]);
+
+        $this->assertInstanceOf(HttpJsonRpcCodec::class, $codec);
+        $this->assertNotInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
+    }
+
+    public function testCodecSupportsTlsTransport(): void
+    {
+        [, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj', serialization: 'tars'));
+
+        $this->assertTrue($codec->supports('https', 'jsonrpc'));
+        $this->assertTrue($codec->supports('https', 'tars'));
+    }
+
+    // --- endpoint ---
+
+    public function testConfiguredHostPortPathReachRequestUrl(): void
+    {
+        [$request, $codec] = $this->createExecutor(
+            new RpcClient(service: 'IpObj'),
+            ['default' => ['host' => '10.9.8.7', 'port' => 18081, 'path' => '/jsonrpc']]
+        );
+
+        $this->assertSame('http://10.9.8.7:18081/jsonrpc', (string) $request->getEndpoint());
+        $this->assertSame('http://10.9.8.7:18081/jsonrpc', $codec->encodeRequest($request)->getUri());
+    }
+
+    public function testEnvOverridesEndpoint(): void
+    {
+        $this->setEnv('RPC_IPOBJ__HOST', 'env-host');
+        $this->setEnv('RPC_IPOBJ__PORT', '19090');
+
+        [$request] = $this->createExecutor(
+            new RpcClient(service: 'IpObj'),
+            ['default' => ['host' => '10.9.8.7', 'port' => 18081, 'path' => '/rpc']]
+        );
+
+        $this->assertSame('http://env-host:19090/rpc', (string) $request->getEndpoint());
+    }
+
+    public function testServiceConfigOverridesDefault(): void
+    {
+        [$request] = $this->createExecutor(
+            new RpcClient(ns: 'winwin', service: 'IpObj'),
+            [
+                'default' => ['host' => '10.9.8.7', 'port' => 18081],
+                'services' => [['ns' => 'winwin', 'service' => 'IpObj', 'version' => '', 'host' => 'svc-host', 'path' => '/svc']],
+            ]
+        );
+
+        // 未覆盖的字段沿用 default
+        $this->assertSame('http://svc-host:18081/svc', (string) $request->getEndpoint());
+    }
+
+    public function testTlsFromEnvStringSelectsScheme(): void
+    {
+        $this->setEnv('RPC_IPOBJ__TLS', 'true');
+        [$request, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj', serialization: 'tars'));
+        $this->assertSame('https://localhost:8080/rpc', (string) $request->getEndpoint());
+        $this->assertSame('https://localhost:8080/rpc', $codec->encodeRequest($request)->getUri());
+
+        // 字符串 "false" 不能被当成真值
+        $this->setEnv('RPC_IPOBJ__TLS', 'false');
+        [$request] = $this->createExecutor(new RpcClient(service: 'IpObj'));
+        $this->assertSame('http://localhost:8080/rpc', (string) $request->getEndpoint());
+    }
+
+    public function testPort443SelectsHttps(): void
+    {
+        [$request] = $this->createExecutor(new RpcClient(service: 'IpObj'), ['default' => ['port' => 443]]);
+
+        $this->assertSame('https://localhost:443/rpc', (string) $request->getEndpoint());
+    }
+
+    public function testUnsupportedProtocolIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unsupported RPC protocol');
+
+        $this->createExecutor(new RpcClient(service: 'IpObj'), ['default' => ['protocol' => 'tcp']]);
+    }
+
     // --- 辅助方法 ---
+
+    /**
+     * 用真实的 RpcClientConfiguration 构造执行器，取出它携带的请求与请求 codec.
+     *
+     * @param array<string, mixed> $rpcConfig `application.rpc` 下的配置
+     *
+     * @return array{RpcRequestInterface, RequestCodecInterface&ResponseCodecInterface}
+     */
+    private function createExecutor(RpcClient $rpcClient, array $rpcConfig = []): array
+    {
+        $this->configuration->setConfig(Config::create(['application' => ['rpc' => $rpcConfig]]));
+        $container = new class() implements ContainerInterface {
+            public function get(string $id): mixed
+            {
+                return new Serializer();
+            }
+
+            public function has(string $id): bool
+            {
+                return true;
+            }
+        };
+
+        /** @var RpcExecutorFactory $factory */
+        $factory = $this->invokeMethod($this->configuration, 'createExecutorFactory', [$container, $rpcClient]);
+        $executor = $factory->createExecutor(new \stdClass(), 'query', ['ip' => '1.1.1.1']);
+        /** @var RpcRequestInterface $request */
+        $request = (new \ReflectionProperty($executor, 'request'))->getValue($executor);
+
+        $handler = (new \ReflectionProperty($factory, 'handler'))->getValue($factory);
+        /** @var CodecRegistry $registry */
+        $registry = (new \ReflectionProperty($handler, 'codecRegistry'))->getValue($handler);
+        $serialization = $request->getAttribute('serialization');
+        /** @var RequestCodecInterface&ResponseCodecInterface $codec */
+        $codec = $registry->getRequestCodec('http', is_string($serialization) ? $serialization : 'jsonrpc');
+
+        return [$request, $codec];
+    }
+
+    private function setProcessEnv(string $key, string $value): void
+    {
+        putenv("{$key}={$value}");
+        $this->processEnvKeys[] = $key;
+    }
 
     private function setEnv(string $key, string $value): void
     {
