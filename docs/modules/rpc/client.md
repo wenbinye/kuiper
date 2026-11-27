@@ -33,10 +33,59 @@ interface DemoService
 | `ns` | `''` | 服务命名空间 |
 | `service` | `''` | 服务名，建议显式设置 |
 | `version` | `''` | 服务版本 |
-| `serialization` | `'jsonrpc'` | 序列化方式，目前只使用 JSON-RPC |
+| `serialization` | `'jsonrpc'` | 报文格式：`jsonrpc` 为严格 JSON-RPC 2.0，`tars` / `v08` / `legacy-v08` 为 TARS 报文 |
 | `name` | `null` | 组件别名（DI 用） |
 
 > 该接口必须放在 `component_scan` 扫描的命名空间下，`RpcClientConfiguration` 会为它生成代理定义。
+
+### 用 tars-generator 生成接口
+
+服务提供方通常会把 `.tars` 定义分发给调用方，用 `wenbinye/tars-gen` 直接生成上面的接口与 DTO：
+
+```bash
+# 单文件：--client 生成 #[RpcClient] 接口（不加则是服务端的 #[RpcService] 接口）；
+# --strict-type / --use-php-enum 是项目模式的默认值，命令行方式要显式传
+./vendor/bin/tars-gen --client --protocol=jsonrpc --strict-type --use-php-enum \
+    --namespace='App\rpc' --psr4-namespace='App' -o src path/to/Hello.tars
+# → src/rpc/<module>/HelloServant.php，namespace App\rpc\<module>
+
+# 项目模式：tars/config.json + tars/jsonrpc/*.tars，在项目根目录执行
+./vendor/bin/tars-gen
+```
+
+```json
+{
+    "servant": { "protocol": "jsonrpc" },
+    "jsonrpc": {
+        "servants": { "Ip": "IpObj.winwin-ip" }
+    }
+}
+```
+
+生成结果（`src/integration/ip/IpServant.php`）：
+
+```php
+namespace App\integration\ip;
+
+#[RpcClient(service: 'IpObj', ns: 'winwin-ip')]
+interface IpServant
+{
+    public function query(string $ip): IpInfo;
+}
+```
+
+- `servants` 的值是 `obj名.服务名`：obj 名成为 `service`，服务名成为 `ns`。`ns` 不参与报文，
+  只用来匹配服务地址，`winwin\support` 会把它当作服务的主机名（`host = ns + JSONRPC_DEFAULT_SUB_DOMAIN`）
+- `servant` 段把服务端自己的 `.tars` 生成为实现类要实现的接口；`jsonrpc` 段把调用方的 `.tars` 生成为客户端接口
+- 同一个 `.tars` 文件只归一个段使用（生成结果按文件路径缓存），服务端和调用方各放一份副本
+- 生成后通常再执行 `php-cs-fixer`（各服务的 `composer gen` 脚本都是这么做的）
+- 生成的接口**不带 `serialization`**：报文格式由 `application.rpc` 的 `serialization`、
+  `services` 匹配项或环境变量 `RPC_{NS}_{SERVICE}__SERIALIZATION` 决定，与服务端的 `RPC_SERVER_CODEC` 保持一致
+- 修改 `tars/config.json` 后要删除 `.tars-gen.cache`，否则 `.tars` 文件没变时不会重新生成
+- **必须显式传 `--protocol=jsonrpc`**：默认的 `tars` 协议模板生成的是 `#[TarsClient]` / `#[TarsParameter]`，
+  kuiper v0.9 没有 `kuiper\tars` 命名空间，生成的代码无法使用
+- `out` 参数（TARS 多输出）生成为 PHP 引用参数 `?string &$message`，客户端代理会自动回填
+- `vector<byte>` 生成为 `kuiper\serializer\BinaryString` 字段，JSON 中以 base64 传输
 
 ## 2. 容器配置
 
@@ -108,6 +157,10 @@ return [
 
 `scheme` 由 `tls=true` 或端口 `443` 决定。
 
+解析出来的 endpoint 会附加到**每一个 RPC 请求**上，请求 URL 由它生成（scheme、host、port、path 全部生效）。
+若启用了服务发现（`ServiceDiscovery` 中间件），服务发现给出的 host:port 会覆盖 host/port，
+请求路径仍沿用这里配置的 `path`。
+
 ### 环境变量覆盖
 
 格式：
@@ -130,6 +183,18 @@ export RPC_DEMO_DEMO_DEMOSERVICE__HOST=10.0.0.10
 ```
 
 支持的 KEY：`protocol`、`host`、`port`、`path`、`tls`、`serialization` 等。
+
+`ns` / `service` 中的 `.`、`\`、`-` 都替换为 `_`，所以 `#[RpcClient(service: 'EventBusObj', ns: 'winwin-event-bus')]`
+对应的前缀是 `RPC_WINWIN_EVENT_BUS_EVENTBUSOBJ__`。
+
+环境变量同时从 `$_ENV` 与进程环境（`getenv()`）读取，因此 `variables_order` 不含 `E` 时也生效。
+
+`serialization` 决定报文格式：
+
+| 取值 | 报文格式 |
+|---|---|
+| `jsonrpc`（默认） | 严格 JSON-RPC 2.0：`params` 按参数名、`result` 为 `[返回值]`、标准错误码 |
+| `tars` / `v08` / `legacy-v08` | TARS 报文：位置参数、裸 `result`、业务错误码，支持 out 参数 |
 
 ## 4. 注入代理
 

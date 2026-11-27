@@ -25,31 +25,13 @@ interface ViewInterface
 }
 ```
 
-### ViewAwareTrait
+### 视图的注入
 
-控制器可以使用 `ViewAwareTrait` 来简化视图操作：
+容器配置里加上 `WebConfiguration` 后，实现了 `ViewAwareInterface` 的组件（控制器等）会自动注入视图，
+视图按 `application.web.view` 配置创建，控制器里不需要自己 `new PhpView()`。
 
-```php
-<?php
-use kuiper\web\view\ViewAwareTrait;
-
-#[Controller]
-class BaseController
-{
-    use ViewAwareTrait;
-
-    protected function render(string $template, array $data = []): string
-    {
-        return $this->view->render($template, $data);
-    }
-}
-```
-
-## PhpView
-
-### 基本使用
-
-PhpView 使用 PHP 作为模板引擎：
+控制器通常继承 `AbstractController` 并使用 `ControllerTrait`（它内部使用了 `ViewAwareTrait`，
+提供 `render()` 和 `renderAsString()`）：
 
 ```php
 <?php
@@ -59,29 +41,20 @@ namespace App\controller;
 
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
-use kuiper\web\view\PhpView;
-use kuiper\web\view\ViewAwareTrait;
+use kuiper\web\controller\AbstractController;
+use kuiper\web\controller\ControllerTrait;
+use kuiper\web\view\ViewAwareInterface;
+use Psr\Http\Message\ResponseInterface;
 
 #[Controller]
-class HomeController
+class HomeController extends AbstractController implements ViewAwareInterface
 {
-    use ViewAwareTrait;
-
-    public function __construct()
-    {
-        // 创建 PhpView 实例
-        $this->view = new PhpView(
-            __DIR__ . '/../../views',  // 模板目录
-            '.php',                     // 文件扩展名
-            false,                      // 自动转义
-            true                        // 包含辅助函数
-        );
-    }
+    use ControllerTrait;
 
     #[GetMapping("/")]
-    public function index(): string
+    public function index(): ResponseInterface
     {
-        return $this->view->render('home', [
+        return $this->render('home', [
             'title' => 'Welcome',
             'users' => ['Alice', 'Bob', 'Charlie'],
         ]);
@@ -89,7 +62,29 @@ class HomeController
 }
 ```
 
-### 模板文件
+`render()` 返回写入了渲染结果的响应对象，可以继续调用 `withHeader()` / `withStatus()`。
+也可以在构造函数里直接注入 `ViewInterface`，见[在控制器中注入视图](#在控制器中注入视图)。
+
+### 视图引擎的选择
+
+`WebConfiguration` 按下面的规则创建 `ViewInterface`：
+
+| 条件 | 视图 |
+|---|---|
+| `application.web.view.engine` 为 `php` | `PhpView` |
+| 为 `twig` 且安装了 `twig/twig` | `TwigView` |
+| 未配置 | 安装了 `twig/twig` 就用 `TwigView`，否则用 `PhpView` |
+
+注意最后一行：twig 可能只是其它包间接带进来的依赖，模板是 PHP 文件的项目应显式配置 `'engine' => 'php'`。
+
+模板目录由 `application.web.view.path` 指定，默认 `{application.base_path}/resources/views`
+（环境变量 `WEB_VIEW_PATH`、`WEB_VIEW_ENGINE`）。
+
+## PhpView
+
+### 基本使用
+
+PhpView 用 PHP 文件做模板，文件名是「模板名 + `.php`」。
 
 创建视图模板 `views/home.php`：
 
@@ -98,38 +93,32 @@ class HomeController
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title><?= $this->e($title) ?></title>
+    <title><?= $__helpers::e($title) ?></title>
 </head>
 <body>
-    <h1><?= $this->e($title) ?></h1>
+    <h1><?= $__helpers::e($title) ?></h1>
 
     <ul>
         <?php foreach ($users as $user): ?>
-            <li><?= $this->e($user) ?></li>
+            <li><?= $__helpers::e($user) ?></li>
         <?php endforeach; ?>
     </ul>
-
-    <?php if ($this->helpers->hasFlash('success')): ?>
-        <div class="alert alert-success">
-            <?= $this->e($this->helpers->getFlash('success')) ?>
-        </div>
-    <?php endif; ?>
 </body>
 </html>
 ```
 
 ::: tip 模板变量
-模板中可以直接访问传递的变量，如 `$title` 和 `$users`。
-`$this->e()` 是转义函数，`$this->helpers` 是辅助对象。
+模板中可以直接访问传递的变量，如 `$title` 和 `$users`。转义输出用 `$__helpers::e()`。
 :::
 
 ### 自动转义
 
-启用自动转义以提高安全性：
+`PhpView` 的第三个构造参数为 `true` 时开启自动转义，上下文里的标量值（以及数组里的标量值）
+在渲染前都会被 `htmlspecialchars()` 处理：
 
 ```php
 <?php
-$this->view = new PhpView(
+$view = new PhpView(
     __DIR__ . '/../../views',
     '.php',
     true,  // 启用自动转义
@@ -137,35 +126,28 @@ $this->view = new PhpView(
 );
 ```
 
-启用自动转义后，所有标量值都会被自动转义：
-
 ```php
-// 模板中的变量会被自动转义
 <?= $userInput ?>  <!-- 自动转义 -->
 ```
 
+通过容器创建的 `PhpView` 默认不开启自动转义，模板里需要显式调用 `$__helpers::e()`。
+
 ### 视图辅助函数
 
-PhpView 提供了 `ViewHelpers` 辅助类：
+渲染时 PhpView 会向模板注入一个 `ViewHelpers` 实例 `$__helpers`，可用的方法都是静态方法：
+
+| 方法 | 用途 |
+|---|---|
+| `$__helpers::e($value)` | HTML 转义 |
+| `$__helpers::raw($value)` | 原样输出 |
+| `$__helpers::js($value)` | 转义为 JavaScript 字符串 |
+| `$__helpers::url($value)` | URL 编码 |
+| `$__helpers::csrfField($token)` | 生成 `_token` 隐藏字段 |
+| `$__helpers::methodField($method)` | 生成 `_method` 隐藏字段 |
 
 ```php
-<?php
-// 在模板中使用
-
-// URL 生成
-<?= $this->helpers->urlFor('user.show', ['id' => $user['id']]) ?>
-
-// Flash 消息
-<?= $this->helpers->getFlash('success') ?>
-
-// 请求信息
-<?= $this->helpers->oldInput('username') ?>
-
-// 条件输出
-<?= $this->helpers->e($value) ?? 'default' ?>
-
-// CSRF Token
-<input type="hidden" name="csrf_token" value="<?= $this->helpers->csrfToken() ?>">
+<h1><?= $__helpers::e($user['name']) ?></h1>
+<a href="/users?name=<?= $__helpers::url($name) ?>">查看</a>
 ```
 
 ### 完整的 PHP 模板示例
@@ -176,18 +158,12 @@ PhpView 提供了 `ViewHelpers` 辅助类：
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title><?= $this->e($title) ?> - 用户列表</title>
+    <title><?= $__helpers::e($title) ?> - 用户列表</title>
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
     <div class="container">
-        <h1><?= $this->e($title) ?></h1>
-
-        <?php if ($this->helpers->hasFlash('success')): ?>
-            <div class="alert alert-success">
-                <?= $this->e($this->helpers->getFlash('success')) ?>
-            </div>
-        <?php endif; ?>
+        <h1><?= $__helpers::e($title) ?></h1>
 
         <table class="table">
             <thead>
@@ -201,16 +177,12 @@ PhpView 提供了 `ViewHelpers` 辅助类：
             <tbody>
                 <?php foreach ($users as $user): ?>
                     <tr>
-                        <td><?= $this->e($user['id']) ?></td>
-                        <td><?= $this->e($user['name']) ?></td>
-                        <td><?= $this->e($user['email']) ?></td>
+                        <td><?= $__helpers::e($user['id']) ?></td>
+                        <td><?= $__helpers::e($user['name']) ?></td>
+                        <td><?= $__helpers::e($user['email']) ?></td>
                         <td>
-                            <a href="<?= $this->helpers->urlFor('user.show', ['id' => $user['id']]) ?>">
-                                查看
-                            </a>
-                            <a href="<?= $this->helpers->urlFor('user.edit', ['id' => $user['id']]) ?>">
-                                编辑
-                            </a>
+                            <a href="/users/<?= $__helpers::url($user['id']) ?>">查看</a>
+                            <a href="/users/<?= $__helpers::url($user['id']) ?>/edit">编辑</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -222,9 +194,7 @@ PhpView 提供了 `ViewHelpers` 辅助类：
                 <ul class="pagination">
                     <?php for ($i = 1; $i <= $totalPages; $i++): ?>
                         <li class="<?= $i === $currentPage ? 'active' : '' ?>">
-                            <a href="<?= $this->helpers->urlFor('user.list', ['page' => $i]) ?>">
-                                <?= $i ?>
-                            </a>
+                            <a href="/users?page=<?= $i ?>"><?= $i ?></a>
                         </li>
                     <?php endfor; ?>
                 </ul>
@@ -469,51 +439,39 @@ $twig->addExtension(new \App\twig\AppExtension());
 
 ## 在控制器中使用视图
 
-### 创建视图服务
+### 视图的配置
 
-在配置类中定义视图服务：
+`WebConfiguration` 已经提供了 `ViewInterface`，按 `application.web.view` 创建，一般不需要自己定义视图服务。
+
+| 配置项 | PhpView | TwigView |
+|---|---|---|
+| `engine` | `php` | `twig` |
+| `path` | 模板目录 | 模板目录，可以是目录数组 |
+| `extension` | 模板扩展名，默认 `.php` | 模板扩展名，默认不带扩展名 |
+| `alias` | — | 命名空间到目录的映射，模板里用 `@name/xxx` 引用 |
+| `globals` | — | 全局模板变量 |
+| 其它项 | — | 原样传给 `Twig\Environment`，如 `cache`、`debug` |
 
 ```php
 <?php
-declare(strict_types=1);
-
-namespace App\attributes;
-
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
-use kuiper\web\view\ViewInterface;
-use kuiper\web\view\TwigView;
-use kuiper\web\view\PhpView;
-
-#[Configuration]
-class ViewConfiguration
-{
-    #[Bean('phpView')]
-    public function phpView(): ViewInterface
-    {
-        return new PhpView(
-            __DIR__ . '/../../views',
-            '.php',
-            false,
-            true
-        );
-    }
-
-    #[Bean('twigView')]
-    public function twigView(): ViewInterface
-    {
-        $loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/../../views');
-        $twig = new \Twig\Environment($loader, [
-            'cache' => __DIR__ . '/../../cache/twig',
-            'debug' => env('APP_DEBUG', false),
-        ]);
-
-        return new TwigView($twig, '.html');
-    }
-}
+// src/config.php
+return [
+    'application' => [
+        'web' => [
+            'view' => [
+                'engine' => 'twig',
+                'path' => __DIR__.'/../resources/views',
+                'extension' => '.html',
+                'cache' => __DIR__.'/../runtime/twig',
+            ],
+        ],
+    ],
+];
 ```
 
 ### 在控制器中注入视图
+
+除了自动注入，也可以在构造函数里直接注入 `ViewInterface`：
 
 ```php
 <?php
@@ -521,48 +479,34 @@ declare(strict_types=1);
 
 namespace App\controller;
 
-use kuiper\web\view\ViewInterface;
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
+use kuiper\web\controller\AbstractController;
+use kuiper\web\view\ViewInterface;
+use Psr\Http\Message\ResponseInterface;
 
 #[Controller]
-class UserController
+class UserController extends AbstractController
 {
     public function __construct(
-        private ViewInterface $view
-    ) {}
-
-    #[GetMapping("/users")]
-    public function index(): string
-    {
-        $users = $this->userService->getAll();
-
-        return $this->view->render('users/list', [
-            'title' => '用户列表',
-            'users' => $users,
-            'currentPage' => 1,
-            'totalPages' => 5,
-        ]);
+        private readonly ViewInterface $view,
+        private readonly UserService $userService,
+    ) {
     }
 
     #[GetMapping("/users/{id}")]
-    public function show(int $id): string
+    public function show(int $id): ResponseInterface
     {
-        $user = this->userService->find($id);
+        $user = $this->userService->find($id);
+        $response = $this->getResponse()->withHeader('Content-Type', 'text/html; charset=utf-8');
+        $response->getBody()->write($this->view->render('users/show', ['user' => $user]));
 
-        if (!$user) {
-            return $this->view->render('errors/404', [
-                'title' => '未找到',
-            ]);
-        }
-
-        return $this->view->render('users/show', [
-            'title' => $user['name'],
-            'user' => $user,
-        ]);
+        return $response;
     }
 }
 ```
+
+控制器的操作方法接收路由参数，返回 `ResponseInterface`（或者不返回值，直接使用 `$this->getResponse()`）。
 
 ## 视图最佳实践
 
@@ -572,11 +516,11 @@ class UserController
 <?php
 // ✅ 好的做法：控制器准备数据，视图只负责渲染
 #[GetMapping("/users")]
-public function index(): string
+public function index(): ResponseInterface
 {
     $users = $this->userService->getAll();  // 业务逻辑
 
-    return $this->view->render('users/list', [
+    return $this->render('users/list', [
         'users' => $users,  // 只传递数据
     ]);
 }
@@ -607,7 +551,7 @@ public function index(): string
 
 ```php
 // ✅ 好的做法：自动转义或手动转义
-<?= $this->e($userInput) ?>
+<?= $__helpers::e($userInput) ?>
 {{ userInput | e }}
 
 // ❌ 不好的做法：不转义用户输入

@@ -108,6 +108,22 @@ Swoole 启动钩子不再触发；监听器改为在首次 `dispatch()` 时惰�
 客户端在 method 字段里发送的是 `服务名.方法名`（不含命名空间），服务端据此还原服务定位；
 需要精确指定版本时可使用 `服务名:版本.方法名` 或 `命名空间:服务名:版本.方法名`。
 
+### TARS RPC 协议（原 `LegacyHttpJsonRpcCodec`）
+
+`LegacyHttpJsonRpcCodec` 已更名为 `TarsHttpJsonRpcCodec`：它的报文格式不是"某个旧版本"，
+而是 **TARS RPC 协议在 HTTP 上的定制**（并不符合 JSON-RPC 2.0 规范）。配置仍接受
+`v08` / `legacy-v08` 作为别名，推荐改用 `tars`。
+
+| 能力 | v0.9 行为 |
+|---|---|
+| `result` | 单返回值直接输出；多返回值输出数组；启用 out 参数时按参数名返回 `{"": ret, "out1": ...}` |
+| out 参数（PHP 引用参数） | 服务端回填并随 `result` 返回，客户端代理用 `list()` 回填给调用方；out 参数不出现在请求参数中 |
+| `vector<byte>` | 生成为 `kuiper\serializer\BinaryString`，JSON 中被 base64 编码 |
+| `error.code` | 使用业务异常 `getCode()`，缺失时回退 `-32603`；严格 JSON-RPC 2.0 请用 `HttpJsonRpcCodec` |
+
+`RpcExecutorInterface` 新增 `executeAll(): array`，返回 `[返回值, ...out 参数]`。
+自定义执行器实现需要补上该方法（HTTP 客户端执行器返回 `[返回值]`）。
+
 | 位置 | 旧行为 | 新行为 |
 |---|---|---|
 | `kuiper\swoole\pool\PoolHelper::call()` | 异常也会 `release()` 归还连接 | 异常时 `discard()` 丢弃连接，避免长驻 worker 复用坏连接 |
@@ -117,6 +133,12 @@ Swoole 启动钩子不再触发；监听器改为在首次 `dispatch()` 时惰�
 | `CACHE_IMPLEMENTATION` | 仅环境变量 | 也可用 `application.cache.implementation` 配置项指定 |
 | `kuiper\rpc\server\Service::fromObject()` | 暴露服务类全部 public 方法 | 服务类实现业务接口时，只暴露该接口的方法 |
 | `kuiper\rpc\codec\AbstractJsonRpcCodec` | `result` 必须是数组 | 标量 `result` 会被包装为单个返回值 |
+| `kuiper\rpc\server\RpcArgumentValidator` | 拒绝引用参数 | 引用参数视为 TARS out 参数，允许并跳过取值校验 |
+| RPC 客户端的 `host` / `port` / `path` / `tls` 配置 | 只写进 Guzzle 的 `base_uri`，实际请求固定发往 `http://127.0.0.1:8080` | 解析出的 endpoint 附加到每个请求上，请求 URL 按配置生成（含 path，`tls`/443 走 https） |
+| `kuiper\rpc\client\RpcExecutorInterface::execute()` | 只返回方法返回值 | 保持不变；需要 out 参数时用新增的 `executeAll()`（返回 `[返回值, ...out 参数]`） |
+| `kuiper\rpc\client\ProxyGenerator` 生成的返回值类型 | 丢掉 `?`（可空返回值被声明成非可空） | 保留 `?` |
+| 实现了 `kuiper\web\view\ViewAwareInterface` 的组件 | 视图不会被注入，`ControllerTrait::render()` 调用即报错 | 容器配置里有 `WebConfiguration` 时自动注入 `ViewInterface` |
+| `kuiper\web\view\PhpView` | 模板变量名与内部参数同名（如 `name`、`context`）时被顶掉 | 模板变量名不受限制 |
 
 ## 三、已删除的模块与类
 

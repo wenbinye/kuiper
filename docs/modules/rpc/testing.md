@@ -24,7 +24,7 @@ RPC 模块的测试分为 Codec、Client、Server 和端到端测试。
 - 响应编码/解码
 - 错误码映射
 - `@extended`、`id` 回显
-- `LegacyHttpJsonRpcCodec` 的 result 解包与业务错误码
+- `TarsHttpJsonRpcCodec` 的多返回值、out 参数与业务错误码
 
 示例：
 

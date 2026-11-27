@@ -90,7 +90,7 @@ RPC_{NS}_{SERVICE}__{KEY}
 规则：
 
 - 字母转大写
-- `.`、`\` 替换为 `_`
+- `.`、`\`、`-` 替换为 `_`
 - KEY 为配置项名，如 `HOST`、`PORT`
 
 示例：
@@ -131,7 +131,7 @@ return [
 
 | 配置 | 默认值 | 说明 |
 |------|--------|------|
-| `codec` | `default` | `default` 或 `v08` / `legacy-v08` |
+| `codec` | `default` | `default`（JSON-RPC 2.0）、`tars`（TARS 协议，`v08` / `legacy-v08` 为历史别名） |
 | `paths` | `null` | 允许 POST 的路径；`null` 表示任意 POST 路径 |
 | `services` | `[]` | 配置方式注册的服务 |
 | `middleware` | `[]` | 服务端中间件类名列表 |
@@ -150,7 +150,7 @@ return [
 
 | 环境变量 | 说明 |
 |----------|------|
-| `RPC_SERVER_CODEC` | 服务端 codec，`default` 或 `v08` |
+| `RPC_SERVER_CODEC` | 服务端 codec，`default` 或 `tars`（也接受 `v08` / `legacy-v08`） |
 | `RPC_SERVER_PATH` | 兼容字段，设置 `application.rpc.server.path` |
 
 > `JsonRpcHttpApplication` 的 POST 路径限制使用 `paths`，而不是 `path`。

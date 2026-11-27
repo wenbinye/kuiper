@@ -19,7 +19,7 @@ Codec、Transporter、Middleware 和 Server 层与具体 HTTP 服务器解耦。
 - ✅ **分层架构**：Codec / Transporter / Middleware 均可替换
 - ✅ **中间件**：重试、熔断、访问日志、服务发现等
 - ✅ **连接池**：支持 TCP / Swoole 连接复用
-- ✅ **v0.8 兼容**：`LegacyHttpJsonRpcCodec` 兼容旧客户端报文
+- ✅ **TARS RPC 协议**：`TarsHttpJsonRpcCodec` 支持多返回值、out 参数（引用参数）与业务错误码
 - ✅ **PSR-15 服务端**：可作为 FrankenPHP worker 或 Slim handler 运行
 
 ## 架构概览

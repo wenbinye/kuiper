@@ -29,7 +29,7 @@ interface ResponseCodecInterface
 |-------|------|------|
 | `HttpJsonRpcCodec` | `http` | JSON-RPC 2.0 over HTTP |
 | `TcpJsonRpcCodec` | `tcp` | JSON-RPC over TCP（不含分帧） |
-| `LegacyHttpJsonRpcCodec` | `http` | 兼容 kuiper v0.8 客户端 |
+| `TarsHttpJsonRpcCodec` | `http` | TARS RPC 报文：多返回值、out 参数、业务错误码 |
 
 ### HttpJsonRpcCodec
 
@@ -67,21 +67,64 @@ interface ResponseCodecInterface
 - 需要配合使用长度前缀或 EOF 的 TCP 传输器
 - `SocketTcpTransporter` 使用 4 字节大端长度前缀
 
-### LegacyHttpJsonRpcCodec
+### TarsHttpJsonRpcCodec
 
-用于兼容 kuiper v0.8 客户端：
+TARS RPC 在 HTTP 上的报文格式。TARS 的 rpc 协议并不完全符合 JSON-RPC 2.0 规范，
+这个 codec 按 TARS 语义定制（而不是"兼容某个旧版本"）：
 
-- 请求中的 `@extended` 会被保存到 `jsonrpc.extended`，响应原样回显
-- 响应 `result` 直接输出方法返回值，不包一层数组
-- `error.code` 使用业务异常 `getCode()`，没有业务码时回退 `-32603`
+**多返回值**：`result` 不是单值。TARS 的一个方法可能有多个返回值，
+启用 out 参数时为 `[返回值, ...out]`，只有一个返回值时直接输出该值。
 
-启用：
+```json
+// 单个返回值
+{"jsonrpc":"2.0","result":{"id":1},"id":1}
+
+// 多输出参数：按参数名返回
+{"jsonrpc":"2.0","result":{"":true,"errorMsg":"ok","count":3},"id":1}
+
+// 多输出参数：按位置返回
+{"jsonrpc":"2.0","result":[true,"ok",3],"id":1}
+```
+
+**多输出参数（out 参数）**：TARS 用引用参数表达多输出。服务端 tars 文件里的
+`out string errorMsg` 会生成 PHP 引用参数：
+
+```php
+// 生成的 servant 接口
+public function findAllUser(?int &$total): array;
+```
+
+调用方传入变量，方法返回后变量被回填：
+
+```php
+$total = null;
+$users = $client->findAllUser($total);   // $total 被写成 3
+```
+
+- 服务端：`RpcServerRpcRequestHandler` 为引用参数准备占位变量，
+  方法返回后把返回值与各 out 参数一起放进 `result`
+- 客户端：代理用 `RpcExecutor::executeAll()` 取回全部结果，再解构回填到引用参数
+- out 参数**不出现在请求参数里**，客户端无需为其传值
+
+**二进制字段（vector<byte>）**：tars 中的 `vector<byte>` 生成为
+`\kuiper\serializer\BinaryString`，JSON 中以 base64 字符串传输：
+
+```json
+{"attachments":[{"content":"JVBERi0xLjcK...","ossUrl":""}]}
+```
+
+**业务错误码**：`error.code` 使用业务异常 `getCode()`（如 `1011400`），
+没有业务码时回退 `-32603`。
+
+**@extended**：请求中的 `@extended` 保存到 `jsonrpc.extended`，响应原样回显。
+
+启用（`tars` 是推荐写法，`v08` / `legacy-v08` 是历史别名）：
 
 ```php
 'application' => [
     'rpc' => [
         'server' => [
-            'codec' => 'v08',
+            'codec' => 'tars',
         ],
     ],
 ],
@@ -152,4 +195,4 @@ $data['error'] = [
 ];
 ```
 
-`LegacyHttpJsonRpcCodec` 则优先使用业务异常自身的 `getCode()`。
+`TarsHttpJsonRpcCodec` 则优先使用业务异常自身的 `getCode()`。

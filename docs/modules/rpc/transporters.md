@@ -51,6 +51,9 @@ Endpoint::fromString('http://127.0.0.1:8080/rpc');
 Endpoint::fromAddress('127.0.0.1:9000'); // tcp
 ```
 
+`fromString()` 会保留 URI 里的路径，`(string) $endpoint` 输出 `http://127.0.0.1:8080/rpc`；
+HTTP codec 用它作为请求 URL，因此 RPC 路径（如 `/rpc`）不会丢失。
+
 未指定端口时会补全默认端口：
 
 - `http` → `80`

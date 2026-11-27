@@ -211,7 +211,7 @@ FrankenPHP 不需要 Swoole 扩展。
 | 服务内部异常 | `-32603 Internal error` |
 
 服务端内部使用 `JsonRpcServerException` 携带错误码；业务异常在
-`LegacyHttpJsonRpcCodec` 下仍保留业务错误码（如 `1011400`）。
+`TarsHttpJsonRpcCodec` 下仍保留业务错误码（如 `1011400`）。
 
 ## 6. 参数校验
 
@@ -351,13 +351,13 @@ $httpHandler = new JsonRpcHttpRequestHandler(
 'application' => [
     'rpc' => [
         'server' => [
-            'codec' => 'v08',
+            'codec' => 'tars',
         ],
     ],
 ],
 ```
 
-`LegacyHttpJsonRpcCodec` 会：
+`TarsHttpJsonRpcCodec` 会：
 
 - 解包 `[result]` 为原始结果
 - 保留 `error.code`
