@@ -108,12 +108,78 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface, Logge
 
         try {
             // 业务方法自身抛出的异常属于服务端错误，不能算作参数非法
-            $result = $reflectionMethod->invokeArgs($serviceObj, $arguments);
+            $invoke = $this->buildInvokeArguments($reflectionMethod, $arguments);
+            $result = $reflectionMethod->invokeArgs($serviceObj, $invoke['arguments']);
         } catch (\Throwable $e) {
             return $this->errorResponse($request, JsonRpcErrorCode::INTERNAL_ERROR, $e->getMessage(), $e);
         }
 
+        if ($invoke['hasOutParams']) {
+            // TARS 多输出参数：按参数名返回 {"": 返回值, "errorMsg": ..., }
+            $results = ['' => $result];
+            foreach ($invoke['outParams'] as $name => $value) {
+                $results[$name] = $value;
+            }
+
+            return $this->responseFactory->createResultResponse($request, $results);
+        }
+
         return $this->responseFactory->createResponse($request, $result);
+    }
+
+    /**
+     * 构造 invokeArgs 的实参，并为 TARS 的 out 参数（PHP 引用参数）准备占位变量.
+     *
+     * ReflectionMethod::invokeArgs() 要求引用参数传入可引用的值，
+     * 这里用 $outParams 中的元素按引用传递，方法返回后即可取到回填结果。
+     *
+     * @param array<mixed> $arguments
+     *
+     * @return array{arguments: array<mixed>, hasOutParams: bool, outParams: array<string, mixed>}
+     */
+    private function buildInvokeArguments(\ReflectionMethod $method, array $arguments): array
+    {
+        $isPositional = array_is_list($arguments);
+        $positionalIndex = 0;
+        $params = [];
+        $outParams = [];
+
+        foreach ($method->getParameters() as $parameter) {
+            $name = $parameter->getName();
+
+            if ($parameter->isVariadic()) {
+                foreach ($isPositional ? array_slice($arguments, $positionalIndex) : (array) ($arguments[$name] ?? []) as $value) {
+                    $params[] = $value;
+                }
+                if ($isPositional) {
+                    $positionalIndex = count($arguments);
+                }
+
+                continue;
+            }
+
+            if ($parameter->isPassedByReference()) {
+                // out 参数由服务端回填，客户端无需提供值
+                $outParams[$name] = null;
+                $params[] = &$outParams[$name];
+                ++$positionalIndex;
+
+                continue;
+            }
+
+            if ($isPositional) {
+                $params[] = $arguments[$positionalIndex] ?? null;
+                ++$positionalIndex;
+            } else {
+                $params[] = $arguments[$name] ?? null;
+            }
+        }
+
+        return [
+            'arguments' => $params,
+            'hasOutParams' => [] !== $outParams,
+            'outParams' => $outParams,
+        ];
     }
 
     private function resolveService(object $service, ServiceLocatorInterface $locator): Service

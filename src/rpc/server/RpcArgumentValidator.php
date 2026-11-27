@@ -48,7 +48,10 @@ class RpcArgumentValidator
 
         foreach ($params as $param) {
             if ($param->isPassedByReference()) {
-                throw $this->invalid($param, $method, 'by-reference parameters are not supported');
+                // 引用参数是 TARS 的 out 参数：由服务端回填，调用方无需传值
+                ++$positionalIndex;
+
+                continue;
             }
             if ($param->isVariadic()) {
                 $values = $isPositional

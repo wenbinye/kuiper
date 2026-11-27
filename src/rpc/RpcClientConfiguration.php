@@ -17,10 +17,13 @@ use kuiper\rpc\attribute\RpcClient;
 use kuiper\rpc\client\DefaultRpcRequestHandler;
 use kuiper\rpc\client\ProxyGenerator;
 use kuiper\rpc\client\RpcExecutorFactory;
+use kuiper\rpc\client\RpcRequestFactory;
 use kuiper\rpc\codec\CodecRegistry;
 use kuiper\rpc\codec\HttpJsonRpcCodec;
 use kuiper\rpc\codec\RequestCodecInterface;
 use kuiper\rpc\codec\ResponseCodecInterface;
+use kuiper\rpc\codec\TarsHttpJsonRpcCodec;
+use kuiper\rpc\transporter\Endpoint;
 use kuiper\rpc\transporter\GuzzleHttpTransporter;
 use kuiper\serializer\SerializerInterface;
 use Psr\Container\ContainerInterface;
@@ -117,28 +120,14 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
             $envOptions
         );
 
-        // 构建 endpoint（使用 protocol 配置）
-        $protocol = $config['protocol'] ?? 'http';
-        if (!is_string($protocol)) {
-            throw new \InvalidArgumentException('RPC protocol must be a string, got '.get_debug_type($protocol));
-        }
-        $host = $config['host'] ?? 'localhost';
-        $port = (int) ($config['port'] ?? 8080);
-        $path = $config['path'] ?? '/rpc';
-
-        if ('http' !== $protocol) {
-            throw new \InvalidArgumentException("Unsupported RPC protocol: {$protocol}. v1 only supports 'http'.");
-        }
-
-        $scheme = (($config['tls'] ?? false) || 443 === $port) ? 'https' : 'http';
-        $endpoint = "{$scheme}://{$host}:{$port}{$path}";
+        $endpoint = $this->createEndpoint($config);
 
         // 创建 transporter
-        $httpClient = new Client(['base_uri' => $endpoint]);
+        $httpClient = new Client(['base_uri' => (string) $endpoint]);
         $transporter = new GuzzleHttpTransporter($httpClient);
 
-        // 创建 handler（支持序列化类型）
-        $codecRegistry = new CodecRegistry($this->createCodecs($rpcClient));
+        // 创建 handler：按报文格式选择 codec（TARS 或严格 JSON-RPC 2.0）
+        $codecRegistry = new CodecRegistry([$this->createCodec($this->resolveSerialization($rpcClient, $config))]);
         $handler = new DefaultRpcRequestHandler($transporter, $codecRegistry);
 
         // 获取依赖
@@ -151,26 +140,77 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
             $reflectionFactory = null;
         }
 
+        // 每个 RPC 请求都带上配置的 endpoint，HTTP codec 据此生成请求 URL（host、port、path 都生效）
         return new RpcExecutorFactory(
             $handler,
             [],
-            null,
+            new RpcRequestFactory($serializer, $endpoint),
             $serializer,
             $reflectionFactory,
         );
     }
 
     /**
-     * @return array<int, RequestCodecInterface&ResponseCodecInterface>
+     * 用生效的配置（default < services < 环境变量）构造服务 endpoint.
+     *
+     * @param array<mixed> $config
      */
-    private function createCodecs(RpcClient $rpcClient): array
+    private function createEndpoint(array $config): Endpoint
     {
-        $serialization = $rpcClient->getSerialization() ?: 'jsonrpc';
+        $protocol = $config['protocol'] ?? 'http';
+        if (!is_string($protocol)) {
+            throw new \InvalidArgumentException('RPC protocol must be a string, got '.get_debug_type($protocol));
+        }
+        if ('http' !== $protocol) {
+            throw new \InvalidArgumentException("Unsupported RPC protocol: {$protocol}. v1 only supports 'http'.");
+        }
 
-        return match ($serialization) {
-            'jsonrpc' => [new HttpJsonRpcCodec()],
-            default => [new HttpJsonRpcCodec()],
-        };
+        $host = $config['host'] ?? 'localhost';
+        $port = (int) ($config['port'] ?? 8080);
+        $path = $config['path'] ?? '/rpc';
+        if (!is_string($path)) {
+            throw new \InvalidArgumentException('RPC path must be a string, got '.get_debug_type($path));
+        }
+
+        $tls = $config['tls'] ?? false;
+        if (is_string($tls)) {
+            // 环境变量覆盖时是字符串，"false" 不能被当成真值
+            $tls = filter_var($tls, FILTER_VALIDATE_BOOLEAN);
+        }
+        $scheme = ($tls || 443 === $port) ? 'https' : 'http';
+
+        return new Endpoint($scheme, (string) $host, $port, path: '/'.ltrim($path, '/'));
+    }
+
+    /**
+     * 选择 HTTP 报文格式的 codec.
+     *
+     * 序列化类型决定 codec：TARS 报文用 {@see TarsHttpJsonRpcCodec}，其余按 JSON-RPC 2.0。
+     */
+    private function createCodec(string $serialization): RequestCodecInterface&ResponseCodecInterface
+    {
+        return TarsHttpJsonRpcCodec::isTarsSerialization($serialization)
+            ? new TarsHttpJsonRpcCodec()
+            : new HttpJsonRpcCodec();
+    }
+
+    /**
+     * 生效的报文格式：接口上的 `#[RpcClient(serialization: ...)]` 优先，
+     * 其次是配置里的 serialization（application.rpc 的 default / services / RPC_*__SERIALIZATION）.
+     *
+     * @param array<mixed> $config
+     */
+    private function resolveSerialization(RpcClient $rpcClient, array $config): string
+    {
+        if (TarsHttpJsonRpcCodec::isTarsSerialization($rpcClient->getSerialization())) {
+            return $rpcClient->getSerialization();
+        }
+
+        $configured = $config['serialization'] ?? null;
+
+        return is_string($configured) && TarsHttpJsonRpcCodec::isTarsSerialization($configured)
+            ? $configured
+            : $rpcClient->getSerialization();
     }
 
     /**
@@ -213,10 +253,14 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     {
         // 格式: RPC_{NS}_{SERVICE}__{KEY}
         $parts = array_filter([$rpcClient->getNs(), $rpcClient->getService()]);
-        $prefix = 'RPC_'.str_replace(['.', '\\'], '_', strtoupper(implode('_', $parts))).'__';
+        // `-` 也要替换：tars-generator 生成的 #[RpcClient] 常带形如 "winwin-event-bus" 的服务名，
+        // 含连字符的环境变量名无法在 shell / k8s 中设置
+        $prefix = 'RPC_'.str_replace(['.', '\\', '-'], '_', strtoupper(implode('_', $parts))).'__';
         $options = [];
-        foreach ($_ENV as $key => $value) {
-            if (str_starts_with($key, $prefix)) {
+        // getenv() 不受 variables_order 影响；$_ENV 在 "GPCS" 配置下是空的
+        $variables = array_merge(getenv(), $_ENV);
+        foreach ($variables as $key => $value) {
+            if (is_string($key) && str_starts_with($key, $prefix)) {
                 $name = strtolower(substr($key, strlen($prefix)));
                 $options[$name] = $value;
             }

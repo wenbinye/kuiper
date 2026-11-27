@@ -64,6 +64,12 @@ final class HttpRpcExecutorFactory implements RpcExecutorFactoryInterface
             {
                 return $this->factory->invoke($this->method, $this->args);
             }
+
+            public function executeAll(): array
+            {
+                // HTTP 客户端不走 TARS 多输出参数协议，只返回方法返回值
+                return [$this->factory->invoke($this->method, $this->args)];
+            }
         };
     }
 

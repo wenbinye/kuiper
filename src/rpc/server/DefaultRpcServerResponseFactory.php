@@ -30,6 +30,12 @@ final class DefaultRpcServerResponseFactory implements RpcServerResponseFactoryI
         return new RpcResponse($request, [$result]);
     }
 
+    public function createResultResponse(RpcRequestInterface $request, array $results): RpcResponseInterface
+    {
+        // 结果本身就是 [返回值, ...out 参数]，不能再包一层
+        return new RpcResponse($request, $results);
+    }
+
     public function createErrorResponse(RpcRequestInterface $request, \Throwable $error): RpcResponseInterface
     {
         return new RpcResponse($request, [], $error);

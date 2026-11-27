@@ -28,7 +28,7 @@ use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\rpc\attribute\RpcService;
 use kuiper\rpc\codec\CodecRegistry;
 use kuiper\rpc\codec\HttpJsonRpcCodec;
-use kuiper\rpc\codec\LegacyHttpJsonRpcCodec;
+use kuiper\rpc\codec\TarsHttpJsonRpcCodec;
 use kuiper\rpc\codec\TcpJsonRpcCodec;
 use kuiper\rpc\message\ServiceLocatorImpl;
 use kuiper\rpc\server\DefaultRpcServerResponseFactory;
@@ -153,8 +153,9 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
     public function createCodecRegistry(): CodecRegistry
     {
         $codec = self::configString($this->config->get('application.rpc.server.codec', 'default'), 'default');
-        $httpCodec = in_array($codec, ['v08', 'legacy-v08'], true)
-            ? new LegacyHttpJsonRpcCodec()
+        // tars / v08 / legacy-v08 都指向 TARS 报文格式（v08 是为兼容旧服务名保留的别名）
+        $httpCodec = in_array($codec, ['tars', 'v08', 'legacy-v08'], true)
+            ? new TarsHttpJsonRpcCodec()
             : new HttpJsonRpcCodec();
 
         return new CodecRegistry([

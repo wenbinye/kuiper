@@ -25,7 +25,21 @@ final class Endpoint
         private readonly ?float $connectTimeout = null,
         private readonly ?float $receiveTimeout = null,
         private readonly array $options = [],
+        private readonly ?string $path = null,
     ) {
+    }
+
+    /**
+     * HTTP 路径（如 `/rpc`）；TCP endpoint 没有路径.
+     */
+    public function getPath(): ?string
+    {
+        return $this->path;
+    }
+
+    public function withPath(string $path): self
+    {
+        return new self($this->protocol, $this->host, $this->port, $this->connectTimeout, $this->receiveTimeout, $this->options, $path);
     }
 
     public function getProtocol(): string
@@ -78,7 +92,8 @@ final class Endpoint
             && $this->port === $other->port
             && $this->connectTimeout === $other->connectTimeout
             && $this->receiveTimeout === $other->receiveTimeout
-            && $this->options === $other->options;
+            && $this->options === $other->options
+            && $this->path === $other->path;
     }
 
     public function __toString(): string
@@ -86,10 +101,11 @@ final class Endpoint
         $query = http_build_query($this->options);
 
         return sprintf(
-            '%s://%s:%d%s',
+            '%s://%s:%d%s%s',
             $this->protocol,
             $this->host,
             $this->port,
+            $this->path ?? '',
             $query ? '?'.$query : ''
         );
     }
@@ -131,6 +147,6 @@ final class Endpoint
             };
         }
 
-        return new self($scheme, $host, $port, null, null, $options);
+        return new self($scheme, $host, $port, null, null, $options, $parts['path'] ?? null);
     }
 }

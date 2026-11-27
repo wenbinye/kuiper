@@ -17,6 +17,7 @@ use kuiper\rpc\attribute\RpcClient;
 use kuiper\rpc\message\RpcMethod;
 use kuiper\rpc\message\RpcRequest;
 use kuiper\rpc\message\ServiceLocatorImpl;
+use kuiper\rpc\transporter\Endpoint;
 use kuiper\serializer\SerializerInterface;
 
 /**
@@ -27,6 +28,10 @@ class RpcRequestFactory implements RpcRequestFactoryInterface
 {
     public function __construct(
         private readonly SerializerInterface $serializer,
+        /**
+         * 客户端配置的服务地址，附加到每个请求上；HTTP codec 据此生成请求 URL.
+         */
+        private readonly ?Endpoint $endpoint = null,
     ) {
     }
 
@@ -49,7 +54,7 @@ class RpcRequestFactory implements RpcRequestFactoryInterface
         }
 
         $rpcMethod = new RpcMethod($proxy, $serviceLocator, $method, $serializedArgs);
-        $request = new RpcRequest($rpcMethod);
+        $request = new RpcRequest($rpcMethod, [], $this->endpoint);
 
         $serialization = $rpcClient->getSerialization();
         if (!empty($serialization) && 'jsonrpc' !== $serialization) {
@@ -63,6 +68,15 @@ class RpcRequestFactory implements RpcRequestFactoryInterface
     {
         $reflectionClass = new \ReflectionClass($proxy);
         $attributes = $reflectionClass->getAttributes(RpcClient::class, \ReflectionAttribute::IS_INSTANCEOF);
+        if (empty($attributes)) {
+            // 代理类不带注解，注解在它实现的业务接口上
+            foreach ($reflectionClass->getInterfaces() as $interface) {
+                $attributes = $interface->getAttributes(RpcClient::class, \ReflectionAttribute::IS_INSTANCEOF);
+                if (!empty($attributes)) {
+                    break;
+                }
+            }
+        }
         if (empty($attributes)) {
             return new RpcClient();
         }

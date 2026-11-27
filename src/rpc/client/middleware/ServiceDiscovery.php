@@ -47,7 +47,19 @@ class ServiceDiscovery implements MiddlewareInterface
             throw new ResolveAddressFailedException($request, $e->getMessage(), $e->getCode(), $e);
         }
 
-        return $handler->handle($request->withEndpoint($endpoint));
+        return $handler->handle($request->withEndpoint($this->applyConfiguredPath($request, $endpoint)));
+    }
+
+    /**
+     * 服务发现只给出 host:port，请求路径沿用客户端配置的 endpoint.
+     */
+    private function applyConfiguredPath(RpcRequestInterface $request, Endpoint $endpoint): Endpoint
+    {
+        $configuredPath = $request->getEndpoint()?->getPath();
+
+        return null === $endpoint->getPath() && null !== $configuredPath
+            ? $endpoint->withPath($configuredPath)
+            : $endpoint;
     }
 
     private function resolve(ServiceLocatorInterface $serviceLocator): Endpoint

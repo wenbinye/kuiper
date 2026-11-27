@@ -24,7 +24,8 @@ class HttpJsonRpcCodec extends AbstractJsonRpcCodec
 {
     public function supports(string $protocol, string $serialization): bool
     {
-        return parent::supports($protocol, $serialization) && 'http' === $protocol;
+        // HTTP 与 HTTPS（tls 配置）是同一种报文格式
+        return parent::supports($protocol, $serialization) && in_array($protocol, ['http', 'https'], true);
     }
 
     protected function createTransportRequest(string $content): TransportRequestInterface
