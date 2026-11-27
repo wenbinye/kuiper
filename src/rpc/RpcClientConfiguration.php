@@ -125,7 +125,9 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         $endpoint = $this->createEndpoint($config);
 
         // 创建 transporter
-        $httpClient = new Client(['base_uri' => (string) $endpoint]);
+        // http_errors 关闭：RPC 的错误在响应体里（v0.8 服务端用 4xx/5xx + error 结构返回），
+        // 不能让 Guzzle 提前抛 HTTP 异常，否则业务错误码会丢失
+        $httpClient = new Client(['base_uri' => (string) $endpoint, 'http_errors' => false]);
         $transporter = new GuzzleHttpTransporter($httpClient);
 
         // 创建 handler：按报文格式选择 codec（TARS 或严格 JSON-RPC 2.0）

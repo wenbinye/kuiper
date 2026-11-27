@@ -48,6 +48,11 @@ class TarsHttpJsonRpcCodec extends HttpJsonRpcCodec
     private const SERIALIZATIONS = ['tars'];
 
     /**
+     * v0.8 服务端要求请求 id 是整数（字符串 id 会被判为非法请求）.
+     */
+    private static int $sequence = 0;
+
+    /**
      * 是否是 TARS 报文格式的名称.
      */
     public static function isTarsSerialization(string $serialization): bool
@@ -78,8 +83,15 @@ class TarsHttpJsonRpcCodec extends HttpJsonRpcCodec
         return $request;
     }
 
+    public function encodeRequest(RpcRequestInterface $request): TransportRequestInterface
+    {
+        // TARS 客户端与 v0.8 客户端一致，请求总是携带 @extended: 1.0，
+        // 服务端据此返回完整的 [返回值, ...out 参数]
+        return parent::encodeRequest($request->withAttribute('jsonrpc.extended', self::EXTENDED_VERSION));
+    }
+
     /**
-     * @return array<mixed>
+     * @return array<string, mixed>
      */
     protected function buildJsonRpcData(RpcRequestInterface $request): array
     {
@@ -89,10 +101,10 @@ class TarsHttpJsonRpcCodec extends HttpJsonRpcCodec
         $arguments = $request->getRpcMethod()->getArguments();
         $data['params'] = array_is_list($arguments) ? $arguments : array_values($arguments);
 
-        $extended = $request->getAttribute('jsonrpc.extended');
-        if (null !== $extended) {
-            $data['@extended'] = $extended;
-        }
+        $data['@extended'] = $request->getAttribute('jsonrpc.extended', self::EXTENDED_VERSION);
+
+        // v0.8 服务端要求请求 id 是整数
+        $data['id'] = ++self::$sequence;
 
         return $data;
     }
@@ -102,9 +114,9 @@ class TarsHttpJsonRpcCodec extends HttpJsonRpcCodec
      */
     protected function parseJsonRpcResponse(array $data, RpcRequestInterface $request): RpcResponseInterface
     {
-        if (array_key_exists('@extended', $data)) {
-            $request = $request->withAttribute('jsonrpc.extended', $data['@extended']);
-        }
+        // 服务端是否回显 @extended 决定 result 的形态：
+        // 回显 → result 是完整的 [返回值, ...out 参数]；不回显 → result 是单个返回值
+        $request = $request->withAttribute('jsonrpc.extended', $data['@extended'] ?? null);
 
         if (isset($data['error'])) {
             return parent::parseJsonRpcResponse($data, $request);
@@ -116,42 +128,86 @@ class TarsHttpJsonRpcCodec extends HttpJsonRpcCodec
     public function encodeResponse(RpcResponseInterface $message): TransportResponseInterface
     {
         $request = $message->getRequest();
-        $data = ['jsonrpc' => '2.0'];
-
         $extended = $request->getAttribute('jsonrpc.extended');
-        if (null !== $extended) {
-            $data['@extended'] = $extended;
-        }
-
         $error = $message->getError();
+
         if (null !== $error) {
-            $data['error'] = [
-                'code' => $this->resolveErrorCode($error),
-                'message' => $error->getMessage(),
+            // v0.8 客户端不检查 HTTP 状态码，直接解析响应体里的 error；
+            // data 是 base64 的异常信息，客户端反序列化后会抛出原始异常
+            $body = [
+                'jsonrpc' => self::JSONRPC_VERSION,
+                'id' => $request->getAttribute('jsonrpc.id'),
+                'error' => [
+                    'code' => $this->resolveErrorCode($error),
+                    'message' => $error->getMessage(),
+                    'data' => $this->encodeException($error),
+                ],
+            ];
+        } elseif (null !== $extended) {
+            // 带 @extended 的请求返回完整的 [返回值, ...out 参数]，并原样回显 @extended
+            $body = [
+                '@extended' => $extended,
+                'jsonrpc' => self::JSONRPC_VERSION,
+                'id' => $request->getAttribute('jsonrpc.id'),
+                'result' => $message->getResult(),
             ];
         } else {
-            $data['result'] = $this->encodeResult($message->getResult());
-        }
-
-        $id = $request->getAttribute('jsonrpc.id');
-        if (null !== $id) {
-            $data['id'] = $id;
+            // 其余客户端（严格 JSON-RPC 2.0）：result 是单值
+            $body = [
+                'jsonrpc' => self::JSONRPC_VERSION,
+                'id' => $request->getAttribute('jsonrpc.id'),
+                'result' => $this->unwrapFirstResult($message->getResult()),
+            ];
         }
 
         return new HttpTransportResponse(
             200,
-            json_encode($data, JSON_THROW_ON_ERROR),
+            json_encode($body, JSON_THROW_ON_ERROR)."\r\n",
             ['Content-Type' => 'application/json']
         );
     }
 
     /**
-     * 解析 TARS 响应的 result：还原成内部的 [返回值, ...out 参数].
+     * 返回方法的第一个返回值（v0.8 服务端取 result[0] 的行为）.
+     *
+     * @param array<mixed> $result
+     */
+    private function unwrapFirstResult(array $result): mixed
+    {
+        if ([] === $result) {
+            return null;
+        }
+
+        return $result[0] ?? $result[''] ?? null;
+    }
+
+    /**
+     * v0.8 客户端会把 error.data 反序列化成异常对象后抛出.
+     */
+    private function encodeException(\Throwable $error): string
+    {
+        return base64_encode(json_encode([
+            'class' => get_class($error),
+            'message' => $error->getMessage(),
+            'code' => $error->getCode(),
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * 把响应的 result 还原成内部的 [返回值, ...out 参数].
+     *
+     * - 请求带 @extended（TARS 客户端与 v0.8 客户端）：服务端返回的就是完整数组，原样保留
+     * - 按参数名返回：{"": 返回值, "errorMsg": ...}，原样保留
+     * - 其余情况是单个返回值（或方法本身返回的数组），包成单元素数组
      *
      * @return array<int|string, mixed>
      */
     private function parseResult(mixed $result, RpcRequestInterface $request): array
     {
+        if ($this->isExtendedProtocol($request) && is_array($result)) {
+            return $result;
+        }
+
         if (!is_array($result)) {
             // 标量返回值包装成单个返回值；null 表示没有返回值
             return null === $result ? [] : [$result];
@@ -162,63 +218,16 @@ class TarsHttpJsonRpcCodec extends HttpJsonRpcCodec
             return $result;
         }
 
-        if (array_is_list($result) && $this->hasOutParams($request)) {
-            // 按位置返回的 out 参数：[返回值, out1, out2]
-            return $result;
-        }
-
         // 其余情况（对象、或方法本身返回的数组）都是单个返回值
         return [$result];
     }
 
     /**
-     * 请求对应的方法是否声明了 out 参数（引用参数）.
+     * 请求是否使用 @extended 协议（客户端请求里带，服务端响应里会回显）.
      */
-    private function hasOutParams(RpcRequestInterface $request): bool
+    private function isExtendedProtocol(RpcRequestInterface $request): bool
     {
-        $method = $request->getRpcMethod();
-
-        $method = $request->getRpcMethod();
-        if (!is_object($method->getTarget())) {
-            return false;
-        }
-
-        try {
-            $reflectionMethod = new \ReflectionMethod($method->getTarget(), $method->getMethodName());
-        } catch (\ReflectionException) {
-            return false;
-        }
-
-        foreach ($reflectionMethod->getParameters() as $parameter) {
-            if ($parameter->isPassedByReference()) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * 把内部结果数组编码为 TARS 的 result 字段.
-     *
-     * - 空结果 → null
-     * - 单个返回值 → 直接输出该值（TARS 未启用 out 参数的常见形态）
-     * - 多返回值/out 参数 → 输出完整数组；参数名键存在时保持名称
-     *
-     * @param array<int|string, mixed> $result
-     */
-    private function encodeResult(array $result): mixed
-    {
-        if ([] === $result) {
-            return null;
-        }
-
-        // out 参数场景按参数名返回：{"": ret, "errorMsg": ..., "count": ...}
-        if (isset($result['']) || !array_is_list($result)) {
-            return $result;
-        }
-
-        return 1 === count($result) ? $result[0] : $result;
+        return null !== $request->getAttribute('jsonrpc.extended');
     }
 
     /**

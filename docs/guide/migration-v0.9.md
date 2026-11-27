@@ -139,6 +139,8 @@ Swoole 启动钩子不再触发；监听器改为在首次 `dispatch()` 时惰�
 | `kuiper\rpc\client\ProxyGenerator` 生成的返回值类型 | 丢掉 `?`（可空返回值被声明成非可空） | 保留 `?` |
 | 实现了 `kuiper\web\view\ViewAwareInterface` 的组件 | 视图不会被注入，`ControllerTrait::render()` 调用即报错 | 容器配置里有 `WebConfiguration` 时自动注入 `ViewInterface` |
 | RPC 服务端默认报文格式 | v0.8 的 JSON-RPC 服务端即 TARS 报文，部署无需任何 codec 配置 | 默认 `tars`（v0.8 兼容，无需配置）；需要严格 JSON-RPC 2.0 时显式设 `RPC_SERVER_CODEC=default` |
+| RPC 报文细节 | v0.8：请求带 `@extended: "1.0"`、`id` 为整数；响应回显 `@extended` 并返回 `[返回值, ...out 参数]`，以 `\r\n` 结尾；错误带 `error.data`（base64 异常） | 完全沿用 v0.8 报文：TARS 客户端请求总是带 `@extended`、id 为整数；服务端按 `@extended` 决定返回完整数组还是单值；错误带 `error.data` |
+| RPC 错误响应的 HTTP 状态码 | v0.8：请求级错误 400、业务异常 500 | 统一 200（错误在响应体的 `error` 结构里），两端客户端都不依赖状态码 |
 | RPC 客户端默认 `serialization` | `jsonrpc` | `tars`（v0.8 兼容，与服务端默认一致）；需要严格 JSON-RPC 2.0 时配置 `application.rpc.default.serialization = jsonrpc` |
 | `kuiper\web\view\PhpView` | 模板变量名与内部参数同名（如 `name`、`context`）时被顶掉 | 模板变量名不受限制 |
 

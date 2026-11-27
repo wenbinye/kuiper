@@ -115,11 +115,8 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface, Logge
         }
 
         if ($invoke['hasOutParams']) {
-            // TARS 多输出参数：按参数名返回 {"": 返回值, "errorMsg": ..., }
-            $results = ['' => $result];
-            foreach ($invoke['outParams'] as $name => $value) {
-                $results[$name] = $value;
-            }
+            // TARS 多输出参数：结果按声明顺序排列 [返回值, ...out 参数]（v0.8 服务协议）
+            $results = [$result, ...array_values($invoke['outParams'])];
 
             return $this->responseFactory->createResultResponse($request, $results);
         }

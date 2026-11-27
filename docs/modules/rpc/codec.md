@@ -69,22 +69,29 @@ interface ResponseCodecInterface
 
 ### TarsHttpJsonRpcCodec
 
-TARS RPC 在 HTTP 上的报文格式。TARS 的 rpc 协议并不完全符合 JSON-RPC 2.0 规范，
-这个 codec 按 TARS 语义定制（而不是"兼容某个旧版本"）：
+TARS RPC 在 HTTP 上的报文格式，**与 kuiper v0.8 的 JSON-RPC 服务协议一致**
+（v0.8 的服务端就是这个格式，因此老客户端不用任何修改就能调用 v0.9 服务端，反之亦然）。
 
-**多返回值**：`result` 不是单值。TARS 的一个方法可能有多个返回值，
-启用 out 参数时为 `[返回值, ...out]`，只有一个返回值时直接输出该值。
+**请求**：客户端总是携带 `@extended: "1.0"`，`id` 是整数，`params` 是位置数组：
 
 ```json
-// 单个返回值
-{"jsonrpc":"2.0","result":{"id":1},"id":1}
-
-// 多输出参数：按参数名返回
-{"jsonrpc":"2.0","result":{"":true,"errorMsg":"ok","count":3},"id":1}
-
-// 多输出参数：按位置返回
-{"jsonrpc":"2.0","result":[true,"ok",3],"id":1}
+{"id":1,"jsonrpc":"2.0","method":"demo.DemoService.hello","params":["Kuiper"],"@extended":"1.0"}
 ```
+
+- `@extended` 存在时，服务端返回完整的 `[返回值, ...out 参数]` 并原样回显 `@extended`
+- 不带 `@extended` 的请求（严格 JSON-RPC 2.0 客户端），服务端返回单值：`result` 是返回值本身
+
+**响应**：
+
+```json
+// 带 @extended：完整结果数组
+{"@extended":"1.0","jsonrpc":"2.0","id":1,"result":[{"id":1}]}
+
+// 不带 @extended：单值
+{"jsonrpc":"2.0","id":1,"result":{"id":1}}
+```
+
+响应体以 `\r\n` 结尾（v0.8 的协议 EOF）。
 
 **多输出参数（out 参数）**：TARS 用引用参数表达多输出。服务端 tars 文件里的
 `out string errorMsg` 会生成 PHP 引用参数：
@@ -116,7 +123,15 @@ $users = $client->findAllUser($total);   // $total 被写成 3
 **业务错误码**：`error.code` 使用业务异常 `getCode()`（如 `1011400`），
 没有业务码时回退 `-32603`。
 
-**@extended**：请求中的 `@extended` 保存到 `jsonrpc.extended`，响应原样回显。
+**error.data**：与 v0.8 一致，错误响应带 `data` 字段（base64 的异常信息），
+v0.8 客户端会把它反序列化成原始异常后抛出。
+
+```json
+{"jsonrpc":"2.0","id":1,"error":{"code":1011400,"message":"...","data":"eyJjbGFzcyI6..."}}
+```
+
+> HTTP 状态码：v0.8 服务端用 400（请求非法）/ 500（业务异常），v0.9 统一用 200，
+> 错误信息都在响应体的 `error` 里；v0.8 与 v0.9 的客户端都不依赖状态码。
 
 启用：
 

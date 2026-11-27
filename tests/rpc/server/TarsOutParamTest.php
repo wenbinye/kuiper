@@ -29,10 +29,8 @@ class TarsOutParamTest extends TestCase
         $response = $handler->handle($this->createRequest('multi', ['id' => 5]));
 
         $this->assertNull($response->getError());
-        // 按参数名返回：["" => 返回值, "errorMsg" => ..., "count" => ...]
-        $this->assertTrue($response->getResult()['']);
-        $this->assertSame('ok-5', $response->getResult()['errorMsg']);
-        $this->assertSame(10, $response->getResult()['count']);
+        // 结果按声明顺序排列：[返回值, ...out 参数]（v0.8 服务协议）
+        $this->assertSame([true, 'ok-5', 10], $response->getResult());
     }
 
     public function testServerStillWorksForMethodsWithoutOutParams(): void
@@ -80,17 +78,8 @@ class TarsOutParamTest extends TestCase
                             throw $error;
                         }
 
-                        $result = $response->getResult();
-                        // 模拟 TARS 报文：按参数名返回 {"": ret, "errorMsg": ..., "count": ...}
-                        // 这里直接按位置展开，便于代理的列表解构回填
-                        $ordered = [$result[''] ?? ($result[0] ?? null)];
-                        foreach ($result as $key => $value) {
-                            if (is_string($key) && '' !== $key) {
-                                $ordered[] = $value;
-                            }
-                        }
-
-                        return array_is_list($result) ? $result : $ordered;
+                        // 服务端结果就是 [返回值, ...out 参数]
+                        return $response->getResult();
                     }
                 };
             }

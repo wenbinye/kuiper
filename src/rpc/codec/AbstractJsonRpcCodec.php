@@ -22,6 +22,16 @@ use kuiper\rpc\message\RpcResponseInterface;
 
 abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCodecInterface
 {
+    /**
+     * JSON-RPC 协议版本.
+     */
+    public const JSONRPC_VERSION = '2.0';
+
+    /**
+     * v0.8 客户端请求里携带的扩展标记，服务端据此返回完整的 [返回值, ...out 参数].
+     */
+    public const EXTENDED_VERSION = '1.0';
+
     public function supports(string $protocol, string $serialization): bool
     {
         return 'jsonrpc' === $serialization;

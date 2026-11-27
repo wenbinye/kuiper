@@ -18,7 +18,14 @@ use kuiper\rpc\transporter\message\HttpTransportResponse;
 use PHPUnit\Framework\TestCase;
 
 /**
- * TARS RPC 报文：多返回值、out 参数、业务错误码.
+ * TARS RPC 报文（与 kuiper v0.8 服务协议一致）：
+ *
+ * - 请求：`{"id": 1, "jsonrpc": "2.0", "method": "Demo.query", "params": [...], "@extended": "1.0"}`
+ * - 响应（带 @extended）：`{"@extended": "1.0", "jsonrpc": "2.0", "id": 1, "result": [返回值, ...out 参数]}`
+ * - 响应（不带 @extended）：`{"jsonrpc": "2.0", "id": 1, "result": 返回值}`
+ * - 错误：`{"jsonrpc": "2.0", "id": 1, "error": {"code": 业务码, "message": "...", "data": "base64"}}`
+ *
+ * 响应体以 \r\n 结尾（v0.8 的协议 EOF）。
  */
 class TarsHttpJsonRpcCodecTest extends TestCase
 {
@@ -36,39 +43,42 @@ class TarsHttpJsonRpcCodecTest extends TestCase
 
     // --- 服务端：响应编码 ---
 
-    public function testSingleReturnValueIsNotWrappedInArray(): void
+    public function testExtendedRequestReturnsFullResultArray(): void
     {
-        $content = $this->encode(new RpcResponse($this->request, [['id' => 1]]));
+        // v0.8 客户端的请求总是带 @extended，服务端返回完整的 [返回值, ...out 参数]
+        $request = $this->request->withAttribute('jsonrpc.extended', '1.0')->withAttribute('jsonrpc.id', 7);
+        $content = $this->encode(new RpcResponse($request, [true, 'ok', 3]));
 
-        $this->assertSame(['id' => 1], $content['result']);
-    }
-
-    public function testMultipleReturnValuesAreKeptAsArray(): void
-    {
-        $content = $this->encode(new RpcResponse($this->request, [true, 'ok', 3]));
-
+        $this->assertSame(['@extended', 'jsonrpc', 'id', 'result'], array_keys($content));
+        $this->assertSame('1.0', $content['@extended']);
+        $this->assertSame('2.0', $content['jsonrpc']);
+        $this->assertSame(7, $content['id']);
         $this->assertSame([true, 'ok', 3], $content['result']);
     }
 
-    public function testNamedOutParamsAreKeptAsObject(): void
+    public function testRequestWithoutExtendedReturnsBareResult(): void
     {
-        $content = $this->encode(new RpcResponse($this->request, ['' => true, 'errorMsg' => 'ok', 'count' => 3]));
+        $request = $this->request->withAttribute('jsonrpc.id', 7);
+        $content = $this->encode(new RpcResponse($request, [['id' => 1]]));
 
-        $this->assertSame(['' => true, 'errorMsg' => 'ok', 'count' => 3], $content['result']);
+        $this->assertSame(['jsonrpc', 'id', 'result'], array_keys($content));
+        $this->assertSame(7, $content['id']);
+        // 单个返回值：v0.8 取 result[0]
+        $this->assertSame(['id' => 1], $content['result']);
     }
 
-    public function testEmptyResultBecomesNull(): void
+    public function testRequestWithoutExtendedTakesFirstResultOnly(): void
     {
-        $this->assertNull($this->encode(new RpcResponse($this->request, []))['result']);
+        $content = $this->encode(new RpcResponse($this->request, [true, 'ok', 3]));
+
+        $this->assertTrue($content['result']);
     }
 
-    public function testExtendedFieldIsEchoed(): void
+    public function testResponseBodyEndsWithProtocolEof(): void
     {
-        $request = $this->request->withAttribute('jsonrpc.extended', ['traceId' => 'abc']);
-        $content = $this->encode(new RpcResponse($request, [true], new \RuntimeException('boom')));
+        $transport = $this->codec->encodeResponse(new RpcResponse($this->request, [true]));
 
-        $this->assertSame(['traceId' => 'abc'], $content['@extended']);
-        $this->assertSame(-32603, $content['error']['code']);
+        $this->assertStringEndsWith("\r\n", (string) $transport->getContent());
     }
 
     public function testBusinessExceptionCodeIsPreserved(): void
@@ -89,6 +99,19 @@ class TarsHttpJsonRpcCodecTest extends TestCase
         $this->assertSame('invalid ip', $content['error']['message']);
     }
 
+    public function testErrorDataIsBase64EncodedException(): void
+    {
+        // v0.8 客户端会把 error.data 反序列化成异常对象后抛出
+        $error = new \RuntimeException('invalid ip', 1011401);
+        $content = $this->encode(new RpcResponse($this->request, [], $error));
+
+        $this->assertArrayHasKey('data', $content['error']);
+        $decoded = json_decode(base64_decode((string) $content['error']['data'], true), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(\RuntimeException::class, $decoded['class']);
+        $this->assertSame('invalid ip', $decoded['message']);
+        $this->assertSame(1011401, $decoded['code']);
+    }
+
     public function testProtocolLevelErrorKeepsStandardCode(): void
     {
         $error = new JsonRpcServerException(JsonRpcErrorCode::METHOD_NOT_FOUND, 'not found', new \TypeError('bad args'));
@@ -101,83 +124,84 @@ class TarsHttpJsonRpcCodecTest extends TestCase
 
     public function testDecodeRequestKeepsExtendedField(): void
     {
-        $request = $this->codec->decodeRequest($this->transportRequest('{"jsonrpc":"2.0","method":"Demo.query","params":["1.1.1.1"],"id":1,"@extended":{"traceId":"abc"}}'));
+        $request = $this->codec->decodeRequest($this->transportRequest('{"id":1,"jsonrpc":"2.0","method":"Demo.query","params":["1.1.1.1"],"@extended":"1.0"}'));
 
-        $this->assertSame(['traceId' => 'abc'], $request->getAttribute('jsonrpc.extended'));
+        $this->assertSame('1.0', $request->getAttribute('jsonrpc.extended'));
         $this->assertSame(['1.1.1.1'], $request->getRpcMethod()->getArguments());
+    }
+
+    // --- 客户端：请求编码 ---
+
+    public function testClientRequestCarriesExtendedAndIntId(): void
+    {
+        $content = json_decode($this->codec->encodeRequest($this->request)->getContent(), true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame('2.0', $content['jsonrpc']);
+        $this->assertSame('Demo.query', $content['method']);
+        // v0.8 服务端要求 id 是整数
+        $this->assertIsInt($content['id']);
+        // v0.8 客户端总是携带 @extended
+        $this->assertSame('1.0', $content['@extended']);
+        // params 是位置参数
+        $this->assertSame(['1.1.1.1'], $content['params']);
     }
 
     // --- 客户端：响应解码 ---
 
-    public function testClientDecodesBareObjectAsSingleReturnValue(): void
+    public function testClientParsesExtendedResultArray(): void
     {
-        $response = $this->decode('{"jsonrpc":"2.0","id":1,"result":{"country":"US","longitude":-77}}');
+        $request = $this->request->withAttribute('jsonrpc.extended', '1.0');
+        $response = $this->codec->decodeResponse(
+            $this->transportResponse('{"@extended":"1.0","jsonrpc":"2.0","id":1,"result":[{"country":"US"}]}'),
+            $request
+        );
 
-        $this->assertSame([['country' => 'US', 'longitude' => -77]], $response->getResult());
+        $this->assertSame([['country' => 'US']], $response->getResult());
     }
 
-    public function testClientDecodesScalarResult(): void
+    public function testClientParsesExtendedOutParams(): void
     {
-        $this->assertSame([42], $this->decode('{"jsonrpc":"2.0","id":1,"result":42}')->getResult());
-        $this->assertSame([], $this->decode('{"jsonrpc":"2.0","id":1,"result":null}')->getResult());
-    }
-
-    public function testClientKeepsBareArrayReturnValueWhenMethodHasNoOutParams(): void
-    {
-        // 方法本身返回数组：不能被误判成多返回值
-        $this->assertSame([['a', 'b']], $this->decode('{"jsonrpc":"2.0","id":1,"result":["a","b"]}')->getResult());
-    }
-
-    public function testClientDecodesPositionalOutParams(): void
-    {
-        $request = $this->requestFor('multi', ['id' => 1]);
-        $response = $this->codec->decodeResponse($this->transportResponse('{"jsonrpc":"2.0","id":1,"result":[true,"ok",3]}'), $request);
+        $request = $this->request->withAttribute('jsonrpc.extended', '1.0');
+        $response = $this->codec->decodeResponse(
+            $this->transportResponse('{"@extended":"1.0","jsonrpc":"2.0","id":1,"result":[true,"ok",3]}'),
+            $request
+        );
 
         $this->assertSame([true, 'ok', 3], $response->getResult());
     }
 
-    public function testClientDecodesNamedOutParams(): void
+    public function testClientParsesBareResult(): void
     {
-        $request = $this->requestFor('multi', ['id' => 1]);
-        $response = $this->codec->decodeResponse($this->transportResponse('{"jsonrpc":"2.0","id":1,"result":{"":true,"errorMsg":"ok","count":3}}'), $request);
+        $response = $this->codec->decodeResponse(
+            $this->transportResponse('{"jsonrpc":"2.0","id":1,"result":{"country":"US"}}'),
+            $this->request
+        );
 
-        $this->assertSame(['' => true, 'errorMsg' => 'ok', 'count' => 3], $response->getResult());
+        $this->assertSame([['country' => 'US']], $response->getResult());
     }
 
-    public function testClientEchoesExtendedFieldOnResponse(): void
+    public function testClientKeepsLegacyNamedResult(): void
     {
-        $response = $this->decode('{"jsonrpc":"2.0","id":1,"result":1,"@extended":{"traceId":"abc"}}');
+        // 兼容按参数名返回的旧实现：{"": 返回值, "errorMsg": ...}
+        $response = $this->codec->decodeResponse(
+            $this->transportResponse('{"jsonrpc":"2.0","id":1,"result":{"":true,"errorMsg":"ok"}}'),
+            $this->request
+        );
 
-        $this->assertSame(['traceId' => 'abc'], $response->getRequest()->getAttribute('jsonrpc.extended'));
+        $this->assertSame(['' => true, 'errorMsg' => 'ok'], $response->getResult());
     }
 
     public function testClientReceivesBusinessErrorCode(): void
     {
-        $response = $this->decode('{"jsonrpc":"2.0","id":1,"error":{"code":1011401,"message":"IP地址不合法"}}');
+        $response = $this->codec->decodeResponse(
+            $this->transportResponse('{"jsonrpc":"2.0","id":1,"error":{"code":1011401,"message":"IP地址不合法"}}'),
+            $this->request
+        );
 
         $error = $response->getError();
         $this->assertInstanceOf(RpcResponseException::class, $error);
         $this->assertSame(1011401, $error->getRpcCode());
         $this->assertSame('IP地址不合法', $error->getMessage());
-    }
-
-    // --- 客户端：请求编码 ---
-
-    public function testRequestParamsArePositional(): void
-    {
-        $content = json_decode($this->codec->encodeRequest($this->request)->getContent(), true, 512, JSON_THROW_ON_ERROR);
-
-        $this->assertSame('Demo.query', $content['method']);
-        $this->assertSame(['1.1.1.1'], $content['params']);
-        $this->assertSame('2.0', $content['jsonrpc']);
-    }
-
-    public function testRequestCarriesExtendedField(): void
-    {
-        $request = $this->request->withAttribute('jsonrpc.extended', ['traceId' => 'abc']);
-        $content = json_decode($this->codec->encodeRequest($request)->getContent(), true, 512, JSON_THROW_ON_ERROR);
-
-        $this->assertSame(['traceId' => 'abc'], $content['@extended']);
     }
 
     // --- codec 选择 ---
@@ -201,31 +225,7 @@ class TarsHttpJsonRpcCodecTest extends TestCase
         $this->assertFalse($codec->supports('http', 'tars'));
     }
 
-    public function testDefaultCodecStillWrapsResult(): void
-    {
-        // 对照：JSON-RPC 2.0 codec 的 result 始终是数组
-        $codec = new HttpJsonRpcCodec();
-        $content = json_decode(
-            $codec->encodeResponse(new RpcResponse($this->request, ['id' => 1]))->getContent(),
-            true,
-            512,
-            JSON_THROW_ON_ERROR
-        );
-
-        $this->assertSame(['id' => 1], $content['result']);
-    }
-
     // --- 辅助 ---
-
-    private function requestFor(string $method, array $arguments): RpcRequest
-    {
-        return new RpcRequest(new RpcMethod(new TarsCodecFixtureService(), new ServiceLocatorImpl('Demo', '', '1.0'), $method, $arguments));
-    }
-
-    private function decode(string $content): \kuiper\rpc\message\RpcResponseInterface
-    {
-        return $this->codec->decodeResponse($this->transportResponse($content), $this->request);
-    }
 
     private function transportRequest(string $content): HttpTransportRequest
     {
@@ -245,14 +245,12 @@ class TarsHttpJsonRpcCodecTest extends TestCase
         $transport = $this->codec->encodeResponse($response);
         $this->assertInstanceOf(HttpTransportResponse::class, $transport);
 
-        return json_decode($transport->getContent(), true, 512, JSON_THROW_ON_ERROR);
-    }
-}
+        $body = (string) $transport->getContent();
+        $this->assertStringEndsWith("\r\n", $body);
 
-class TarsCodecFixtureService
-{
-    public function multi(int $_id, ?string &$_errorMsg, ?int &$_count): bool
-    {
-        return true;
+        $content = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        $this->assertIsArray($content);
+
+        return $content;
     }
 }

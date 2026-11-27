@@ -73,7 +73,12 @@ class TarsClientIntegrationTest extends TestCase
 
     public function testOutParamsAreExcludedFromRequest(): void
     {
-        $client = $this->createClient(['jsonrpc' => '2.0', 'id' => 1, 'result' => [true, 'ok', 3]]);
+        $client = $this->createClient([
+            '@extended' => '1.0',
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'result' => [true, 'ok', 3],
+        ]);
 
         $errorMsg = null;
         $count = null;
@@ -81,6 +86,9 @@ class TarsClientIntegrationTest extends TestCase
 
         // 引用参数是输出，不出现在请求里
         $this->assertSame([7], $this->sentRequests[0]['body']['params']);
+        // 客户端请求与 v0.8 客户端一致：总是带 @extended，id 是整数
+        $this->assertSame('1.0', $this->sentRequests[0]['body']['@extended']);
+        $this->assertIsInt($this->sentRequests[0]['body']['id']);
     }
 
     public function testNamedOutParamsAreBackfilledByDeclarationOrder(): void
@@ -120,7 +128,12 @@ class TarsClientIntegrationTest extends TestCase
 
     public function testPositionalOutParamsAreBackfilled(): void
     {
-        $client = $this->createClient(['jsonrpc' => '2.0', 'id' => 1, 'result' => [true, 'ok', 3]]);
+        $client = $this->createClient([
+            '@extended' => '1.0',
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'result' => [true, 'ok', 3],
+        ]);
 
         $errorMsg = null;
         $count = null;
