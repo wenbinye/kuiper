@@ -60,7 +60,9 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
                 'rpc' => [
                     'server' => [
                         'path' => env('RPC_SERVER_PATH', '/rpc'),
-                        'codec' => env('RPC_SERVER_CODEC', 'default'),
+                        // 默认用 v0.8 服务协议的 TARS 报文（kuiper v0.8 的 JSON-RPC 服务端就是这个格式），
+                        // 旧部署不新增任何环境变量即可保持兼容；需要严格 JSON-RPC 2.0 时设 RPC_SERVER_CODEC=default
+                        'codec' => env('RPC_SERVER_CODEC', 'tars'),
                         'services' => [],
                     ],
                 ],
@@ -152,8 +154,9 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
     public function createCodecRegistry(): CodecRegistry
     {
-        $codec = self::configString($this->config->get('application.rpc.server.codec', 'default'), 'default');
-        // tars / v08 / legacy-v08 都指向 TARS 报文格式（v08 是为兼容旧服务名保留的别名）
+        $codec = self::configString($this->config->get('application.rpc.server.codec', 'tars'), 'tars');
+        // tars / v08 / legacy-v08 都指向 TARS 报文格式（v08 是为兼容旧服务名保留的别名）；
+        // default 表示严格 JSON-RPC 2.0
         $httpCodec = in_array($codec, ['tars', 'v08', 'legacy-v08'], true)
             ? new TarsHttpJsonRpcCodec()
             : new HttpJsonRpcCodec();

@@ -33,7 +33,7 @@ interface DemoService
 | `ns` | `''` | 服务命名空间 |
 | `service` | `''` | 服务名，建议显式设置 |
 | `version` | `''` | 服务版本 |
-| `serialization` | `'jsonrpc'` | 报文格式：`jsonrpc` 为严格 JSON-RPC 2.0，`tars` / `v08` / `legacy-v08` 为 TARS 报文 |
+| `serialization` | `'tars'` | 报文格式：`tars` / `v08` / `legacy-v08` 为 TARS 报文（v0.8 兼容，默认），`jsonrpc` 为严格 JSON-RPC 2.0 |
 | `name` | `null` | 组件别名（DI 用） |
 
 > 该接口必须放在 `component_scan` 扫描的命名空间下，`RpcClientConfiguration` 会为它生成代理定义。
@@ -116,7 +116,7 @@ return [
         'rpc' => [
             'default' => [
                 'protocol' => 'http',
-                'serialization' => 'jsonrpc',
+                'serialization' => 'tars',
                 'host' => '127.0.0.1',
                 'port' => 8080,
                 'path' => '/rpc',

@@ -43,7 +43,9 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
                 'rpc' => [
                     'default' => [
                         'protocol' => 'http',
-                        'serialization' => 'jsonrpc',
+                        // 默认用 v0.8 服务协议的 TARS 报文，与 RPC 服务端的默认保持一致；
+                        // 需要严格 JSON-RPC 2.0 时设 application.rpc.default.serialization = jsonrpc
+                        'serialization' => 'tars',
                         'host' => 'localhost',
                         'port' => 8080,
                         'path' => '/rpc',

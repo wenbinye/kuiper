@@ -190,7 +190,7 @@ class RpcClientConfigurationTest extends TestCase
 
         $rpcConfig = $config->get('application.rpc', []);
         $this->assertSame('http', $rpcConfig['default']['protocol']);
-        $this->assertSame('jsonrpc', $rpcConfig['default']['serialization']);
+        $this->assertSame('tars', $rpcConfig['default']['serialization']);
         $this->assertSame('localhost', $rpcConfig['default']['host']);
         $this->assertSame(8080, $rpcConfig['default']['port']);
         $this->assertSame('/rpc', $rpcConfig['default']['path']);
@@ -212,9 +212,20 @@ class RpcClientConfigurationTest extends TestCase
         $this->assertInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
     }
 
-    public function testDefaultClientUsesJsonRpcCodec(): void
+    public function testDefaultClientUsesTarsCodec(): void
     {
+        // 默认报文格式与 v0.8 服务协议保持一致（TARS），服务端无需额外配置
         [, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj'));
+
+        $this->assertInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
+    }
+
+    public function testStrictJsonRpcCanBeSelectedViaConfig(): void
+    {
+        [, $codec] = $this->createExecutor(
+            new RpcClient(service: 'IpObj'),
+            ['default' => ['serialization' => 'jsonrpc']]
+        );
 
         $this->assertInstanceOf(HttpJsonRpcCodec::class, $codec);
         $this->assertNotInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
@@ -329,6 +340,8 @@ class RpcClientConfigurationTest extends TestCase
     private function createExecutor(RpcClient $rpcClient, array $rpcConfig = []): array
     {
         $this->configuration->setConfig(Config::create(['application' => ['rpc' => $rpcConfig]]));
+        // 与容器构建一致：先走 getDefinitions() 填充 application.rpc 的默认值
+        $this->configuration->getDefinitions();
         $container = new class() implements ContainerInterface {
             public function get(string $id): mixed
             {
