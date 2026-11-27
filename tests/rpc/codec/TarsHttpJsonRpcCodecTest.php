@@ -182,14 +182,15 @@ class TarsHttpJsonRpcCodecTest extends TestCase
 
     // --- codec 选择 ---
 
-    public function testSupportsJsonRpcAndTarsAliases(): void
+    public function testSupports(): void
     {
         $this->assertTrue($this->codec->supports('http', 'jsonrpc'));
         $this->assertTrue($this->codec->supports('http', 'tars'));
-        $this->assertTrue($this->codec->supports('http', 'v08'));
-        $this->assertTrue($this->codec->supports('http', 'legacy-v08'));
         $this->assertFalse($this->codec->supports('tcp', 'tars'));
         $this->assertFalse($this->codec->supports('http', 'hessian'));
+        // v08 / legacy-v08 别名已移除
+        $this->assertFalse($this->codec->supports('http', 'v08'));
+        $this->assertFalse($this->codec->supports('http', 'legacy-v08'));
     }
 
     public function testDefaultCodecOnlySupportsJsonRpc(): void

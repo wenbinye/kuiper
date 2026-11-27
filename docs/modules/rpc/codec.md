@@ -118,7 +118,7 @@ $users = $client->findAllUser($total);   // $total 被写成 3
 
 **@extended**：请求中的 `@extended` 保存到 `jsonrpc.extended`，响应原样回显。
 
-启用（`tars` 是推荐写法，`v08` / `legacy-v08` 是历史别名）：
+启用：
 
 ```php
 'application' => [

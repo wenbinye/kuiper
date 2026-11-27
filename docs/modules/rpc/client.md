@@ -194,7 +194,7 @@ export RPC_DEMO_DEMO_DEMOSERVICE__HOST=10.0.0.10
 | 取值 | 报文格式 |
 |---|---|
 | `jsonrpc`（默认） | 严格 JSON-RPC 2.0：`params` 按参数名、`result` 为 `[返回值]`、标准错误码 |
-| `tars` / `v08` / `legacy-v08` | TARS 报文：位置参数、裸 `result`、业务错误码，支持 out 参数 |
+| `tars` | TARS 报文：位置参数、裸 `result`、业务错误码，支持 out 参数 |
 
 ## 4. 注入代理
 

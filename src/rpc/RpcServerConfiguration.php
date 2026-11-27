@@ -155,9 +155,8 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
     public function createCodecRegistry(): CodecRegistry
     {
         $codec = self::configString($this->config->get('application.rpc.server.codec', 'tars'), 'tars');
-        // tars / v08 / legacy-v08 都指向 TARS 报文格式（v08 是为兼容旧服务名保留的别名）；
-        // default 表示严格 JSON-RPC 2.0
-        $httpCodec = in_array($codec, ['tars', 'v08', 'legacy-v08'], true)
+        // default 表示严格 JSON-RPC 2.0，tars 表示 v0.8 服务协议的 TARS 报文
+        $httpCodec = 'tars' === $codec
             ? new TarsHttpJsonRpcCodec()
             : new HttpJsonRpcCodec();
 

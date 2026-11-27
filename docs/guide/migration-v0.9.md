@@ -112,7 +112,7 @@ Swoole 启动钩子不再触发；监听器改为在首次 `dispatch()` 时惰�
 
 `LegacyHttpJsonRpcCodec` 已更名为 `TarsHttpJsonRpcCodec`：它的报文格式不是"某个旧版本"，
 而是 **TARS RPC 协议在 HTTP 上的定制**（并不符合 JSON-RPC 2.0 规范）。配置仍接受
-`v08` / `legacy-v08` 作为别名，推荐改用 `tars`。
+（v0.9 曾提供 `v08` / `legacy-v08` 别名，已移除，只保留 `tars`。）
 
 | 能力 | v0.9 行为 |
 |---|---|

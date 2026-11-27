@@ -45,10 +45,7 @@ use kuiper\rpc\transporter\message\TransportResponseInterface;
  */
 class TarsHttpJsonRpcCodec extends HttpJsonRpcCodec
 {
-    /**
-     * TARS 报文格式的别称（`v08` / `legacy-v08` 是 kuiper v0.8 时代的名字）.
-     */
-    private const SERIALIZATIONS = ['tars', 'v08', 'legacy-v08'];
+    private const SERIALIZATIONS = ['tars'];
 
     /**
      * 是否是 TARS 报文格式的名称.

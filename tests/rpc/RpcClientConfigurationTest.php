@@ -207,7 +207,7 @@ class RpcClientConfigurationTest extends TestCase
 
     public function testTarsConfigSelectsTarsCodecForDefaultClient(): void
     {
-        [, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj'), ['default' => ['serialization' => 'v08']]);
+        [, $codec] = $this->createExecutor(new RpcClient(service: 'IpObj'), ['default' => ['serialization' => 'tars']]);
 
         $this->assertInstanceOf(TarsHttpJsonRpcCodec::class, $codec);
     }

@@ -131,7 +131,7 @@ return [
 
 | 配置 | 默认值 | 说明 |
 |------|--------|------|
-| `codec` | `tars` | `tars`（TARS 报文，与 kuiper v0.8 服务协议一致，`v08` / `legacy-v08` 为历史别名）、`default`（严格 JSON-RPC 2.0） |
+| `codec` | `tars` | `tars`（TARS 报文，与 kuiper v0.8 服务协议一致）、`default`（严格 JSON-RPC 2.0） |
 | `paths` | `null` | 允许 POST 的路径；`null` 表示任意 POST 路径 |
 | `services` | `[]` | 配置方式注册的服务 |
 | `middleware` | `[]` | 服务端中间件类名列表 |
