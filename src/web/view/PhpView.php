@@ -25,12 +25,23 @@ class PhpView implements ViewInterface
 
     public function render(string $name, array $context = []): string
     {
-        $context = $this->prepareContext($context);
+        return $this->renderTemplate($this->baseDir.'/'.$name.$this->extension, $this->prepareContext($context));
+    }
 
-        extract($context, EXTR_SKIP);
+    /**
+     * 在独立的方法里执行模板：模板的变量表就是这个方法的作用域，
+     * 参数名用几乎不会与模板变量重名的写法，否则 extract(EXTR_SKIP) 会跳过同名变量
+     * （例如模板里的 $name 会被模板名顶掉）.
+     *
+     * @param array<mixed> $__templateContext
+     */
+    private function renderTemplate(string $__viewFile, array $__templateContext): string
+    {
+        extract($__templateContext, EXTR_SKIP);
+        unset($__templateContext);
+
         ob_start();
-        include $this->baseDir.'/'.$name.$this->extension;
-
+        include $__viewFile;
         $content = ob_get_clean();
 
         return false === $content ? '' : $content;

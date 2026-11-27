@@ -21,7 +21,10 @@ use function DI\get;
 
 use kuiper\di\attribute\Bean;
 use kuiper\di\attribute\Configuration;
+use kuiper\di\BeanAwareInjection;
 use kuiper\di\ComponentCollection;
+use kuiper\di\ContainerBuilderAwareInterface;
+use kuiper\di\ContainerBuilderAwareTrait;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
 use kuiper\helper\ConfigAwareTrait;
@@ -59,6 +62,7 @@ use kuiper\web\session\CacheStoreSessionFactory;
 use kuiper\web\session\SessionFactoryInterface;
 use kuiper\web\view\PhpView;
 use kuiper\web\view\TwigView;
+use kuiper\web\view\ViewAwareInterface;
 use kuiper\web\view\ViewInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
@@ -81,9 +85,10 @@ use Twig\Environment as Twig;
 use Twig\Loader\FilesystemLoader;
 
 #[Configuration(dependsOn: [HttpMessageFactoryConfiguration::class])]
-class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
+class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface, ContainerBuilderAwareInterface
 {
     use ConfigAwareTrait;
+    use ContainerBuilderAwareTrait;
 
     /**
      * 验证 Web 配置的有效性.
@@ -143,6 +148,18 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 
     public function getDefinitions(): array
     {
+        // 实现了 ViewAwareInterface 的组件（控制器等）自动注入视图，
+        // 这样 ControllerTrait::render() / $this->view 才能使用
+        if (null === $this->containerBuilder) {
+            throw new \LogicException('ContainerBuilder is not injected');
+        }
+        $this->containerBuilder->addBeanAwareInjection(new BeanAwareInjection(
+            ViewAwareInterface::class,
+            'setView',
+            static function (): array {
+                return [get(ViewInterface::class)];
+            }
+        ));
         $this->config->mergeWhenAbsent([
             'application' => [
                 'web' => [
