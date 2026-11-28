@@ -54,7 +54,8 @@ flowchart LR
 | HTTP 出站 | `middleware\TraceGuzzleRequest`（Guzzle 中间件） | CLIENT span，注入 `traceparent` | `application.http_client.default.middleware`（自动追加） |
 | 数据库 | `event\TraceDbQuery`（监听 `StatementQueriedEvent`） | CLIENT span | `application.listeners`（自动追加） |
 | Redis | `redis\TracingRedis`（`\Redis` 子类，经 `RedisFactory` 的 `class` 选项替换连接） | CLIENT span（含命令名） | `\Redis` Bean 自动替换 |
-| RPC 客户端 | `middleware\TraceRpcClient` | CLIENT span（rpc.* 属性） | `application.rpc.default.middlewares`（自动追加） |
+| RPC 客户端 | `middleware\TraceRpcClient` | CLIENT span（rpc.* 属性），注入 traceparent | `application.rpc.default.middlewares`（自动追加） |
+| RPC 服务端 | `middleware\TraceRpcServer` | SERVER span（rpc.* 属性），提取 traceparent | `application.rpc.server.middleware`（自动插到最前） |
 
 trace 上下文按 **W3C Trace Context** 规范传播（`traceparent` 请求头），
 HTTP 入站提取、HTTP/RPC 出站注入，跨服务 span 归属同一条 trace。
@@ -132,6 +133,8 @@ docker compose -f deploy/otel/docker-compose.yml logs collector
 ```
 
 端到端演示（DB + Redis + HTTP 出/入站）见 `examples/otel-demo/`（含运行与验证命令）。
+真实项目（RPC 服务端 + 客户端，含业务自定义埋点）的接入案例见
+[接入案例：ip-server 与 ip-server-client](./ip-server-example)。
 
 ## 指标清单
 
