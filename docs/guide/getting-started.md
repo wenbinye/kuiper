@@ -129,9 +129,10 @@ return [
         'App\\controller',
         'App\\attributes',
     ],
-    // 配置类
+    // 应用自己的配置类；框架组件（Web / RPC / 缓存等）由自动装配清单接管，
+    // 无需在这里列出
     'configuration' => [
-        \kuiper\web\WebConfiguration::class,
+        \App\attributes\AppConfiguration::class,
     ],
 ];
 ```
@@ -236,7 +237,6 @@ return [
     ],
     'configuration' => [
         \App\attributes\AppConfiguration::class,
-        \kuiper\web\WebConfiguration::class,
     ],
 ];
 ```

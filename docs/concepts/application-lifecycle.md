@@ -80,10 +80,16 @@ return [
     ],
     'configuration' => [
         AppConfiguration::class,
-        WebConfiguration::class,
     ],
 ];
 ```
+
+::: tip 配置类的自动装配
+框架与各库包的配置类由自动装配清单接管（kuiper 与库包在 composer.json 的
+`extra.kuiper.configuration` 里声明，运行时从 installed.json 聚合），
+`configuration` 里只需列出应用自己的配置类；确需覆盖框架默认时才在这里
+显式列出被覆盖的配置类。详见 [配置系统](/concepts/configuration#配置类的自动装配)。
+:::
 
 ::: tip 配置加载顺序
 1. 加载 `config.php`：应用级配置
