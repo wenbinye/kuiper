@@ -249,6 +249,67 @@ v0.9 把组件级的可选依赖从 `require` 移到了 `suggest`，并用类级
 > 升级已有应用时：若升级后某个功能"静默消失"，多半是对应组件的依赖没装
 > （例如原先由框架间接带来的 `guzzlehttp/guzzle`）。
 
+### `.env` 加载：vlucas/phpdotenv 可以删除
+
+v0.9 的运行时（`kuiper\runtime\Runtime` → `symfony/runtime` → `symfony/dotenv`）已经自动加载
+项目根目录的 `.env`，应用不再需要显式调用 dotenv 库。
+
+v0.8 常见的引导写法：
+
+```php
+// v0.8：src/index.php
+use Dotenv\Dotenv;
+
+Dotenv::createUnsafeImmutable(dirname(__DIR__))->safeLoad();
+```
+
+升级到 v0.9 后：
+
+1. 删除上面这段引导代码（`symfony/runtime` 接管后再加载一次属于重复加载）。
+2. 从 `composer.json` 的 `require` 中移除 `vlucas/phpdotenv`（`composer remove vlucas/phpdotenv`）。
+3. 读取环境变量改用 `kuiper\helper\env()`（读 `$_ENV` / `$_SERVER`）或直接读 `$_ENV`，
+   **不要用 `getenv()`**：
+
+   | 读取方式 | 能读到 `.env` 里的值 | 说明 |
+   |---|---|---|
+   | `kuiper\helper\env('APP_NAME')` | ✅ | 推荐，内部读 `$_ENV` → `$_SERVER` |
+   | `$_ENV['APP_NAME']` | ✅ | 同上 |
+   | `getenv('APP_NAME')` | ❌ | symfony/dotenv 默认只写 `$_ENV` + `$_SERVER`，不写 putenv（避免线程不安全） |
+
+   确需让 `getenv()` 也能读到时，可给 runtime 传 `use_putenv => true`（官方标注不推荐），
+   或改用 `kuiper\helper\env()`。
+
+> 不要两个库同时加载：symfony/dotenv 判断"变量已存在"只看 `$_SERVER` / `$_ENV`，
+> 而 vlucas 的 immutable 系列会把 `getenv()` 一起纳入判断，双加载时加载先后会影响变量取值。
+
+**测试用的 `tests/.env`**：如果测试套件依赖单独的 `tests/.env`（常见于 CI 流水线生成），
+把 v0.8 的 `Dotenv::createUnsafeImmutable(__DIR__)->load()` 改成 symfony/dotenv 的写法。
+
+推荐**只加载 `tests/.env`、不加载项目根目录的 `.env`**——根目录 `.env` 指向的是开发/生产
+环境的数据库与缓存，测试误用可能造成数据丢失：
+
+```php
+use Symfony\Component\Dotenv\Dotenv;
+
+$dotenv = new Dotenv();
+if (is_file(__DIR__.'/.env')) {    // 只认 tests/.env
+    $dotenv->load(__DIR__.'/.env');
+}
+```
+
+同时给 runtime 传 `disable_dotenv => true`，避免 `symfony/runtime` 再把根目录 `.env` 加载进来：
+
+```php
+$runtime = new Runtime([
+    'project_dir' => dirname(__DIR__),
+    'disable_dotenv' => true,
+]);
+```
+
+此时测试进程的变量来源只有两处：**进程/CI 注入的环境变量**（优先级最高，
+symfony/dotenv 默认不覆盖已存在的变量）与 **`tests/.env`**；
+`tests/.env` 不存在时，组件一律走 kuiper 的默认值（内存缓存、本地文件日志等）。
+
 ## 八、迁移动作清单
 
 **必做**（无法用兼容层消除）
@@ -262,6 +323,9 @@ v0.9 把组件级的可选依赖从 `require` 移到了 `suggest`，并用类级
 6. 服务端若用 v0.8 的 `application.server.ports` + `jsonRpcHttpRequestListener` 双端口模型，
    改为 `application.http.rpc_path` / `rpc_port`（v0.9 已保留双端口兼容，
    设 `APP_JSONRPC_PORT` 即可沿用旧部署）。
+7. 删除 v0.8 的 `vlucas/phpdotenv` 引导代码，并把 `vlucas/phpdotenv` 从 `composer.json` 中移除
+   （v0.9 由 `symfony/runtime` 自动加载 `.env`；同时把读环境变量的 `getenv()` 改成
+   `kuiper\helper\env()`，见第七节）。
 
 **可选**（有兼容实现，不改也能跑）
 

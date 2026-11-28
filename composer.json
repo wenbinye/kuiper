@@ -59,7 +59,9 @@
     "config": {
         "allow-plugins": {
             "symfony/runtime": true,
-            "winwin/composer-phpcs-plugin": true
+            "winwin/composer-phpcs-plugin": true,
+            "php-http/discovery": true,
+            "tbachert/spi": true
         }
     },
     "require-dev": {

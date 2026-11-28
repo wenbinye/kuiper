@@ -117,22 +117,25 @@ $_ENV['APP_ENV'] 为空或默认值
 **可能原因**：
 1. `.env` 文件路径不正确
 2. `.env` 文件格式错误
-3. `vlucas/phpdotenv` 未正确加载
+3. 运行时禁用了 dotenv（`disable_dotenv => true`），或 `.env` 不在 runtime 查找的路径上
 
 **解决方案**：
 
+v0.9 由 `symfony/runtime` + `symfony/dotenv` 自动加载项目根目录的 `.env`，
+**不需要**再手动调用 dotenv 库（`Dotenv::createImmutable(...)->load()` 之类的代码可以删掉）。
+
 ```bash
-# 检查 .env 文件位置
+# 检查 .env 文件位置（应在项目根目录）
 ls -la .env
 
-# 确保 .env 在项目根目录
 # 格式正确（无引号，KEY=VALUE）
 APP_ENV=prod
 APP_NAME=myapp
-
-# 在应用启动前加载
-Dotenv::createImmutable(__DIR__)->load();
 ```
+
+若仍读不到，检查入口是否引入了 `vendor/autoload_runtime.php`，
+以及 runtime 选项里是否传了 `disable_dotenv => true`；
+另外注意 `getenv()` 读不到 `.env` 的值，请用 `kuiper\helper\env()` 或 `$_ENV`。
 
 ### 运行时错误
 
