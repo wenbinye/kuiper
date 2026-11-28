@@ -55,7 +55,46 @@ $middleware = new ServiceDiscovery(
 4. 按负载均衡策略选择一个 `Endpoint`
 5. 写入请求：`$request->withEndpoint($endpoint)`
 
-## 3. 自定义 Resolver
+## 3. 内置 Resolver
+
+### StaticServiceResolver（静态地址表）
+
+直接从配置读取「服务 → 地址列表」映射，零外部依赖，适合地址固定的场景
+（内网固定地址、单实例部署、本地开发）：
+
+```php
+use kuiper\rpc\servicediscovery\StaticServiceResolver;
+
+$resolver = new StaticServiceResolver([
+    // 完整键：namespace:name:version
+    'demo:demo.DemoService:1.0' => ['http://10.0.0.1:8080', 'http://10.0.0.2:8080'],
+    // 也支持只写服务名
+    'demo.OtherService' => ['http://10.0.0.3:8080'],
+]);
+```
+
+匹配顺序：先按完整 locator 字符串精确匹配，再按服务名兜底。
+
+### DnsServiceResolver（DNS 解析）
+
+把服务定位器按模板生成主机名，通过 DNS（A 记录或 SRV 记录）解析出多个端点，
+适合 K8s headless service 等场景：
+
+```php
+use kuiper\rpc\servicediscovery\DnsServiceResolver;
+
+// create() 优先使用 netdns2 扩展，未安装时自动回退到原生实现
+$resolver = DnsServiceResolver::create(
+    hostnameTemplate: '{namespace}-{server}',   // 占位符：{namespace}/{name}/{version}/{app}/{server}
+    protocol: 'tcp',
+    queryPrefix: '',                            // SRV 记录一般用 _service._proto.
+);
+```
+
+`{app}` 是服务名按 `.` 拆分后的第一段，`{server}` 是最后一段
+（如 `demo.UserService` → app=`demo`、server=`UserService`）。
+
+### 自定义 Resolver
 
 ```php
 use kuiper\rpc\message\ServiceLocatorInterface;
@@ -81,21 +120,38 @@ class ConfigServiceResolver implements ServiceResolverInterface
 }
 ```
 
-配置：
-
-```php
-$resolver = new ConfigServiceResolver([
-    'demo.DemoService' => [
-        'http://10.0.0.1:8080',
-        'http://10.0.0.2:8080',
-    ],
-]);
-```
-
 ## 4. 接入客户端
 
-`RpcClientConfiguration` 默认没有启用服务发现。需要手动构造
-`RpcExecutorFactory`：
+### 通过配置启用（推荐）
+
+`RpcClientConfiguration` 支持 `application.rpc.default.service_discovery` 配置，
+开启后会自动把 `ServiceDiscovery` 中间件挂在中间件链首
+（它必须早于 codec 编码执行，才能用解析出的地址替换请求地址）：
+
+```php
+'application' => [
+    'rpc' => [
+        'default' => [
+            'service_discovery' => [
+                'enabled' => true,          // 或环境变量 RPC_SERVICE_DISCOVERY_ENABLED=true
+                'type' => 'static',         // static（静态地址表）或 dns（DNS 解析）
+                'load_balance' => 'round_robin',  // 或 random
+                'services' => [             // 静态地址表（type=static）
+                    'demo:demo.DemoService:1.0' => ['http://10.0.0.1:8080'],
+                ],
+                // type=dns 时的可选项：
+                // 'hostname_template' => '{namespace}-{server}',
+                // 'protocol' => 'tcp',
+                // 'query_prefix' => '',
+            ],
+        ],
+    ],
+],
+```
+
+### 手动构造
+
+也可以自己组装（例如需要自定义 resolver 时）：
 
 ```php
 use kuiper\rpc\client\DefaultRpcRequestHandler;
@@ -173,6 +229,7 @@ throw new ResolveAddressFailedException($request, "Cannot resolve service $key",
 
 ## 8. 当前限制
 
-- `RpcClientConfiguration` 不读取服务发现配置，需要手动构造 `RpcExecutorFactory`。
+- 内置的静态地址表在进程启动时固定，运行期不感知服务实例变化；
+  需要动态地址时实现自定义 `ServiceResolverInterface` 或接入注册中心。
 - `ServiceDiscovery` 的缓存没有内置 TTL 管理，依赖传入的 PSR-16 缓存实现。
 - 没有内置的健康检查/地址摘除机制；可在自定义 `ServiceResolverInterface` 中实现。

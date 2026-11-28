@@ -312,6 +312,9 @@ class LoggingMiddleware implements MiddlewareInterface
 服务端中间件在 `RpcServerRpcRequestHandler::handle()` 中构建，业务异常会穿过中间件；
 协议级错误（方法不存在、参数错误）在 `serve()` 内直接返回错误响应。
 
+框架内置了访问日志、异常转换、JWT 认证、令牌桶限流、敏感字段脱敏五个服务端中间件，
+用法与配置示例见 [RPC 中间件](/modules/rpc/middleware#内置服务端中间件)。
+
 ## 10. 手动组装 RpcServer
 
 不使用 `RpcServerConfiguration` 时：

@@ -186,6 +186,79 @@ $handler->addMiddleware(new LoggingMiddleware());
 - 协议级错误（服务不存在、方法不存在、参数错误）在 `serve()` 内直接返回，
   不经过外层中间件
 
+### 内置服务端中间件
+
+框架在 `kuiper\rpc\server\middleware` 下提供了一组开箱可用的服务端中间件：
+
+| 中间件 | 作用 | 构造参数 |
+|---|---|---|
+| `AccessLog` | 记录服务名、方法、耗时与结果（PSR-3 logger） | 无 |
+| `Error` | 把异常转换为 JSON-RPC 错误响应 | 无（自动注入 `RpcServerResponseFactoryInterface`） |
+| `AuthenticationMiddleware` | 校验 JWT（HS256/HS384/HS512），通过后把 payload 写入 `auth.payload` attribute | `secret`、`algorithm`、`leeway`、`tokenAttributes` |
+| `RateLimitMiddleware` | 令牌桶限流，超限抛 `RateLimitExceededException`（带 `retryAfter`） | `rate`、`burst`、`clientIdentifier`、`cleanupInterval`、`clientIpAttributes` |
+| `SensitiveDataMaskingMiddleware` | 日志中的敏感字段脱敏（`password`、`token`、`secret` 等） | `sensitiveFields`、`maskValue` |
+
+挂载方式与自定义中间件一致，写类名即可：
+
+```php
+'application' => [
+    'rpc' => [
+        'server' => [
+            'middleware' => [
+                \kuiper\rpc\server\middleware\AccessLog::class,
+                \kuiper\rpc\server\middleware\Error::class,
+            ],
+        ],
+    ],
+],
+```
+
+需要参数的中间件（认证、限流）不能只写类名——配置里的类名会从容器取实例，
+构造参数的默认值不会从配置读取。两种配置方式：
+
+**方式一：在 `config.php` 里直接放实例**（最简单）：
+
+```php
+use kuiper\rpc\server\middleware\AuthenticationMiddleware;
+
+return [
+    'application' => [
+        'rpc' => [
+            'server' => [
+                'middleware' => [
+                    \kuiper\rpc\server\middleware\AccessLog::class,
+                    new AuthenticationMiddleware(secret: (string) env('JWT_SECRET')),
+                ],
+            ],
+        ],
+    ],
+];
+```
+
+**方式二：在 `container.php` 里注册 Bean**（实例需要容器里的其它依赖时用）：
+
+```php
+use kuiper\rpc\server\middleware\AuthenticationMiddleware;
+
+$builder->addDefinitions([
+    AuthenticationMiddleware::class => \DI\factory(
+        static fn (): AuthenticationMiddleware => new AuthenticationMiddleware(
+            secret: (string) env('JWT_SECRET'),
+        )
+    ),
+]);
+```
+
+之后配置里写 `\kuiper\rpc\server\middleware\AuthenticationMiddleware::class` 即可。
+
+> **认证中间件的 token 来源**：v0.9 的 RPC 请求不携带 HTTP 头，
+> token 从 request attribute 读取，依次查找 `auth.token`、`auth.authorization`、`authorization`
+> （允许带 `Bearer ` 前缀）。HTTP 场景下请在 web 层写一个中间件，
+> 把 `Authorization` 头放进同名 attribute。
+>
+> **限流中间件的客户端标识**：默认从 `client_ip`、`remote_addr`、`remote_address`
+> 三个 attribute 依次查找；同样需要由上层把来源写入 attribute。
+
 ## 5. 自定义中间件
 
 ### 客户端
@@ -255,3 +328,9 @@ class MyMiddlewareFactory extends AbstractMiddlewareFactory
 - `RpcClientConfiguration` 生成的代理默认不加载客户端中间件。
 - 需要中间件时，请手动构造 `RpcExecutorFactory`，或覆盖对应接口的代理定义。
 - 服务端中间件通过 `application.rpc.server.middleware` 配置，按数组顺序执行。
+- 服务端中间件的构造参数不从 `application.rpc.server.*` 配置读取：
+  类名走容器（默认参数生效），带参数的中间件需自行注册 Bean（见第 4 节）。
+- `AuthenticationMiddleware` 自实现的 JWT 校验只支持 HMAC 系列（HS256/HS384/HS512），
+  不支持 RS/ES 非对称算法与 `kid` 头。
+- `RateLimitMiddleware` 的令牌桶状态保存在进程内存里：Swoole 多 worker 下各 worker 独立计数，
+  需要全局限流时应自行接入 Redis 等共享存储。

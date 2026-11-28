@@ -32,20 +32,16 @@
     └── RedirectException
 
 \RuntimeException
-└── kuiper\rpc\exception\RequestException
-    ├── ClientException
-    │   ├── CommunicationException
-    │   │   ├── ConnectFailedException
-    │   │   ├── ConnectionClosedException
-    │   │   ├── TimedOutException
-    │   │   └── CannotResolveEndpointException
-    │   ├── InvalidRequestException
-    │   │   ├── InvalidMethodException
-    │   │   └── InvalidParameterException
-    │   └── BadResponseException
-    └── ServerException
-        ├── ServiceNotFoundException
-        └── AuthenticationException
+├── kuiper\rpc\exception\RequestException
+├── kuiper\rpc\exception\ConnectionException
+│   └── TimedOutException
+├── kuiper\rpc\exception\RpcResponseException
+├── kuiper\rpc\exception\ResolveAddressFailedException
+├── kuiper\rpc\exception\JsonRpcServerException
+├── kuiper\rpc\exception\CodecNotFoundException
+├── kuiper\rpc\exception\UnsupportedTransportException
+├── kuiper\rpc\exception\AuthenticationException
+└── kuiper\rpc\exception\RateLimitExceededException
 ```
 
 ## DI 容器异常
@@ -260,69 +256,49 @@ public function oldPath(): void
 
 ## RPC 框架异常
 
+v0.9 的 RPC 异常全部位于 `kuiper\rpc\exception`，除 `TimedOutException` 外均直接继承 `\RuntimeException`：
+
+```text
+\RuntimeException
+├── RequestException              请求发送失败（带 transporter）
+├── ConnectionException           连接失败（带 transporter）
+│   └── TimedOutException         请求超时
+├── RpcResponseException          服务端返回错误（带 rpcCode / rpcData）
+├── ResolveAddressFailedException 服务发现失败（带 request）
+├── JsonRpcServerException        JSON-RPC 协议级错误（带 errorCode）
+├── CodecNotFoundException        找不到匹配的编解码器（带 protocol / serialization）
+├── UnsupportedTransportException 不支持的传输协议
+├── AuthenticationException       认证失败（服务端认证中间件抛出）
+└── RateLimitExceededException    触发限流（带 retryAfter）
+```
+
 ### RequestException
 
-RPC 请求异常基类。
+请求发送异常，表示请求未能正常发出。
 
 **命名空间**: `kuiper\rpc\exception`
 
-**子类**:
-- ClientException
-- ServerException
+**构造**: `__construct(TransporterInterface $transporter, string $message = '', int $code = 0, ?\Throwable $previous = null)`
 
-### ClientException
+**使用场景**：
+- 请求构造或发送失败
+- 报文编码失败
 
-RPC 客户端异常。
+### ConnectionException
 
-**命名空间**: `kuiper\rpc\exception`
-
-**子类**:
-- CommunicationException
-- InvalidRequestException
-- BadResponseException
-
-### CommunicationException
-
-通信异常。
+连接异常。
 
 **命名空间**: `kuiper\rpc\exception`
 
-**子类**:
-- ConnectFailedException
-- ConnectionClosedException
-- TimedOutException
-- CannotResolveEndpointException
+**构造**: `__construct(TransporterInterface $transporter, string $message = '', int $code = 0, ?\Throwable $previous = null)`
 
 **使用场景**：
 - 无法连接到 RPC 服务
 - 连接中断
-- 请求超时
-
-**示例**:
-
-```php
-use kuiper\rpc\exception\CommunicationException;
-
-try {
-    $response = $rpcClient->call('user.getUser', ['id' => 1]);
-} catch (CommunicationException $e) {
-    echo "RPC communication failed: " . $e->getMessage();
-}
-```
-
-### ConnectFailedException
-
-连接失败异常。
-
-**命名空间**: `kuiper\rpc\exception`
-
-**使用场景**：
-- 无法建立 RPC 连接
-- 服务端不可用
 
 ### TimedOutException
 
-请求超时异常。
+请求超时异常，继承 `ConnectionException`。
 
 **命名空间**: `kuiper\rpc\exception`
 
@@ -330,62 +306,97 @@ try {
 - RPC 请求超过超时时间
 - 服务端响应缓慢
 
-### InvalidRequestException
+### RpcResponseException
 
-无效请求异常。
-
-**命名空间**: `kuiper\rpc\exception`
-
-**子类**:
-- InvalidMethodException
-- InvalidParameterException
-
-**使用场景**：
-- 调用的方法不存在
-- 参数格式错误
-
-### BadResponseException
-
-响应异常。
+服务端返回了错误响应。
 
 **命名空间**: `kuiper\rpc\exception`
 
+**构造**: `__construct(int $rpcCode, mixed $rpcData, string $message = '', int $code = 0, ?\Throwable $previous = null)`
+
 **使用场景**：
-- 响应格式错误
-- 响应解析失败
+- 服务端以 JSON-RPC 错误结构返回
+- 需要按业务错误码处理
 
-### ServerException
+**示例**:
 
-RPC 服务端异常。
+```php
+use kuiper\rpc\exception\RpcResponseException;
+
+try {
+    $response = $rpcClient->getUser(['id' => 1]);
+} catch (RpcResponseException $e) {
+    echo "业务错误码: ".$e->getRpcCode();
+}
+```
+
+### ResolveAddressFailedException
+
+服务发现失败异常。
 
 **命名空间**: `kuiper\rpc\exception`
 
-**子类**:
-- ServiceNotFoundException
-- AuthenticationException
+**构造**: `__construct(RpcRequestInterface $request, string $message = '', int $code = 0, ?\Throwable $previous = null)`
 
 **使用场景**：
-- 服务端处理请求时出错
-- 服务不存在
+- `ServiceDiscovery` 中间件无法解析出可用地址
 
-### ServiceNotFoundException
+### JsonRpcServerException
 
-服务未找到异常。
+JSON-RPC 协议级错误。
+
+**命名空间**: `kuiper\rpc\exception`
+
+**构造**: `__construct(JsonRpcErrorCode $errorCode, string $message, ?\Throwable $previous = null)`
+
+**使用场景**：
+- 方法不存在
+- 参数个数或类型不合法
+- 内部错误
+
+### CodecNotFoundException
+
+找不到匹配的编解码器。
+
+**命名空间**: `kuiper\rpc\exception`
+
+**构造**: `__construct(string $protocol, string $serialization)`
+
+**使用场景**：
+- 协议与序列化组合没有注册对应的 codec
+
+### UnsupportedTransportException
+
+不支持的传输协议。
 
 **命名空间**: `kuiper\rpc\exception`
 
 **使用场景**：
-- 服务发现失败
-- 服务未注册
+- 配置了框架未支持的传输方式
+
+### AuthenticationException
+
+认证失败异常，由服务端的 `AuthenticationMiddleware` 抛出。
+
+**命名空间**: `kuiper\rpc\exception`
+
+**使用场景**：
+- JWT token 缺失、格式错误、签名不匹配
+- token 已过期或尚未生效
+- 认证中间件未配置密钥
 
 ### RateLimitExceededException
 
-RPC 限流异常。
+触发限流异常，由服务端的 `RateLimitMiddleware` 抛出。
 
 **命名空间**: `kuiper\rpc\exception`
 
+**构造**: `__construct(string $message = '', ?int $retryAfter = null, int $code = 0, ?\Throwable $previous = null)`
+
 **使用场景**：
 - RPC 调用频率超过限制
+
+`retryAfter` 给出建议的等待秒数（补满一个令牌所需时间）。
 
 ## 缓存模块异常
 

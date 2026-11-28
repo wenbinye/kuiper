@@ -63,6 +63,23 @@ return [
 | `port` | `8080` | 服务端口 |
 | `path` | `/rpc` | JSON-RPC 路径 |
 | `tls` | `false` | 是否使用 HTTPS |
+| `middlewares` | `[]` | 客户端中间件类名列表（如 OTel 埋点） |
+| `service_discovery` | 见下 | 服务发现配置，默认关闭 |
+
+`service_discovery` 支持：
+
+| 字段 | 默认值 | 说明 |
+|------|--------|------|
+| `enabled` | `false` | 是否启用；开启后自动把 `ServiceDiscovery` 中间件挂在链首 |
+| `type` | `static` | resolver 类型：`static`（静态地址表）/ `dns`（DNS 解析） |
+| `load_balance` | `round_robin` | 负载均衡策略：`round_robin` / `random` |
+| `services` | `[]` | 静态地址表（`type=static`）：键为 `{namespace}:{name}:{version}` 或服务名，值为地址列表 |
+| `hostname_template` | `{namespace}-{server}` | DNS 主机名模板（`type=dns`），支持 `{namespace}`/`{name}`/`{version}`/`{app}`/`{server}` |
+| `protocol` | `tcp` | DNS 解析出端点的协议（`type=dns`） |
+| `query_prefix` | `''` | DNS 查询前缀，SRV 记录常用（`type=dns`） |
+
+对应环境变量：`RPC_SERVICE_DISCOVERY_ENABLED`、`RPC_SERVICE_DISCOVERY_TYPE`、
+`RPC_SERVICE_DISCOVERY_LOAD_BALANCE`。
 
 ### 服务级配置
 
