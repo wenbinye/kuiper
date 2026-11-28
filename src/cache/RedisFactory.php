@@ -13,6 +13,42 @@ declare(strict_types=1);
 
 namespace kuiper\cache;
 
+/**
+ * Redis 连接工厂（改写自 symfony/cache 的 RedisTrait::createConnection）.
+ *
+ * @phpstan-type RedisHostEntry array{scheme: string, host?: string, port?: int, path?: string, ...}
+ * @phpstan-type RedisParams array{
+ *     scheme?: string,
+ *     host?: string,
+ *     port?: int,
+ *     user?: string,
+ *     pass?: string,
+ *     path?: string,
+ *     query?: string,
+ *     fragment?: string,
+ *     class: string|null,
+ *     persistent: bool|int|string,
+ *     persistent_id: string|null,
+ *     timeout: float|int,
+ *     read_timeout: float|int,
+ *     retry_interval: int,
+ *     tcp_keepalive: int,
+ *     lazy: bool|null,
+ *     redis_cluster: bool,
+ *     redis_sentinel: string|null,
+ *     dbindex: int|numeric-string,
+ *     failover: string,
+ *     auth?: mixed,
+ *     lazy_connect?: bool,
+ *     connect_timeout?: float|int,
+ *     cluster?: string,
+ *     replication?: bool|string,
+ *     service?: string|null,
+ *     parameters?: array<string, mixed>,
+ *     exceptions?: bool,
+ *     ...
+ * }
+ */
 class RedisFactory
 {
     /**
@@ -129,6 +165,7 @@ class RedisFactory
                         $hosts[$host] = ['scheme' => 'unix', 'path' => substr($host, 0, $i)] + $parameters;
                     }
                 }
+                /** @var list<RedisHostEntry> $hosts */
                 $hosts = array_values($hosts);
             }
         }
@@ -141,7 +178,7 @@ class RedisFactory
 
             if (isset($params['host'])) {
                 array_unshift($hosts, ['scheme' => $tcpScheme, 'host' => $params['host'], 'port' => $params['port'] ?? 6379]);
-            } else {
+            } elseif (isset($params['path'])) {
                 array_unshift($hosts, ['scheme' => 'unix', 'path' => $params['path']]);
             }
         }
@@ -151,7 +188,7 @@ class RedisFactory
         }
 
         $params += $query + $options + self::$defaultConnectionOptions;
-
+        /** @var RedisParams $params */
         if (isset($params['redis_sentinel']) && !class_exists(\Predis\Client::class)) {
             throw new \RuntimeException(sprintf('Redis Sentinel support requires the "predis/predis" package: "%s".', $dsn));
         }
@@ -166,8 +203,8 @@ class RedisFactory
             $connect = $params['persistent'] || $params['persistent_id'] ? 'pconnect' : 'connect';
             $redis = new $class();
 
-            $host = $hosts[0]['host'] ?? $hosts[0]['path'];
-            $port = $hosts[0]['port'] ?? null;
+            $host = $hosts[0]['host'] ?? ($hosts[0]['path'] ?? '');
+            $port = $hosts[0]['port'] ?? 0;
 
             if (isset($hosts[0]['host']) && $tls) {
                 $host = 'tls://'.$host;
@@ -207,18 +244,20 @@ class RedisFactory
                 throw new \InvalidArgumentException(sprintf('Redis connection "%s" failed: ', $dsn).$e->getMessage(), 0, $e);
             }
         } elseif (is_a($class, \RedisArray::class, true)) {
+            $addresses = [];
             foreach ($hosts as $i => $host) {
                 switch ($host['scheme']) {
                     case 'tcp':
-                        $hosts[$i] = $host['host'].':'.$host['port'];
+                        $addresses[$i] = ($host['host'] ?? '').':'.($host['port'] ?? 6379);
                         break;
                     case 'tls':
-                        $hosts[$i] = 'tls://'.$host['host'].':'.$host['port'];
+                        $addresses[$i] = 'tls://'.($host['host'] ?? '').':'.($host['port'] ?? 6379);
                         break;
                     default:
-                        $hosts[$i] = $host['path'];
+                        $addresses[$i] = $host['path'] ?? '';
                 }
             }
+            $hosts = $addresses;
             $params['lazy_connect'] = $params['lazy'] ?? true;
             $params['connect_timeout'] = $params['timeout'];
 
@@ -229,21 +268,24 @@ class RedisFactory
             }
 
             if (0 < $params['tcp_keepalive'] && \defined('Redis::OPT_TCP_KEEPALIVE')) {
-                $redis->setOption(\Redis::OPT_TCP_KEEPALIVE, $params['tcp_keepalive']);
+                // RedisArray::setOption 的 value 参数类型为 string（原实现传 int 在 strict_types 下会抛 TypeError）
+                $redis->setOption(\Redis::OPT_TCP_KEEPALIVE, (string) $params['tcp_keepalive']);
             }
         } elseif (is_a($class, \RedisCluster::class, true)) {
+            $addresses = [];
             foreach ($hosts as $i => $host) {
                 switch ($host['scheme']) {
                     case 'tcp':
-                        $hosts[$i] = $host['host'].':'.$host['port'];
+                        $addresses[$i] = ($host['host'] ?? '').':'.($host['port'] ?? 6379);
                         break;
                     case 'tls':
-                        $hosts[$i] = 'tls://'.$host['host'].':'.$host['port'];
+                        $addresses[$i] = 'tls://'.($host['host'] ?? '').':'.($host['port'] ?? 6379);
                         break;
                     default:
-                        $hosts[$i] = $host['path'];
+                        $addresses[$i] = $host['path'] ?? '';
                 }
             }
+            $hosts = $addresses;
 
             try {
                 $redis = new $class(null, $hosts, $params['timeout'], $params['read_timeout'], (bool) $params['persistent'], $params['auth'] ?? '');

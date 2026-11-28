@@ -312,9 +312,11 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface,
             $extraFields[] = 'body';
         }
 
+        $maxBodySize = $config['log_max_body_size'] ?? 1024; // 默认最大 1KB
+
         return new TextFormatter(
             extra: $extraFields,
-            maxBodySize: $config['log_max_body_size'] ?? 1024 // 默认最大 1KB
+            maxBodySize: is_numeric($maxBodySize) ? (int) $maxBodySize : 1024
         );
     }
 
@@ -483,7 +485,9 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface,
         $rawPath = $options['path'] ?? $basePath ?? getcwd();
         $viewPath = rtrim(is_string($rawPath) ? $rawPath : (string) getcwd(), '/');
 
-        return new PhpView($viewPath, $options['extension'] ?? '.php');
+        $extension = $options['extension'] ?? '.php';
+
+        return new PhpView($viewPath, is_string($extension) ? $extension : '.php');
     }
 
     /**
@@ -501,20 +505,26 @@ class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface,
 
         $loader = new FilesystemLoader($loaderPath);
 
-        if (!empty($options['alias'])) {
-            foreach ($options['alias'] as $alias => $path) {
-                $loader->addPath($path, $alias);
+        $aliases = $options['alias'] ?? null;
+        if (is_array($aliases)) {
+            foreach ($aliases as $alias => $path) {
+                if (is_string($path)) {
+                    $loader->addPath($path, (string) $alias);
+                }
             }
         }
 
         $twig = new Twig($loader, $options ?? []);
-        if (!empty($options['globals'])) {
-            foreach ($options['globals'] as $name => $value) {
-                $twig->addGlobal($name, $value);
+        $globals = $options['globals'] ?? null;
+        if (is_array($globals)) {
+            foreach ($globals as $name => $value) {
+                $twig->addGlobal((string) $name, $value);
             }
         }
 
-        return new TwigView($twig, $options['extension'] ?? null);
+        $extension = $options['extension'] ?? null;
+
+        return new TwigView($twig, is_string($extension) ? $extension : null);
     }
 
     /**

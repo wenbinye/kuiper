@@ -64,13 +64,20 @@ class Ephemeral extends AbstractDriver
             $this->allowedClasses = true === $allowedClasses;
         }
         if (isset($options['fillRate'])) {
-            $this->fillRate = (float) $options['fillRate'];
+            $fillRate = $options['fillRate'];
+            $this->fillRate = is_scalar($fillRate) ? (float) $fillRate : $this->fillRate;
         }
         if (isset($options['maxLifetime'])) {
-            $this->maxLifetime = (int) $options['maxLifetime'];
+            $maxLifetime = $options['maxLifetime'];
+            $this->maxLifetime = is_scalar($maxLifetime) ? (int) $maxLifetime : $this->maxLifetime;
         }
         if (isset($options['timeFactory'])) {
-            $this->timeFactory = $options['timeFactory'];
+            $timeFactory = $options['timeFactory'];
+            if (is_callable($timeFactory)) {
+                $this->timeFactory = $timeFactory;
+            } else {
+                $this->timeFactory = 'time';
+            }
         } else {
             $this->timeFactory = 'time';
         }
@@ -83,8 +90,11 @@ class Ephemeral extends AbstractDriver
         }
         $data = $this->store[$key];
         if ($this->serialized && isset($data['data']) && is_string($data['data'])) {
+            // unserialize 内部可能因反序列化对象的 __wakeup 抛出异常（phpstan 无法推断），
+            // 通过 callable 间接调用以保留对这类异常的捕获
+            $unserialize = \Closure::fromCallable('unserialize');
             try {
-                $data['data'] = unserialize($data['data'], ['allowed_classes' => $this->allowedClasses]);
+                $data['data'] = $unserialize($data['data'], ['allowed_classes' => $this->allowedClasses]);
             } catch (\Exception $e) {
                 // 反序列化失败，返回空数组
                 return [];

@@ -65,7 +65,7 @@ final class TracingRedis extends \Redis
      */
     public function set(string $key, mixed $value, mixed $options = null): \Redis|string|bool
     {
-        return $this->traceCommand('SET', fn (): \Redis|string|bool => parent::set($key, $value, $options)); // @phpstan-ignore argument.type
+        return $this->traceCommand('SET', fn (): \Redis|string|bool => parent::set($key, $value, $options));
     }
 
     /**
@@ -140,7 +140,7 @@ final class TracingRedis extends \Redis
 
     public function hSet(string $key, mixed ...$fieldsAndValues): \Redis|int|false
     {
-        return $this->traceCommand('HSET', fn (): \Redis|int|false => parent::hSet($key, ...$fieldsAndValues)); // @phpstan-ignore argument.type
+        return $this->traceCommand('HSET', fn (): \Redis|int|false => parent::hSet($key, ...$fieldsAndValues));
     }
 
     public function hDel(string $key, string $field, string ...$otherFields): \Redis|int|false

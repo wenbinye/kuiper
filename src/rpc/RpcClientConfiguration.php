@@ -204,7 +204,12 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         }
 
         $host = $config['host'] ?? 'localhost';
-        $port = (int) ($config['port'] ?? 8080);
+        if (!is_string($host)) {
+            // 与原 (string) 强转语义一致：标量正常转换，非法配置回退默认值
+            $host = is_scalar($host) ? (string) $host : 'localhost';
+        }
+        $rawPort = $config['port'] ?? 8080;
+        $port = is_numeric($rawPort) ? (int) $rawPort : 8080;
         $path = $config['path'] ?? '/rpc';
         if (!is_string($path)) {
             throw new \InvalidArgumentException('RPC path must be a string, got '.get_debug_type($path));
@@ -217,7 +222,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         }
         $scheme = ($tls || 443 === $port) ? 'https' : 'http';
 
-        return new Endpoint($scheme, (string) $host, $port, path: '/'.ltrim($path, '/'));
+        return new Endpoint($scheme, $host, $port, path: '/'.ltrim($path, '/'));
     }
 
     /**

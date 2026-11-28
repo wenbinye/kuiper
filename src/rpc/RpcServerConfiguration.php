@@ -137,6 +137,9 @@ class RpcServerConfiguration implements DefinitionConfiguration, ConfigAwareInte
                 continue;
             }
             $implementation = $service['implementation'] ?? $service['class'];
+            if (!is_string($implementation)) {
+                continue;
+            }
             $serviceName = self::configString($service['service'] ?? (is_string($key) ? $key : $service['class']));
             $version = self::configString($service['version'] ?? '1.0', '1.0');
             $instance = $container->get($implementation);

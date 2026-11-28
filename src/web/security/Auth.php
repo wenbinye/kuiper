@@ -132,7 +132,7 @@ class Auth implements AuthInterface
             // 如果有 attributes 键，使用它；否则直接使用整个数组
             $attributes = $data['attributes'] ?? $data;
 
-            return new GenericUserIdentity($attributes);
+            return new GenericUserIdentity(is_array($attributes) ? $attributes : $data);
         }
 
         throw new \InvalidArgumentException(sprintf('UserIdentityNormalizer required for class "%s"', $className));

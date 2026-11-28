@@ -210,7 +210,7 @@ class LoggerFactory implements LoggerFactoryInterface
                 throw new \InvalidArgumentException('Log name should only contain string key');
             }
             if (self::ROOT === $item) {
-                if (!isset($this->loggers[$name])) {
+                if (!is_string($name) || !isset($this->loggers[$name])) {
                     $nameText = is_scalar($name) ? (string) $name : get_debug_type($name);
                     throw new \InvalidArgumentException("Invalid log name '$nameText' for '$prefix.$item'");
                 }
@@ -278,6 +278,29 @@ class LoggerFactory implements LoggerFactoryInterface
     }
 
     /**
+     * Monolog 3 的 Level 枚举只接受 100~600 这几个合法取值，
+     * 越界时回退到 ERROR，保证传给 Handler 的级别始终合法.
+     *
+     * @param int $level Monolog 日志级别常量值
+     *
+     * @return 100|200|250|300|400|500|550|600
+     */
+    private function normalizeLogLevel(int $level): int
+    {
+        return match ($level) {
+            100 => 100,
+            200 => 200,
+            250 => 250,
+            300 => 300,
+            400 => 400,
+            500 => 500,
+            550 => 550,
+            600 => 600,
+            default => 400,
+        };
+    }
+
+    /**
      * Creates a Monolog logger instance from configuration settings.
      *
      * @param array<mixed> $settings Logger configuration settings
@@ -293,27 +316,19 @@ class LoggerFactory implements LoggerFactoryInterface
         $logger = new \Monolog\Logger(is_string($name) ? $name : 'unnamed');
         // disable infinite logging loops, because coroutine reenter addRecord function
         $logger->useLoggingLoopDetection(false);
-        $logLevel = $this->parseLogLevel(is_string($level) ? $level : 'error');
+        $logLevel = $this->normalizeLogLevel($this->parseLogLevel(is_string($level) ? $level : 'error'));
 
         if (!empty($settings['console'])) {
-            $logger->pushHandler(new StreamHandler('php://stderr', match ($logLevel) {
-                100 => 100,
-                200 => 200,
-                250 => 250,
-                300 => 300,
-                400 => 400,
-                500 => 500,
-                550 => 550,
-                600 => 600,
-                default => 400,
-            }));
+            $logger->pushHandler(new StreamHandler('php://stderr', $logLevel));
         }
-        if (isset($settings['file'])) {
-            $logger->pushHandler($this->createFileHandler($settings['file'], $logLevel, $settings['rotate'] ?? null));
+        if (isset($settings['file']) && is_string($settings['file'])) {
+            $rotate = $settings['rotate'] ?? null;
+            $logger->pushHandler($this->createFileHandler($settings['file'], $logLevel, is_int($rotate) ? $rotate : null));
         }
-        if (isset($settings['handlers'])) {
-            foreach ($settings['handlers'] as $handlerSetting) {
-                if ($handlerSetting['handler']) {
+        $handlers = $settings['handlers'] ?? null;
+        if (is_array($handlers)) {
+            foreach ($handlers as $handlerSetting) {
+                if (is_array($handlerSetting) && !empty($handlerSetting['handler'])) {
                     $logger->pushHandler($this->createHandler($handlerSetting));
                 } else {
                     throw new \InvalidArgumentException('handler is required');
@@ -338,9 +353,9 @@ class LoggerFactory implements LoggerFactoryInterface
     /**
      * Creates a file or rotating file handler with directory validation.
      *
-     * @param string   $logFile  The path to the log file
-     * @param int      $logLevel The Monolog log level
-     * @param int|null $maxFiles Maximum number of files to keep (for rotating handler), or null for non-rotating
+     * @param string                          $logFile  The path to the log file
+     * @param 100|200|250|300|400|500|550|600 $logLevel The Monolog log level
+     * @param int|null                        $maxFiles Maximum number of files to keep (for rotating handler), or null for non-rotating
      *
      * @return StreamHandler|RotatingFileHandler The file handler instance
      *
@@ -359,11 +374,9 @@ class LoggerFactory implements LoggerFactoryInterface
         }
 
         if (null !== $maxFiles) {
-            // @phpstan-ignore argument.type
             return new RotatingFileHandler($logFile, $maxFiles, $logLevel);
         }
 
-        // @phpstan-ignore argument.type
         return new StreamHandler($logFile, $logLevel);
     }
 

@@ -16,6 +16,7 @@ namespace kuiper\db;
 use kuiper\db\exception\ExecutionFailException;
 use kuiper\db\metadata\MetaModelFactoryInterface;
 use kuiper\db\metadata\MetaModelInterface;
+use kuiper\helper\Arrays;
 use kuiper\swoole\coroutine\Coroutine;
 
 abstract class AbstractCrudRepository implements CrudRepositoryInterface
@@ -625,7 +626,8 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
             if (empty($fields)) {
                 $fields = array_keys($cols);
             }
-            $rows[$idValues[$i]] = $cols;
+            // id 值仅作为 $rows 的内部查找键，按 PHP 数组键转换规则归一化
+            $rows[Arrays::toArrayKey($idValues[$i])] = $cols;
         }
 
         $i = 1;
@@ -636,7 +638,7 @@ abstract class AbstractCrudRepository implements CrudRepositoryInterface
                 $v2 = 'i'.($i++);
                 $caseExp[] = sprintf('when :%s then :%s', $v1, $v2);
                 $bindValues[$v1] = $idValue;
-                $bindValues[$v2] = $rows[$idValue][$field] ?? null;
+                $bindValues[$v2] = $rows[Arrays::toArrayKey($idValue)][$field] ?? null;
             }
             $stmt->set($field, implode(' ', $caseExp).' end');
         }

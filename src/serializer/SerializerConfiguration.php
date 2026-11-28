@@ -138,8 +138,9 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
             ->allowPermissiveTypes();
 
         // 配置缓存
-        if ($config && $config['cache_enabled']) {
-            $mapperBuilder = $mapperBuilder->withCache(new FileSystemCache($config['cache_dir']));
+        if ($config && !empty($config['cache_enabled'])) {
+            $cacheDir = $config['cache_dir'] ?? 'cache/valinor';
+            $mapperBuilder = $mapperBuilder->withCache(new FileSystemCache(is_string($cacheDir) ? $cacheDir : 'cache/valinor'));
         }
 
         return $mapperBuilder;
@@ -151,7 +152,11 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
         $normalizerBuilder = new NormalizerBuilder();
 
         // 必须传实例：类字符串不是 callable，Valinor 会把它登记为属性型 transformer，全局转换失效
-        return $normalizerBuilder->registerTransformer(new DateTimeTransformer()); // @phpstan-ignore argument.type
+        // DateTimeTransformer 无副作用，满足 Valinor 对 pure-callable 的要求
+        /** @var DateTimeTransformer&pure-callable $transformer */
+        $transformer = new DateTimeTransformer();
+
+        return $normalizerBuilder->registerTransformer($transformer);
     }
 
     /**
@@ -175,7 +180,7 @@ class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInt
 
             // 解析白名单
             $allowedClassesStr = $securityConfig['allowed_classes'] ?? '';
-            if (!empty($allowedClassesStr)) {
+            if (is_string($allowedClassesStr) && '' !== $allowedClassesStr) {
                 $allowedClasses = array_map('trim', explode(',', $allowedClassesStr));
                 $allowedClasses = array_filter($allowedClasses, fn ($class) => !empty($class));
             }

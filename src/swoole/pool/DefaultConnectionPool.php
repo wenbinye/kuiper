@@ -380,7 +380,6 @@ class DefaultConnectionPool implements PoolInterface, PoolStatisticsInterface, L
 
             return $connection;
         } catch (\Exception $e) {
-            // @phpstan-ignore nullCoalesce.variable
             $this->handleConnectionCreationFailure($id, $resource ?? null, $e);
             throw ConnectionException::factoryFailed($this->poolName, $id, $e);
         }

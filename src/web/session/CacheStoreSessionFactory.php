@@ -59,10 +59,10 @@ class CacheStoreSessionFactory implements SessionFactoryInterface
         $this->autoStart = !empty($options['auto_start']);
 
         // 从配置中读取密钥
-        if (isset($options['signing_key'])) {
+        if (isset($options['signing_key']) && is_string($options['signing_key'])) {
             $this->signingKey = $options['signing_key'];
         }
-        if (isset($options['encryption_key'])) {
+        if (isset($options['encryption_key']) && is_string($options['encryption_key'])) {
             $this->encryptionKey = $options['encryption_key'];
         }
 

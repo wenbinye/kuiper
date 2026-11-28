@@ -43,9 +43,10 @@ class CacheItem implements CacheItemInterface, CacheConstants
             return $this->value;
         }
         $data = $this->driver->getData($this->key);
+        /** @var array{data?: array<string, mixed>, expiration?: int} $data */
         $now = time();
         if (isset($data['expiration']) && $data['expiration'] > $now) {
-            $this->value = $data['data']['return'];
+            $this->value = ($data['data'] ?? [])['return'] ?? null;
             $this->hit = true;
         } else {
             $this->value = null;

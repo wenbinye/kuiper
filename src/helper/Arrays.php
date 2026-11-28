@@ -16,6 +16,31 @@ namespace kuiper\helper;
 class Arrays
 {
     /**
+     * 将任意值转换为合法的数组键。
+     *
+     * 转换规则与 PHP 数组键的隐式转换保持一致：bool/float/null 分别转换为
+     * int/int/''；数组和无法转换的对象作为键使用时 PHP 会抛出 TypeError，
+     * 这里保持相同行为。
+     */
+    public static function toArrayKey(mixed $key): int|string
+    {
+        if (is_int($key) || is_string($key)) {
+            return $key;
+        }
+        if (null === $key) {
+            return '';
+        }
+        if (is_bool($key)) {
+            return $key ? 1 : 0;
+        }
+        if (is_float($key)) {
+            return (int) $key;
+        }
+
+        throw new \TypeError('Illegal offset type: '.get_debug_type($key));
+    }
+
+    /**
      * @param array<mixed> $arr
      */
     public static function isEmpty(\Countable|array|null $arr): bool
@@ -100,7 +125,7 @@ class Arrays
                     $ret[$elem->$method()] = $elem;
                 }
             } elseif (is_array($elem)) {
-                $ret[$elem[$name] ?? null] = $elem;
+                $ret[self::toArrayKey($elem[$name] ?? null)] = $elem;
             }
         }
 
@@ -149,22 +174,21 @@ class Arrays
     {
         $ret = [];
         foreach ($arr as $elem) {
+            // 用副本做类型判断，避免窄化 $elem 导致返回值类型丢失模板参数
+            $item = $elem;
+            $key = null;
             if (is_callable($groupBy)) {
-                $key = $groupBy($elem);
-            } elseif (is_object($elem)) {
+                $key = $groupBy($item);
+            } elseif (is_object($item)) {
                 $method = 'get'.$groupBy;
-                if (method_exists($elem, $method)) {
-                    $key = $elem->$method();
-                } else {
-                    $key = null;
+                if (method_exists($item, $method)) {
+                    $key = $item->$method();
                 }
-            } elseif (is_array($elem)) {
-                $key = $elem[$groupBy] ?? null;
-            } else {
-                $key = null;
+            } elseif (is_array($item)) {
+                $key = $item[$groupBy] ?? null;
             }
             if (null === $key || is_scalar($key)) {
-                $ret[$key][] = $elem;
+                $ret[self::toArrayKey($key)][] = $elem;
             } else {
                 $groupByLabel = is_callable($groupBy) ? 'callable' : $groupBy;
                 throw new \InvalidArgumentException("Cannot group by key '$groupByLabel', support only scalar type, got ".get_debug_type($key));
@@ -189,7 +213,7 @@ class Arrays
                 $key = null;
             }
             if (null === $key || is_scalar($key)) {
-                $ret[$key][] = $elem;
+                $ret[self::toArrayKey($key)][] = $elem;
             } else {
                 $groupByLabel = $groupBy;
                 throw new \InvalidArgumentException("Cannot group by key '$groupByLabel', support only scalar type, got ".get_debug_type($key));
@@ -226,7 +250,7 @@ class Arrays
         foreach ($columnMap as $key => $newKey) {
             if (array_key_exists($key, $arr)) {
                 unset($ret[$key]);
-                $ret[$newKey] = $arr[$key];
+                $ret[self::toArrayKey($newKey)] = $arr[$key];
             }
         }
 
@@ -286,7 +310,7 @@ class Arrays
             if ($arr instanceof \ArrayAccess) {
                 foreach ($includedKeys as $key) {
                     if ($arr->offsetExists($key)) {
-                        $ret[$key] = $arr[$key];
+                        $ret[self::toArrayKey($key)] = $arr[$key];
                     }
                 }
             } else {
@@ -325,9 +349,12 @@ class Arrays
         $ret = [];
         foreach ($includedKeys as $name) {
             if (is_object($arr) && isset($arr->$name)) {
-                $ret[$name] = $arr->$name;
-            } elseif (is_array($arr) && isset($arr[$name])) {
-                $ret[$name] = $arr[$name];
+                $ret[self::toArrayKey($name)] = $arr->$name;
+            } elseif (is_array($arr)) {
+                $key = self::toArrayKey($name);
+                if (isset($arr[$key])) {
+                    $ret[$key] = $arr[$key];
+                }
             }
         }
 

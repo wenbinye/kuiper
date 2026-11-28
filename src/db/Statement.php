@@ -192,8 +192,13 @@ class Statement implements StatementInterface
     {
         if (is_string($condition)) {
             $query = $this->query;
+            // $args 元素是 bind 数组；兼容单个标量 bind 的旧调用（where($cond, $value)）
+            $bind = [];
+            if ([] !== $args) {
+                $bind = is_array($args[0]) ? $args[0] : [$args[0]];
+            }
             /** @var WhereInterface $query */
-            $query->where($condition, ...$args); // @phpstan-ignore varTag.nativeType
+            $query->where($condition, $bind); // @phpstan-ignore varTag.nativeType
         } elseif (is_array($condition)) {
             $this->addWhere($condition);
         } else {
@@ -236,7 +241,7 @@ class Statement implements StatementInterface
      */
     public function like(string $column, string $value): static
     {
-        return $this->where($column.' LIKE ?', $value);
+        return $this->where($column.' LIKE ?', [$value]);
     }
 
     /**
@@ -565,14 +570,15 @@ class Statement implements StatementInterface
             $cond = '('.implode(' AND ', array_map(static function ($field) {
                 return $field.'=?';
             }, array_keys($condition))).')';
+            // bind 是整个值列表；原先的 ...$args 展开在多条件时会 TypeError
             $args = array_values($condition);
 
             /** @var WhereInterface $query */
             $query = $this->query; // @phpstan-ignore varTag.nativeType
             if (self::OPERATOR_AND === $op) {
-                $query->where($cond, ...$args);
+                $query->where($cond, $args);
             } else {
-                $query->orWhere($cond, ...$args);
+                $query->orWhere($cond, $args);
             }
         }
     }
@@ -586,10 +592,11 @@ class Statement implements StatementInterface
             $condition = sprintf('%s %s (%s)', $field, $in, implode(',', array_fill(0, count($values), '?')));
             /** @var WhereInterface $query */
             $query = $this->query; // @phpstan-ignore varTag.nativeType
+            // bind 是整个值列表；原先的 ...$values 展开在多元素时会 TypeError
             if (self::OPERATOR_AND === $op) {
-                $query->where($condition, ...$values);
+                $query->where($condition, $values);
             } else {
-                $query->orWhere($condition, ...$values);
+                $query->orWhere($condition, $values);
             }
         }
 

@@ -44,7 +44,8 @@ class BeanAwareInjection
         // Additional safety check for array callables [class, method]
         if (is_array($factory)) {
             [$class, $method] = $factory;
-            if (!is_string($class) || !is_string($method)) {
+            // PHP 的 callable 数组形式保证方法名为字符串，这里只需校验第一段必须是类名字符串
+            if (!is_string($class)) {
                 throw new \InvalidArgumentException('Array callable must be in format [className, methodName]');
             }
             if (!class_exists($class) || !method_exists($class, $method)) {

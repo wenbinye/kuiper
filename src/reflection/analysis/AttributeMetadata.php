@@ -228,9 +228,18 @@ class AttributeMetadata implements ReflectionAttributeInterface
         $normalized = [];
         if (is_array($arguments)) {
             foreach ($arguments as $argument) {
-                if (is_array($argument) && isset($argument['type']) && is_string($argument['type'])) {
-                    $normalized[] = $argument;
+                if (!is_array($argument) || !isset($argument['type']) || !is_string($argument['type'])) {
+                    continue;
                 }
+                // 参数字段名（type/value/name/class/constant/expr_type）均为字符串键，
+                // 非字符串键属于损坏的缓存数据，跳过
+                $normalizedArgument = [];
+                foreach ($argument as $key => $value) {
+                    if (is_string($key)) {
+                        $normalizedArgument[$key] = $value;
+                    }
+                }
+                $normalized[] = $normalizedArgument;
             }
         }
 

@@ -37,8 +37,10 @@ class CacheSessionHandler implements \SessionHandlerInterface, \SessionIdInterfa
         private readonly CacheItemPoolInterface $cache,
         array $options = [],
     ) {
-        $this->prefix = $options['prefix'] ?? 'session_';
-        $this->lifetime = (int) ($options['lifetime'] ?? 3600);
+        $prefix = $options['prefix'] ?? 'session_';
+        $lifetime = $options['lifetime'] ?? 3600;
+        $this->prefix = is_string($prefix) ? $prefix : 'session_';
+        $this->lifetime = is_numeric($lifetime) ? (int) $lifetime : 3600;
     }
 
     /**

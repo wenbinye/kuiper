@@ -160,7 +160,7 @@ class ErrorHandler implements ErrorHandlerInterface, LoggerAwareInterface
      * Slim's error handling requirements. Consider a fully-feature solution such
      * as willdurand/negotiation for any other situation.
      *
-     * @param array<mixed> $contentTypes
+     * @param array<array-key, string> $contentTypes
      */
     public static function determineContentType(ServerRequestInterface $request, array $contentTypes): ?string
     {

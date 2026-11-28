@@ -50,7 +50,8 @@ class ControllerInvocationStrategy implements RequestHandlerInvocationStrategyIn
             throw new \BadMethodCallException(sprintf('%s::initialize() should return %s, got %s', get_class($controller), ResponseInterface::class, get_debug_type($initResult)));
         }
 
-        $methodName = is_array($callable) && isset($callable[1]) && is_string($callable[1]) ? $callable[1] : '';
+        // $callable 已由 PHP 保证是 callable，数组形式必然是 [对象/类名, 方法名字符串]
+        $methodName = is_array($callable) ? $callable[1] : '';
         $handler = [$controller, $methodName];
         if (!is_callable($handler)) {
             throw new \BadMethodCallException(sprintf('%s::%s() is not callable', get_class($controller), $methodName));

@@ -242,7 +242,7 @@ class ClassNodeVisitor extends NodeVisitorAbstract
      *
      * @param Arg $arg
      *
-     * @return array{type: string, value: mixed, name: string|null}
+     * @return array{type: string, value?: mixed, name: string|null, class?: string, constant?: string, expr_type?: string}
      */
     private function parseArgument(Arg $arg): array
     {
@@ -278,7 +278,6 @@ class ClassNodeVisitor extends NodeVisitorAbstract
 
         // Handle class constants (ClassName::CONSTANT)
         if ($value instanceof ClassConstFetch) {
-            // @phpstan-ignore return.type
             return [
                 'type' => 'class_constant',
                 'class' => $this->resolveName($value->class),
@@ -288,7 +287,6 @@ class ClassNodeVisitor extends NodeVisitorAbstract
         }
 
         // For complex expressions we can't evaluate statically
-        // @phpstan-ignore return.type
         return [
             'type' => 'expression',
             'expr_type' => $value->getType(),
@@ -328,6 +326,9 @@ class ClassNodeVisitor extends NodeVisitorAbstract
             } else {
                 // Associative array item
                 $key = $this->parseArrayValue($item->key);
+                if (!is_int($key) && !is_string($key)) {
+                    continue;
+                }
                 $result[$key] = $value;
             }
         }

@@ -54,7 +54,9 @@ class Logger extends AbstractLogger
      */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
-        if (self::$LEVELS[$level] <= $this->logLevel) {
+        // LEVELS 只按字符串键存放，未知或非法级别按 0（最高优先级）处理，始终记录
+        $levelValue = is_string($level) && isset(self::$LEVELS[$level]) ? self::$LEVELS[$level] : 0;
+        if ($levelValue <= $this->logLevel) {
             $this->logger->log($level, $message, $context);
         }
     }

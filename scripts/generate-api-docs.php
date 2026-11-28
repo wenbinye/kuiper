@@ -53,6 +53,7 @@ class ApiDocGenerator
 
         $attributes = [
             // DI 属性
+            'kuiper\\di\\attribute\\Service',
             'kuiper\\di\\attribute\\Component',
             'kuiper\\di\\attribute\\Configuration',
             'kuiper\\di\\attribute\\Bean',

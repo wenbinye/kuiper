@@ -134,7 +134,9 @@ final class Field implements \Serializable
                     return $object->{$this->getter}();
                 };
             } else {
-                $property = new \ReflectionProperty($this->className, $this->name);
+                $className = $this->className;
+                /** @var class-string $className */
+                $property = new \ReflectionProperty($className, $this->name);
                 $this->getFunction = static function ($object) use ($property) {
                     return $property->getValue($object);
                 };
@@ -161,7 +163,9 @@ final class Field implements \Serializable
                     $object->{$this->setter}($value);
                 };
             } else {
-                $property = new \ReflectionProperty($this->className, $this->name);
+                $className = $this->className;
+                /** @var class-string $className */
+                $property = new \ReflectionProperty($className, $this->name);
                 if ($property->isReadOnly()) {
                     throw new \InvalidArgumentException("Cannot set read-only property {$this->className}::{$this->name}");
                 }

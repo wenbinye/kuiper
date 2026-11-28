@@ -269,7 +269,7 @@ class Serializer implements SerializerInterface
             return $object->jsonSerialize();
         }
         foreach ($this->normalizers as $className => $normalizer) {
-            if ($object instanceof $className) {
+            if (is_string($className) && $object instanceof $className) {
                 return $normalizer->normalize($object);
             }
         }

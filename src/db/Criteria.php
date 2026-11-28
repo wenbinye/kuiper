@@ -233,7 +233,8 @@ class Criteria
         foreach ($columns as $column) {
             $values = [];
             foreach ($naturalIds as $naturalId) {
-                $values[$naturalId[$column]] = true;
+                // 键值只用于统计去重个数，按 PHP 数组键转换规则归一化
+                $values[Arrays::toArrayKey($naturalId[$column])] = true;
             }
             $groupCounts[$column] = count($values);
         }
@@ -415,7 +416,7 @@ class Criteria
         if (!empty($this->bindValues)) {
             $copy->bindValues = [];
             foreach ($this->bindValues as $name => $value) {
-                $copy->bindValues[$columnAlias[$name] ?? $name] = $value;
+                $copy->bindValues[Arrays::toArrayKey($columnAlias[$name] ?? $name)] = $value;
             }
         }
 

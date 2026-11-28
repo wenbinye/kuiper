@@ -182,7 +182,8 @@ class DbConfiguration implements DefinitionConfiguration, ConfigAwareInterface
             is_numeric($port) ? (int) $port : 3306
         );
         if (isset($config['charset'])) {
-            $dsn .= 'charset='.$config['charset'];
+            $charset = $config['charset'];
+            $dsn .= 'charset='.(is_scalar($charset) ? (string) $charset : '');
         }
 
         return $dsn;

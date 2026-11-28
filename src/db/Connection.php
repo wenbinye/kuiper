@@ -197,7 +197,7 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
     {
         $this->connectToDatabase();
 
-        return $this->requirePdo()->errorCode();
+        return $this->requirePdo()->errorCode() ?? '';
     }
 
     /**
@@ -256,6 +256,9 @@ class Connection extends \PDO implements ConnectionInterface, EventDispatcherAwa
 
     /**
      * {@inheritdoc}
+     *
+     * @param string $statement
+     * @param int    $mode
      */
     public function query($statement, $mode = \PDO::ATTR_DEFAULT_FETCH_MODE, ...$fetch_mode_args): \PDOStatement|false
     {

@@ -155,7 +155,7 @@ class ArrayCache implements CacheInterface
     /**
      * {@inheritdoc}
      *
-     * @param iterable<mixed> $values
+     * @param iterable<string, mixed> $values 键必须为字符串（与 PSR-16 键规范一致）
      */
     public function setMultiple($values, $ttl = null): bool
     {

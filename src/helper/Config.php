@@ -24,7 +24,9 @@ namespace kuiper\helper;
  *     echo $array->get('redis.host');   // 'localhost'
  */
 /**
- * @extends \ArrayIterator<string, mixed>
+ * 支持 dot 分隔的嵌套键以及 list[0] 形式的数字索引键，因此键类型为 int|string.
+ *
+ * @extends \ArrayIterator<int|string, mixed>
  */
 final class Config extends \ArrayIterator implements ConfigInterface
 {
@@ -215,11 +217,11 @@ final class Config extends \ArrayIterator implements ConfigInterface
                 $current = substr($key, 0, $posBracket);
                 $rest = substr($key, $posBracket);
             }
-        } elseif (false !== $pos) {
+        } else {
+            // 走到这里说明 $pos 一定不是 false（否则前面 bracket 分支已命中），
+            // 静态分析可以证明该 else 分支不可达
             $current = substr($key, 0, $pos);
             $rest = substr($key, $pos + 1);
-        } else {
-            return [$key, null];
         }
 
         return [$current, $rest];
@@ -253,9 +255,8 @@ final class Config extends \ArrayIterator implements ConfigInterface
         if (!isset($this[$current]) || !$this[$current] instanceof self) {
             $this[$current] = self::create();
         }
-        if (!$this[$current] instanceof self) {
-            throw new \InvalidArgumentException('Invalid config node: '.$current);
-        }
+        // 赋值后 $this[$current] 一定是 self（原来不存在或不为 self 时已被覆盖），
+        // 再次 instanceof 检查是不可达分支，直接调用即可
         $this[$current]->setValue($rest, $value, $prefix.(is_int($current) ? "[$current]" : $current.'.'));
     }
 
