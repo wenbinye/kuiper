@@ -372,6 +372,18 @@ class RpcClientConfigurationTest extends TestCase
 
     // --- v0.8 兼容 ---
 
+    public function testPositionalArgumentsMatchV08Order(): void
+    {
+        // 位置顺序与 v0.8 一致（service, version, ns），v0.8 的位置传参代码升级后语义不变
+        $rpcClient = new RpcClient('IpObj', '1.0', 'winwin-ip');
+
+        $this->assertSame('IpObj', $rpcClient->getService());
+        $this->assertSame('1.0', $rpcClient->getVersion());
+        $this->assertSame('winwin-ip', $rpcClient->getNamespace());
+    }
+
+    // --- v0.8 兼容 ---
+
     public function testLegacyJsonRpcClientEnvPrefixIsSupported(): void
     {
         // v0.8 的约定：JSONRPC_CLIENT_{接口全类名大写}__ENDPOINT

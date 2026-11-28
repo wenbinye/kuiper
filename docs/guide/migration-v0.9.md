@@ -61,20 +61,11 @@ try {
 - `responseParser` 收到的仍是**传输层响应**（`TransportResponseInterface`，可用 `getContent()` / `getMetadata()`），
   与 v0.8 的 `HttpJsonResponseFactory` 契约一致
 
-### 8. `RpcClient` 属性：位置参数顺序与 `endpoint` / `protocol`
+### 8. `RpcClient` 属性：`endpoint` / `protocol` 已恢复，参数顺序与 v0.8 一致
 
-v0.8 的 `RpcClient` 构造是 `(service, version, ns, protocol, endpoint, name)`，
-v0.9 是 `(ns, service, version, serialization, name)`：
-
-```php
-// v0.8：service = 'my-service'
-new RpcClient('my-service');
-// v0.9：ns = 'my-service'（语义变了，且不会报错）
-new RpcClient('my-service');
-```
-
-**位置传参的代码必须改成具名传参**（`new RpcClient(service: 'my-service')`）；
-tars-generator 生成的代码本来就是具名的，不受影响。
+v0.9 的 `RpcClient` 构造参数顺序与 v0.8 保持一致（`(service, version, ns, ...)`），
+位置传参的 v0.8 代码升级后语义不变。新增的 `serialization` 参数位于第 4 位
+（v0.8 第 4 位是 `protocol`，位置传参两者语义相近，具名传参不受影响）。
 
 `protocol` 与 `endpoint` 两个参数在 v0.9 早期版本被移除，导致 v0.8 的
 `#[RpcClient(endpoint: 'http://host:8000/rpc')]` 直接抛“未知命名参数”。现已恢复：
@@ -180,6 +171,7 @@ codec 配置只接受 `tars`（v0.9 曾提供 `v08` / `legacy-v08` 别名，已�
 | `getEndpoint()` / `getProtocol()` / `getNamespace()`（attribute 读取） | 三个方法均已恢复 |
 | `JSONRPC_CLIENT_{接口全类名}__*` 环境变量 | 仍然生效（新前缀优先） |
 | `RpcServerRpcRequestHandler::serve()` 的子类覆写 | 已恢复 public，覆写继续有效 |
+| `new RpcClient('IpObj', '1.0', 'ns')`（位置传参） | 构造参数顺序与 v0.8 保持一致（`service, version, ns`），升级后语义不变 |
 
 ## 五、与 v0.8 的互操作
 
@@ -242,12 +234,10 @@ return function (Psr\Container\ContainerInterface $container) {
 1. 替换 `->connect()` 为 `->connectToDatabase()`（PHP 8.4 起 `PDO::connect()` 是静态方法，
    `Connection extends PDO` 无法再声明同名实例方法）。
 2. 自定义 `StatementInterface` 实现类补齐 `getLastInsertId(): ?string`。
-3. 手写 `new RpcClient(...)` 的位置传参改成具名传参（v0.9 的位置顺序是 `ns, service, version`，
-   与 v0.8 的 `service, version, ns` 相反）。
-4. 自定义 `ConnectionInterface`、`HttpProxyClientFactory` 子类按新签名调整。
-5. 依赖 `src/resilience/` 的代码迁移到独立实现。
-6. 依赖 `#[Async]` / `#[Enumerated]` 的代码改为同步实现或新的等价方案。
-7. 服务端若用 v0.8 的 `application.server.ports` + `jsonRpcHttpRequestListener` 双端口模型，
+3. 自定义 `ConnectionInterface`、`HttpProxyClientFactory` 子类按新签名调整。
+4. 依赖 `src/resilience/` 的代码迁移到独立实现。
+5. 依赖 `#[Async]` / `#[Enumerated]` 的代码改为同步实现或新的等价方案。
+6. 服务端若用 v0.8 的 `application.server.ports` + `jsonRpcHttpRequestListener` 双端口模型，
    改为 `application.http.rpc_path` / `rpc_port`（v0.9 已保留双端口兼容，
    设 `APP_JSONRPC_PORT` 即可沿用旧部署）。
 
@@ -260,8 +250,8 @@ return function (Psr\Container\ContainerInterface $container) {
    可以保留——写成继承 `RpcClientConfiguration` / `RpcServerConfiguration` 的同名 shim 即可。
 10. 客户端地址环境变量 `JSONRPC_CLIENT_*__*` 仍然生效，不必改成 `RPC_{NS}_{SERVICE}__*`。
 11. 命令类可以保留 v0.8 的 `kuiper\di\attribute\Command` + `configure()`/`execute()` 写法。
-12. 自定义 RPC 中间件、`#[RpcClient]` 的 attribute 读取（`getEndpoint()` / `getProtocol()` /
-    `getNamespace()`）、`serve()` 的子类覆写都不需要改。
+12. 自定义 RPC 中间件、`#[RpcClient]` 的 attribute 读取（含位置传参，顺序与 v0.8 一致；
+    `getEndpoint()` / `getProtocol()` / `getNamespace()`）、`serve()` 的子类覆写都不需要改。
 
 **升级后建议**
 

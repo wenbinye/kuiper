@@ -19,10 +19,16 @@ use kuiper\di\MetadataComponentInterface;
 #[\Attribute(\Attribute::TARGET_CLASS)]
 class RpcClient extends Component implements MetadataComponentInterface
 {
+    /**
+     * 参数顺序与 v0.8 保持一致（service, version, ns），避免 v0.8 升级时位置传参静默改变语义。
+     *
+     * v0.8: (service, version, ns, protocol, endpoint, name)
+     * v0.9: (service, version, ns, serialization, name, protocol, endpoint)
+     */
     public function __construct(
-        private readonly string $ns = '',
         private readonly string $service = '',
         private readonly string $version = '',
+        private readonly string $ns = '',
         private readonly string $serialization = 'jsonrpc',
         ?string $name = null,
         // v0.8 兼容：v0.8 的 RpcClient 带 protocol 与 endpoint，v0.9 早期版本移除了它们，
