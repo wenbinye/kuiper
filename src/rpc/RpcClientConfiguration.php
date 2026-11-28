@@ -13,9 +13,13 @@ use kuiper\di\ComponentCollection;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
 use kuiper\helper\ConfigAwareTrait;
+
+use function kuiper\helper\env;
+
 use kuiper\reflection\ReflectionDocBlockFactoryInterface;
 use kuiper\rpc\attribute\RpcClient;
 use kuiper\rpc\client\DefaultRpcRequestHandler;
+use kuiper\rpc\client\middleware\ServiceDiscovery;
 use kuiper\rpc\client\ProxyGenerator;
 use kuiper\rpc\client\RpcExecutorFactory;
 use kuiper\rpc\client\RpcRequestFactory;
@@ -25,10 +29,13 @@ use kuiper\rpc\codec\RequestCodecInterface;
 use kuiper\rpc\codec\ResponseCodecInterface;
 use kuiper\rpc\codec\TarsHttpJsonRpcCodec;
 use kuiper\rpc\middleware\MiddlewareInterface;
+use kuiper\rpc\servicediscovery\DnsServiceResolver;
+use kuiper\rpc\servicediscovery\StaticServiceResolver;
 use kuiper\rpc\transporter\Endpoint;
 use kuiper\rpc\transporter\GuzzleHttpTransporter;
 use kuiper\serializer\SerializerInterface;
 use Psr\Container\ContainerInterface;
+use Psr\SimpleCache\CacheInterface;
 
 #[Configuration(dependsOn: [
     \kuiper\serializer\SerializerConfiguration::class,
@@ -54,6 +61,14 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
                         'path' => '/rpc',
                     ],
                     'services' => [],
+                    // 服务发现：默认关闭；type=static 用静态地址表，type=dns 走 DNS 解析
+                    'service_discovery' => [
+                        'enabled' => 'true' === env('RPC_SERVICE_DISCOVERY_ENABLED', 'false'),
+                        'type' => env('RPC_SERVICE_DISCOVERY_TYPE', 'static'),
+                        'load_balance' => env('RPC_SERVICE_DISCOVERY_LOAD_BALANCE', 'round_robin'),
+                        // 静态地址表：键为 ServiceLocator（namespace:name:version）或服务名，值为地址列表
+                        'services' => [],
+                    ],
                 ],
             ],
         ]);
@@ -169,6 +184,9 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
      * 解析配置里的客户端中间件（default 与 services 都支持 `middlewares` 键，
      * 字符串按容器 Bean 解析，用于挂 OTel 等 RPC 埋点）.
      *
+     * 服务发现开启时，`ServiceDiscovery` 中间件会被自动放在链首
+     * （它必须早于 codec 编码执行，才能用解析出的地址替换请求地址）.
+     *
      * @param array<mixed> $config
      *
      * @return array<int, MiddlewareInterface>
@@ -176,6 +194,10 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     private function resolveMiddlewares(ContainerInterface $container, array $config): array
     {
         $middlewares = [];
+        $serviceDiscovery = $this->createServiceDiscoveryMiddleware($container, $config);
+        if (null !== $serviceDiscovery) {
+            $middlewares[] = $serviceDiscovery;
+        }
         $configured = $config['middlewares'] ?? [];
         $configured = is_array($configured) ? $configured : [];
         foreach ($configured as $middleware) {
@@ -186,6 +208,70 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         }
 
         return $middlewares;
+    }
+
+    /**
+     * 按配置创建服务发现中间件（未开启时返回 null）.
+     *
+     * resolver 类型（`service_discovery.type`）：
+     *  - `static`（默认）：静态地址表 `services`；
+     *  - `dns`：DNS 解析，主机名模板见 DnsServiceResolver。
+     *
+     * @param array<mixed> $config
+     */
+    private function createServiceDiscoveryMiddleware(ContainerInterface $container, array $config): ?MiddlewareInterface
+    {
+        $settings = $config['service_discovery'] ?? [];
+        if (!is_array($settings) || true !== ($settings['enabled'] ?? false)) {
+            return null;
+        }
+
+        $type = $settings['type'] ?? 'static';
+        $resolver = 'dns' === $type
+            ? $this->createDnsServiceResolver($settings)
+            : $this->createStaticServiceResolver($settings);
+
+        $cache = $container->get(CacheInterface::class);
+        if (!$cache instanceof CacheInterface) {
+            throw new \RuntimeException('CacheInterface is not available, service discovery requires a PSR-16 cache');
+        }
+
+        $loadBalance = $settings['load_balance'] ?? 'round_robin';
+
+        return new ServiceDiscovery($resolver, $cache, is_string($loadBalance) ? $loadBalance : 'round_robin');
+    }
+
+    /**
+     * @param array<mixed> $settings
+     */
+    private function createDnsServiceResolver(array $settings): DnsServiceResolver
+    {
+        $template = $settings['hostname_template'] ?? DnsServiceResolver::DEFAULT_HOSTNAME_TEMPLATE;
+        $protocol = $settings['protocol'] ?? 'tcp';
+        $queryPrefix = $settings['query_prefix'] ?? '';
+
+        return DnsServiceResolver::create(
+            is_string($template) ? $template : DnsServiceResolver::DEFAULT_HOSTNAME_TEMPLATE,
+            is_string($protocol) ? $protocol : 'tcp',
+            is_string($queryPrefix) ? $queryPrefix : '',
+        );
+    }
+
+    /**
+     * @param array<mixed> $settings
+     */
+    private function createStaticServiceResolver(array $settings): StaticServiceResolver
+    {
+        $services = $settings['services'] ?? [];
+        $serviceMap = [];
+        foreach (is_array($services) ? $services : [] as $key => $addresses) {
+            if (!is_string($key) || !is_array($addresses)) {
+                continue;
+            }
+            $serviceMap[$key] = array_values(array_filter($addresses, static fn ($a): bool => is_string($a)));
+        }
+
+        return new StaticServiceResolver($serviceMap);
     }
 
     /**

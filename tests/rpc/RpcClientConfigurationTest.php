@@ -6,12 +6,14 @@ namespace kuiper\rpc\tests;
 
 use kuiper\helper\Config;
 use kuiper\rpc\attribute\RpcClient;
+use kuiper\rpc\client\middleware\ServiceDiscovery;
 use kuiper\rpc\client\RpcExecutorFactory;
 use kuiper\rpc\codec\CodecRegistry;
 use kuiper\rpc\codec\HttpJsonRpcCodec;
 use kuiper\rpc\codec\RequestCodecInterface;
 use kuiper\rpc\codec\ResponseCodecInterface;
 use kuiper\rpc\codec\TarsHttpJsonRpcCodec;
+use kuiper\rpc\middleware\MiddlewareInterface;
 use kuiper\rpc\message\RpcRequestInterface;
 use kuiper\rpc\RpcClientConfiguration;
 use kuiper\serializer\Serializer;
@@ -245,6 +247,83 @@ class RpcClientConfigurationTest extends TestCase
 
         $this->assertTrue($codec->supports('https', 'jsonrpc'));
         $this->assertTrue($codec->supports('https', 'tars'));
+    }
+
+    // --- 服务发现接线 ---
+
+    public function testServiceDiscoveryDisabledByDefault(): void
+    {
+        $factory = $this->createExecutorFactory(new RpcClient(service: 'IpObj'));
+
+        $classNames = array_map('get_class', $this->getMiddlewares($factory));
+
+        $this->assertNotContains(ServiceDiscovery::class, $classNames);
+    }
+
+    public function testServiceDiscoveryMiddlewareAddedWhenEnabled(): void
+    {
+        $factory = $this->createExecutorFactory(new RpcClient(service: 'IpObj'), [
+            'default' => [
+                'service_discovery' => [
+                    'enabled' => true,
+                    'services' => ['demo:demo.DemoService:1.0' => ['http://10.0.0.1:8080']],
+                ],
+            ],
+        ]);
+
+        $middlewares = $this->getMiddlewares($factory);
+
+        // 服务发现必须位于链首：它要赶在 codec 编码之前把解析出的地址写入请求
+        $this->assertNotEmpty($middlewares);
+        $this->assertInstanceOf(ServiceDiscovery::class, $middlewares[0]);
+    }
+
+    public function testDnsServiceDiscoveryMiddlewareAddedWhenEnabled(): void
+    {
+        $factory = $this->createExecutorFactory(new RpcClient(service: 'IpObj'), [
+            'default' => [
+                'service_discovery' => [
+                    'enabled' => true,
+                    'type' => 'dns',
+                ],
+            ],
+        ]);
+
+        $middlewares = $this->getMiddlewares($factory);
+
+        $this->assertNotEmpty($middlewares);
+        $this->assertInstanceOf(ServiceDiscovery::class, $middlewares[0]);
+    }
+
+    private function createExecutorFactory(RpcClient $rpcClient, array $rpcConfig = []): RpcExecutorFactory
+    {
+        $this->configuration->setConfig(Config::create(['application' => ['rpc' => $rpcConfig]]));
+        // 与容器构建一致：先走 getDefinitions() 填充 application.rpc 的默认值
+        $this->configuration->getDefinitions();
+        $container = new class() implements ContainerInterface {
+            public function get(string $id): mixed
+            {
+                return \Psr\SimpleCache\CacheInterface::class === $id
+                    ? new \kuiper\cache\ArrayCache()
+                    : new Serializer();
+            }
+
+            public function has(string $id): bool
+            {
+                return true;
+            }
+        };
+
+        /** @var RpcExecutorFactory $factory */
+        return $this->invokeMethod($this->configuration, 'createExecutorFactory', [$container, $rpcClient]);
+    }
+
+    /**
+     * @return MiddlewareInterface[]
+     */
+    private function getMiddlewares(RpcExecutorFactory $factory): array
+    {
+        return (new \ReflectionProperty($factory, 'middlewares'))->getValue($factory);
     }
 
     // --- endpoint ---

@@ -18,7 +18,7 @@ use kuiper\rpc\transporter\Endpoint;
 class ServiceEndpoint
 {
     /**
-     * @param Endpoint[] $endpoints
+     * @param list<Endpoint> $endpoints
      */
     public function __construct(
         private readonly array $endpoints = [],
@@ -26,7 +26,7 @@ class ServiceEndpoint
     }
 
     /**
-     * @return array<mixed>
+     * @return list<Endpoint>
      */
     public function getEndpoints(): array
     {
@@ -51,9 +51,9 @@ class ServiceEndpoint
 
     public function remove(Endpoint $endpoint): self
     {
-        return new self(array_filter(
+        return new self(array_values(array_filter(
             $this->endpoints,
             fn (Endpoint $e) => !$e->equals($endpoint)
-        ));
+        )));
     }
 }
