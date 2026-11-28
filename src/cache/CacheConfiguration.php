@@ -29,6 +29,8 @@ use kuiper\helper\ConfigAwareTrait;
 use function kuiper\helper\env;
 
 use kuiper\helper\Text;
+use kuiper\otel\redis\RedisTracer;
+use kuiper\otel\redis\TracingRedis;
 use kuiper\swoole\coroutine\Coroutine;
 use kuiper\swoole\pool\ConnectionProxyGenerator;
 use kuiper\swoole\pool\PoolFactoryInterface;
@@ -112,10 +114,22 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         if (!isset($redisConfig)) {
             $redisConfig = [];
         }
-        $connect = static function () use ($redisConfig): \Redis {
+        // OTel Redis 埋点启用时（redisTracer Bean 存在），把连接换成带 span 的 TracingRedis
+        $redisTracer = null;
+        if ($container->has(RedisTracer::class)) {
+            $tracer = $container->get(RedisTracer::class);
+            if ($tracer instanceof RedisTracer) {
+                $redisTracer = $tracer;
+                $redisConfig['class'] = TracingRedis::class;
+            }
+        }
+        $connect = static function () use ($redisConfig, $redisTracer): \Redis {
             $connection = RedisFactory::createConnection(RedisFactory::buildDsn($redisConfig), $redisConfig);
             if (!$connection instanceof \Redis) {
                 throw new \RuntimeException('Redis cluster connection is not supported by the redis bean');
+            }
+            if ($connection instanceof TracingRedis && null !== $redisTracer) {
+                $connection->setTracer($redisTracer);
             }
 
             return $connection;
