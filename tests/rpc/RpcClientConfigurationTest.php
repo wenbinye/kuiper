@@ -372,6 +372,102 @@ class RpcClientConfigurationTest extends TestCase
 
     // --- v0.8 兼容 ---
 
+    /**
+     * v0.8 的客户端地址约定（JSONRPC_CLIENT_{接口全类名}__ENDPOINT，完整 URL）
+     * 必须真的作用到请求地址上，而不只是出现在配置数组里。
+     */
+    public function testLegacyEndpointEnvIsUsedAsRequestAddress(): void
+    {
+        $rpcClient = new RpcClient(service: 'IpObj', ns: 'winwin-ip');
+        $this->setEnv(
+            'JSONRPC_CLIENT_WINWIN_IP_CLIENT_INTEGRATION_IP_IPSERVANT__ENDPOINT',
+            'http://legacy-host:18081/legacy-rpc'
+        );
+
+        $endpoint = $this->createEndpointFor($rpcClient, 'winwin\\ip\\client\\integration\\ip\\IpServant');
+
+        $this->assertSame('legacy-host', $endpoint->getHost());
+        $this->assertSame(18081, $endpoint->getPort());
+        $this->assertSame('/legacy-rpc', $endpoint->getPath());
+    }
+
+    /**
+     * attribute 上的 endpoint（v0.8 的 #[RpcClient(endpoint: ...)]）同样要作用到请求地址上。
+     */
+    public function testAttributeEndpointIsUsedAsRequestAddress(): void
+    {
+        $rpcClient = new RpcClient(service: 'IpObj', ns: 'winwin-ip', endpoint: 'http://attr-host:19090/rpc');
+
+        $endpoint = $this->createEndpointFor($rpcClient);
+
+        $this->assertSame('attr-host', $endpoint->getHost());
+        $this->assertSame(19090, $endpoint->getPort());
+        $this->assertSame('/rpc', $endpoint->getPath());
+    }
+
+    /**
+     * 环境变量优先于 attribute 上的 endpoint。
+     */
+    public function testEnvOverridesAttributeEndpoint(): void
+    {
+        $rpcClient = new RpcClient(service: 'IpObj', ns: 'winwin-ip', endpoint: 'http://attr-host:19090/rpc');
+        $this->setEnv('RPC_WINWIN_IP_IPOBJ__HOST', 'env-host');
+        $this->setEnv('RPC_WINWIN_IP_IPOBJ__PORT', '19091');
+
+        $endpoint = $this->createEndpointFor($rpcClient);
+
+        $this->assertSame('env-host', $endpoint->getHost());
+        $this->assertSame(19091, $endpoint->getPort());
+    }
+
+    /**
+     * v0.8 的 ENDPOINT 环境变量优先于 attribute 上的 endpoint。
+     */
+    public function testLegacyEnvOverridesAttributeEndpoint(): void
+    {
+        $rpcClient = new RpcClient(service: 'IpObj', ns: 'winwin-ip', endpoint: 'http://attr-host:19090/rpc');
+        $this->setEnv(
+            'JSONRPC_CLIENT_WINWIN_IP_CLIENT_INTEGRATION_IP_IPSERVANT__ENDPOINT',
+            'http://legacy-host:18081/'
+        );
+
+        $endpoint = $this->createEndpointFor($rpcClient, 'winwin\\ip\\client\\integration\\ip\\IpServant');
+
+        $this->assertSame('legacy-host', $endpoint->getHost());
+        $this->assertSame(18081, $endpoint->getPort());
+    }
+
+    /**
+     * 走完整的配置解析，得到最终生效的服务地址.
+     */
+    private function createEndpointFor(RpcClient $rpcClient, string $interfaceName = ''): \kuiper\rpc\transporter\Endpoint
+    {
+        $this->configuration->setConfig(Config::create());
+        $this->configuration->getDefinitions();
+        $container = new class() implements ContainerInterface {
+            public function get(string $id): mixed
+            {
+                return new Serializer();
+            }
+
+            public function has(string $id): bool
+            {
+                return true;
+            }
+        };
+
+        /** @var RpcExecutorFactory $factory */
+        $factory = $this->invokeMethod($this->configuration, 'createExecutorFactory', [$container, $rpcClient, $interfaceName]);
+        $requestFactory = (new \ReflectionProperty($factory, 'rpcRequestFactory'))->getValue($factory);
+
+        /** @var \kuiper\rpc\transporter\Endpoint $endpoint */
+        $endpoint = (new \ReflectionProperty($requestFactory, 'endpoint'))->getValue($requestFactory);
+
+        return $endpoint;
+    }
+
+
+
     public function testPositionalArgumentsMatchV08Order(): void
     {
         // 位置顺序与 v0.8 一致（service, version, ns），v0.8 的位置传参代码升级后语义不变
@@ -382,17 +478,21 @@ class RpcClientConfigurationTest extends TestCase
         $this->assertSame('winwin-ip', $rpcClient->getNamespace());
     }
 
-    // --- v0.8 兼容 ---
+
+
 
     public function testLegacyJsonRpcClientEnvPrefixIsSupported(): void
     {
-        // v0.8 的约定：JSONRPC_CLIENT_{接口全类名大写}__ENDPOINT
+        // v0.8 的约定：JSONRPC_CLIENT_{接口全类名大写}__ENDPOINT（完整 URL）
         $rpcClient = new RpcClient(ns: 'winwin-ip', service: 'IpObj');
-        $this->setEnv('JSONRPC_CLIENT_WINWIN_IP_CLIENT_INTEGRATION_IP_IPSERVANT__ENDPOINT', 'http://127.0.0.1:8000/');
+        $this->setEnv('JSONRPC_CLIENT_WINWIN_IP_CLIENT_INTEGRATION_IP_IPSERVANT__ENDPOINT', 'http://127.0.0.1:8000/rpc');
 
         $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient, 'winwin\\ip\\client\\integration\\ip\\IpServant']);
 
-        $this->assertSame('http://127.0.0.1:8000/', $result['endpoint']);
+        // 完整 URL 被归一化成 host / port / path，与 v0.9 的地址选项一致
+        $this->assertSame('127.0.0.1', $result['host']);
+        $this->assertSame(8000, $result['port']);
+        $this->assertSame('/rpc', $result['path']);
     }
 
     public function testNewEnvPrefixTakesPriorityOverLegacyOne(): void

@@ -120,18 +120,15 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
 
         // Env 覆盖（Env > serviceConfig > default）
         $envOptions = $this->envOptions($rpcClient, $interfaceName);
+        // attribute 上的 endpoint（v0.8 的写法）作为服务地址的默认值：
+        // 优先级低于环境变量，高于 application.rpc 的配置
+        $attributeOptions = $this->attributeOptions($rpcClient);
         $config = array_merge(
             is_array($defaultConfig) ? $defaultConfig : [],
             $serviceConfig,
+            $attributeOptions,
             $envOptions
         );
-
-        // attribute 上的 endpoint（v0.8 的写法）作为服务地址的默认值：
-        // 优先级低于配置与环境变量，但保证 v0.8 项目的 #[RpcClient(endpoint: ...)] 仍然生效
-        $attributeEndpoint = $rpcClient->getEndpoint();
-        if ('' !== $attributeEndpoint && !isset($envOptions['host']) && !isset($envOptions['port'])) {
-            $config = array_merge($this->parseEndpoint($attributeEndpoint), $config);
-        }
 
         $endpoint = $this->createEndpoint($config);
 
@@ -296,6 +293,15 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
                     continue;
                 }
                 $name = strtolower(substr($key, strlen($legacyPrefix)));
+                if ('endpoint' === $name && is_string($value)) {
+                    // v0.8 的 ENDPOINT 是完整 URL，拆成 host / port / path / tls 后再合并
+                    foreach ($this->parseEndpoint($value) as $parsedKey => $parsedValue) {
+                        if (!array_key_exists($parsedKey, $options)) {
+                            $options[$parsedKey] = $parsedValue;
+                        }
+                    }
+                    continue;
+                }
                 // 新前缀优先，同名键不覆盖
                 if (!array_key_exists($name, $options)) {
                     $options[$name] = $value;
@@ -307,7 +313,27 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     }
 
     /**
-     * 把 attribute 上的 endpoint（完整 URL）解析成 host / port / path / tls.
+     * attribute 上的地址选项（v0.8 的 #[RpcClient(endpoint: ...)] 写法）.
+     *
+     * @return array<string, mixed>
+     */
+    private function attributeOptions(RpcClient $rpcClient): array
+    {
+        $options = [];
+        $endpoint = $rpcClient->getEndpoint();
+        if ('' !== $endpoint) {
+            $options = $this->parseEndpoint($endpoint);
+        }
+        $protocol = $rpcClient->getProtocol();
+        if ('' !== $protocol && !isset($options['protocol'])) {
+            $options['protocol'] = $protocol;
+        }
+
+        return $options;
+    }
+
+    /**
+     * 把 endpoint（完整 URL）解析成 host / port / path / tls.
      *
      * @return array<string, mixed>
      */

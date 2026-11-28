@@ -135,7 +135,7 @@ codec 配置只接受 `tars`（v0.9 曾提供 `v08` / `legacy-v08` 别名，已�
 | RPC 报文细节 | v0.8：请求带 `@extended: "1.0"`、`id` 为整数；响应回显 `@extended` 并返回 `[返回值, ...out 参数]`，以 `\r\n` 结尾；错误带 `error.data`（base64 异常） | 完全沿用 v0.8 报文：TARS 客户端请求总是带 `@extended`、id 为整数；服务端按 `@extended` 决定返回完整数组还是单值；错误带 `error.data` |
 | RPC 错误响应的 HTTP 状态码 | v0.8：请求级错误 400、业务异常 500 | 统一 200（错误在响应体的 `error` 结构里），两端客户端都不依赖状态码 |
 | RPC 客户端默认 `serialization` | `jsonrpc` | `tars`（v0.8 兼容，与服务端默认一致）；需要严格 JSON-RPC 2.0 时配置 `application.rpc.default.serialization = jsonrpc` |
-| RPC 客户端地址环境变量 | `JSONRPC_CLIENT_{接口全类名大写}__ENDPOINT` 等（`JsonRpcClientFactory::envOptions()` 只读 `$_ENV`） | 前缀换成 `RPC_{NS}_{SERVICE}__HOST` / `__PORT` / `__PATH` / `__SERIALIZATION`（前缀由 `#[RpcClient(service, ns)]` 决定）；读取合并 `getenv()` 与 `$_ENV`，`php -S` 默认 `variables_order=GPCS` 下进程环境变量不可见，需要 `.env` 或 `EGPCS` |
+| RPC 客户端地址环境变量 | `JSONRPC_CLIENT_{接口全类名大写}__ENDPOINT` 等（`JsonRpcClientFactory::envOptions()` 只读 `$_ENV`） | 新前缀 `RPC_{NS}_{SERVICE}__HOST` / `__PORT` / `__PATH` / `__SERIALIZATION`（前缀由 `#[RpcClient(service, ns)]` 决定）；**v0.8 的旧前缀仍然生效**（旧的 `.env` 与部署环境变量无需改动）。读取合并 `getenv()` 与 `$_ENV`，`php -S` 默认 `variables_order=GPCS` 下进程环境变量不可见，需要 `.env` 或 `EGPCS`。生效优先级：环境变量 > attribute 上的 `endpoint` > `application.rpc.services` > `application.rpc.default` |
 | 同一接口既做客户端又做服务端 | **互斥**：`JsonRpcClientConfiguration` 跳过 `#[JsonRpcService]` 标注的接口，客户端 definition 不会生成，需改用 `application.jsonrpc.server.services` 配置注册服务端 | 可共存：`#[RpcClient]` 接口与 `#[RpcService]` 实现（`IS_INSTANCEOF` 扫描）互不干扰，同一份生成代码可同时用于两端 |
 | HTTP 端口与路径分发 | 一个端口一个 listener：`application.server.ports` 里逐端口指定 `jsonRpcHttpRequestListener`（RPC）或默认网页 handler | 默认单端口按路径分发（`/rpc` 前缀走 JSON-RPC，`application.http.rpc_path` 可改）；设 `application.http.rpc_port`（env `APP_JSONRPC_PORT`）保留 v0.8 的双端口部署方式 |
 | 命令行命令注册 | `kuiper\di\attribute\Command`（`kuiper\swoole\Application` 扫描，configure/execute 写法） | 新写法是 Symfony Console 7.1+ 的 `#[AsCommand]` + `__invoke()`，由 `kuiper\console\ConsoleApplicationConfiguration` 注册；**v0.8 的 `kuiper\di\attribute\Command` 仍被扫描**，命令类无需改写 |
@@ -169,7 +169,7 @@ codec 配置只接受 `tars`（v0.9 曾提供 `v08` / `legacy-v08` 别名，已�
 | `#[Command('query')]` + `configure()`/`execute()`（命令类） | v0.9 保留了 `kuiper\di\attribute\Command`，`ConsoleApplicationConfiguration` 同时扫描它与 `#[AsCommand]`，命令类无需改写 |
 | `#[RpcClient(endpoint: 'http://host:8000/rpc')]` | `endpoint` 参数已恢复并生效（优先级低于 `application.rpc.services` 与环境变量） |
 | `getEndpoint()` / `getProtocol()` / `getNamespace()`（attribute 读取） | 三个方法均已恢复 |
-| `JSONRPC_CLIENT_{接口全类名}__*` 环境变量 | 仍然生效（新前缀优先） |
+| `JSONRPC_CLIENT_{接口全类名}__*` 环境变量 | 仍然生效（新前缀优先）。v0.8 的 `__ENDPOINT` 是完整 URL（`http://host:port/path`），v0.9 会把它拆成 host / port / path / tls 再用 |
 | `RpcServerRpcRequestHandler::serve()` 的子类覆写 | 已恢复 public，覆写继续有效 |
 | `new RpcClient('IpObj', '1.0', 'ns')`（位置传参） | 构造参数顺序与 v0.8 保持一致（`service, version, ns`），升级后语义不变 |
 
