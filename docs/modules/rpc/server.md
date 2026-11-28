@@ -43,11 +43,13 @@ class DemoServiceImpl
 
 ### 标注在接口上
 
-`#[RpcService]`（以及 TARS 生成器使用的子类 `#[JsonRpcService]`）也可以标在接口/抽象类上。
-由于接口本身不可实例化，`RpcServerConfiguration` 会**从容器解析其实现**后注册：
+`#[RpcService]` 也可以标在接口/抽象类上。接口本身不可实例化，**接口上的注解只承载元数据**
+（服务名、版本等），具体实现由容器绑定决定——给实现类标注 `#[Service]`（或 `#[Component]`），
+容器会把实现别名到该接口，`RpcServerConfiguration` 再从容器解析出实现后注册：
 
 ```php
-#[JsonRpcService(service: 'demo.DemoService')]
+use kuiper\di\attribute\Service;
+#[RpcService(service: 'demo.DemoService')]
 interface DemoService
 {
     public function hello(string $name): string;

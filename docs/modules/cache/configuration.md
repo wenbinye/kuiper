@@ -188,8 +188,6 @@ declare(strict_types=1);
 
 namespace kuiper\cache;
 
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use kuiper\di\DefinitionConfiguration;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
@@ -610,8 +608,6 @@ REDIS_DATABASE=0
 ```php
 <?php
 
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use kuiper\cache\stash\CacheItemPool;
 use kuiper\cache\stash\driver\RedisDriver;
 use Psr\Cache\CacheItemPoolInterface;
@@ -653,10 +649,10 @@ class CustomCacheConfiguration
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 
-use kuiper\di\attribute\Component;
 
-#[Component]
+#[Service]
 class UserRepository
 {
     public function __construct(

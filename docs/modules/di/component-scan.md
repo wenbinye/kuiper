@@ -11,9 +11,9 @@
 ### 基本用法
 
 ```php
-use kuiper\di\attribute\Component;
+use kuiper\di\attribute\Service;
 
-#[Component]
+#[Service]
 class UserService
 {
     public function createUser(string $name): User
@@ -26,6 +26,7 @@ class UserService
 ### 带名称的组件
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component('userService')]
 class UserService
 {
@@ -166,7 +167,8 @@ $container = $builder->build();
 ### 普通组件
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class EmailService
 {
     public function send(string $to, string $subject): void
@@ -179,7 +181,6 @@ class EmailService
 ### 配置组件
 
 ```php
-use kuiper\di\attribute\Configuration;
 
 #[Configuration]
 class AppConfiguration
@@ -207,7 +208,8 @@ class UserController
 默认情况下，组件使用其完全限定类名作为标识：
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class UserService
 {
     // 组件名称：App\Service\UserService
@@ -220,6 +222,7 @@ $service = $container->get(\App\Service\UserService::class);
 ### 自定义组件名称
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component('userService')]
 class UserService
 {
@@ -233,7 +236,8 @@ $service = $container->get('userService');
 ### 接口绑定
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class UserService implements UserServiceInterface
 {
     // 可以通过接口类型获取
@@ -248,6 +252,7 @@ $service = $container->get(UserServiceInterface::class);
 ### 构造器注入
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class UserController
 {
@@ -261,6 +266,7 @@ class UserController
 ### 属性注入
 
 ```php
+use kuiper\di\attribute\Component;
 use DI\Attribute\Inject;
 
 #[Component]
@@ -274,6 +280,7 @@ class UserController
 ### Setter 注入
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class UserController
 {
@@ -322,6 +329,7 @@ $builder->componentScan([
 ### 4. 使用接口定义
 
 ```php
+use kuiper\di\attribute\Service;
 // 接口
 interface UserRepositoryInterface
 {
@@ -329,7 +337,7 @@ interface UserRepositoryInterface
 }
 
 // 实现
-#[Component]
+#[Service]
 class UserRepository implements UserRepositoryInterface
 {
     public function find(int $id): ?User

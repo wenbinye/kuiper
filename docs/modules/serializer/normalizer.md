@@ -564,8 +564,6 @@ declare(strict_types=1);
 
 namespace App\Config;
 
-use kuiper\di\attribute\Bean;
-use kuiper\di\attribute\Configuration;
 use kuiper\serializer\Serializer;
 use App\Serializer\MoneyNormalizer;
 use App\Serializer\Money;

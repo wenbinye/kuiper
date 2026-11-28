@@ -234,7 +234,6 @@ $url = $routeParser->urlFor('user.show', ['id' => 123]);
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\RequestMapping;
 use kuiper\web\attribute\GetMapping;
-use kuiper\di\attribute\Component;
 
 #[Controller]
 #[RequestMapping("/api/v1")]  // 所有路由的前缀
@@ -352,7 +351,6 @@ use kuiper\web\attribute\PostMapping;
 use kuiper\web\attribute\PutMapping;
 use kuiper\web\attribute\DeleteMapping;
 use kuiper\web\attribute\RequestMapping;
-use kuiper\di\attribute\Component;
 
 #[Controller]
 #[RequestMapping("/api/v1/users")]

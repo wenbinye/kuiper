@@ -212,8 +212,6 @@ declare(strict_types=1);
 
 namespace App\attributes;
 
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use App\service\GreetingService;
 
 #[Configuration]
@@ -258,9 +256,10 @@ declare(strict_types=1);
 
 namespace App\service;
 
-use kuiper\di\attribute\Component;
+use kuiper\di\attribute\Service;
 
-#[Component]
+
+#[Service]
 class GreetingService
 {
     public function __construct(

@@ -435,8 +435,6 @@ namespace App;
 
 use App\Logger\RequestProcessor;
 use App\Logger\UserContextProcessor;
-use kuiper\di\attribute\Bean;
-use kuiper\di\attribute\Configuration;
 use Psr\Http\Message\ServerRequestInterface;
 
 #[Configuration]

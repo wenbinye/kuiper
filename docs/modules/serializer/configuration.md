@@ -55,8 +55,6 @@ return [
 
 **使用方式：**
 ```php
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use kuiper\serializer\Serializer;
 
 #[Configuration]

@@ -162,6 +162,8 @@ class UserService
 以及框架自身扩展点。它也是 `#[Service]` 的父类，两者可以混用。
 
 ```php
+use kuiper\di\attribute\Service;
+use kuiper\di\attribute\Component;
 // 业务服务：推荐用 #[Service]
 #[Service(description: '用户与订单的业务编排')]
 class UserService
@@ -180,6 +182,7 @@ class UserOrderCache
 **推荐做法**：通过构造函数注入依赖
 
 ```php
+use kuiper\di\attribute\Service;
 #[Service]
 class UserService
 {
@@ -205,6 +208,7 @@ class UserService
 **不推荐做法**：使用 Setter 注入或属性注入
 
 ```php
+use kuiper\di\attribute\Service;
 // 不推荐
 #[Service]
 class UserService
@@ -266,6 +270,7 @@ class UserOrderService  // 新增中间服务
 2. **使用延迟注入**：将依赖改为懒加载
 
 ```php
+use kuiper\di\attribute\Service;
 use Psr\Container\ContainerInterface;
 
 #[Service]
@@ -297,6 +302,7 @@ Kuiper 框架支持多种 Bean 作用域：
 **默认使用 Singleton**：大多数服务应该是无状态的，使用 Singleton 作用域
 
 ```php
+use kuiper\di\attribute\Service;
 #[Service]  // 默认 Singleton
 class UserService
 {
@@ -344,6 +350,7 @@ class AppConfiguration
 **显式指定 Bean 名称**：当需要多个相同类型的 Bean 时
 
 ```php
+use kuiper\di\attribute\Service;
 #[Configuration]
 class DatabaseConfiguration
 {
@@ -374,6 +381,7 @@ class DataRepository
 **接口类型提示**：优先使用接口而非实现类
 
 ```php
+use kuiper\di\attribute\Service;
 // 好
 interface UserRepositoryInterface
 {
@@ -545,6 +553,7 @@ class ErrorHandlerController
 **记录上下文信息**：包含请求相关数据
 
 ```php
+use kuiper\di\attribute\Service;
 #[Service]
 class UserService
 {
@@ -643,6 +652,7 @@ class CacheConfiguration
 **缓存热点数据**：用户信息、配置信息、字典数据
 
 ```php
+use kuiper\di\attribute\Service;
 #[Service]
 class UserService
 {
@@ -754,6 +764,7 @@ class RpcConfiguration
 **监控连接池状态**：
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class ConnectionPoolMonitor
 {
@@ -781,6 +792,7 @@ class ConnectionPoolMonitor
 **使用 Swoole 协程**：提高并发性能
 
 ```php
+use kuiper\di\attribute\Service;
 #[Service]
 class DataAggregationService
 {
@@ -824,6 +836,7 @@ $data = $redis->get('key');
 **及时释放大对象**：
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class ReportGenerator
 {
@@ -873,6 +886,7 @@ function processRecords(): array
 **验证所有输入**：不信任任何用户输入
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class UserValidator
 {
@@ -896,6 +910,7 @@ class UserValidator
 **使用验证库**：如 `respect/validation`
 
 ```php
+use kuiper\di\attribute\Component;
 use Respect\Validation\Validator as v;
 
 #[Component]
@@ -1004,6 +1019,7 @@ class AdminController
 **实现基于角色的访问控制**：
 
 ```php
+use kuiper\di\attribute\Service;
 #[Service]
 class AuthorizationService
 {
@@ -1029,6 +1045,7 @@ class AuthorizationService
 **不在日志中记录敏感信息**：
 
 ```php
+use kuiper\di\attribute\Service;
 #[Service]
 class UserService
 {
@@ -1047,6 +1064,7 @@ class UserService
 **加密敏感数据**：
 
 ```php
+use kuiper\di\attribute\Service;
 #[Service]
 class EncryptionService
 {
@@ -1095,6 +1113,7 @@ return [
 **使用 HTTPS**：生产环境强制 HTTPS
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class HttpsRedirectMiddleware
 {

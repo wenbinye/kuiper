@@ -8,6 +8,7 @@ Kuiper 框架使用 PHP 8 Attribute（属性）进行声明式配置，避免使
 
 ### [依赖注入属性](#依赖注入属性)
 
+- [Service](#service)
 - [Component](#component)
 - [Configuration](#configuration)
 - [Bean](#bean)
@@ -38,6 +39,40 @@ Kuiper 框架使用 PHP 8 Attribute（属性）进行声明式配置，避免使
 
 ## 依赖注入属性
 
+### Service
+
+标记类为业务服务，由容器自动扫描并注册。业务类推荐用它；
+与 [Component](#component) 的依赖注入行为完全等价（`Service` 继承自 `Component`），
+区别在语义与多出的 `description` 参数。
+
+**命名空间**: `kuiper\di\attribute`
+
+**用法**:
+
+```php
+```
+
+**参数**:
+
+| 参数 | 类型 | 必填 | 默认值 | 描述 |
+|------|------|------|--------|------|
+| value | string\|null | 否 | null | 组件名称，默认使用类名 |
+| description | string\|null | 否 | null | 人读描述，目前不参与运行时逻辑 |
+
+**示例**:
+
+```php
+use kuiper\di\attribute\Service;
+#[Service(description: '用户与订单的业务编排')]
+class UserService
+{
+    public function getUser(int $id): User
+    {
+        return User::find($id);
+    }
+}
+```
+
 ### Component
 
 标记类为组件，由容器自动扫描并注册。
@@ -47,9 +82,9 @@ Kuiper 框架使用 PHP 8 Attribute（属性）进行声明式配置，避免使
 **用法**:
 
 ```php
-use kuiper\di\attribute\Component;
+use kuiper\di\attribute\Service;
 
-#[Component]
+#[Service]
 class UserService
 {
     // ...
@@ -65,21 +100,22 @@ class UserService
 **示例**:
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
-class UserService
+class UserOrderCache
 {
-    public function getUser(int $id): User
-    {
-        return User::find($id);
-    }
+    // ...
 }
 
-#[Component('userService')]  // 指定名称
-class UserService
+#[Component('userOrderCache')]  // 指定名称
+class UserOrderCache
 {
     // ...
 }
 ```
+
+`#[Component]` 是语义中立的通用写法，适用于不属于"服务"语义的容器组件；
+业务服务用 [Service](#service) 更清晰。
 
 ### Configuration
 
@@ -90,8 +126,6 @@ class UserService
 **用法**:
 
 ```php
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class AppConfiguration
@@ -135,8 +169,6 @@ class AppConfiguration
 **用法**:
 
 ```php
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class DatabaseConfiguration
@@ -185,7 +217,6 @@ class CacheConfiguration
 **用法**:
 
 ```php
-use kuiper\di\attribute\Inject;
 
 class UserController
 {
@@ -615,23 +646,21 @@ interface UserService
 ```php
 use kuiper\rpc\attribute\RpcClient;
 
-#[Configuration]
-class RpcConfiguration
+#[RpcClient(service: 'UserService', ns: 'demo')]
+interface UserServiceInterface
 {
-    #[RpcClient(service: 'UserService', ns: 'demo')]
-    public function userServiceClient(): UserServiceInterface
-    {
-        // 自动创建 RPC 客户端代理
-    }
+    public function get(int $id): array;
 }
 ```
+
+> `#[RpcClient]` 只能标在**接口/类**上（`TARGET_CLASS`），不能标在方法上。
+> 标了之后，`RpcClientConfiguration` 会为它生成代理定义，注入时按接口类型拿到代理对象。
 
 ## 使用示例
 
 ### 完整的控制器示例
 
 ```php
-use kuiper\di\attribute\Component;
 use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\GetMapping;
 use kuiper\web\attribute\PostMapping;
@@ -660,8 +689,6 @@ class UserController
 ### 完整的配置类示例
 
 ```php
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class AppConfiguration

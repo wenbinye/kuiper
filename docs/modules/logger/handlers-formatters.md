@@ -308,8 +308,6 @@ declare(strict_types=1);
 namespace App;
 
 use App\Logger\DatabaseHandler;
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class LoggerConfiguration
@@ -578,8 +576,6 @@ declare(strict_types=1);
 namespace App;
 
 use App\Logger\SimpleTextFormatter;
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class FormatterConfiguration

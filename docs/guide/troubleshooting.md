@@ -432,7 +432,8 @@ return [
 **添加上下文信息**：
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class UserService
 {
     public function __construct(
@@ -518,6 +519,7 @@ blackfire_end();
 **添加请求 ID**：
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class RequestIdMiddleware
 {
@@ -542,7 +544,8 @@ class RequestIdMiddleware
 **使用分布式追踪**：
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class TracingService
 {
     public function startSpan(string $name): Span
@@ -572,6 +575,7 @@ class TracingService
 **诊断**：
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class CacheMonitor
 {
@@ -620,6 +624,7 @@ SELECT * FROM mysql.slow_log;
 **使用查询分析**：
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class QueryLogger
 {
@@ -695,6 +700,7 @@ public function cleanup(): void
 **诊断**：
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class PoolMonitor
 {
@@ -797,6 +803,7 @@ return [
 **按模块过滤**：
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class ModuleLogger
 {

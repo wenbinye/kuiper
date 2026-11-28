@@ -30,11 +30,15 @@ interface DemoService
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
-| `ns` | `''` | 服务命名空间 |
 | `service` | `''` | 服务名，建议显式设置 |
 | `version` | `''` | 服务版本 |
-| `serialization` | `'tars'` | 报文格式：`tars` / `v08` / `legacy-v08` 为 TARS 报文（v0.8 兼容，默认），`jsonrpc` 为严格 JSON-RPC 2.0 |
+| `ns` | `''` | 服务命名空间 |
+| `serialization` | `'jsonrpc'` | 报文格式：`tars` 为 TARS 报文（v0.8 兼容），`jsonrpc` 为严格 JSON-RPC 2.0。attribute 上填 `tars` 时优先生效，否则取 `application.rpc` 里的配置（默认 `tars`） |
 | `name` | `null` | 组件别名（DI 用） |
+| `protocol` | `''` | v0.8 兼容项，保留但不再使用 |
+| `endpoint` | `''` | v0.8 兼容项：完整服务地址（`http://host:port/path`），作为服务地址的默认值，优先级低于环境变量 |
+
+> 位置传参的顺序是 `(service, version, ns, ...)`，与 v0.8 一致；推荐用具名传参。
 
 > 该接口必须放在 `component_scan` 扫描的命名空间下，`RpcClientConfiguration` 会为它生成代理定义。
 
@@ -140,7 +144,14 @@ return [
 配置优先级：
 
 ```text
-环境变量 > application.rpc.services 匹配项 > application.rpc.default
+环境变量 > attribute 上的 endpoint > application.rpc.services 匹配项 > application.rpc.default
+```
+
+环境变量有两种前缀，新的优先：
+
+```text
+RPC_{NS}_{SERVICE}__{HOST|PORT|PATH|SERIALIZATION}      # v0.9 约定
+JSONRPC_CLIENT_{接口全类名}__{HOST|PORT|...|ENDPOINT}  # v0.8 约定（ENDPOINT 为完整 URL）
 ```
 
 `services` 匹配规则：
@@ -271,12 +282,13 @@ public function delete(string $id): void;               // void → null
 
 | 异常 | 场景 |
 |------|------|
-| `kuiper\rpc\exception\RpcResponseException` | JSON-RPC 返回 `error` |
+| `kuiper\rpc\exception\RpcResponseException` | JSON-RPC 返回 `error`（业务错误码用 `getRpcCode()` 取） |
 | `kuiper\rpc\exception\ConnectionException` | 连接失败 |
 | `kuiper\rpc\exception\RequestException` | HTTP 请求失败 / 非预期响应 |
 | `kuiper\rpc\exception\TimedOutException` | 超时（具体 transporter 决定） |
 
-业务错误码保留在 `RpcResponseException::getCode()` 中。
+业务错误码保留在 `RpcResponseException::getRpcCode()` 中（`getCode()` 是 `\Exception` 的原生 code，
+默认是 0，不是业务码）。
 
 ## 8. 自定义 Transporter / Codec
 

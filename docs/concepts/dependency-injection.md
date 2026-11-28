@@ -123,7 +123,7 @@ Kuiper 框架使用 PHP 8 的属性（Attributes）来声明组件和配置，�
 
 #### 2. 组件（Component）
 
-组件是可以被容器管理的类，使用 `#[Component]` 属性标记。
+组件是可以被容器管理的类，使用 `#[Service]`（业务服务）或 `#[Component]`（通用组件）属性标记。
 
 #### 3. 配置类（Configuration）
 
@@ -133,9 +133,10 @@ Kuiper 框架使用 PHP 8 的属性（Attributes）来声明组件和配置，�
 
 Bean 方法是在配置类中定义的方法，使用 `#[Bean]` 属性标记，用于创建和配置组件实例。
 
-### 使用 #[Component] 属性
+### 使用 #[Service] / #[Component] 属性
 
-`#[Component]` 用于标记可被容器管理的类。
+`#[Service]`（业务服务，推荐）与 `#[Component]`（语义中立的通用组件）用于标记可被容器管理的类。
+`#[Service]` 继承自 `#[Component]`，两者的依赖注入行为完全等价。
 
 ```php
 <?php
@@ -143,9 +144,10 @@ declare(strict_types=1);
 
 namespace App\service;
 
-use kuiper\di\attribute\Component;
+use kuiper\di\attribute\Service;
 
-#[Component]
+
+#[Service]
 class UserService
 {
     public function __construct(
@@ -160,7 +162,7 @@ class UserService
 ```
 
 ::: tip 组件命名
-默认情况下，组件名称是类的完全限定名称（FQN）。可以通过 `#[Component('userService')]` 指定自定义名称。
+默认情况下，组件名称是类的完全限定名称（FQN）。可以通过 `#[Service('userService')]` 指定自定义名称。
 :::
 
 ### 使用 #[Configuration] 和 #[Bean]
@@ -173,8 +175,6 @@ declare(strict_types=1);
 
 namespace App\attributes;
 
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use App\service\UserService;
 use App\repository\UserRepository;
 use App\repository\DatabaseUserRepository;
@@ -236,9 +236,9 @@ Kuiper 支持通过构造函数注入依赖，这是推荐的注入方式。
 
 ```php
 <?php
-use kuiper\di\attribute\Component;
+use kuiper\di\attribute\Service;
 
-#[Component]
+#[Service]
 class OrderService
 {
     public function __construct(
@@ -273,6 +273,7 @@ class OrderService
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 // 定义接口
 interface UserRepositoryInterface
 {
@@ -280,7 +281,7 @@ interface UserRepositoryInterface
 }
 
 // 具体实现
-#[Component]
+#[Service]
 class DatabaseUserRepository implements UserRepositoryInterface
 {
     public function findById(int $id): array
@@ -290,7 +291,7 @@ class DatabaseUserRepository implements UserRepositoryInterface
 }
 
 // 使用接口
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -305,7 +306,8 @@ class UserService
 
 ```php
 <?php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class CacheService
 {
     public function __construct(
@@ -361,6 +363,7 @@ class HttpClientConfiguration
 
 ```php
 <?php
+use kuiper\di\attribute\Component;
 #[Component]
 class DatabaseConnection
 {
@@ -488,6 +491,8 @@ class A
 <?php
 declare(strict_types=1);
 
+use kuiper\di\attribute\Service;
+
 // 1. 定义接口
 interface UserRepositoryInterface
 {
@@ -495,7 +500,7 @@ interface UserRepositoryInterface
 }
 
 // 2. 实现接口
-#[Component]
+#[Service]
 class DatabaseUserRepository implements UserRepositoryInterface
 {
     public function __construct(
@@ -513,7 +518,7 @@ class DatabaseUserRepository implements UserRepositoryInterface
 }
 
 // 3. 使用依赖的服务
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(

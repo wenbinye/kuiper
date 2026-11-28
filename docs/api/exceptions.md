@@ -84,7 +84,8 @@ Bean 未找到异常，继承自 DefinitionException。
 **示例**:
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class UserService
 {
     public function __construct(
@@ -109,6 +110,7 @@ class UserService
 **示例**:
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class A
 {

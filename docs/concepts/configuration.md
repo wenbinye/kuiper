@@ -408,9 +408,10 @@ return [
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 use kuiper\helper\ConfigInterface;
 
-#[Component]
+#[Service]
 class DatabaseService
 {
     public function __construct(
@@ -440,9 +441,10 @@ class DatabaseService
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 use kuiper\helper\ConfigInterface;
 
-#[Component]
+#[Service]
 class CacheConfigurationService
 {
     public function __construct(
@@ -700,9 +702,10 @@ PSR-3 定义了通用的日志记录接口。
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 use Psr\Log\LoggerInterface;
 
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -744,9 +747,10 @@ PSR-6 定义了缓存池和缓存项的接口。
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 use Psr\Cache\CacheItemPoolInterface;
 
-#[Component]
+#[Service]
 class ProductService
 {
     public function __construct(
@@ -776,9 +780,10 @@ class ProductService
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 use Psr\SimpleCache\CacheInterface;
 
-#[Component]
+#[Service]
 class DataService
 {
     public function __construct(
@@ -837,9 +842,10 @@ PSR-11 定义了依赖注入容器的接口。
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 use Psr\Container\ContainerInterface;
 
-#[Component]
+#[Service]
 class OrderService
 {
     public function __construct(
@@ -871,9 +877,10 @@ PSR-14 定义了事件分发器和监听器的接口。
 
 ```php
 <?php
+use kuiper\di\attribute\Service;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -901,6 +908,7 @@ PSR-15 定义了 HTTP 中间件的接口。
 
 ```php
 <?php
+use kuiper\di\attribute\Component;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Http\Message\ResponseInterface;

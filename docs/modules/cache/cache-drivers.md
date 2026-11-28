@@ -696,8 +696,6 @@ class MemcachedDriver extends AbstractDriver
 ```php
 <?php
 
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use App\Cache\MemcachedDriver;
 
 #[Configuration]

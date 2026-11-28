@@ -47,7 +47,8 @@ Circular dependency detected in configuration classes: ConfigurationA -> Configu
 在引入事件系统之前，OrderService 和 InventoryService 可能这样设计：
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class OrderService
 {
     public function __construct(
@@ -62,7 +63,7 @@ class OrderService
     }
 }
 
-#[Component]
+#[Service]
 class InventoryService
 {
     public function __construct(
@@ -85,13 +86,14 @@ class InventoryService
 **重构方案**：引入事件系统解耦
 
 ```php
+use kuiper\di\attribute\Service;
 // 引入事件系统解耦
 interface OrderCreatedListener
 {
     public function onOrderCreated(Order $order): void;
 }
 
-#[Component]
+#[Service]
 class InventoryService implements OrderCreatedListener
 {
     public function onOrderCreated(Order $order): void
@@ -100,7 +102,7 @@ class InventoryService implements OrderCreatedListener
     }
 }
 
-#[Component]
+#[Service]
 class OrderService
 {
     public function __construct(
@@ -150,6 +152,7 @@ class ServiceConfiguration
 #### 3. 使用 Setter 注入
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class ServiceA
 {
@@ -256,7 +259,8 @@ $builder->addDefinitions([
 ### 代理对象
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class LazyService
 {
     public function __construct(
@@ -317,6 +321,7 @@ interface AnotherBadAwareInterface
 ### 使用场景
 
 ```php
+use kuiper\di\attribute\Service;
 // 定义感知接口
 interface CacheAwareInterface
 {
@@ -339,7 +344,7 @@ $builder->addBeanAwareInjection(
 );
 
 // 实现感知接口的组件会自动注入 CacheInterface
-#[Component]
+#[Service]
 class UserService implements CacheAwareInterface
 {
     private CacheInterface $cache;

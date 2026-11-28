@@ -52,9 +52,6 @@ class ContainerTest extends PHPUnitTestCase
 ### 测试组件属性
 
 ```php
-use kuiper\di\attribute\Component;
-use kuiper\di\attribute\Bean;
-use kuiper\di\attribute\Configuration;
 
 class AttributeTest extends PHPUnitTestCase
 {

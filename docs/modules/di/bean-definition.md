@@ -11,8 +11,6 @@ Bean 是 Kuiper DI 模块中由容器管理的对象实例。通过 `#[Bean]` �
 ### 基本用法
 
 ```php
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class AppConfiguration
@@ -47,7 +45,6 @@ public function cache(): CacheInterface
 ### 基本配置类
 
 ```php
-use kuiper\di\attribute\Configuration;
 
 #[Configuration]
 class DatabaseConfiguration
@@ -69,8 +66,6 @@ class DatabaseConfiguration
 ### 配置类依赖
 
 ```php
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use kuiper\di\DefinitionConfiguration;
 
 #[Configuration(dependsOn: [DatabaseConfiguration::class])]
@@ -464,8 +459,9 @@ public function cache(): CacheInterface { }
 ### 4. 避免过度使用
 
 ```php
-// 简单情况使用 Component
-#[Component]
+use kuiper\di\attribute\Service;
+// 简单情况使用 Service（等价于 Component）
+#[Service]
 class SimpleService
 {
     // 自动管理即可

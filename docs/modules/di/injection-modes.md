@@ -31,7 +31,8 @@ class UserController
 ### 多依赖注入
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class OrderService
 {
     public function __construct(
@@ -61,9 +62,10 @@ class OrderService
 通过 setter 方法注入依赖，适用于可选依赖。
 
 ```php
+use kuiper\di\attribute\Service;
 use DI\Attribute\Inject;
 
-#[Component]
+#[Service]
 class UserService
 {
     private LoggerInterface $logger;
@@ -95,6 +97,7 @@ class UserService
 ### 基本用法
 
 ```php
+use kuiper\di\attribute\Component;
 use DI\Attribute\Inject;
 
 #[Component]
@@ -108,7 +111,8 @@ class UserController
 ### 命名注入
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class CacheService
 {
     #[Inject(name: 'redisCache')]
@@ -174,9 +178,10 @@ class ServiceConfiguration
 ### 构造器注入
 
 ```php
+use kuiper\di\attribute\Service;
 use DI\Attribute\Inject;
 
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -193,6 +198,8 @@ class UserService
 ### 基本用法
 
 ```php
+use kuiper\di\attribute\Service;
+use kuiper\di\attribute\Component;
 // 接口
 interface UserRepositoryInterface
 {
@@ -200,7 +207,7 @@ interface UserRepositoryInterface
 }
 
 // 实现
-#[Component]
+#[Service]
 class UserRepository implements UserRepositoryInterface
 {
     public function find(int $id): ?User
@@ -252,6 +259,7 @@ class RepositoryConfiguration
 **使用时的选择**：
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]
 class UserController
 {
@@ -296,7 +304,8 @@ $builder->useAutowiring(true);
 ### 类型提示自动解析
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class UserService
 {
     public function __construct(
@@ -310,7 +319,8 @@ class UserService
 ### 可选依赖
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class UserService
 {
     public function __construct(
@@ -328,6 +338,7 @@ class UserService
 ### 基本用法
 
 ```php
+use kuiper\di\attribute\Component;
 use function DI\get;
 
 #[Component]
@@ -450,7 +461,8 @@ class A
 ### 单例模式
 
 ```php
-#[Component]
+use kuiper\di\attribute\Service;
+#[Service]
 class HeavyService
 {
     // 单例，只创建一次
@@ -485,8 +497,9 @@ $builder->addDefinitions([
 ### 1. 优先使用构造器注入
 
 ```php
+use kuiper\di\attribute\Service;
 // 推荐
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -496,7 +509,7 @@ class UserService
 }
 
 // 不推荐
-#[Component]
+#[Service]
 class UserService
 {
     #[Inject]

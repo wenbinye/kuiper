@@ -172,8 +172,6 @@ $builder->addDefinitions($source);
 ### 基本配置类
 
 ```php
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class DatabaseConfiguration

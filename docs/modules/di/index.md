@@ -18,7 +18,8 @@ Kuiper DI 模块充分利用 PHP 8 的 Attribute 特性，提供了以下核心�
 
 ### 自动组件扫描
 
-框架支持自动组件扫描功能，可以自动发现并注册指定命名空间下的所有带 `#[Component]` 注解的类。这大大简化了配置工作，无需手动注册每个组件。
+框架支持自动组件扫描功能，可以自动发现并注册指定命名空间下的所有带 `#[Component]` 注解的类
+（`#[Service]` 等子类同样会被扫描到）。这大大简化了配置工作，无需手动注册每个组件。
 
 ### 灵活的依赖注入模式
 
@@ -84,8 +85,6 @@ class Logger
 ### 使用配置类和 Bean
 
 ```php
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class AppConfiguration

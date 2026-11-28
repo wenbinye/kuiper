@@ -56,6 +56,7 @@ public function index() {}
 **1. 类型安全**
 
 ```php
+use kuiper\di\attribute\Component;
 #[Component]  // ✅ 编译时检查
 class UserService {}
 
@@ -101,15 +102,15 @@ Kuiper 框架提供了丰富的属性类型，涵盖了依赖注入、Web 路由
 
 依赖注入相关的属性用于声明组件和配置。
 
-#### #[Component]
+#### #[Service]
 
-标记类为可被容器管理的组件。
+标记类为可被容器管理的**业务服务**。业务类推荐用它。
 
 ```php
 <?php
-use kuiper\di\attribute\Component;
+use kuiper\di\attribute\Service;
 
-#[Component]
+#[Service(description: '用户与订单的业务编排')]
 class UserService
 {
     // ...
@@ -118,6 +119,32 @@ class UserService
 
 **参数**：
 - `value` (string, optional): 组件名称，默认为类的完全限定名
+- `description` (string, optional): 人读描述，目前不参与运行时逻辑，
+  可供代码生成、文档工具或外部扫描使用
+
+#### #[Component]
+
+标记类为可被容器管理的组件，语义中立。
+
+```php
+<?php
+use kuiper\di\attribute\Component;
+
+#[Component]
+class UserOrderCache
+{
+    // ...
+}
+```
+
+**参数**：
+- `value` (string, optional): 组件名称，默认为类的完全限定名
+
+`#[Service]` 继承自 `#[Component]`，两者的**依赖注入行为完全等价**
+（都由组件扫描器识别、注册为容器 bean、默认 Singleton 作用域），
+区别只在语义与多出的 `description` 参数。框架自带组件的注解
+（`#[Controller]`、`#[RpcService]`、`#[RpcClient]`、`#[HttpClient]`、
+`#[EventListener]`、`#[Configuration]`、`#[Command]`）也都继承自 `#[Component]`。
 
 #### #[Configuration]
 
@@ -125,7 +152,6 @@ class UserService
 
 ```php
 <?php
-use kuiper\di\attribute\Configuration;
 
 #[Configuration]
 class AppConfiguration
@@ -143,7 +169,6 @@ class AppConfiguration
 
 ```php
 <?php
-use kuiper\di\attribute\Bean;
 
 #[Configuration]
 class DatabaseConfiguration
@@ -170,7 +195,6 @@ Web 框架相关的属性用于声明路由、控制器和中间件。
 ```php
 <?php
 use kuiper\web\attribute\Controller;
-use kuiper\di\attribute\Component;
 
 #[Controller]  // 继承自 Component
 class UserController
@@ -270,9 +294,10 @@ declare(strict_types=1);
 
 namespace App\service;
 
-use kuiper\di\attribute\Component;
+use kuiper\di\attribute\Service;
 
-#[Component]
+
+#[Service]
 class EmailService
 {
     public function send(string $to, string $subject, string $body): bool
@@ -291,8 +316,6 @@ declare(strict_types=1);
 
 namespace App\attributes;
 
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use App\service\EmailService;
 use App\service\SmtpEmailService;
 

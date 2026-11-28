@@ -498,6 +498,7 @@ public function protectedRoute(): array
 
 ```php
 <?php
+use kuiper\di\attribute\Component;
 #[Component]
 class RequestListener
 {

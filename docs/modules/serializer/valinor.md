@@ -93,8 +93,6 @@ return [
 
 declare(strict_types=1);
 
-use kuiper\di\attribute\Configuration;
-use kuiper\di\attribute\Bean;
 use kuiper\serializer\adapter\ValinorSerializerAdapter;
 use CuyZ\Valinor\MapperBuilder;
 
