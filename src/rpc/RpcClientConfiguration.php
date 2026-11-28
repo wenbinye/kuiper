@@ -65,7 +65,10 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     {
         $self = $this;
         $definitions = [];
-        foreach (ComponentCollection::getComponents(RpcClient::class) as $component) {
+        // IS_INSTANCEOF：连同 RpcClient 的子类一起收集（如 v0.8 风格的
+        // #[JsonRpcClient]，由项目自定义的兼容 attribute 继承而来），
+        // 这样 v0.8 项目可以保留原样的客户端接口而无需用 tars-gen 0.9 重新生成
+        foreach (ComponentCollection::getComponents(RpcClient::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
             $interfaceName = $component->getComponentClass()->getName();
             $rpcClientAttribute = $component->getComponentAttribute();
             $definitions[$interfaceName] = factory(
@@ -73,7 +76,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
                     if (!$rpcClientAttribute instanceof RpcClient) {
                         throw new \InvalidArgumentException(sprintf('Invalid RpcClient attribute for %s', $interfaceName));
                     }
-                    $executorFactory = $self->createExecutorFactory($container, $rpcClientAttribute);
+                    $executorFactory = $self->createExecutorFactory($container, $rpcClientAttribute, $interfaceName);
                     $proxyGenerator = new ProxyGenerator();
                     /** @var class-string $interfaceName */
                     $generated = $proxyGenerator->generate($interfaceName);
@@ -90,6 +93,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     private function createExecutorFactory(
         ContainerInterface $container,
         RpcClient $rpcClient,
+        string $interfaceName = '',
     ): RpcExecutorFactory {
         /** @var array<string, mixed> $rpcConfig */
         $rpcConfig = $this->config->get('application.rpc', []);
@@ -115,12 +119,19 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         $serviceConfig = $this->matchServiceConfig($normalizedServices, $rpcClient);
 
         // Env 覆盖（Env > serviceConfig > default）
-        $envOptions = $this->envOptions($rpcClient);
+        $envOptions = $this->envOptions($rpcClient, $interfaceName);
         $config = array_merge(
             is_array($defaultConfig) ? $defaultConfig : [],
             $serviceConfig,
             $envOptions
         );
+
+        // attribute 上的 endpoint（v0.8 的写法）作为服务地址的默认值：
+        // 优先级低于配置与环境变量，但保证 v0.8 项目的 #[RpcClient(endpoint: ...)] 仍然生效
+        $attributeEndpoint = $rpcClient->getEndpoint();
+        if ('' !== $attributeEndpoint && !isset($envOptions['host']) && !isset($envOptions['port'])) {
+            $config = array_merge($this->parseEndpoint($attributeEndpoint), $config);
+        }
 
         $endpoint = $this->createEndpoint($config);
 
@@ -251,9 +262,16 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
     }
 
     /**
+     * 读取服务地址相关的环境变量.
+     *
+     * 支持两种前缀（新的优先）：
+     *  - RPC_{NS}_{SERVICE}__{KEY}：v0.9 的约定；
+     *  - JSONRPC_CLIENT_{接口全类名}__{KEY}：v0.8 的约定（kuiper\jsonrpc 的 JsonRpcClientFactory），
+     *    让 v0.8 项目的 .env / 部署环境变量无需改动即可继续使用。
+     *
      * @return array<mixed>
      */
-    private function envOptions(RpcClient $rpcClient): array
+    private function envOptions(RpcClient $rpcClient, string $interfaceName = ''): array
     {
         // 格式: RPC_{NS}_{SERVICE}__{KEY}
         $parts = array_filter([$rpcClient->getNs(), $rpcClient->getService()]);
@@ -270,6 +288,46 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
             }
         }
 
+        // v0.8 的前缀：JSONRPC_CLIENT_ + 接口全类名（大写，. \ - 换成 _）
+        if ('' !== $interfaceName) {
+            $legacyPrefix = 'JSONRPC_CLIENT_'.str_replace(['.', '\\', '-'], '_', strtoupper($interfaceName)).'__';
+            foreach ($variables as $key => $value) {
+                if (!is_string($key) || !str_starts_with($key, $legacyPrefix)) {
+                    continue;
+                }
+                $name = strtolower(substr($key, strlen($legacyPrefix)));
+                // 新前缀优先，同名键不覆盖
+                if (!array_key_exists($name, $options)) {
+                    $options[$name] = $value;
+                }
+            }
+        }
+
         return $options;
+    }
+
+    /**
+     * 把 attribute 上的 endpoint（完整 URL）解析成 host / port / path / tls.
+     *
+     * @return array<string, mixed>
+     */
+    private function parseEndpoint(string $endpoint): array
+    {
+        $parts = parse_url($endpoint);
+        if (false === $parts || !isset($parts['host'])) {
+            return [];
+        }
+        $config = ['host' => $parts['host']];
+        if (isset($parts['port'])) {
+            $config['port'] = (int) $parts['port'];
+        }
+        if (isset($parts['path']) && '' !== $parts['path']) {
+            $config['path'] = $parts['path'];
+        }
+        if (isset($parts['scheme']) && 'https' === strtolower($parts['scheme'])) {
+            $config['tls'] = true;
+        }
+
+        return $config;
     }
 }

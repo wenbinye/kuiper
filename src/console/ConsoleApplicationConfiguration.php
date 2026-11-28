@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace kuiper\console;
 
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\Command as LegacyCommand;
 use kuiper\di\ComponentCollection;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
@@ -51,6 +52,13 @@ class ConsoleApplicationConfiguration implements DefinitionConfiguration, Config
             /** @var AsCommand $attribute */
             $attribute = $component->getComponentAttribute();
             $commandMap[$attribute->name] = $factory($component->getComponentClass()->getName());
+        }
+        // v0.8 风格的命令（kuiper\di\attribute\Command + configure/execute）也照常注册，
+        // 让 v0.8 的命令类升级后无需改写
+        foreach (ComponentCollection::getComponents(LegacyCommand::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
+            /** @var LegacyCommand $attribute */
+            $attribute = $component->getComponentAttribute();
+            $commandMap[$attribute->getName()] = $factory($component->getComponentClass()->getName());
         }
         $console->setCommandLoader(new FactoryCommandLoader($commandMap));
         $defaultCommand = $this->config->getString('application.default_command');

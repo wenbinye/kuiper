@@ -25,6 +25,11 @@ class RpcClient extends Component implements MetadataComponentInterface
         private readonly string $version = '',
         private readonly string $serialization = 'jsonrpc',
         ?string $name = null,
+        // v0.8 兼容：v0.8 的 RpcClient 带 protocol 与 endpoint，v0.9 早期版本移除了它们，
+        // 导致 v0.8 项目的 #[RpcClient(endpoint: ...)] 直接报“未知命名参数”。
+        // 这里保留为可选参数：endpoint 仍作为服务地址的默认值生效（优先级低于环境变量）。
+        private readonly string $protocol = '',
+        private readonly string $endpoint = '',
     ) {
         parent::__construct($name);
     }
@@ -32,6 +37,30 @@ class RpcClient extends Component implements MetadataComponentInterface
     public function getNs(): string
     {
         return $this->ns;
+    }
+
+    /**
+     * v0.8 的方法名，保留以兼容读取该属性的代码.
+     */
+    public function getNamespace(): string
+    {
+        return $this->ns;
+    }
+
+    /**
+     * v0.8 的方法名：服务地址（未设置时为空串）.
+     */
+    public function getEndpoint(): string
+    {
+        return $this->endpoint;
+    }
+
+    /**
+     * v0.8 的方法名：传输协议（未设置时为空串）.
+     */
+    public function getProtocol(): string
+    {
+        return $this->protocol;
     }
 
     public function getService(): string

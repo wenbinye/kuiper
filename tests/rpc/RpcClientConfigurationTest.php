@@ -370,6 +370,52 @@ class RpcClientConfigurationTest extends TestCase
         return [$request, $codec];
     }
 
+    // --- v0.8 兼容 ---
+
+    public function testLegacyJsonRpcClientEnvPrefixIsSupported(): void
+    {
+        // v0.8 的约定：JSONRPC_CLIENT_{接口全类名大写}__ENDPOINT
+        $rpcClient = new RpcClient(ns: 'winwin-ip', service: 'IpObj');
+        $this->setEnv('JSONRPC_CLIENT_WINWIN_IP_CLIENT_INTEGRATION_IP_IPSERVANT__ENDPOINT', 'http://127.0.0.1:8000/');
+
+        $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient, 'winwin\\ip\\client\\integration\\ip\\IpServant']);
+
+        $this->assertSame('http://127.0.0.1:8000/', $result['endpoint']);
+    }
+
+    public function testNewEnvPrefixTakesPriorityOverLegacyOne(): void
+    {
+        $rpcClient = new RpcClient(ns: 'winwin-ip', service: 'IpObj');
+        $this->setEnv('RPC_WINWIN_IP_IPOBJ__HOST', 'new-host');
+        $this->setEnv('JSONRPC_CLIENT_WINWIN_IP_CLIENT_INTEGRATION_IP_IPSERVANT__HOST', 'legacy-host');
+
+        $result = $this->invokeMethod($this->configuration, 'envOptions', [$rpcClient, 'winwin\\ip\\client\\integration\\ip\\IpServant']);
+
+        $this->assertSame('new-host', $result['host']);
+    }
+
+    public function testAttributeEndpointIsUsedAsDefaultAddress(): void
+    {
+        // v0.8 的 #[RpcClient(endpoint: '...')] 在 v0.9 仍然生效
+        $rpcClient = new RpcClient(ns: 'winwin-ip', service: 'IpObj', endpoint: 'http://legacy-host:9000/rpc');
+
+        $parsed = $this->invokeMethod($this->configuration, 'parseEndpoint', ['http://legacy-host:9000/rpc']);
+
+        $this->assertSame('legacy-host', $parsed['host']);
+        $this->assertSame(9000, $parsed['port']);
+        $this->assertSame('/rpc', $parsed['path']);
+    }
+
+    public function testAttributeExposesV08Accessors(): void
+    {
+        // v0.8 的 getNamespace() / getEndpoint() / getProtocol() 在 v0.9 仍可用
+        $rpcClient = new RpcClient(ns: 'winwin-ip', service: 'IpObj', endpoint: 'http://h:1/', protocol: 'http');
+
+        $this->assertSame('winwin-ip', $rpcClient->getNamespace());
+        $this->assertSame('http://h:1/', $rpcClient->getEndpoint());
+        $this->assertSame('http', $rpcClient->getProtocol());
+    }
+
     private function setProcessEnv(string $key, string $value): void
     {
         putenv("{$key}={$value}");

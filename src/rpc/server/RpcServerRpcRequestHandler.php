@@ -72,7 +72,13 @@ class RpcServerRpcRequestHandler implements ServerRequestHandlerInterface, Logge
         );
     }
 
-    private function serve(RpcRequestInterface $request): RpcResponseInterface
+    /**
+     * 处理一次 RPC 请求.
+     *
+     * 保持 public 以兼容 v0.8：v0.8 的该方法是 public，继承它覆写请求处理的代码
+     * 在 v0.9 仍可生效。
+     */
+    public function serve(RpcRequestInterface $request): RpcResponseInterface
     {
         $rpcMethod = $request->getRpcMethod();
         $methodName = $rpcMethod->getMethodName();
