@@ -32,6 +32,37 @@ Kuiper 的配置系统分为两个层面：
 - 定义接口绑定
 - 设置容器选项
 
+### 配置类的自动装配
+
+组件配置类**不需要**手工列全：kuiper 与各库包在自己的 `composer.json` 里声明
+`extra.kuiper`，运行时（`kuiper\runtime\AutoConfigurationLoader`）从
+`vendor/composer/installed.json` 聚合所有已安装包的声明，自动装配——
+类似 Spring Boot 的 autoconfigure，装了包即生效，不修改任何文件：
+
+```json
+{
+    "extra": {
+        "kuiper": {
+            "configuration": ["Acme\\GreetingConfiguration"],
+            "component-scan": ["Acme\\"]
+        }
+    }
+}
+```
+
+规则：
+
+- `kuiper\` 前缀的配置类排最前（框架默认装配），第三方按包名排序，应用自身声明排最后；
+- 配置类是否真正生效仍由 `#[ConditionalOnClass]` 等运行时条件过滤——依赖的可选包
+  未安装时整体跳过；
+- `container.php` 显式列出的 `configuration` 排在自动清单之后（可覆盖框架默认），
+  且同名类不会从自动清单重复加载；
+- 聚合结果缓存在系统临时目录，`composer.json` / `installed.json` 变化时自动失效；
+  设环境变量 `AUTO_CONFIGURATION_ENABLED=false` 可整体关闭。
+
+`container.php` 因此可以只保留应用自身的 `component_scan`，
+确需覆盖框架默认时再显式列出 `configuration`。
+
 ### 两者的区别
 
 | 特性 | config.php | container.php |

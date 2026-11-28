@@ -162,6 +162,7 @@ codec 配置只接受 `tars`（v0.9 曾提供 `v08` / `legacy-v08` 别名，已�
 
 | v0.8 用法 | v0.9 的兼容做法 |
 |---|---|
+| `extra.kuiper`（库包声明 configuration / component-scan，由 component-installer 插件聚合） | 插件改为运行时聚合（`AutoConfigurationLoader` 读 `installed.json`，不再改写 container.php）；kuiper 单体包自带全部组件声明，应用 `container.php` 可以只留自己的 `component_scan`。设 `AUTO_CONFIGURATION_ENABLED=false` 关闭 |
 | `#[JsonRpcClient(service: 'X', ns: 'Y')]`（客户端接口） | v0.9 的客户端扫描改为 `IS_INSTANCEOF`，可识别 `RpcClient` 的子类；项目里自定义一个 3 行的兼容 attribute 即可继续用 tars-generator 0.7 生成的代码，不必重新生成契约 |
 | `#[JsonRpcService(service: 'X')]`（服务端接口） | 同上（`RpcService` 扫描本来就是 `IS_INSTANCEOF`） |
 | `kuiper\jsonrpc\core\BinaryString`（DTO 里的二进制字段） | 改用 `kuiper\serializer\BinaryString`（构造与 `__toString()` 兼容，多了 `getData()`）；或项目内自定义一个继承它的同名类 |

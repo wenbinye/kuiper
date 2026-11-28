@@ -241,17 +241,52 @@ class Runtime extends SymfonyRuntime
 
         if (file_exists($containerConfigFile)) {
             $containerConfig = require $containerConfigFile;
-            if (!empty($containerConfig['configuration'])) {
-                foreach ($containerConfig['configuration'] as $configurationBean) {
-                    if (is_string($configurationBean)) {
-                        $configurationBean = new $configurationBean();
-                    }
-                    $builder->addConfiguration($configurationBean);
+        } else {
+            $containerConfig = [];
+        }
+        $containerConfig = is_array($containerConfig) ? $containerConfig : [];
+
+        // 自动装配清单（Spring Boot autoconfigure 式）：聚合根 composer.json 与
+        // vendor/composer/installed.json 中各包 extra.kuiper 声明的配置类与扫描命名空间。
+        // 应用 container.php 显式列出的排在后面（可覆盖框架默认），并从自动清单中去除；
+        // 配置类的实际生效仍由 #[ConditionalOnClass] 等运行时条件过滤。
+        $autoConfiguration = (new AutoConfigurationLoader())->load($this->getBasePath());
+        // 显式清单里的字符串类名参与去重；配置类实例保持应用传入的原样，最后注册
+        $explicitStrings = [];
+        $explicitInstances = [];
+        $declaredConfigurations = $containerConfig['configuration'] ?? [];
+        if (is_array($declaredConfigurations)) {
+            foreach ($declaredConfigurations as $configurationBean) {
+                if (is_string($configurationBean)) {
+                    $explicitStrings[] = $configurationBean;
+                } elseif (is_object($configurationBean)) {
+                    $explicitInstances[] = $configurationBean;
                 }
             }
-            if (!empty($containerConfig['component_scan'])) {
-                $builder->componentScan($containerConfig['component_scan']);
+        }
+        $autoConfiguration['configuration'] = AutoConfigurationLoader::mergeExplicit(
+            $autoConfiguration['configuration'],
+            $explicitStrings
+        );
+
+        if (!empty($autoConfiguration['configuration'])) {
+            foreach ($autoConfiguration['configuration'] as $configurationBean) {
+                if (is_string($configurationBean)) {
+                    $configurationBean = new $configurationBean();
+                }
+                $builder->addConfiguration($configurationBean);
             }
+        }
+        foreach ($explicitInstances as $configurationBean) {
+            $builder->addConfiguration($configurationBean);
+        }
+        $componentScan = array_merge(
+            $autoConfiguration['component_scan'],
+            is_array($containerConfig['component_scan'] ?? null) ? $containerConfig['component_scan'] : []
+        );
+        $componentScan = array_values(array_filter($componentScan, 'is_string'));
+        if (!empty($componentScan)) {
+            $builder->componentScan($componentScan);
         }
 
         $container = $builder->build();
