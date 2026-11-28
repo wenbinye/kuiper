@@ -140,12 +140,47 @@ class UserService
 
 ## 依赖注入最佳实践
 
+### 组件注解：`#[Service]` 与 `#[Component]`
+
+需要容器管理的业务类用 `#[Service]` 标注。两个注解在**依赖注入行为上完全等价**：
+
+- `kuiper\di\attribute\Service` 继承自 `kuiper\di\attribute\Component`，
+  只多一个 `description` 参数（`getDescription()` 目前框架内没有消费点，属于纯元数据）；
+- 两者都由组件扫描器识别并注册为容器 bean，默认 Singleton 作用域。
+
+为什么业务类用 `#[Service]`：
+
+1. **语义明确**——`#[Service]` 直接说明"这是容器管理的业务服务"，
+   读代码时不必再判断这个类为什么被扫描；
+2. **与框架自带组件的注解体系一致**——框架的组件注解（`#[Controller]`、`#[RpcService]`、
+   `#[RpcClient]`、`#[HttpClient]`、`#[EventListener]`、`#[Configuration]`、`#[Command]`）
+   都继承自 `kuiper\di\attribute\Component`，`#[Service]` 是同一个体系下的应用层写法；
+3. **可以附带描述**——`#[Service(description: '用户与订单的业务编排')]`，
+   描述目前不参与运行时逻辑，但对代码生成、文档工具或外部扫描工具有价值。
+
+`#[Component]` 保留为语义中立的通用写法，适用于不属于"服务"语义的容器组件，
+以及框架自身扩展点。它也是 `#[Service]` 的父类，两者可以混用。
+
+```php
+// 业务服务：推荐用 #[Service]
+#[Service(description: '用户与订单的业务编排')]
+class UserService
+{
+}
+
+// 语义中立的容器组件：用 #[Component]
+#[Component]
+class UserOrderCache
+{
+}
+```
+
 ### 构造函数注入优先
 
 **推荐做法**：通过构造函数注入依赖
 
 ```php
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -171,7 +206,7 @@ class UserService
 
 ```php
 // 不推荐
-#[Component]
+#[Service]
 class UserService
 {
     #[Inject]
@@ -233,7 +268,7 @@ class UserOrderService  // 新增中间服务
 ```php
 use Psr\Container\ContainerInterface;
 
-#[Component]
+#[Service]
 class UserService
 {
     private OrderService $orderService;
@@ -262,7 +297,7 @@ Kuiper 框架支持多种 Bean 作用域：
 **默认使用 Singleton**：大多数服务应该是无状态的，使用 Singleton 作用域
 
 ```php
-#[Component]  // 默认 Singleton
+#[Service]  // 默认 Singleton
 class UserService
 {
     // 无状态服务
@@ -326,7 +361,7 @@ class DatabaseConfiguration
 }
 
 // 使用时通过名称注入
-#[Component]
+#[Service]
 class DataRepository
 {
     public function __construct(
@@ -345,7 +380,7 @@ interface UserRepositoryInterface
     public function find(int $id): ?User;
 }
 
-#[Component]
+#[Service]
 class UserRepository implements UserRepositoryInterface
 {
     public function find(int $id): ?User
@@ -354,7 +389,7 @@ class UserRepository implements UserRepositoryInterface
     }
 }
 
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -363,7 +398,7 @@ class UserService
 }
 
 // 差
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -510,7 +545,7 @@ class ErrorHandlerController
 **记录上下文信息**：包含请求相关数据
 
 ```php
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -608,7 +643,7 @@ class CacheConfiguration
 **缓存热点数据**：用户信息、配置信息、字典数据
 
 ```php
-#[Component]
+#[Service]
 class UserService
 {
     public function __construct(
@@ -746,7 +781,7 @@ class ConnectionPoolMonitor
 **使用 Swoole 协程**：提高并发性能
 
 ```php
-#[Component]
+#[Service]
 class DataAggregationService
 {
     public function __construct(
@@ -969,7 +1004,7 @@ class AdminController
 **实现基于角色的访问控制**：
 
 ```php
-#[Component]
+#[Service]
 class AuthorizationService
 {
     public function hasRole(User $user, string $role): bool
@@ -994,7 +1029,7 @@ class AuthorizationService
 **不在日志中记录敏感信息**：
 
 ```php
-#[Component]
+#[Service]
 class UserService
 {
     public function login(string $email, string $password): User
@@ -1012,7 +1047,7 @@ class UserService
 **加密敏感数据**：
 
 ```php
-#[Component]
+#[Service]
 class EncryptionService
 {
     public function __construct(
