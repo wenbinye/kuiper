@@ -1,0 +1,47 @@
+# OpenTelemetry Collector 配置：接收 OTLP，metrics 写 VictoriaMetrics、traces 写 VictoriaTraces
+#
+# 采集与写入是否成功可从 collector 日志观察：
+#   docker compose -f deploy/otel/docker-compose.yml logs -f collector
+# 写入失败时会出现 `Exporting failed` / `remote write` 相关错误日志。
+receivers:
+  otlp:
+    protocols:
+      # gRPC（可选，4317）；PHP 侧走 HTTP/protobuf（4318）
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+
+exporters:
+  # metrics：Prometheus Remote Write 协议写入 VictoriaMetrics
+  prometheus_remote_write:
+    endpoint: "http://victoriametrics:8428/api/v1/write"
+    tls:
+      insecure: true
+  # traces：OTLP/HTTP 写入 VictoriaTraces 的 OTLP 兼容入口
+  otlp_http/traces:
+    endpoint: "http://victoriatraces:9428/insert/opentelemetry"
+    tls:
+      insecure: true
+
+service:
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus_remote_write]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/traces]

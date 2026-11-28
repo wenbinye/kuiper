@@ -1,0 +1,86 @@
+# kuiper 本地可观测性栈：OTel Collector -> VictoriaMetrics（metrics）+ VictoriaTraces（traces）
+#
+# 主栈（三个服务，始终启动）：
+#   docker compose -f deploy/otel/docker-compose.yml up -d
+#
+# 依赖服务（MySQL/Redis，供 examples/otel-demo.php 端到端验证使用，按需启动）：
+#   docker compose -f deploy/otel/docker-compose.yml --profile deps up -d
+#
+# 查询入口：
+#   VictoriaMetrics:  http://127.0.0.1:8428  （PromQL：/api/v1/query?query=...）
+#   VictoriaTraces:   http://127.0.0.1:9428  （查询 API：/search?query=...）
+#   Collector 端口：  4318 (OTLP/HTTP) 4317 (OTLP/gRPC)
+name: kuiper-otel
+
+services:
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    command: ["--config=/etc/otel/collector-config.yaml"]
+    volumes:
+      - ./collector-config.yaml:/etc/otel/collector-config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - victoriametrics
+      - victoriatraces
+    restart: unless-stopped
+
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.157.0
+    command:
+      - "-storageDataPath=/storage"
+      - "-retentionPeriod=30d"
+    volumes:
+      - vm-data:/storage
+    ports:
+      - "8428:8428"
+    restart: unless-stopped
+
+  victoriatraces:
+    image: victoriametrics/victoria-traces:v0.13.0
+    command:
+      - "-storageDataPath=/storage"
+      - "-retentionPeriod=7d"
+      # v0.13 起默认端口为 10428，固定为文档约定的 9428
+      - "-httpListenAddr=:9428"
+    volumes:
+      - vt-data:/storage
+    ports:
+      - "9428:9428"
+    restart: unless-stopped
+
+  # ---- 以下为可选依赖（profile: deps），供 examples/otel-demo.php 验证 ----
+  mysql:
+    image: mysql:8.4
+    profiles: ["deps"]
+    environment:
+      MYSQL_ROOT_PASSWORD: "kuiper-demo-root"
+      MYSQL_DATABASE: "kuiper_demo"
+      MYSQL_USER: "kuiper"
+      MYSQL_PASSWORD: "kuiper-demo"
+    ports:
+      - "13306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pkuiper-demo-root"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    profiles: ["deps"]
+    ports:
+      - "16379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  vm-data:
+  vt-data:
+  mysql-data:

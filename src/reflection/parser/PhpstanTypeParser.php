@@ -72,7 +72,9 @@ class PhpstanTypeParser implements TypeParserInterface
             return ArrayType::create($this->fromTypeNode($typeNode->type));
         }
 
-        if (($typeNode instanceof GenericTypeNode) && 'array' === $typeNode->type->name) {
+        if (($typeNode instanceof GenericTypeNode)
+            && $typeNode->type instanceof IdentifierTypeNode
+            && 'array' === $typeNode->type->name) {
             $variances = array_unique($typeNode->variances);
             if (1 === count($variances) && GenericTypeNode::VARIANCE_INVARIANT === $variances[0]) {
                 if (1 === count($typeNode->genericTypes)) {

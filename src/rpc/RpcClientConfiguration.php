@@ -23,6 +23,7 @@ use kuiper\rpc\codec\HttpJsonRpcCodec;
 use kuiper\rpc\codec\RequestCodecInterface;
 use kuiper\rpc\codec\ResponseCodecInterface;
 use kuiper\rpc\codec\TarsHttpJsonRpcCodec;
+use kuiper\rpc\middleware\MiddlewareInterface;
 use kuiper\rpc\transporter\Endpoint;
 use kuiper\rpc\transporter\GuzzleHttpTransporter;
 use kuiper\serializer\SerializerInterface;
@@ -155,11 +156,34 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         // 每个 RPC 请求都带上配置的 endpoint，HTTP codec 据此生成请求 URL（host、port、path 都生效）
         return new RpcExecutorFactory(
             $handler,
-            [],
+            $this->resolveMiddlewares($container, $config),
             new RpcRequestFactory($serializer, $endpoint),
             $serializer,
             $reflectionFactory,
         );
+    }
+
+    /**
+     * 解析配置里的客户端中间件（default 与 services 都支持 `middlewares` 键，
+     * 字符串按容器 Bean 解析，用于挂 OTel 等 RPC 埋点）.
+     *
+     * @param array<mixed> $config
+     *
+     * @return array<int, MiddlewareInterface>
+     */
+    private function resolveMiddlewares(ContainerInterface $container, array $config): array
+    {
+        $middlewares = [];
+        $configured = $config['middlewares'] ?? [];
+        $configured = is_array($configured) ? $configured : [];
+        foreach ($configured as $middleware) {
+            $resolved = is_string($middleware) ? $container->get($middleware) : $middleware;
+            if ($resolved instanceof MiddlewareInterface) {
+                $middlewares[] = $resolved;
+            }
+        }
+
+        return $middlewares;
     }
 
     /**

@@ -165,4 +165,53 @@ class HttpJsonRpcCodecTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->codec->decodeResponse($transportResponse);
     }
+
+    public function testEncodeRequestPropagatesTraceHeaders(): void
+    {
+        $serviceLocator = new ServiceLocatorImpl('order.OrderService', 'order', '1.0.0');
+        $request = new RpcRequest(
+            new RpcMethod('order.OrderService', $serviceLocator, 'createOrder', []),
+            [],
+            Endpoint::fromString('http://127.0.0.1:8080')
+        );
+        // 埋点中间件把 traceparent 写进 RpcRequest attribute，
+        // codec 必须把它搬到 HTTP header 才能跨进程传播
+        $request = $request
+            ->withAttribute('traceparent', '00-11111111111111111111111111111111-2222222222222222-01')
+            ->withAttribute('jsonrpc.id', 'kuiper_rpc_1');
+
+        $transportRequest = $this->codec->encodeRequest($request);
+
+        $headers = $transportRequest->getHeaders();
+        $this->assertSame(
+            '00-11111111111111111111111111111111-2222222222222222-01',
+            $headers['traceparent']
+        );
+        // 非传播头的 attribute（如 jsonrpc.id）不能混进 HTTP header
+        $this->assertArrayNotHasKey('jsonrpc.id', $headers);
+    }
+
+    public function testDecodeRequestExtractsTraceHeaders(): void
+    {
+        $transportRequest = new HttpTransportRequest(
+            'http://127.0.0.1:8080',
+            'POST',
+            '{"jsonrpc":"2.0","method":"order.createOrder","params":[],"id":1}',
+            [
+                'Content-Type' => 'application/json',
+                'traceparent' => '00-11111111111111111111111111111111-2222222222222222-01',
+                'X-Custom' => 'keep-out',
+            ]
+        );
+
+        $rpcRequest = $this->codec->decodeRequest($transportRequest);
+
+        // 传播头进 RpcRequest attribute，供服务端埋点中间件提取；
+        // 其他 header 不进 attribute
+        $this->assertSame(
+            '00-11111111111111111111111111111111-2222222222222222-01',
+            $rpcRequest->getAttribute('traceparent')
+        );
+        $this->assertNull($rpcRequest->getAttribute('X-Custom'));
+    }
 }

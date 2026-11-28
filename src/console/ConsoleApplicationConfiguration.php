@@ -54,11 +54,19 @@ class ConsoleApplicationConfiguration implements DefinitionConfiguration, Config
             $commandMap[$attribute->name] = $factory($component->getComponentClass()->getName());
         }
         // v0.8 风格的命令（kuiper\di\attribute\Command + configure/execute）也照常注册，
-        // 让 v0.8 的命令类升级后无需改写
+        // 让 v0.8 的命令类升级后无需改写。实例创建后补 setName：
+        // Symfony 只从 #[AsCommand]/构造参数取名，LegacyCommand 类自身没有名字
         foreach (ComponentCollection::getComponents(LegacyCommand::class, \ReflectionAttribute::IS_INSTANCEOF) as $component) {
             /** @var LegacyCommand $attribute */
             $attribute = $component->getComponentAttribute();
-            $commandMap[$attribute->getName()] = $factory($component->getComponentClass()->getName());
+            $commandMap[$attribute->getName()] = static function () use ($container, $component, $attribute) {
+                $command = $container->get($component->getComponentClass()->getName());
+                if (!$command->getName()) {
+                    $command->setName($attribute->getName());
+                }
+
+                return $command;
+            };
         }
         $console->setCommandLoader(new FactoryCommandLoader($commandMap));
         $defaultCommand = $this->config->getString('application.default_command');
