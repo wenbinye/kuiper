@@ -60,6 +60,7 @@ class ConsoleApplicationConfiguration implements DefinitionConfiguration, Config
             /** @var LegacyCommand $attribute */
             $attribute = $component->getComponentAttribute();
             $commandMap[$attribute->getName()] = static function () use ($container, $component, $attribute) {
+                /** @var \Symfony\Component\Console\Command\Command $command */
                 $command = $container->get($component->getComponentClass()->getName());
                 if (!$command->getName()) {
                     $command->setName($attribute->getName());
