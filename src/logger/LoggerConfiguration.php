@@ -18,6 +18,7 @@ use DI\Definition\ObjectDefinition;
 use function DI\factory;
 
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\ConditionalOnClass;
 use kuiper\di\BeanAwareInjection;
 use kuiper\di\ContainerBuilderAwareInterface;
 use kuiper\di\ContainerBuilderAwareTrait;
@@ -37,6 +38,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerInterface;
 
+#[ConditionalOnClass(\Monolog\Logger::class)]
 class LoggerConfiguration implements DefinitionConfiguration, ConfigAwareInterface, ContainerBuilderAwareInterface
 {
     use ContainerBuilderAwareTrait;

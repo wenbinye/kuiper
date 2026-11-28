@@ -227,7 +227,29 @@ return function (Psr\Container\ContainerInterface $container) {
 换成 v0.9 的 Symfony `#[AsCommand]` + `__invoke()`，由 `kuiper\console\ConsoleApplicationConfiguration`
 扫描注册到 Symfony Console（v0.8 没有独立的 console 组件，命令与服务器共用一个入口）。
 
-## 七、迁移动作清单
+## 七、依赖按需安装
+
+v0.9 把组件级的可选依赖从 `require` 移到了 `suggest`，并用类级
+`#[ConditionalOnClass]` 让组件在依赖缺失时**整体不装配**（而不是抛"类不存在"）。
+应用要用哪个组件，就自己 `composer require` 对应的包：
+
+| 组件 | 需要安装 | 不装时的表现 |
+|---|---|---|
+| web（`#[Controller]` 路由、视图） | `slim/slim`，PSR-7 工厂三选一：`nyholm/psr7` / `slim/psr7` / `laminas/laminas-diactoros` | web 组件不装配 |
+| http-client / RPC 客户端 | `guzzlehttp/guzzle` | 两个组件都不装配 |
+| 命令行（`#[AsCommand]`） | `symfony/console` | 命令行组件不装配 |
+| 日志 | `monolog/monolog` | 日志组件不装配 |
+| OTel 链路与指标 | `open-telemetry/sdk`（+ `exporter-otlp`、`sem-conv` 按需） | OTel 组件不装配 |
+| db | `aura/sqlquery`（日期处理另需 `nesbot/carbon`） | db 组件不装配 |
+| serializer | `symfony/serializer` 或 `cuyz/valinor` | serializer 组件不装配 |
+
+组件清单在应用的 `src/container.php` 的 `configuration` 数组里——不列某个配置类，
+那个组件就不会装配，与包装没装无关。
+
+> 升级已有应用时：若升级后某个功能"静默消失"，多半是对应组件的依赖没装
+> （例如原先由框架间接带来的 `guzzlehttp/guzzle`）。
+
+## 八、迁移动作清单
 
 **必做**（无法用兼容层消除）
 

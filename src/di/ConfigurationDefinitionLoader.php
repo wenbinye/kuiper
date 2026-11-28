@@ -38,6 +38,11 @@ class ConfigurationDefinitionLoader
      */
     public function getDefinitions(object $configuration): array
     {
+        // 配置类级的条件：依赖的可选包没装时，整个配置类不装配
+        if (!$this->isConfigurationEnabled($configuration)) {
+            return [];
+        }
+
         // 先执行 getDefinitions()：配置类可能在这里合并默认配置，
         // #[ConditionalOnProperty] 依赖这些默认值
         $configuredDefinitions = [];
@@ -86,6 +91,29 @@ class ConfigurationDefinitionLoader
     }
 
     /**
+     * 配置类级条件：#[ConditionalOnClass] / #[ConditionalOnMissingClass].
+     *
+     * 用于让依赖可选包的组件整体不装配（包没装时跳过，而不是类不存在的错误）。
+     */
+    private function isConfigurationEnabled(object $configuration): bool
+    {
+        $reflectionClass = new \ReflectionClass($configuration);
+        foreach ($reflectionClass->getAttributes(ConditionalOnClass::class) as $attribute) {
+            if (!$attribute->newInstance()->matches()) {
+                return false;
+            }
+        }
+        foreach ($reflectionClass->getAttributes(ConditionalOnMissingClass::class) as $attribute) {
+            $className = $attribute->newInstance()->className;
+            if (class_exists($className) || interface_exists($className)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * 处理 #[ConditionalOnClass] / #[ConditionalOnMissingClass] / #[ConditionalOnProperty].
      */
     /**
@@ -94,8 +122,7 @@ class ConfigurationDefinitionLoader
     private function isEnabled(\ReflectionMethod $method, string $ownBeanName = '', array $configBeanNames = []): bool
     {
         foreach ($method->getAttributes(ConditionalOnClass::class) as $attribute) {
-            $className = $attribute->newInstance()->className;
-            if (!class_exists($className) && !interface_exists($className)) {
+            if (!$attribute->newInstance()->matches()) {
                 return false;
             }
         }

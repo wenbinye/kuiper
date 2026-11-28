@@ -46,6 +46,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Swoole\Coroutine\Channel;
 
 #[Configuration]
+#[ConditionalOnClass(QueryFactory::class)]
 class DbConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ConfigAwareTrait;

@@ -20,6 +20,7 @@ use function DI\factory;
 
 use GuzzleHttp\ClientInterface;
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\ConditionalOnClass;
 use kuiper\di\ComponentCollection;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
@@ -30,6 +31,7 @@ use function kuiper\helper\env;
 use kuiper\http\client\attribute\HttpClient;
 use Psr\Container\ContainerInterface;
 
+#[ConditionalOnClass(ClientInterface::class)]
 class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ConfigAwareTrait;

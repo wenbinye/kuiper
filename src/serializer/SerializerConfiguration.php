@@ -22,6 +22,7 @@ use function DI\autowire;
 use function DI\get;
 
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\ConditionalOnClass;
 use kuiper\di\attribute\Configuration;
 use kuiper\di\ContainerBuilderAwareTrait;
 use kuiper\di\DefinitionConfiguration;
@@ -42,6 +43,7 @@ use kuiper\serializer\normalizer\PhpEnumNormalizer;
 use Psr\Container\ContainerInterface;
 
 #[Configuration(dependsOn: [ReflectionConfiguration::class])]
+#[ConditionalOnClass(MapperBuilder::class)]
 class SerializerConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ContainerBuilderAwareTrait;

@@ -15,6 +15,7 @@ namespace kuiper\otel;
 
 use DI\Attribute\Inject;
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\ConditionalOnClass;
 use kuiper\di\attribute\ConditionalOnProperty;
 use kuiper\di\attribute\Configuration;
 use kuiper\di\DefinitionConfiguration;
@@ -39,6 +40,7 @@ use OpenTelemetry\API\Trace\Propagation\TraceContextPropagator;
  * 未设置 `OTEL_ENABLED=true` 时所有 Bean 都不生效，零开销。
  */
 #[Configuration]
+#[ConditionalOnClass(TraceContextPropagator::class)]
 class OtelConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ConfigAwareTrait;

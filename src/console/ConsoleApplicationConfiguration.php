@@ -6,6 +6,7 @@ namespace kuiper\console;
 
 use kuiper\di\attribute\Bean;
 use kuiper\di\attribute\Command as LegacyCommand;
+use kuiper\di\attribute\ConditionalOnClass;
 use kuiper\di\ComponentCollection;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\Console\Application as SymfonyConsoleApplication;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\CommandLoader\FactoryCommandLoader;
 
+#[ConditionalOnClass(SymfonyConsoleApplication::class)]
 class ConsoleApplicationConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ConfigAwareTrait;

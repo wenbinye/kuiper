@@ -20,6 +20,7 @@ use function DI\factory;
 use function DI\get;
 
 use kuiper\di\attribute\Bean;
+use kuiper\di\attribute\ConditionalOnClass;
 use kuiper\di\attribute\Configuration;
 use kuiper\di\BeanAwareInjection;
 use kuiper\di\ComponentCollection;
@@ -85,6 +86,7 @@ use Twig\Environment as Twig;
 use Twig\Loader\FilesystemLoader;
 
 #[Configuration(dependsOn: [HttpMessageFactoryConfiguration::class])]
+#[ConditionalOnClass(App::class)]
 class WebConfiguration implements DefinitionConfiguration, ConfigAwareInterface, ContainerBuilderAwareInterface
 {
     use ConfigAwareTrait;

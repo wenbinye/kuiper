@@ -15,6 +15,7 @@ namespace kuiper\web;
 
 use function DI\get;
 
+use kuiper\di\attribute\ConditionalOnClass;
 use kuiper\di\DefinitionConfiguration;
 use kuiper\helper\ConfigAwareInterface;
 use kuiper\helper\ConfigAwareTrait;
@@ -29,6 +30,11 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UploadedFileFactoryInterface;
 use Psr\Http\Message\UriFactoryInterface;
 
+#[ConditionalOnClass([
+    \Slim\Psr7\Factory\ResponseFactory::class,
+    \Nyholm\Psr7\Factory\Psr17Factory::class,
+    ResponseFactory::class,
+])]
 class HttpMessageFactoryConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ConfigAwareTrait;

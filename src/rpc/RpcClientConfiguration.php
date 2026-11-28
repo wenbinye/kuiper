@@ -7,6 +7,7 @@ namespace kuiper\rpc;
 use function DI\factory;
 
 use GuzzleHttp\Client;
+use kuiper\di\attribute\ConditionalOnClass;
 use kuiper\di\attribute\Configuration;
 use kuiper\di\ComponentCollection;
 use kuiper\di\DefinitionConfiguration;
@@ -33,6 +34,7 @@ use Psr\Container\ContainerInterface;
     \kuiper\serializer\SerializerConfiguration::class,
     \kuiper\reflection\ReflectionConfiguration::class,
 ])]
+#[ConditionalOnClass(Client::class)]
 class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInterface
 {
     use ConfigAwareTrait;
