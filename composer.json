@@ -46,7 +46,10 @@
         "symfony/console": "^7.3",
         "symfony/dotenv": "^7.3",
         "symfony/runtime": "^7.3",
-        "symfony/serializer": "^7.0"
+        "symfony/serializer": "^7.0",
+        "open-telemetry/sdk": "^1.18",
+        "open-telemetry/exporter-otlp": "^1.6",
+        "open-telemetry/sem-conv": "^1.45"
     },
     "scripts": {
         "test": [
