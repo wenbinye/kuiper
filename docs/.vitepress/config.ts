@@ -23,6 +23,7 @@ export default withMermaid({
         { text: '日志', link: '/modules/logger/' },
         { text: '反射', link: '/modules/reflection/' },
         { text: 'Swoole', link: '/modules/swoole/' },
+        { text: '可观测性 (OTel)', link: '/modules/otel/' },
       ]},
       { text: '指南', items: [
         { text: '最佳实践', link: '/guide/best-practices' },
@@ -96,6 +97,10 @@ export default withMermaid({
         { text: '处理器和格式化器', link: '/modules/logger/handlers-formatters' },
         { text: '日志处理器', link: '/modules/logger/processors' },
         { text: '测试', link: '/modules/logger/testing' },
+      ],
+      '/modules/otel/': [
+        { text: '概述', link: '/modules/otel/' },
+        { text: '配置指南', link: '/modules/otel/configuration' },
       ],
       '/modules/reflection/': [
         { text: '概述', link: '/modules/reflection/' },
