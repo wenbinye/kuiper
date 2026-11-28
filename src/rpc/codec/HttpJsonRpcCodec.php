@@ -22,6 +22,12 @@ use kuiper\rpc\transporter\message\TransportResponseInterface;
 
 class HttpJsonRpcCodec extends AbstractJsonRpcCodec
 {
+    /**
+     * W3C Trace Context 传播头：编码时从 RpcRequest attribute 搬进
+     * HTTP header，解码时反向搬回，供两端埋点中间件读写。
+     */
+    private const PROPAGATION_HEADERS = ['traceparent', 'tracestate', 'baggage'];
+
     public function supports(string $protocol, string $serialization): bool
     {
         // HTTP 与 HTTPS（tls 配置）是同一种报文格式
@@ -49,7 +55,7 @@ class HttpJsonRpcCodec extends AbstractJsonRpcCodec
             $uri,
             'POST',
             $content,
-            ['Content-Type' => 'application/json']
+            $this->extractPropagationHeaders($request->getAttributes()) + ['Content-Type' => 'application/json']
         );
     }
 
@@ -70,7 +76,16 @@ class HttpJsonRpcCodec extends AbstractJsonRpcCodec
             throw new \InvalidArgumentException('Invalid JSON-RPC request');
         }
 
-        return $this->parseJsonRpcRequest($data);
+        $request = $this->parseJsonRpcRequest($data);
+        foreach (self::PROPAGATION_HEADERS as $name) {
+            $value = $message->getHeaders()[$name] ?? null;
+            $value = is_array($value) ? ($value[0] ?? null) : $value;
+            if (is_string($value) && '' !== $value) {
+                $request = $request->withAttribute($name, $value);
+            }
+        }
+
+        return $request;
     }
 
     public function decodeResponse(TransportResponseInterface $message, ?RpcRequestInterface $request = null): RpcResponseInterface
@@ -94,5 +109,26 @@ class HttpJsonRpcCodec extends AbstractJsonRpcCodec
         }
 
         return $this->parseJsonRpcResponse($normalized, $request);
+    }
+
+    /**
+     * 从 RpcRequest attributes 里挑出传播头（string => string 才有效），
+     * 其余 attribute 不进 HTTP header.
+     *
+     * @param array<mixed> $attributes
+     *
+     * @return array<string, string>
+     */
+    private function extractPropagationHeaders(array $attributes): array
+    {
+        $headers = [];
+        foreach (self::PROPAGATION_HEADERS as $name) {
+            $value = $attributes[$name] ?? null;
+            if (is_string($value) && '' !== $value) {
+                $headers[$name] = $value;
+            }
+        }
+
+        return $headers;
     }
 }

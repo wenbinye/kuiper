@@ -26,6 +26,7 @@ use function kuiper\helper\env;
 use kuiper\otel\event\TraceDbQuery;
 use kuiper\otel\middleware\TraceGuzzleRequest;
 use kuiper\otel\middleware\TraceRpcClient;
+use kuiper\otel\middleware\TraceRpcServer;
 use kuiper\otel\middleware\TraceWebRequest;
 use kuiper\otel\redis\RedisTracer;
 use OpenTelemetry\API\Trace\Propagation\TraceContextPropagator;
@@ -87,6 +88,7 @@ class OtelConfiguration implements DefinitionConfiguration, ConfigAwareInterface
             }
             if ($options->isRpcEnabled()) {
                 $this->pushRpcMiddleware(TraceRpcClient::class);
+                $this->pushRpcServerMiddleware(TraceRpcServer::class);
             }
             if ($options->isDbEnabled()) {
                 // 事件监听器通过 application.listeners 注册（EventConfiguration 负责装配）
@@ -203,6 +205,14 @@ class OtelConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         return new TraceRpcClient($telemetry, $metrics);
     }
 
+    #[Bean]
+    #[ConditionalOnProperty('application.otel.enabled', hasValue: true)]
+    #[ConditionalOnProperty('application.otel.instrumentation.rpc', hasValue: true)]
+    public function traceRpcServer(Telemetry $telemetry, TelemetryMetrics $metrics): TraceRpcServer
+    {
+        return new TraceRpcServer($telemetry, $metrics);
+    }
+
     /**
      * 把数据库监听器追加到 `application.listeners`（幂等，去重）.
      */
@@ -275,6 +285,28 @@ class OtelConfiguration implements DefinitionConfiguration, ConfigAwareInterface
         $middlewares[] = $middlewareClass;
         $default['middlewares'] = $middlewares;
         $rpcConfig['default'] = $default;
+        $this->config->set('application.rpc', $rpcConfig);
+    }
+
+    /**
+     * 给 RPC 服务端挂 SERVER span 中间件（最外层）.
+     */
+    private function pushRpcServerMiddleware(string $middlewareClass): void
+    {
+        /** @var array<mixed> $rpcConfig */
+        $rpcConfig = $this->config->get('application.rpc', []);
+        $rpcConfig = is_array($rpcConfig) ? $rpcConfig : [];
+        $server = $rpcConfig['server'] ?? [];
+        $server = is_array($server) ? $server : [];
+        /** @var array<mixed> $middlewares */
+        $middlewares = $server['middleware'] ?? [];
+        $middlewares = is_array($middlewares) ? $middlewares : [];
+        if (in_array($middlewareClass, $middlewares, true)) {
+            return;
+        }
+        array_unshift($middlewares, $middlewareClass);
+        $server['middleware'] = $middlewares;
+        $rpcConfig['server'] = $server;
         $this->config->set('application.rpc', $rpcConfig);
     }
 }
