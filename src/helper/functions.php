@@ -23,12 +23,15 @@ namespace kuiper\helper;
  * 未设置时返回 $default 并保留其原始类型 (false 仍是 bool, 0 仍是 int),
  * 已设置时返回字符串值.
  *
+ * 返回类型的条件分支只为让 PHPStan 在调用点保持既有推断:
+ * 字符串/null 默认值仍推断为 ?string (与改动前一致), 标量默认值则带上其自身类型.
+ *
  * @template TDefault of bool|int|float|string|null
  *
  * @param string   $name    环境变量名
  * @param TDefault $default 未设置时的默认值
  *
- * @return string|TDefault 环境变量不存在时返回 $default, 存在时返回其字符串值
+ * @return (TDefault is bool ? (string|bool) : (TDefault is int ? (string|int) : (TDefault is float ? (string|float) : (string|null))))
  */
 function env(string $name, bool|int|float|string|null $default = null): string|bool|int|float|null
 {
