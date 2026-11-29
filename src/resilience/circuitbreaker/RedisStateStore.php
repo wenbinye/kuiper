@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace kuiper\resilience\circuitbreaker;
 
+use kuiper\resilience\core\Clock;
+use kuiper\resilience\core\SimpleClock;
+
 /**
  * 基于 Redis 的状态存储，可在多个进程间共享熔断器状态.
  */
@@ -22,13 +25,16 @@ class RedisStateStore implements StateStore
 
     private readonly \Redis $redis;
 
+    private readonly Clock $clock;
+
     /**
      * RedisStateStore constructor.
      *
-     * @param object $redis     Redis 连接对象（需要 ext-redis 扩展）
-     * @param string $keyPrefix 存储键前缀
+     * @param object     $redis     Redis 连接对象（需要 ext-redis 扩展）
+     * @param string     $keyPrefix 存储键前缀
+     * @param Clock|null $clock     时间源，OPEN 时间戳由它记录
      */
-    public function __construct(object $redis, private readonly string $keyPrefix = 'circuitbreaker')
+    public function __construct(object $redis, private readonly string $keyPrefix = 'circuitbreaker', ?Clock $clock = null)
     {
         if (!class_exists(\Redis::class)) {
             throw new \RuntimeException('RedisStateStore requires the ext-redis extension, please install phpredis first.');
@@ -37,6 +43,7 @@ class RedisStateStore implements StateStore
             throw new \InvalidArgumentException(sprintf('Argument 1 passed to %s must be a \Redis instance, got %s', __METHOD__, get_debug_type($redis)));
         }
         $this->redis = $redis;
+        $this->clock = $clock ?? new SimpleClock();
     }
 
     /**
@@ -58,7 +65,7 @@ class RedisStateStore implements StateStore
             $this->keyPrefix.$name => $state->value,
         ];
         if (State::OPEN === $state) {
-            $value[$this->keyPrefix.self::OPEN.$name] = (int) (microtime(true) * 1000);
+            $value[$this->keyPrefix.self::OPEN.$name] = $this->clock->getTimeInMillis();
         }
         $this->redis->mSet($value);
     }
@@ -99,6 +106,7 @@ class RedisStateStore implements StateStore
      */
     public function clear(string $name): void
     {
-        $this->redis->del($this->keyPrefix.$name);
+        // 状态键与 OPEN 时间戳键一并清理
+        $this->redis->del($this->keyPrefix.$name, $this->keyPrefix.self::OPEN.$name);
     }
 }

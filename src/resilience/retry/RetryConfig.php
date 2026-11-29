@@ -81,29 +81,32 @@ class RetryConfig
     /**
      * 判断异常是否需要重试.
      *
-     * 优先级：retryOnException 回调 > retryExceptions 列表 > ignoreExceptions 列表 > 默认重试。
+     * 优先级：ignoreExceptions 列表 > retryOnException 回调 >
+     * retryExceptions 列表（非空时作为白名单）> 默认。
+     *
+     * 默认只重试 \Exception；\Error（TypeError 等编程错误）默认不重试，
+     * 显式加入 retryExceptions 列表（或通过 retryOnException 回调放行）才重试。
      */
     public function shouldRetryOnException(\Throwable $exception): bool
     {
+        foreach ($this->ignoreExceptions as $type) {
+            if ($exception instanceof $type) {
+                return false;
+            }
+        }
         if (null !== $this->retryOnException) {
             return (bool) call_user_func($this->retryOnException, $exception);
         }
-        if (!empty($this->retryExceptions)) {
-            foreach ($this->retryExceptions as $type) {
-                if ($exception instanceof $type) {
-                    return true;
-                }
-            }
+        if (empty($this->retryExceptions)) {
+            return $exception instanceof \Exception;
         }
-        if (!empty($this->ignoreExceptions)) {
-            foreach ($this->ignoreExceptions as $type) {
-                if ($exception instanceof $type) {
-                    return false;
-                }
+        foreach ($this->retryExceptions as $type) {
+            if ($exception instanceof $type) {
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 
     /**

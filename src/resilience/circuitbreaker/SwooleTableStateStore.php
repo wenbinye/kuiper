@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace kuiper\resilience\circuitbreaker;
 
+use kuiper\resilience\core\Clock;
+use kuiper\resilience\core\SimpleClock;
 use Swoole\Table;
 
 /**
@@ -25,12 +27,15 @@ class SwooleTableStateStore implements StateStore
 
     private readonly Table $table;
 
+    private readonly Clock $clock;
+
     /**
      * SwooleTableStateStore constructor.
      *
-     * @param int $size 表格初始容量
+     * @param int        $size  表格初始容量
+     * @param Clock|null $clock 时间源，OPEN 时间戳由它记录
      */
-    public function __construct(int $size = 1024)
+    public function __construct(int $size = 1024, ?Clock $clock = null)
     {
         if (!class_exists(Table::class)) {
             throw new \RuntimeException('SwooleTableStateStore requires the ext-swoole extension, please install swoole first.');
@@ -39,6 +44,7 @@ class SwooleTableStateStore implements StateStore
         $this->table->column(self::STATE, Table::TYPE_INT);
         $this->table->column(self::OPEN_AT, Table::TYPE_INT);
         $this->table->create();
+        $this->clock = $clock ?? new SimpleClock();
     }
 
     /**
@@ -60,7 +66,7 @@ class SwooleTableStateStore implements StateStore
             self::STATE => $state->value,
         ];
         if (State::OPEN === $state) {
-            $value[self::OPEN_AT] = (int) (microtime(true) * 1000);
+            $value[self::OPEN_AT] = $this->clock->getTimeInMillis();
         }
         $this->table->set($name, $value);
     }

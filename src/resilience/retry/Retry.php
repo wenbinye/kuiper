@@ -22,6 +22,11 @@ namespace kuiper\resilience\retry;
 interface Retry
 {
     /**
+     * 重试器的名称.
+     */
+    public function getName(): string;
+
+    /**
      * 创建一个带重试能力的可调用对象.
      *
      * @param callable $call 原始调用

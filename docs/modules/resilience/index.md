@@ -4,43 +4,39 @@
 `kuiper/resilience` 独立模块重新并入框架，命名空间与类名保持
 `kuiper\resilience\*` 不变。
 
+模块由 `kuiper\resilience\ResilienceConfiguration` 自动装配（通过
+composer.json 的 `extra.kuiper.configuration` 注册，无需手动配置），
+配置键为 `application.resilience.circuitbreaker` 与 `application.resilience.retry`。
+
+## 特性
+
+- ✅ **熔断器**：五态状态机（CLOSED / OPEN / HALF_OPEN / FORCED_OPEN / DISABLED），
+  失败率 + 滑动窗口判定，最少调用数门槛，慢调用检测
+- ✅ **重试器**：可配置异常分类、指数退避（2^n，上限 10s）+ 随机抖动、
+  `failAfterMaxAttempts`、四象限指标
+- ✅ **可插拔时钟**：等待与计时全部走 `Clock` 接口，Swoole 协程环境可替换为协程 sleep
+- ✅ **可插拔计数器**：内存 / Swoole Table / Swoole Atomic / Redis 四种实现，
+  支撑进程内与跨进程共享
+- ✅ **状态共享**：熔断状态支持内存 / Swoole Table（同进程多 worker）/ Redis（跨机器）
+- ✅ **事件分发**：熔断器 6 类事件、重试器 4 类事件，接入 OTel 指标或告警
+- ✅ **RPC 中间件**：`kuiper\resilience\middleware\{CircuitBreaker,Retry}` 开箱即用
+
 ## 模块结构
 
 ```
 src/resilience/
-├── ResilienceConfiguration.php   # 容器装配（自动注册）
-├── middleware/                    # 基于 resilience 的客户端中间件
+├── ResilienceConfiguration.php   # 容器装配（自动注册，6 个 Bean）
+├── middleware/                    # RPC 客户端中间件（见「中间件」页）
 │   ├── CircuitBreaker.php
 │   └── Retry.php
-├── core/                          # 时钟 / 计数器 / 滑动窗口指标
-├── circuitbreaker/                # 熔断器（状态机、状态存储、指标、事件）
-└── retry/                         # 重试器（退避策略、指标、事件）
+├── core/                          # 时钟 / 计数器 / 滑动窗口指标（见「核心组件」页）
+├── circuitbreaker/                # 熔断器（见「熔断器」页）
+└── retry/                         # 重试器（见「重试器」页）
 ```
 
-## 熔断器
+## 快速开始
 
-五态状态机：`CLOSED`（正常）→ `OPEN`（熔断，拒绝调用）→ `HALF_OPEN`（探测恢复），
-外加运维用的 `FORCED_OPEN`（强制熔断）与 `DISABLED`（禁用统计）。
-
-触发条件基于**失败率 + 滑动窗口**，而不是简单失败计数：
-
-| 配置 | 默认值 | 说明 |
-|---|---|---|
-| `failure_rate_threshold` | 50 | 失败率阈值（百分比） |
-| `sliding_window_type` | `count_based` | 窗口类型：`count_based`（最近 N 次调用）/ `time_based`（最近 N 秒） |
-| `sliding_window_size` | 100 | 窗口大小 |
-| `minimum_number_of_calls` | 100 | 最少调用数：样本不足时**不会**触发熔断（避免低流量误熔断） |
-| `slow_call_rate_threshold` | 100 | 慢调用率阈值 |
-| `slow_call_duration_threshold` | 10000 | 超过该毫秒数的调用记为慢调用 |
-| `wait_interval_in_open_state` | 60000 | OPEN 状态等待毫秒数 |
-| `permitted_number_of_calls_in_half_open_state` | 10 | 半开状态允许的探测请求数 |
-| `record_exceptions` | `[]` | 计为失败的异常类型列表 |
-| `ignore_exceptions` | `[]` | 忽略的异常类型列表（既不算失败也不算成功） |
-
-默认忽略 `RpcResponseException` 与 `InvalidArgumentException`——请求本身有错
-（参数不对、业务校验失败）重试与熔断都没有意义。
-
-### 直接使用
+### 熔断器
 
 ```php
 use kuiper\resilience\circuitbreaker\CircuitBreakerFactory;
@@ -56,20 +52,7 @@ $result = $circuitBreaker->call(function () {
 `kuiper\resilience\circuitbreaker\exception\CallNotPermittedException`，
 调用方可捕获它做降级。
 
-### 作为中间件
-
-```php
-use kuiper\resilience\middleware\CircuitBreaker;
-
-// 客户端中间件配置（application.rpc.default.middlewares 或 services[].middlewares）
-'middlewares' => [CircuitBreaker::class],
-```
-
-按服务的 ServiceLocator 名称区分熔断器实例；与
-`kuiper\rpc\client\middleware\CircuitBreaker`（轻量版，仅失败计数）相比，
-本中间件支持失败率判定、慢调用检测、最少调用数门槛与状态共享，推荐使用。
-
-## 重试器
+### 重试器
 
 ```php
 use kuiper\resilience\retry\RetryFactory;
@@ -81,47 +64,31 @@ $result = $retry->call(function () {
 });
 ```
 
-| 配置 | 默认值 | 说明 |
-|---|---|---|
-| `max_attempts` | 3 | 最大尝试次数（含首次） |
-| `wait_duration` | 500 | 基础等待毫秒数 |
-| `interval_function` | `exponential_backoff` | 退避函数：等待 = `min(max_interval, wait_duration × 2^attempts)` |
-| `max_interval` | 10000 | 等待上限毫秒数 |
-| `jitter` | 0.1 | 随机抖动比例（0–1），在计算出的等待时间上施加 `[1-jitter, 1+jitter]` 的随机因子，避免多客户端同步重试形成风暴 |
-| `retry_exceptions` | `[]` | 可重试的异常类型列表 |
-| `ignore_exceptions` | `[]` | 命中即不重试、直接抛出 |
-| `fail_after_max_attempts` | false | 达到上限后抛 `MaxRetriesExceededException`（否则返回最后一次结果） |
-
-作为中间件：`kuiper\resilience\middleware\Retry`，按「服务名::方法名」区分
-重试实例，可为不同方法配置不同策略（配置键为 `default` 段 + 服务名::方法名 段）。
-
-等待时间通过可注入的 `Clock` 完成而非 `usleep`：Swoole 协程环境下不会阻塞
-其它协程。
-
-## 状态存储与分布式
-
-熔断状态默认按环境选择 `StateStore` 实现：
-
-- 有 Swoole：`SwooleTableStateStore`——同一进程的多个 worker 共享熔断状态
-- 无 Swoole：`InMemoryStateStore`——仅本进程
-
-需要**跨机器**共享熔断状态时，自行注册 `RedisStateStore`：
+### 作为 RPC 中间件
 
 ```php
-$builder->addDefinitions([
-    StateStore::class => \DI\autowire(\kuiper\resilience\circuitbreaker\RedisStateStore::class)
-        ->constructorParameter('redis', new \Redis(['host' => 'redis-host'])),
-]);
+// application.rpc 的客户端中间件配置
+'middlewares' => [
+    \kuiper\resilience\middleware\CircuitBreaker::class,
+    \kuiper\resilience\middleware\Retry::class,
+],
 ```
 
-## 事件
+## 默认异常策略
 
-熔断器与重试器都会向 `Psr\EventDispatcher\EventDispatcherInterface` 分发事件：
+装配时默认注入 `ignore_exceptions`：
 
-- 熔断：`CircuitBreakerOnError` / `OnSuccess` / `OnIgnoredError` /
-  `OnFailureRateExceeded` / `OnSlowCallRateExceeded` / `OnStateTransition`
-- 重试：`RetryOnError` / `OnSuccess` / `OnIgnoredError` / `OnRetry`
-  （含尝试次数、等待间隔、最后一次异常）
+- `kuiper\rpc\exception\RpcResponseException` —— RPC 业务错误
+- `\InvalidArgumentException` —— 参数错误
 
-可实现 `kuiper\event\EventListenerInterface` 或 `#[EventListener]` 订阅，
-接入 OTel 指标或告警。
+这类异常**既不计入熔断失败、也不触发重试**——请求本身有问题（参数不对、
+业务校验失败），重试与熔断都没有意义。业务可通过配置覆盖（见各专题页）。
+
+## 文档导航
+
+| 文档 | 内容 |
+|---|---|
+| [熔断器](/modules/resilience/circuitbreaker) | 状态机、失败率判定、配置项、指标、事件、已知行为 |
+| [重试器](/modules/resilience/retry) | 异常分类语义、退避算法、配置项、指标、事件 |
+| [中间件](/modules/resilience/middleware) | RPC 客户端中间件用法、与轻量版对照 |
+| [配置与装配](/modules/resilience/configuration) | Bean 装配、StateStore 选型、多进程 / 协程注意事项 |

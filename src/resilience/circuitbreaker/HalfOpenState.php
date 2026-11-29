@@ -45,7 +45,8 @@ class HalfOpenState implements CircuitBreakerState
         if (($this->permittedNumberOfCalls->get() > 0) && $this->permittedNumberOfCalls->decrement() >= 0) {
             return true;
         }
-        $this->circuitBreaker->transitionToOpenState();
+        // 配额耗尽时保持半开：转 CLOSED / OPEN 由探测结果判定驱动，
+        // 避免探测请求尚在执行时被新的请求提前打回 OPEN
         $this->metrics->onCallNotPermitted();
 
         return false;

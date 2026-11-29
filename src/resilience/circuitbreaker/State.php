@@ -46,15 +46,20 @@ enum State: int
     /**
      * 当前状态允许转换到的下一批状态.
      *
+     * 自然转换：CLOSED→OPEN、OPEN→HALF_OPEN、HALF_OPEN→OPEN/CLOSED。
+     * 运维转换：任意状态均可进入 FORCED_OPEN / DISABLED，
+     * FORCED_OPEN / DISABLED 也可回到任意状态。
+     *
      * @return State[]
      */
     public function nextTransitions(): array
     {
         return match ($this) {
-            self::CLOSED => [self::OPEN],
-            self::HALF_OPEN => [self::OPEN, self::CLOSED],
-            self::OPEN => [self::HALF_OPEN],
-            default => [],
+            self::CLOSED => [self::OPEN, self::FORCED_OPEN, self::DISABLED],
+            self::OPEN => [self::HALF_OPEN, self::FORCED_OPEN, self::DISABLED],
+            self::HALF_OPEN => [self::OPEN, self::CLOSED, self::FORCED_OPEN, self::DISABLED],
+            self::FORCED_OPEN => [self::CLOSED, self::OPEN, self::HALF_OPEN, self::DISABLED],
+            self::DISABLED => [self::CLOSED, self::OPEN, self::HALF_OPEN, self::FORCED_OPEN],
         };
     }
 
@@ -63,11 +68,6 @@ enum State: int
      */
     public function canTransitionTo(State $nextState): bool
     {
-        $next = $this->nextTransitions();
-        if (empty($next)) {
-            return true;
-        }
-
-        return in_array($nextState, $next, true);
+        return in_array($nextState, $this->nextTransitions(), true);
     }
 }

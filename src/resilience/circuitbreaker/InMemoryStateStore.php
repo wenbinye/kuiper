@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace kuiper\resilience\circuitbreaker;
 
+use kuiper\resilience\core\Clock;
+use kuiper\resilience\core\SimpleClock;
+
 /**
  * 进程内熔断状态存储.
  *
@@ -22,8 +25,6 @@ namespace kuiper\resilience\circuitbreaker;
 final class InMemoryStateStore implements StateStore
 {
     /**
-     * 名称 → 状态.
-     *
      * @var array<string, State>
      */
     private array $states = [];
@@ -34,6 +35,17 @@ final class InMemoryStateStore implements StateStore
      * @var array<string, int>
      */
     private array $openAt = [];
+
+    private readonly Clock $clock;
+
+    /**
+     * @param Clock|null $clock 时间源，OPEN 时间戳由它记录；
+     *                          测试时可注入 MockClock 与熔断器共用同一时间线
+     */
+    public function __construct(?Clock $clock = null)
+    {
+        $this->clock = $clock ?? new SimpleClock();
+    }
 
     /**
      * {@inheritDoc}
@@ -50,7 +62,7 @@ final class InMemoryStateStore implements StateStore
     {
         $this->states[$name] = $state;
         if (State::OPEN === $state) {
-            $this->openAt[$name] = (int) (microtime(true) * 1000);
+            $this->openAt[$name] = $this->clock->getTimeInMillis();
         } else {
             unset($this->openAt[$name]);
         }

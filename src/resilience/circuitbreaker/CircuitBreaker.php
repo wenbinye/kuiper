@@ -38,6 +38,11 @@ interface CircuitBreaker
     public function call(callable $call, mixed ...$args): mixed;
 
     /**
+     * 熔断器的名称.
+     */
+    public function getName(): string;
+
+    /**
      * 获取熔断器的度量指标.
      */
     public function getMetrics(): CircuitBreakerMetrics;

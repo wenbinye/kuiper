@@ -122,14 +122,14 @@ class RetryFactoryImpl implements RetryFactory
     public function createConfig(string $name): RetryConfig
     {
         $configName = explode('::', $name)[0];
+        // 后合并的优先级高：配置文件（default < 服务名 < 完整名）覆盖预设 options
         $options = Arrays::filter(array_merge(
-            $this->getDefaultOptions(),
-            $this->getOptions($configName),
-            // 名称中包含 "::" 时也允许按完整名称配置
-            $this->getOptions($name),
             $this->options['default'] ?? [],
             $this->options[$configName] ?? [],
             $this->options[$name] ?? [],
+            $this->getDefaultOptions(),
+            $this->getOptions($configName),
+            $this->getOptions($name),
         ));
         if (empty($options)) {
             return RetryConfig::ofDefaults();
@@ -152,7 +152,7 @@ class RetryFactoryImpl implements RetryFactory
      */
     private function getDefaultOptions(): array
     {
-        $options = $this->config->get(self::CONFIG_KEY.'.default', []);
+        $options = $this->getNamedOptions('default');
         if (!is_array($options)) {
             return [];
         }
@@ -164,16 +164,32 @@ class RetryFactoryImpl implements RetryFactory
     /**
      * 读取 `application.resilience.retry.{name}` 配置片段.
      *
+     * 注意：名称（如服务名 demo.DemoService）本身可能包含点号，
+     * 因此先取整个 retry 段再按键查找，而不是拼接点分路径。
+     *
      * @return array<string, mixed>
      */
     private function getOptions(string $name): array
     {
-        $options = $this->config->get(self::CONFIG_KEY.'.'.$name, []);
+        $options = $this->getNamedOptions($name);
         if (!is_array($options)) {
             return [];
         }
 
         /** @var array<string, mixed> $options */
         return $options;
+    }
+
+    /**
+     * @return mixed
+     */
+    private function getNamedOptions(string $name): mixed
+    {
+        $all = $this->config->get(self::CONFIG_KEY);
+        if (!is_array($all)) {
+            return [];
+        }
+
+        return $all[$name] ?? [];
     }
 }

@@ -37,7 +37,6 @@ class CircuitBreakerImpl implements CircuitBreaker, EventDispatcherAwareInterfac
 
     private const NOT_PERMITTED_CALLS = '.not_permitted_calls';
     private const CALLS_HALF_OPEN = '.calls_half_open';
-    private const OPEN_AT = '.open_at';
 
     private readonly CircuitBreakerMetrics $metrics;
 
@@ -273,7 +272,6 @@ class CircuitBreakerImpl implements CircuitBreaker, EventDispatcherAwareInterfac
     {
         $this->stateTransition(State::OPEN, function (CircuitBreakerState $currentState): CircuitBreakerState {
             $currentTimestamp = $this->getCurrentTimestamp();
-            $this->counterFactory->create($this->name.self::OPEN_AT)->set($currentTimestamp);
 
             return new OpenState($this, $currentState->attempts() + 1, $currentTimestamp);
         });
