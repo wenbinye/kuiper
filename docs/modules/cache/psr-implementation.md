@@ -127,12 +127,17 @@ interface CacheItemInterface
 declare(strict_types=1);
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 use Psr\Cache\CacheItemPoolInterface;
 
 require __DIR__.'/vendor/autoload.php';
 
 // 获取缓存池
-$container = ContainerBuilder::build(__DIR__);
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 $cache = $container->get(CacheItemPoolInterface::class);
 
 // 获取缓存项
@@ -165,9 +170,14 @@ print_r($user);
 declare(strict_types=1);
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 use Psr\Cache\CacheItemPoolInterface;
 
-$container = ContainerBuilder::build(__DIR__);
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 $cache = $container->get(CacheItemPoolInterface::class);
 
 // 批量获取缓存项
@@ -197,9 +207,14 @@ foreach ($items as $key => $item) {
 declare(strict_types=1);
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 use Psr\Cache\CacheItemPoolInterface;
 
-$container = ContainerBuilder::build(__DIR__);
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 $cache = $container->get(CacheItemPoolInterface::class);
 
 // 批量延迟保存
@@ -226,9 +241,14 @@ $cache->commit();
 declare(strict_types=1);
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 use Psr\Cache\CacheItemPoolInterface;
 
-$container = ContainerBuilder::build(__DIR__);
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 $cache = $container->get(CacheItemPoolInterface::class);
 
 // 检查单个缓存项
@@ -452,12 +472,17 @@ interface CacheInterface
 declare(strict_types=1);
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 use Psr\SimpleCache\CacheInterface;
 
 require __DIR__.'/vendor/autoload.php';
 
 // 获取简单缓存实例
-$container = ContainerBuilder::build(__DIR__);
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 $cache = $container->get(CacheInterface::class);
 
 // 设置缓存
@@ -489,9 +514,14 @@ $cache->delete('user:123');
 declare(strict_types=1);
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 use Psr\SimpleCache\CacheInterface;
 
-$container = ContainerBuilder::build(__DIR__);
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 $cache = $container->get(CacheInterface::class);
 
 // 批量设置缓存

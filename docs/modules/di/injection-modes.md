@@ -469,14 +469,19 @@ class HeavyService
 }
 ```
 
-### 原型模式
+### 工厂定义
+
+> **注意**：`DI\factory()` 定义的条目**同样是容器级单例**——两次 `get()` 返回
+> 同一实例（实测验证）。框架没有原型（prototype）作用域；若每次获取都需要
+> 新实例，请直接在使用处实例化，或让工厂方法每次调用时 `new`（在 Bean
+> 方法内部）。
 
 ```php
-use DI\Factory;
+use DI\factory;
 
 $builder->addDefinitions([
-    'request' => DI\factory(function () {
-        return Request::createFromGlobals();
+    'requestFactory' => factory(function () {
+        return new \App\http\RequestFactory();
     }),
 ]);
 ```

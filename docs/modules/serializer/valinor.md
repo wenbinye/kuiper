@@ -231,16 +231,14 @@ class OrderService
             return $this->serializer->fromJson($json, Order::class);
         } catch (\CuyZ\Valinor\Mapper\MappingError $error) {
             // Valinor 提供详细的树状错误信息
-            $messages = \CuyZ\Valinor\Mapper\Tree\Message\Messages::flattenFromNode(
-                $error->node()
-            );
+            $messages = $error->messages();
 
             $errors = [];
             foreach ($messages as $message) {
                 $errors[] = [
-                    'path' => $message->node()->path(),
+                    'path' => $message->path(),
                     'message' => $message->body(),
-                    'source' => $message->toString(),
+                    'source' => $message->sourceValue(),
                 ];
             }
 
@@ -356,16 +354,14 @@ class DataMigrationService
 
     private function logDetailedMappingErrors(\CuyZ\Valinor\Mapper\MappingError $error): void
     {
-        $messages = \CuyZ\Valinor\Mapper\Tree\Message\Messages::flattenFromNode(
-            $error->node()
-        );
+        $messages = $error->messages();
 
         foreach ($messages as $message) {
             error_log(sprintf(
                 "Mapping error at %s: %s (%s)",
-                $message->node()->path(),
+                $message->path(),
                 $message->body(),
-                $message->toString()
+                $message->sourceValue()
             ));
         }
     }
@@ -464,20 +460,15 @@ class RobustApiService
 
     private function extractDetailedErrors(\CuyZ\Valinor\Mapper\MappingError $error): array
     {
-        $messages = \CuyZ\Valinor\Mapper\Tree\Message\Messages::flattenFromNode(
-            $error->node()
-        );
+        $messages = $error->messages();
 
         $errors = [];
         foreach ($messages as $message) {
             $errors[] = [
-                'path' => $message->node()->path(),
-                'type' => $message->node()->type()->toString(),
+                'path' => $message->path(),
+                'type' => $message->type(),
                 'message' => $message->body(),
-                'source' => $message->toString(),
-                'value' => $message->node()->hasSourceValue()
-                    ? $message->node()->sourceValue()
-                    : null,
+                'source' => $message->sourceValue(),
             ];
         }
 
@@ -591,14 +582,15 @@ class DataProcessor
         string $className,
         string $rawData
     ): void {
-        $messages = \CuyZ\Valinor\Mapper\Tree\Message\Messages::flattenFromNode(
-            $error->node()
-        );
+        $messages = $error->messages();
 
         error_log(sprintf(
             "Serialization error in %s: %s. Raw data: %s",
             $className,
-            implode(', ', iterator_to_array($messages)),
+            implode(', ', array_map(
+                static fn ($message) => $message->body(),
+                iterator_to_array($messages)
+            )),
             substr($rawData, 0, 200) . (strlen($rawData) > 200 ? '...' : '')
         ));
     }
@@ -702,11 +694,12 @@ class MonitoredSerializer
 
     private function formatValinorError(\CuyZ\Valinor\Mapper\MappingError $error): string
     {
-        $messages = \CuyZ\Valinor\Mapper\Tree\Message\Messages::flattenFromNode(
-            $error->node()
-        );
+        $messages = $error->messages();
 
-        return implode('; ', iterator_to_array($messages));
+        return implode('; ', array_map(
+            static fn ($message) => $message->body(),
+            iterator_to_array($messages)
+        ));
     }
 }
 ```

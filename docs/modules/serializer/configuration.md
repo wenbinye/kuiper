@@ -427,9 +427,7 @@ class OrderController
             );
         } catch (\CuyZ\Valinor\Mapper\MappingError $error) {
             // Valinor 提供详细的树形错误信息
-            $messages = \CuyZ\Valinor\Mapper\Tree\Message\Messages::flattenFromNode(
-                $error->node()
-            );
+            $messages = $error->messages();
 
             return $this->json([
                 'errors' => array_map(

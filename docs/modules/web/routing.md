@@ -63,20 +63,24 @@ use kuiper\web\attribute\RequestMapping;
 class MultiMethodController
 {
     // 同时响应 GET 和 POST
-    #[RequestMapping(path: "/contact", methods: ["GET", "POST"])]
+    #[RequestMapping(mapping: "/contact", method: ["GET", "POST"])]
     public function contact(): array
     {
         return ['message' => 'Contact page'];
     }
 
     // 自定义方法组合
-    #[RequestMapping(path: "/api/resource", methods: ["GET", "HEAD", "OPTIONS"])]
+    #[RequestMapping(mapping: "/api/resource", method: ["GET", "HEAD", "OPTIONS"])]
     public function resource(): array
     {
         return ['data' => 'resource'];
     }
 }
 ```
+
+> **注意**：`RequestMapping` 的构造参数名是 `mapping`（路径）、`name`（路由名）、
+> `method`（HTTP 方法，**单数**）——写成 `path:` / `methods:` 会抛
+> `Error: Unknown named parameter $path`。
 
 ## 路径参数
 

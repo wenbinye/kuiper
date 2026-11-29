@@ -284,9 +284,10 @@ Bean 感知注入允许为实现了特定感知接口的组件自动注入 Bean�
 
 ```php
 use kuiper\di\BeanAwareInjection;
+use Psr\Log\LoggerAwareInterface;
 
-// 创建感知接口的注入策略
-$injection = BeanAwareInjection::create(CacheAwareInterface::class);
+// 创建感知接口的注入策略（接口必须真实存在）
+$injection = BeanAwareInjection::create(LoggerAwareInterface::class);
 
 $builder->addBeanAwareInjection($injection);
 ```

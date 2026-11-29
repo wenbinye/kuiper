@@ -116,7 +116,7 @@ $method = new ReflectionMethod('UserRepository', 'findById');
 $docBlock = $factory->createMethodDocBlock($method);
 
 // 获取参数类型
-$paramType = $docBlock->getParameterType('id');
+$paramType = $docBlock->getParameterTypes()['id'];
 echo $paramType->getName(); // "int"
 
 // 获取返回值类型
@@ -212,6 +212,7 @@ declare(strict_types=1);
 use kuiper\reflection\ReflectionType;
 use kuiper\reflection\TypeFilterRegistryInterface;
 use kuiper\reflection\DefaultTypeFilterRegistry;
+use kuiper\reflection\type\StringType;
 
 // 创建自定义类型过滤器
 class StringFilter implements \kuiper\reflection\TypeFilterInterface
@@ -227,9 +228,9 @@ class StringFilter implements \kuiper\reflection\TypeFilterInterface
     }
 }
 
-// 注册类型过滤器
+// 注册类型过滤器（按「类型类名 + 过滤器类名」注册，不是按实例注册）
 $registry = new DefaultTypeFilterRegistry();
-$registry->registerFilter('string', new StringFilter());
+$registry->register(StringType::class, StringFilter::class);
 
 ReflectionType::setFilterRegistry($registry);
 

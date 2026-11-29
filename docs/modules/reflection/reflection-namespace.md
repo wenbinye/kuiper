@@ -130,17 +130,18 @@ declare(strict_types=1);
 
 use Composer\Autoload\ClassLoader;
 use kuiper\reflection\ReflectionNamespace;
-use kuiper\cache\RedisCache;
+use kuiper\cache\stash\CacheItemPool;
+use kuiper\cache\stash\driver\RedisDriver;
 
 $loader = require_once __DIR__ . '/vendor/autoload.php';
 
 // 创建 PSR-6 缓存实例
-$cache = new RedisCache([
+$cache = new CacheItemPool(new RedisDriver([
     'host' => 'localhost',
     'port' => 6379,
-]);
+]));
 
-// 创建带文件缓存的 ReflectionNamespace
+// 创建带缓存的 ReflectionNamespace
 $reflectionNs = new ReflectionNamespace($loader, $cache);
 
 // 类元数据会被缓存到 Redis
@@ -156,14 +157,15 @@ declare(strict_types=1);
 
 use Composer\Autoload\ClassLoader;
 use kuiper\reflection\ReflectionNamespace;
-use kuiper\cache\FileCache;
+use kuiper\cache\stash\CacheItemPool;
+use kuiper\cache\stash\driver\FileDriver;
 
 $loader = require_once __DIR__ . '/vendor/autoload.php';
 
 // 使用文件缓存
-$cache = new FileCache([
-    'path' => __DIR__ . '/cache/reflection',
-]);
+$cache = new CacheItemPool(new FileDriver([
+    'dir' => __DIR__ . '/cache/reflection',
+]));
 
 $reflectionNs = new ReflectionNamespace($loader, $cache);
 
@@ -232,7 +234,8 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use Composer\Autoload\ClassLoader;
 use kuiper\reflection\ReflectionNamespace;
-use kuiper\cache\FileCache;
+use kuiper\cache\stash\CacheItemPool;
+use kuiper\cache\stash\driver\FileDriver;
 
 /**
  * 创建带缓存的 ReflectionNamespace
@@ -242,10 +245,9 @@ function createCachedReflectionNamespace(
     string $cachePath
 ): ReflectionNamespace {
     // 创建文件缓存
-    $cache = new FileCache([
-        'path' => $cachePath,
-        'ttl' => 3600, // 1 小时
-    ]);
+    $cache = new CacheItemPool(new FileDriver([
+        'dir' => $cachePath,
+    ]));
 
     return new ReflectionNamespace($loader, $cache);
 }
@@ -284,39 +286,44 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use Composer\Autoload\ClassLoader;
 use kuiper\reflection\ReflectionNamespace;
+use kuiper\di\ComponentCollection;
 use kuiper\di\ComponentScanner;
-use kuiper\cache\FileCache;
+use kuiper\cache\stash\CacheItemPool;
+use kuiper\cache\stash\driver\FileDriver;
 
 /**
- * 配置 ComponentScanner 使用 ReflectionNamespace 缓存
+ * 配置 ComponentScanner 使用带缓存的组件扫描
  */
 function configureComponentScanner(ClassLoader $loader): ComponentScanner
 {
     // 创建文件缓存
-    $cache = new FileCache([
-        'path' => __DIR__ . '/cache/component-scan',
-        'ttl' => 3600,
-    ]);
+    $cache = new CacheItemPool(new FileDriver([
+        'dir' => __DIR__ . '/cache/component-scan',
+    ]));
 
-    // 创建带缓存的 ReflectionNamespace
-    $reflectionNs = new ReflectionNamespace($loader, $cache);
-
-    // 创建 ComponentScanner
-    $scanner = new ComponentScanner();
-    $scanner->setReflectionNamespace($reflectionNs);
-
-    return $scanner;
+    // 创建 ComponentScanner（构造函数需要 ClassLoader 与 ComponentCollection）
+    return new ComponentScanner(
+        $loader,
+        new ComponentCollection(),
+        $cache
+    );
 }
 
 // 使用示例
 $loader = require_once __DIR__ . '/vendor/autoload.php';
 $scanner = configureComponentScanner($loader);
 
-// 扫描组件
-$components = $scanner->scan(['App\\attributes']);
+// 扫描组件（scan() 无参数，扫描结果注册到 ComponentCollection）
+$scanner->scan();
 
+$components = ComponentCollection::getInstance()->getComponents(\kuiper\di\attribute\Component::class);
 echo "Found " . count($components) . " components\n";
 ```
+
+> **注意**：`ComponentScanner` 的构造函数需要 `ClassLoader` 与 `ComponentCollection`
+> 两个必填参数；`scan()` **不接受参数**、返回 `void`，扫描结果注册到
+> `ComponentCollection` 单例中。排除命名空间请通过
+> `ContainerBuilder::componentScanExclude()` 或 `ComponentScannerBuilder::excludeNamespace()` 配置。
 
 ## API 参考
 
@@ -398,7 +405,7 @@ foreach ($classes as $className => $metadata) {
 2. **生产环境**: 启用文件缓存，设置合理 TTL
    ```php
    // 生产环境：启用缓存
-   $cache = new FileCache(['path' => '/var/cache/kuiper', 'ttl' => 86400]);
+   $cache = new CacheItemPool(new FileDriver(['dir' => '/var/cache/kuiper']));
    $reflectionNs = new ReflectionNamespace($loader, $cache);
    ```
 

@@ -155,7 +155,6 @@ $type = ReflectionType::parse('int');
 echo $type->getName(); // "int"
 echo $type->isPrimitive(); // true
 echo $type->isScalar(); // true
-echo $type->isNumeric(); // true (通过 NumberType)
 
 // 值验证
 echo $type->isValid(123); // true
@@ -180,7 +179,6 @@ $type = ReflectionType::parse('float');
 echo $type->getName(); // "float"
 echo $type->isPrimitive(); // true
 echo $type->isScalar(); // true
-echo $type->isNumeric(); // true
 
 // 值验证
 echo $type->isValid(3.14); // true
@@ -272,7 +270,7 @@ use kuiper\reflection\ReflectionType;
 // 映射类型 array<key, value>
 $mapType = ReflectionType::parse('array<string, int>');
 echo $mapType->isArray(); // true
-echo $mapType->isMap(); // true
+echo $mapType->getKeyType()->getName(); // "string"
 
 // 获取键类型
 $keyType = $mapType->getKeyType();
@@ -296,9 +294,9 @@ declare(strict_types=1);
 
 use kuiper\reflection\ReflectionType;
 
-// 数组形状类型
-$shapeType = ReflectionType::parse('array{string name, int age, ?bool active}');
-echo $shapeType->isArrayShape(); // true
+// 数组形状类型（键名语法：array{name: type}）
+$shapeType = ReflectionType::parse('array{name: string, age: int, active: ?bool}');
+echo $shapeType->isArray(); // true
 
 // 获取字段
 $fields = $shapeType->getFields();
@@ -308,16 +306,27 @@ foreach ($fields as $name => $type) {
 // 输出:
 // name: string
 // age: int
-// active: ?bool
+// active: bool
 
-// 检查可选字段
-echo $shapeType->isOptionalField('active'); // true
-echo $shapeType->isOptionalField('name'); // false
+// 检查字段是否存在
+echo $shapeType->hasField('name'); // true
+echo $shapeType->hasField('nickname'); // false
 
-// 列表类型
-$listType = ReflectionType::parse('list<int>');
+// 检查可选字段（形参为字段名）
+echo $shapeType->isFieldOptional('active'); // true
+echo $shapeType->isFieldOptional('name'); // false
+
+// 列表类型（形状列表：array{type, type}）
+$listType = ReflectionType::parse('array{int, string}');
 echo $listType->isList(); // true
 ```
+
+> **注意**：数组形状必须使用**带键名**的语法 `array{name: string}`。
+> 旧式的无键名写法 `array{string name}` 已被 phpstan/phpdoc-parser 2.x 移除，
+> 传入 `ReflectionType::parse()` 会抛 `InvalidArgumentException`。
+>
+> 泛型 `list<int>` 目前**不被支持**——`PhpstanTypeParser` 只处理泛型名 `array`，
+> `list<int>` 会被解析为 `mixed`。需要列表语义时请使用形状列表 `array{int, string}`。
 
 ## 类类型
 
@@ -371,9 +380,10 @@ declare(strict_types=1);
 
 use kuiper\reflection\ReflectionType;
 
-// 对象形状类型
-$objectShape = ReflectionType::parse('object{string name, int age, readonly string id}');
-echo $objectShape->isObjectShape(); // true
+// 对象形状类型（键名语法：object{name: type}）
+$objectShape = ReflectionType::parse('object{name: string, age: int, id: string}');
+echo $objectShape->isObject(); // true
+echo $objectShape->isClass(); // false
 
 // 获取属性
 $properties = $objectShape->getProperties();
@@ -384,7 +394,14 @@ foreach ($properties as $name => $type) {
 // name: string
 // age: int
 // id: string
+
+// 检查属性是否存在
+echo $objectShape->hasProperty('name'); // true
+echo $objectShape->hasProperty('nickname'); // false
 ```
+
+> **注意**：对象形状同样必须使用**带键名**的语法 `object{name: string}`；
+> 旧式的无键名写法 `object{string name}` 会抛 `InvalidArgumentException`。
 
 ## 联合类型
 
@@ -412,9 +429,15 @@ foreach ($types as $type) {
 // int
 // bool
 
-// 检查包含某个类型
-echo $unionType->containsType('string'); // true
-echo $unionType->containsType('float'); // false
+// 检查包含某个类型（CompositeType 未提供 containsType，需自行遍历）
+$containsString = false;
+foreach ($unionType->getTypes() as $type) {
+    if ('string' === $type->getName()) {
+        $containsString = true;
+        break;
+    }
+}
+echo $containsString; // true
 
 // 可空联合类型
 $nullableUnion = ReflectionType::parse('string|int|null');
@@ -568,7 +591,7 @@ use kuiper\reflection\ReflectionType;
 echo ReflectionType::parse('array')->isArray(); // true
 echo ReflectionType::parse('string[]')->isArray(); // true
 echo ReflectionType::parse('array<string, int>')->isArray(); // true
-echo ReflectionType::parse('array{}')->isArrayShape(); // true
+echo ReflectionType::parse('array{}')->isArray(); // true
 ```
 
 ### isClass()

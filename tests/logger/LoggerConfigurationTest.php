@@ -411,7 +411,24 @@ class LoggerConfigurationTest extends TestCase
             $this->markTestSkipped('Swoole extension is loaded');
         }
 
-        $config = $this->createLoggerConfiguration();
+        // processors 由配置层提供：LoggerConfiguration::loggerFactory() 会通过
+        // mergeWhenAbsent() 注入默认值，createRootLogger() 只负责读取。
+        // 因此这里必须像 testCreateRootLoggerWithCoroutineProcessor() 那样
+        // 显式在配置里给出 processors。
+        $config = $this->createLoggerConfiguration([
+            'application' => [
+                'logging' => [
+                    'path' => $this->tempDir,
+                    'loggers' => [
+                        'root' => [
+                            'console' => true,
+                            'level' => 'info',
+                            'processors' => [ProcessIdProcessor::class],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
         $method = $this->getProtectedMethod($config, 'createRootLogger');
 
         $result = $method->invoke($config, 'test', $this->config->get('application.logging'));
