@@ -7,6 +7,7 @@ namespace kuiper\runtime;
 use function kuiper\helper\env;
 
 use Nyholm\Psr7Server\ServerRequestCreator;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Swoole\Http\Request as SwooleRequest;
@@ -28,9 +29,16 @@ use Symfony\Component\Runtime\RunnerInterface;
  */
 final class SwooleHttpRunner implements RunnerInterface
 {
+    use RequestLifecycleTrait;
+
     /**
-     * @param \Closure(): array{0: RequestHandlerInterface, 1: ServerRequestCreator} $applicationFactory
-     *                                                                                                   在 worker 进程内构建 handler 和请求工厂
+     * 运行模式标识（事件里的 runtime 字段）.
+     */
+    public const RUNTIME_SWOOLE = 'swoole';
+
+    /**
+     * @param \Closure(): array{0: RequestHandlerInterface, 1: ServerRequestCreator, 2: ?EventDispatcherInterface} $applicationFactory
+     *                                                                                                                                 在 worker 进程内构建 handler、请求工厂与事件分发器
      */
     public function __construct(
         private readonly \Closure $applicationFactory,
@@ -60,14 +68,16 @@ final class SwooleHttpRunner implements RunnerInterface
 
         $handler = null;
         $requestCreator = null;
+        $dispatcher = null;
 
-        $server->on('workerStart', function () use (&$handler, &$requestCreator): void {
-            [$handler, $requestCreator] = ($this->applicationFactory)();
+        $server->on('workerStart', function () use (&$handler, &$requestCreator, &$dispatcher): void {
+            // 事件分发器与 handler 必须来自同一个容器（容器里的 Telemetry 是单例）
+            [$handler, $requestCreator, $dispatcher] = ($this->applicationFactory)();
         });
 
-        $server->on('request', function (SwooleRequest $request, SwooleResponse $response) use (&$handler, &$requestCreator, $coroutineEnabled): void {
+        $server->on('request', function (SwooleRequest $request, SwooleResponse $response) use (&$handler, &$requestCreator, &$dispatcher, $coroutineEnabled): void {
             if (null === $handler || null === $requestCreator) {
-                [$handler, $requestCreator] = ($this->applicationFactory)();
+                [$handler, $requestCreator, $dispatcher] = ($this->applicationFactory)();
             }
 
             // 协程模式下多个请求会交错执行，不能改写超全局变量
@@ -76,15 +86,35 @@ final class SwooleHttpRunner implements RunnerInterface
                 $this->populateGlobals($request);
             }
 
+            $psrRequest = $this->toPsrRequest($requestCreator, $request);
+            $this->dispatchRequestStarted($dispatcher, $psrRequest, self::RUNTIME_SWOOLE);
+            $startNanos = hrtime(true);
+
             try {
-                $psrResponse = $handler->handle($this->toPsrRequest($requestCreator, $request));
+                $psrResponse = $handler->handle($psrRequest);
 
                 $response->status($psrResponse->getStatusCode(), $psrResponse->getReasonPhrase());
                 foreach ($psrResponse->getHeaders() as $name => $values) {
                     $response->header((string) $name, 1 === count($values) ? $values[0] : array_values($values));
                 }
                 $response->end((string) $psrResponse->getBody());
+                $this->dispatchRequestFinished(
+                    $dispatcher,
+                    $psrRequest,
+                    $psrResponse,
+                    null,
+                    $this->elapsedSeconds($startNanos),
+                    self::RUNTIME_SWOOLE
+                );
             } catch (\Throwable $e) {
+                $this->dispatchRequestFinished(
+                    $dispatcher,
+                    $psrRequest,
+                    null,
+                    $e,
+                    $this->elapsedSeconds($startNanos),
+                    self::RUNTIME_SWOOLE
+                );
                 error_log(sprintf('swoole request failed: %s: %s in %s:%d', get_class($e), $e->getMessage(), $e->getFile(), $e->getLine()));
                 $response->status(500);
                 $response->header('Content-Type', 'text/plain; charset=utf-8');

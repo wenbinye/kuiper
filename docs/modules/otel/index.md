@@ -164,6 +164,76 @@ docker compose -f deploy/otel/docker-compose.yml logs collector
 
 失败 span 会设置 `Error` 状态、记录异常事件并写入 `error.type`。
 
+## 常驻进程：请求生命周期事件与自动冲刷
+
+PHP 没有常驻定时线程，OpenTelemetry 的 `BatchSpanProcessor` 定时刷新在 PHP 里
+**不会自动触发**，指标也只在被记录时才惰性调度导出。于是常驻进程
+（Swoole / FrankenPHP）里若不在请求边界冲刷，span 与业务指标会一直滞留到
+进程退出。
+
+框架的做法是**把冲刷挂到 runtime 的请求生命周期事件上**：
+
+| 事件 | 时机 | 用途 |
+|---|---|---|
+| `kuiper\runtime\event\RequestStarted` | 请求进入应用前 | 请求级初始化 |
+| `kuiper\runtime\event\RequestFinished` | 应用处理完（成功或异常） | 请求级收尾、冲刷可观测数据 |
+
+三种 runtime 都会分发这两个事件，语义一致：
+
+| 运行方式 | runtime | 事件来源 |
+|---|---|---|
+| `php -S` / `php-fpm` / FrankenPHP classic | `kuiper\runtime\Psr15Runner` | 每次 `run()` |
+| `SERVER_MODE=swoole` | `kuiper\runtime\SwooleHttpRunner` | worker 内的 `onRequest` |
+| `SERVER_MODE=frankenphp`（worker 模式） | `kuiper\runtime\FrankenPhpWorkerRunner` | worker 循环 |
+
+事件对象带 `request`、`runtime`（`php` / `swoole` / `frankenphp`），
+`RequestFinished` 还带 `response`、`exception` 与处理耗时（秒）。
+
+### 自动冲刷
+
+`kuiper\otel\event\FlushTelemetryOnRequest` 监听 `RequestFinished`，
+在每个请求结束时把 span 与指标同步发出去；该监听器由
+`OtelConfiguration` 自动注册（`OTEL_ENABLED=true` 即生效），业务无需配置。
+
+```php
+// 业务只管埋点，不用自己 flush
+$this->counter->add(1, ['result' => 'success']);
+$this->telemetry->tracer('my.app')->spanBuilder('do.work')->startSpan()->end();
+```
+
+命令行等短进程没有请求生命周期事件，由进程退出时的 shutdown 兜底冲刷。
+
+### 自己接生命周期事件
+
+```php
+use kuiper\event\EventSubscriberInterface;
+use kuiper\runtime\event\RequestFinished;
+
+final class RequestAudit implements EventSubscriberInterface
+{
+    public function getSubscribedEvents(): array
+    {
+        return [RequestFinished::class];
+    }
+
+    public function __invoke(object $event): void
+    {
+        if ($event instanceof RequestFinished) {
+            // $event->getDuration()、$event->getException()、$event->getRuntime()
+        }
+    }
+}
+```
+
+注册到 `application.listeners` 或 `application.bootstrap_listeners` 即可
+（也支持 `#[EventListener]` attribute，需要一个类对应一个事件）。
+
+> 事件分发失败只记日志，不影响请求响应。
+>
+> 不通过 kuiper runtime 启动的应用（如自建入口）没有生命周期事件，
+> 自行调用 `$telemetry->flush()` 冲刷；`flush()` 是同步导出（会等待 collector
+> 响应），高频场景请自己做节流。
+
 ## 下一步
 
 - [配置指南](./configuration)：全部环境变量与配置项

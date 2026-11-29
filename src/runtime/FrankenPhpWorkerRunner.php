@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace kuiper\runtime;
 
 use Nyholm\Psr7Server\ServerRequestCreator;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Symfony\Component\Runtime\RunnerInterface;
@@ -14,10 +15,21 @@ use Symfony\Component\Runtime\RunnerInterface;
  */
 class FrankenPhpWorkerRunner implements RunnerInterface
 {
+    use RequestLifecycleTrait;
+
+    /**
+     * 运行模式标识（事件里的 runtime 字段）.
+     */
+    public const RUNTIME_FRANKENPHP = 'frankenphp';
+
+    /**
+     * @param EventDispatcherInterface|null $dispatcher 请求生命周期事件分发器
+     */
     public function __construct(
         private readonly RequestHandlerInterface $handler,
         private readonly ServerRequestCreator $requestCreator,
         private readonly int $loopMax = 500,
+        private readonly ?EventDispatcherInterface $dispatcher = null,
     ) {
     }
 
@@ -36,7 +48,32 @@ class FrankenPhpWorkerRunner implements RunnerInterface
         do {
             $keepRunning = $handleRequest(function (): void {
                 $request = $this->requestCreator->fromGlobals();
-                $response = $this->handler->handle($request);
+                $this->dispatchRequestStarted($this->dispatcher, $request, self::RUNTIME_FRANKENPHP);
+                $startNanos = hrtime(true);
+
+                try {
+                    $response = $this->handler->handle($request);
+                } catch (\Throwable $e) {
+                    $this->dispatchRequestFinished(
+                        $this->dispatcher,
+                        $request,
+                        null,
+                        $e,
+                        $this->elapsedSeconds($startNanos),
+                        self::RUNTIME_FRANKENPHP
+                    );
+
+                    throw $e;
+                }
+
+                $this->dispatchRequestFinished(
+                    $this->dispatcher,
+                    $request,
+                    $response,
+                    null,
+                    $this->elapsedSeconds($startNanos),
+                    self::RUNTIME_FRANKENPHP
+                );
                 $this->emit($response);
             });
 

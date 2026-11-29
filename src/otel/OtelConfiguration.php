@@ -24,6 +24,7 @@ use kuiper\helper\ConfigAwareTrait;
 
 use function kuiper\helper\env;
 
+use kuiper\otel\event\FlushTelemetryOnRequest;
 use kuiper\otel\event\TraceDbQuery;
 use kuiper\otel\middleware\TraceGuzzleRequest;
 use kuiper\otel\middleware\TraceRpcClient;
@@ -96,6 +97,8 @@ class OtelConfiguration implements DefinitionConfiguration, ConfigAwareInterface
                 // 事件监听器通过 application.listeners 注册（EventConfiguration 负责装配）
                 $this->appendListener(TraceDbQuery::class);
             }
+            // 请求生命周期事件：请求结束时冲刷 span 与指标
+            $this->appendListener(FlushTelemetryOnRequest::class);
         }
 
         return [];
@@ -161,6 +164,16 @@ class OtelConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     public function traceDbQuery(Telemetry $telemetry, TelemetryMetrics $metrics): TraceDbQuery
     {
         return new TraceDbQuery($telemetry, $metrics);
+    }
+
+    /**
+     * 请求结束时冲刷 span 与指标（常驻进程里 PHP 没有定时线程，不冲刷数据会滞留到进程退出）.
+     */
+    #[Bean]
+    #[ConditionalOnProperty('application.otel.enabled', hasValue: true)]
+    public function flushTelemetryOnRequest(Telemetry $telemetry): FlushTelemetryOnRequest
+    {
+        return new FlushTelemetryOnRequest($telemetry);
     }
 
     /**

@@ -18,6 +18,7 @@ use kuiper\logger\LoggerConfiguration;
 use Nyholm\Psr7Server\ServerRequestCreator;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
+use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcher;
 use Psr\Http\Message\ServerRequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UploadedFileFactoryInterface;
@@ -95,6 +96,7 @@ class Runtime extends SymfonyRuntime
             }
 
             if (self::MODE_SWOOLE === $mode) {
+                // 事件分发器由 worker 内的 applicationFactory 一并提供（必须与 handler 同容器）
                 return new SwooleHttpRunner($this->createApplicationFactory($application));
             }
 
@@ -114,11 +116,12 @@ class Runtime extends SymfonyRuntime
                 return new FrankenPhpWorkerRunner(
                     $application,
                     $requestCreator,
-                    (int) $loopMax
+                    (int) $loopMax,
+                    $this->createEventDispatcher()
                 );
             }
 
-            return new Psr15Runner($application, $requestCreator);
+            return new Psr15Runner($application, $requestCreator, $this->createEventDispatcher());
         }
 
         return parent::getRunner($application);
@@ -133,7 +136,7 @@ class Runtime extends SymfonyRuntime
      * 如果该 handler 只是工厂方法 new 出来的对象、容器里没有对应定义，
      * 则退回使用主进程已经创建好的实例（fork 副本），保证至少可运行。
      *
-     * @return \Closure(): array{0: RequestHandlerInterface, 1: ServerRequestCreator}
+     * @return \Closure(): array{0: RequestHandlerInterface, 1: ServerRequestCreator, 2: ?PsrEventDispatcher}
      */
     private function createApplicationFactory(RequestHandlerInterface $application): \Closure
     {
@@ -145,7 +148,7 @@ class Runtime extends SymfonyRuntime
 
             // 匿名类无法按类名重建，只能使用 fork 副本
             if (str_contains($applicationClass, '@anonymous')) {
-                return [$application, $this->createServerRequestCreator($container)];
+                return [$application, $this->createServerRequestCreator($container), $this->createEventDispatcherFrom($container)];
             }
 
             try {
@@ -166,11 +169,39 @@ class Runtime extends SymfonyRuntime
                 }
                 error_log(sprintf('swoole worker fallback to forked handler: %s: %s', get_class($e), $e->getMessage()));
 
-                return [$application, $this->createServerRequestCreator($this->getContainer())];
+                return [$application, $this->createServerRequestCreator($this->getContainer()), $this->createEventDispatcher()];
             }
 
-            return [$handler, $this->createServerRequestCreator($container)];
+            // 事件分发器必须来自同一个容器：容器里的 Telemetry 是单例，
+            // 另一个容器的分发器会 flush 到空的 Provider 上
+            return [$handler, $this->createServerRequestCreator($container), $this->createEventDispatcherFrom($container)];
         };
+    }
+
+    /**
+     * 从容器里取请求生命周期事件分发器（没有事件模块时返回 null）.
+     */
+    private function createEventDispatcher(): ?PsrEventDispatcher
+    {
+        try {
+            return $this->createEventDispatcherFrom($this->getContainer());
+        } catch (\Throwable) {
+            // 事件分发器不可用时不影响应用运行
+            return null;
+        }
+    }
+
+    /**
+     * 从指定容器里取请求生命周期事件分发器.
+     */
+    private function createEventDispatcherFrom(ContainerInterface $container): ?PsrEventDispatcher
+    {
+        if (!$container->has(PsrEventDispatcher::class)) {
+            return null;
+        }
+        $dispatcher = $container->get(PsrEventDispatcher::class);
+
+        return $dispatcher instanceof PsrEventDispatcher ? $dispatcher : null;
     }
 
     /**

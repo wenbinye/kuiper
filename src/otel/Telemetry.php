@@ -150,7 +150,46 @@ final class Telemetry
      */
     public function flushMetrics(): bool
     {
-        return $this->metricScheduler?->flush() ?? true;
+        if (null !== $this->metricScheduler) {
+            return $this->metricScheduler->flush();
+        }
+        // 没有调度器但有 MeterProvider（例如手动构造 Telemetry）时，直接冲刷 Provider
+        if (null !== $this->meterProvider) {
+            try {
+                return $this->meterProvider->forceFlush();
+            } catch (\Throwable) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * 立即冲刷并导出缓冲的 span.
+     *
+     * PHP 没有常驻定时线程，BatchSpanProcessor 的定时刷新不会自动触发，
+     * 常驻进程（Swoole / FrankenPHP）里需要显式冲刷才能把 span 发出去。
+     */
+    public function flushTraces(): bool
+    {
+        if (null === $this->tracerProvider) {
+            return true;
+        }
+
+        try {
+            return $this->tracerProvider->forceFlush();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * 冲刷 span 与指标（用于常驻进程中的一次请求结束后立即上报）.
+     */
+    public function flush(): bool
+    {
+        return $this->flushTraces() && $this->flushMetrics();
     }
 
     /**
