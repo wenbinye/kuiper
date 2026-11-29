@@ -252,7 +252,7 @@ declare(strict_types=1);
 namespace tests\web\controller;
 
 use kuiper\TestCase;
-use kuiper\di\ContainerInterface;
+use Psr\Container\ContainerInterface;
 use tests\helpers\RequestFactory;
 
 class UserControllerTest extends TestCase

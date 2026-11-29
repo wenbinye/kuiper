@@ -684,8 +684,13 @@ class UserRepository
 <?php
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 
-$container = ContainerBuilder::build(__DIR__);
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 
 // 验证 PSR-6 缓存池
 $cachePool = $container->get(\Psr\Cache\CacheItemPoolInterface::class);

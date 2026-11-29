@@ -285,8 +285,8 @@ declare(strict_types=1);
 
 namespace Tests\kuiper\logger;
 
-use kuiper\di\Container;
 use kuiper\di\ContainerBuilder;
+use Psr\Container\ContainerInterface;
 use kuiper\logger\LoggerFactoryInterface;
 use PHPUnit\Framework\TestCase;
 
@@ -326,10 +326,10 @@ class LoggerConfigurationTest extends TestCase
         $this->assertInstanceOf(\Psr\Log\LoggerInterface::class, $logger);
     }
 
-    private function createContainer(): Container
+    private function createContainer(): ContainerInterface
     {
         $builder = new ContainerBuilder();
-        $builder->addConfiguration('kuiper\logger\LoggerConfiguration');
+        $builder->addConfiguration(new \kuiper\logger\LoggerConfiguration());
         $builder->useAttributes(true);
 
         return $builder->build();
@@ -346,8 +346,8 @@ declare(strict_types=1);
 
 namespace Tests\kuiper\logger;
 
-use kuiper\di\Container;
 use kuiper\di\ContainerBuilder;
+use Psr\Container\ContainerInterface;
 use kuiper\logger\LoggerFactoryInterface;
 use PHPUnit\Framework\TestCase;
 
@@ -398,11 +398,11 @@ class MultipleLoggerTest extends TestCase
         $apiLogger->info('API request');
     }
 
-    private function createTestContainer(array $config): Container
+    private function createTestContainer(array $config): ContainerInterface
     {
         $builder = new ContainerBuilder();
         $builder->addDefinitions($config);
-        $builder->addConfiguration('kuiper\logger\LoggerConfiguration');
+        $builder->addConfiguration(new \kuiper\logger\LoggerConfiguration());
 
         return $builder->build();
     }
@@ -422,8 +422,8 @@ declare(strict_types=1);
 
 namespace Tests\kuiper\logger;
 
-use kuiper\di\Container;
 use kuiper\di\ContainerBuilder;
+use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 
 class LogFileTest extends TestCase
@@ -525,11 +525,11 @@ class LogFileTest extends TestCase
         $this->assertFileExists($this->logFile);
     }
 
-    private function createContainer(array $config): Container
+    private function createContainer(array $config): ContainerInterface
     {
         $builder = new ContainerBuilder();
         $builder->addDefinitions($config);
-        $builder->addConfiguration('kuiper\logger\LoggerConfiguration');
+        $builder->addConfiguration(new \kuiper\logger\LoggerConfiguration());
 
         return $builder->build();
     }

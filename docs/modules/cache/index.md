@@ -72,11 +72,16 @@ flowchart TD
 declare(strict_types=1);
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 
 require __DIR__.'/vendor/autoload.php';
 
-// 构建容器
-$container = ContainerBuilder::build(__DIR__);
+// 构建容器（ContainerBuilder 需要 ClassLoader 与 Config 两个必填参数）
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 
 // 获取 PSR-6 缓存池
 $cachePool = $container->get(\Psr\Cache\CacheItemPoolInterface::class);
@@ -103,12 +108,17 @@ $user = $item->get();
 declare(strict_types=1);
 
 use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
 use Psr\SimpleCache\CacheInterface;
 
 require __DIR__.'/vendor/autoload.php';
 
-// 构建容器
-$container = ContainerBuilder::build(__DIR__);
+// 构建容器（ContainerBuilder 需要 ClassLoader 与 Config 两个必填参数）
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+$container = $builder->build();
 
 // 获取 PSR-16 缓存实例
 $cache = $container->get(CacheInterface::class);

@@ -36,7 +36,7 @@ declare(strict_types=1);
 
 namespace App\controller;
 
-use kuiper\web\attribute\_controller;
+use kuiper\web\attribute\Controller;
 use kuiper\web\attribute\PostMapping;
 use kuiper\web\middleware\CsrfToken;
 
@@ -159,20 +159,38 @@ use kuiper\web\attribute\RateLimit;
 class ApiController
 {
     #[GetMapping("/api/data")]
-    #[RateLimit(limit: 100, window: 60)]  // 每分钟最多 100 次请求
+    #[RateLimit(priority: 200)]  // 限流阈值由 RateLimiter 实现决定，见下方说明
     public function getData(): array
     {
         return ['data' => []];
     }
 
     #[PostMapping("/api/submit")]
-    #[RateLimit(limit: 10, window: 60)]  // 每分钟最多 10 次请求
+    #[RateLimit(priority: 200)]
     public function submit(): array
     {
         return ['submitted' => true];
     }
 }
 ```
+
+> **注意**：`#[RateLimit]` 的构造参数只有 `priority`（中间件优先级），
+> **没有** `limit` / `window` 参数——写成 `#[RateLimit(limit: 100, window: 60)]`
+> 会抛 `Error: Unknown named parameter $limit`。
+>
+> 限流阈值（窗口大小与配额）由 `RateLimiterInterface` 的实现决定，
+> 框架内置实现为 `SlidingWindowRateLimiter`：
+>
+> ```php
+> use kuiper\web\ratelimit\SlidingWindowRateLimiter;
+>
+> $limiter = new SlidingWindowRateLimiter(
+>     $storage,        // RateLimitStorageInterface 实现
+>     $keyResolver,    // RequestKeyResolverInterface 实现
+>     window: 60,      // 窗口大小（秒）
+>     limit: 100,      // 窗口内配额
+> );
+> ```
 
 ::: details 速率限制响应头
 速率限制中间件会在响应中添加以下头部：
@@ -225,7 +243,7 @@ class SecureController
     #[GetMapping("/secure")]
     #[LoginOnly]
     #[PreAuthorize(requiredAuthorities: ['USER'])]
-    #[RateLimit(limit: 60, window: 60)]
+    #[RateLimit(priority: 200)]
     public function secureAction(): array
     {
         return ['data' => 'secure'];
@@ -276,8 +294,8 @@ use kuiper\web\middleware\RateLimit;
 class PriorityController
 {
     #[GetMapping("/action")]
-    #[CsrfToken(priority: 100)]  // 先执行
-    #[RateLimit(limit: 10, window: 60, priority: 200)]  // 后执行
+    #[CsrfToken(repeatOk: false)]  // 先执行
+    #[RateLimit(priority: 200)]  // 后执行
     public function action(): array
     {
         return ['done' => true];
@@ -640,7 +658,7 @@ class ApiController
 {
     #[GetMapping("/api/resource")]
     #[ApiAuth]           // 自定义认证中间件
-    #[RateLimit(100, 60)]  // 速率限制
+    #[RateLimit(priority: 200)]  // 速率限制
     #[LogApiCall]         // API 日志
     public function getResource(): array
     {
@@ -669,8 +687,8 @@ class ApiController
 **解决方案**:
 ```php
 // 明确设置中间件优先级
-#[CsrfToken(priority: 100)]
-#[RateLimit(limit: 10, window: 60, priority: 200)]
+#[CsrfToken(repeatOk: false)]
+#[RateLimit(priority: 200)]
 public function action(): array
 {
     return [];
