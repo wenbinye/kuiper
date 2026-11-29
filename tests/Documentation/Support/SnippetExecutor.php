@@ -204,6 +204,12 @@ final class SnippetExecutor
             if (str_contains($error, '无法创建缓存目录') || str_contains($error, 'Permission denied')) {
                 return true;
             }
+
+            // PHP 扩展未安装：CI runner 不装 ext-swoole，
+            // 而文档示例可能要求该扩展才能运行。属于环境差异。
+            if (str_contains($error, '扩展未安装') || str_contains($error, 'extension is not installed')) {
+                return true;
+            }
         }
 
         return false;
