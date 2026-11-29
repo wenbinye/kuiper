@@ -134,7 +134,7 @@ $method = new ReflectionMethod('UserRepository', 'findById');
 $docBlock = $factory->createMethodDocBlock($method);
 
 // 获取参数类型
-$paramType = $docBlock->getParameterType('userId');
+$paramType = $docBlock->getParameterTypes()['userId'];
 echo $paramType->getName(); // "int"
 
 // 获取返回值类型
@@ -180,13 +180,13 @@ $method = new ReflectionMethod('ExampleService', 'process');
 $docBlock = $factory->createMethodDocBlock($method);
 
 // 解析泛型数组类型
-$dataType = $docBlock->getParameterType('data');
+$dataType = $docBlock->getParameterTypes()['data'];
 echo $dataType->getName(); // "array<string, mixed>"
 echo $dataType->getKeyType()->getName(); // "string"
 echo $dataType->getValueType()->getName(); // "mixed"
 
 // 解析类型化数组
-$usersType = $docBlock->getParameterType('users');
+$usersType = $docBlock->getParameterTypes()['users'];
 echo $usersType->getName(); // "array<int, User>"
 echo $usersType->getValueType()->getName(); // "User"
 ```
@@ -228,7 +228,7 @@ $method = new ReflectionMethod('UserRepository', 'findById');
 $docBlock = $factory->createMethodDocBlock($method);
 
 // 会从接口继承文档块
-$paramType = $docBlock->getParameterType('userId');
+$paramType = $docBlock->getParameterTypes()['userId'];
 echo $paramType->getName(); // "int"
 
 $returnType = $docBlock->getReturnType();
@@ -442,8 +442,8 @@ declare(strict_types=1);
 use kuiper\reflection\ReflectionType;
 
 // 数组形状
-$shapeType = ReflectionType::parse('array{string name, int age, ?bool active}');
-echo $shapeType->isArrayShape(); // true
+$shapeType = ReflectionType::parse('array{name: string, age: int, active: ?bool}');
+echo $shapeType->isArray(); // true
 
 // 获取字段
 $fields = $shapeType->getFields();
@@ -452,11 +452,11 @@ foreach ($fields as $name => $type) {
 }
 
 // 列表形状
-$listShape = ReflectionType::parse('list<int>');
+$listShape = ReflectionType::parse('list{int, string}');
 echo $listShape->isList(); // true
 
 // 密封形状
-$sealedShape = ReflectionType::parse('array{string name, ...}');
+$sealedShape = ReflectionType::parse('array{name: string, ...}');
 echo $sealedShape->isSealed(); // true
 ```
 
@@ -470,8 +470,8 @@ declare(strict_types=1);
 use kuiper\reflection\ReflectionType;
 
 // 对象形状
-$objectShape = ReflectionType::parse('object{string name, int age}');
-echo $objectShape->isObjectShape(); // true
+$objectShape = ReflectionType::parse('object{name: string, age: int}');
+echo $objectShape->isObject(); // true
 
 // 获取属性
 $properties = $objectShape->getProperties();
@@ -565,10 +565,10 @@ $method = new ReflectionMethod('Service', 'configure');
 $docBlock = $factory->createMethodDocBlock($method);
 
 // 获取参数类型
-$optionsType = $docBlock->getParameterType('options');
+$optionsType = $docBlock->getParameterTypes()['options'];
 echo $optionsType->getName(); // "array<string, mixed>"
 
-$enabledType = $docBlock->getParameterType('enabled');
+$enabledType = $docBlock->getParameterTypes()['enabled'];
 echo $enabledType->getName(); // "bool"
 ```
 

@@ -195,10 +195,16 @@ class CompositeTypeTest extends TestCase
     {
         $type = ReflectionType::parse('string|int|float');
 
-        $this->assertTrue($type->containsType('string'));
-        $this->assertTrue($type->containsType('int'));
-        $this->assertTrue($type->containsType('float'));
-        $this->assertFalse($type->containsType('bool'));
+        // CompositeType 未提供 containsType，需自行遍历 getTypes()
+        $names = array_map(
+            static fn ($item) => $item->getName(),
+            $type->getTypes()
+        );
+
+        $this->assertContains('string', $names);
+        $this->assertContains('int', $names);
+        $this->assertContains('float', $names);
+        $this->assertNotContains('bool', $names);
     }
 
     public function testNullableUnionType(): void
@@ -270,18 +276,18 @@ class ArrayTypeTest extends TestCase
 
     public function testParseArrayShape(): void
     {
-        $type = ReflectionType::parse('array{string name, int age}');
+        $type = ReflectionType::parse('array{name: string, age: int}');
 
-        $this->assertTrue($type->isArrayShape());
+        $this->assertTrue($type->isArray());
         $this->assertCount(2, $type->getFields());
     }
 
     public function testParseArrayShapeWithOptional(): void
     {
-        $type = ReflectionType::parse('array{string name, ?int age}');
+        $type = ReflectionType::parse('array{name: string, age: ?int}');
 
-        $this->assertTrue($type->isOptionalField('age'));
-        $this->assertFalse($type->isOptionalField('name'));
+        $this->assertTrue($type->isFieldOptional('age'));
+        $this->assertFalse($type->isFieldOptional('name'));
     }
 }
 ```
@@ -358,10 +364,10 @@ class PhpDocMethodTest extends TestCase
         $method = new ReflectionMethod(TestService::class, 'createUser');
         $docBlock = $this->factory->createMethodDocBlock($method);
 
-        $nameType = $docBlock->getParameterType('name');
+        $nameType = $docBlock->getParameterTypes()['name'];
         $this->assertSame('string', $nameType->getName());
 
-        $ageType = $docBlock->getParameterType('age');
+        $ageType = $docBlock->getParameterTypes()['age'];
         $this->assertSame('int', $ageType->getName());
     }
 
