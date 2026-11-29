@@ -80,7 +80,8 @@ abstract class AbstractJsonRpcCodec implements RequestCodecInterface, ResponseCo
             'jsonrpc' => '2.0',
             'method' => $method->getServiceLocator()->getName().'.'.$method->getMethodName(),
             'params' => $method->getArguments(),
-            'id' => uniqid('kuiper_rpc_', true),
+            // int id: 0.8 服务端校验 is_int($id)，字符串 id 会被拒绝(ERROR_INVALID_REQUEST)
+            'id' => random_int(1, PHP_INT_MAX),
         ];
     }
 
