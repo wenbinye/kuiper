@@ -15,7 +15,9 @@ namespace kuiper\helper;
 
 function env(string $name, ?string $default = null): ?string
 {
-    $value = $_ENV[$name] ?? $_SERVER[$name] ?? null;
+    // php-fpm / php -S 等非 CLI SAPI 的 variables_order 默认不含 E,
+    // 环境变量只在 getenv() 可见, 超全局数组里没有 — 最后回落 getenv()
+    $value = $_ENV[$name] ?? $_SERVER[$name] ?? (getenv($name) ?: null);
     if (null === $value) {
         return $default;
     }
