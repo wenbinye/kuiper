@@ -108,7 +108,8 @@
                 "kuiper\\console\\ConsoleApplicationConfiguration",
                 "kuiper\\swoole\\PoolConfiguration",
                 "kuiper\\rpc\\RpcClientConfiguration",
-                "kuiper\\rpc\\RpcServerConfiguration"
+                "kuiper\\rpc\\RpcServerConfiguration",
+                "kuiper\\resilience\\ResilienceConfiguration"
             ]
         }
     },

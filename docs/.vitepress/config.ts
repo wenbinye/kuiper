@@ -24,6 +24,7 @@ export default withMermaid({
         { text: '反射', link: '/modules/reflection/' },
         { text: 'Swoole', link: '/modules/swoole/' },
         { text: '可观测性 (OTel)', link: '/modules/otel/' },
+        { text: '弹性组件 (Resilience)', link: '/modules/resilience/' },
       ]},
       { text: '指南', items: [
         { text: '最佳实践', link: '/guide/best-practices' },
@@ -115,6 +116,9 @@ export default withMermaid({
         { text: '协程使用', link: '/modules/swoole/coroutine' },
         { text: '连接池', link: '/modules/swoole/connection-pool' },
         { text: '测试', link: '/modules/swoole/testing' },
+      ],
+      '/modules/resilience/': [
+        { text: '概述', link: '/modules/resilience/' },
       ],
       '/api/': [
         { text: 'API 参考', items: [

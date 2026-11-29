@@ -1,0 +1,114 @@
+<?php
+
+/*
+ * This file is part of the Kuiper package.
+ *
+ * (c) Ye Wenbin <wenbinye@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace kuiper\resilience\circuitbreaker;
+
+/**
+ * 熔断器度量指标接口.
+ */
+interface CircuitBreakerMetrics
+{
+    /**
+     * 返回当前失败率（百分比）.
+     * 当采样调用数小于最小调用次数时返回 -1.
+     *
+     * @return float 失败率百分比
+     */
+    public function getFailureRate(): float;
+
+    /**
+     * 返回当前慢调用率（百分比）.
+     * 当采样调用数小于最小调用次数时返回 -1.
+     *
+     * @return float 慢调用率百分比
+     */
+    public function getSlowCallRate(): float;
+
+    /**
+     * 返回当前慢调用总数.
+     *
+     * @return int 慢调用总数
+     */
+    public function getNumberOfSlowCalls(): int;
+
+    /**
+     * 返回当前成功的慢调用数量.
+     *
+     * @return int 成功的慢调用数量
+     */
+    public function getNumberOfSlowSuccessfulCalls(): int;
+
+    /**
+     * 返回当前失败的慢调用数量.
+     *
+     * @return int 失败的慢调用数量
+     */
+    public function getNumberOfSlowFailedCalls(): int;
+
+    /**
+     * 返回当前滑动窗口中缓冲的调用总数.
+     *
+     * @return int 缓冲的调用总数
+     */
+    public function getNumberOfBufferedCalls(): int;
+
+    /**
+     * 返回当前滑动窗口中缓冲的失败调用数.
+     *
+     * @return int 缓冲的失败调用数
+     */
+    public function getNumberOfFailedCalls(): int;
+
+    /**
+     * 返回当前被拒绝的调用数量.
+     * 只有在 OPEN 状态下该值才会增长，CLOSED 与 HALF_OPEN 状态下恒为 0.
+     *
+     * @return int 被拒绝的调用数量
+     */
+    public function getNumberOfNotPermittedCalls(): int;
+
+    /**
+     * 返回当前滑动窗口中缓冲的成功调用数.
+     *
+     * @return int 缓冲的成功调用数
+     */
+    public function getNumberOfSuccessfulCalls(): int;
+
+    /**
+     * 重置度量指标.
+     */
+    public function reset(): void;
+
+    /**
+     * 记录一次被拒绝的调用.
+     */
+    public function onCallNotPermitted(): void;
+
+    /**
+     * 记录一次成功调用并检查阈值.
+     *
+     * @param int $duration 本次调用耗时（毫秒）
+     *
+     * @return Result 阈值检查结果
+     */
+    public function onSuccess(int $duration): Result;
+
+    /**
+     * 记录一次失败调用并检查阈值.
+     *
+     * @param int $duration 本次调用耗时（毫秒）
+     *
+     * @return Result 阈值检查结果
+     */
+    public function onError(int $duration): Result;
+}

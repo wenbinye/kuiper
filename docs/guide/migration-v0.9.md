@@ -145,7 +145,7 @@ codec 配置只接受 `tars`（v0.9 曾提供 `v08` / `legacy-v08` 别名，已�
 
 | 模块 | 说明 |
 |---|---|
-| `src/resilience/` | 73 个类（重试、断路器、限流状态存储等）整体移除，功能请依赖独立包实现 |
+| ~~`src/resilience/`~~ | **v0.9 已重新并入**（`kuiper\resilience\*` 命名空间不变）：熔断器与重试器作为框架模块提供，见 [弹性组件](/modules/resilience/)。旧代码的 `use` 语句无需改动；`ResilienceConfiguration` 由自动装配接管，配置键从 `application.client.*` 改为 `application.resilience.*` |
 | `src/event/AsyncEventDispatcher`、`AsyncEventTask`、`AsyncEventTaskProcessor` | 异步事件体系移除；`AsyncEventDispatcherInterface` 与 `#[Async]` 仅作为占位保留，已标记 `@deprecated` |
 | `kuiper\db\converter\EnumConverter` | 移除；`#[Enumerated]` 保留但不再生效，已标记 `@deprecated` |
 | `kuiper\serializer\normalizer\EnumNormalizer` | 由 `PhpEnumNormalizer` 取代 |
@@ -319,7 +319,7 @@ symfony/dotenv 默认不覆盖已存在的变量）与 **`tests/.env`**；
    `Connection extends PDO` 无法再声明同名实例方法）。
 2. 自定义 `StatementInterface` 实现类补齐 `getLastInsertId(): ?string`。
 3. 自定义 `ConnectionInterface`、`HttpProxyClientFactory` 子类按新签名调整。
-4. 依赖 `src/resilience/` 的代码迁移到独立实现。
+4. ~~依赖 `src/resilience/` 的代码迁移到独立实现~~ —— v0.9 已重新并入 `src/resilience/`，只需把配置键从 `application.client.circuitbreaker` / `application.client.retry` 改为 `application.resilience.circuitbreaker` / `application.resilience.retry`。
 5. 依赖 `#[Async]` / `#[Enumerated]` 的代码改为同步实现或新的等价方案。
 6. 服务端若用 v0.8 的 `application.server.ports` + `jsonRpcHttpRequestListener` 双端口模型，
    改为 `application.http.rpc_path` / `rpc_port`（v0.9 已保留双端口兼容，
