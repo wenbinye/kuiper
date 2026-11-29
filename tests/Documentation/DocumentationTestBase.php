@@ -22,6 +22,10 @@ abstract class DocumentationTestBase extends TestCase
         }
 
         $markdown = file_get_contents($markdownFile);
+        if (false === $markdown) {
+            return [];
+        }
+
         $blocks = [];
 
         // 匹配 ```php ... ``` 代码块
@@ -58,35 +62,12 @@ abstract class DocumentationTestBase extends TestCase
     }
 
     /**
-     * 执行代码示例（在隔离环境中）.
-     *
-     * @param string $code      要执行的代码
-     * @param array  $variables 预定义变量
-     *
-     * @return mixed 代码执行结果
-     */
-    protected function executeCode(string $code, array $variables = []): mixed
-    {
-        // 提取变量到当前作用域
-        foreach ($variables as $name => $value) {
-            $$name = $value;
-        }
-
-        // 使用 eval 执行代码
-        // 注意：生产环境中应考虑使用更安全的方式
-        try {
-            return eval($code);
-        } catch (\Throwable $e) {
-            $this->fail("代码执行失败: {$e->getMessage()}\n代码:\n{$code}");
-        }
-    }
-
-    /**
      * 验证代码示例不包含语法错误.
      *
-     * @param string $code 要验证的代码
+     * @param string $code    要验证的代码
+     * @param string $message 断言失败时的补充说明
      */
-    protected function assertValidSyntax(string $code): void
+    protected function assertValidSyntax(string $code, string $message = ''): void
     {
         // 使用 php -l 验证语法
         // 文档中的代码块可能自带 <?php 开头，避免重复添加
@@ -102,7 +83,11 @@ abstract class DocumentationTestBase extends TestCase
 
         unlink($tempFile);
 
-        $this->assertSame(0, $returnCode, '代码包含语法错误: '.implode("\n", $output));
+        $this->assertSame(
+            0,
+            $returnCode,
+            ('' === $message ? '' : $message.': ').'代码包含语法错误: '.implode("\n", $output)
+        );
     }
 
     /**

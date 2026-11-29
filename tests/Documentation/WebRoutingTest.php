@@ -46,9 +46,9 @@ PHP;
     {
         $docFile = $this->getDocsPath('modules/web/routing.md');
 
-        if (!file_exists($docFile)) {
-            $this->markTestSkipped("文档文件不存在: {$docFile}");
-        }
+        // 文档缺失必须让测试失败，不能 skip——
+        // skip 等于「文档漂移无人发现」，正是本防线要杜绝的情况。
+        $this->assertFileExists($docFile, "文档文件不存在: {$docFile}");
 
         $blocks = self::extractCodeBlocks($docFile);
 
