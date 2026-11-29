@@ -113,9 +113,11 @@ final class DocumentationCoverageTest extends DocumentationGuardrailTestCase
             return '（全部已校验）';
         }
 
-        $parts = [];
+        // 按「归类」聚合，避免同一类原因因为命中不同正则分支而重复列出
+        $categories = [];
+
         foreach ($reasons as $reason => $count) {
-            $short = match (true) {
+            $category = match (true) {
                 str_contains($reason, 'namespace 声明') => '含 namespace 声明',
                 str_contains($reason, '外部上下文') => '依赖外部上下文',
                 str_contains($reason, '副作用') => '含外部依赖/副作用',
@@ -126,10 +128,15 @@ final class DocumentationCoverageTest extends DocumentationGuardrailTestCase
                 str_contains($reason, '故意抛异常') => '故意抛异常的演示',
                 str_contains($reason, '视图模板') => '视图模板',
                 str_contains($reason, '语法') => '语法/结构不完整',
-                default => mb_substr($reason, 0, 40),
+                default => '其它',
             };
 
-            $parts[] = sprintf('%s×%d', $short, $count);
+            $categories[$category] = ($categories[$category] ?? 0) + $count;
+        }
+
+        $parts = [];
+        foreach ($categories as $category => $count) {
+            $parts[] = sprintf('%s×%d', $category, $count);
         }
 
         return implode('，', $parts);
