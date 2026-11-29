@@ -126,15 +126,17 @@ class ConfigurationTest extends PHPUnitTestCase
 
 ```php
 use kuiper\di\ComponentScanner;
+use kuiper\di\ComponentCollection;
+use kuiper\di\attribute\Component;
 
 class ComponentScannerTest extends PHPUnitTestCase
 {
     public function testComponentScan(): void
     {
         $classLoader = require 'vendor/autoload.php';
-        $scanner = new ComponentScanner($classLoader);
+        $scanner = new ComponentScanner($classLoader, new ComponentCollection());
 
-        $scanner->scan(['App\\Tests\\fixtures']);
+        $scanner->scan();
 
         $components = ComponentCollection::getComponents(Component::class);
         $this->assertNotEmpty($components);
@@ -143,10 +145,17 @@ class ComponentScannerTest extends PHPUnitTestCase
     public function testComponentScanExclude(): void
     {
         $classLoader = require 'vendor/autoload.php';
-        $scanner = new ComponentScanner($classLoader);
+        // 排除命名空间在构造时传入（构造参数第 5 项为 excludedNamespaces）
+        $scanner = new ComponentScanner(
+            $classLoader,
+            new ComponentCollection(),
+            null,
+            null,
+            ['App\\Tests\\fixtures'],
+            ['App\\Tests\\fixtures\\exclude']
+        );
 
-        $scanner->exclude('App\\Tests\\fixtures\\exclude');
-        $scanner->scan(['App\\Tests\\fixtures']);
+        $scanner->scan();
 
         $components = ComponentCollection::getComponents(Component::class);
         $this->assertCount(2, $components); // 排除后的数量
@@ -416,14 +425,14 @@ class IsolatedServiceTest extends PHPUnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // 每个测试都有干净的容器
-        ComponentCollection::reset();
+        // 每个测试都有干净的容器（重置单例）
+        ComponentCollection::clearInstance();
     }
 
     protected function tearDown(): void
     {
-        // 清理
-        ComponentCollection::reset();
+        // 清理（重置单例）
+        ComponentCollection::clearInstance();
         parent::tearDown();
     }
 }

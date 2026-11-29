@@ -194,7 +194,7 @@ class AppConfiguration
 
 ## Bean 作用域
 
-### Singleton（默认）
+### Singleton（默认，也是唯一的作用域）
 
 Bean 默认是单例，容器中只存在一个实例。
 
@@ -207,20 +207,9 @@ public function connection(): Connection
 }
 ```
 
-### Factory（工厂）
-
-每次获取都创建新实例：
-
-```php
-use DI\Factory;
-
-#[Bean]
-public function request(): Request
-{
-    // 每次获取都创建新实例
-    return Request::createFromGlobals();
-}
-```
+> **注意**：Kuiper 当前**没有**原型（prototype）/ 工厂作用域机制——
+> 所有 Bean 定义都是容器级单例。若每次获取都需要新实例，
+> 请在 Bean 方法内部自行 `new`，或把工厂方法本身注册为 Bean 并在调用处实例化。
 
 ## 条件化 Bean
 
@@ -357,14 +346,18 @@ class CacheConfiguration
 #[Configuration]
 class CacheConfiguration
 {
+    // 一个 Bean 方法只能有一个名称：#[Bean] 未声明 IS_REPEATABLE，
+    // 重复标注会抛 Error: Attribute "kuiper\di\attribute\Bean" must not be repeated
     #[Bean('cache')]
-    #[Bean('primaryCache')]  // 多个名称
     public function redisCache(): CacheInterface
     {
         return new RedisCache();
     }
 }
 ```
+
+> **注意**：需要多个名称指向同一个实现时，请声明多个 Bean 方法，
+> 或在方法内部返回同一个实例。
 
 ### 工厂 Bean
 

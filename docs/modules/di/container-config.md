@@ -256,6 +256,7 @@ Kuiper 支持自定义 Bean 感知注入策略。
 
 ```php
 use kuiper\di\BeanAwareInjection;
+use Psr\Log\LoggerAwareInterface;
 
 $injection = BeanAwareInjection::create(LoggerAwareInterface::class);
 

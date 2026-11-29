@@ -102,19 +102,40 @@ return [
 
 ### ComponentScanner
 
-`ComponentScanner` 是负责扫描组件的核心类。
+`ComponentScanner` 是负责扫描组件的核心类。日常使用推荐通过 `ContainerBuilder`
+的 `componentScan()` / `componentScanExclude()` 配置，由容器在 `build()` 阶段驱动扫描。
+
+```php
+use kuiper\di\ContainerBuilder;
+use kuiper\helper\Config;
+
+// ContainerBuilder 需要 ClassLoader 与 Config 两个必填参数
+$builder = new ContainerBuilder(
+    require __DIR__.'/vendor/autoload.php',
+    Config::create([])
+);
+
+// 添加需要扫描的命名空间
+$builder->componentScan(['App\\Service', 'App\\Repository']);
+
+// 添加排除命名空间（每次调用排除一个命名空间）
+$builder->componentScanExclude('App\\Tests');
+
+$container = $builder->build();
+```
+
+直接使用 `ComponentScanner` 时，构造函数需要 `ClassLoader` 与 `ComponentCollection`
+两个必填参数，`scan()` **不接受参数**、返回 `void`（扫描结果注册到 `ComponentCollection`）：
 
 ```php
 use kuiper\di\ComponentScanner;
+use kuiper\di\ComponentCollection;
 use Composer\Autoload\ClassLoader;
 
-$scanner = new ComponentScanner($classLoader);
+$scanner = new ComponentScanner($classLoader, new ComponentCollection());
 
-// 添加排除命名空间
-$scanner->exclude('App\\Tests');
-
-// 执行扫描
-$scanner->scan(['App\\Service', 'App\\Repository']);
+// 执行扫描（扫描范围由构造时传入的 namespacesToScan 决定）
+$scanner->scan();
 ```
 
 ### 识别的属性类型
@@ -382,9 +403,10 @@ $builder->componentScanExclude([
 
 ```php
 use kuiper\di\ComponentCollection;
+use kuiper\di\attribute\Component;
 
-// 获取所有已注册的组件
-$components = ComponentCollection::getComponents();
+// 获取所有已注册的组件（getComponents 的第 1 个参数必填：组件 attribute 类）
+$components = ComponentCollection::getComponents(Component::class);
 
 foreach ($components as $component) {
     echo $component->getComponentClass()->getName() . "\n";
@@ -394,15 +416,17 @@ foreach ($components as $component) {
 ### 检查特定组件
 
 ```php
-$components = ComponentCollection::getComponents(\kuiper\di\attribute\Component::class);
+$components = ComponentCollection::getComponents(Component::class);
 
 foreach ($components as $component) {
     $className = $component->getComponentClass()->getName();
-    $attribute = $component->getAttribute();
+    // 方法名是 getComponentAttribute()（不是 getAttribute()）
+    $attribute = $component->getComponentAttribute();
 
     echo "Component: $className\n";
-    if (method_exists($attribute, 'getValue')) {
-        echo "Name: " . $attribute->getValue() . "\n";
+    // Component attribute 的 name 是 public readonly 属性 $value
+    if ($attribute instanceof Component && null !== $attribute->value) {
+        echo "Name: " . $attribute->value . "\n";
     }
 }
 ```
