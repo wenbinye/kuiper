@@ -2,9 +2,11 @@ name: Tests
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, v0.9]
   pull_request:
-    branches: [main, develop]
+    # v0.9 是当前的维护分支：面向 v0.9 的修复 PR 必须能拿到 CI 信号，
+    # 否则「给文档装上执行级防线」这道闸门在 v0.9 上等于不存在。
+    branches: [main, develop, v0.9]
 
 permissions:
   contents: read
