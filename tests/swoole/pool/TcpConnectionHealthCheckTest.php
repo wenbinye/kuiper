@@ -30,6 +30,11 @@ class TcpConnectionHealthCheckTest extends TestCase
 
     public function testSwooleClientConnected(): void
     {
+        // Swoole\Client 不存在时无法 mock——按仓库约定在没有 swoole 扩展时跳过
+        if (!extension_loaded('swoole')) {
+            $this->markTestSkipped('Swoole extension is not loaded');
+        }
+
         $client = $this->createMock(\Swoole\Client::class);
         $client->method('isConnected')->willReturn(true);
 
@@ -40,6 +45,11 @@ class TcpConnectionHealthCheckTest extends TestCase
 
     public function testSwooleClientDisconnected(): void
     {
+        // Swoole\Client 不存在时无法 mock——按仓库约定在没有 swoole 扩展时跳过
+        if (!extension_loaded('swoole')) {
+            $this->markTestSkipped('Swoole extension is not loaded');
+        }
+
         $client = $this->createMock(\Swoole\Client::class);
         $client->method('isConnected')->willReturn(false);
 
