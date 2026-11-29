@@ -149,9 +149,15 @@ class Runtime extends SymfonyRuntime
             }
 
             try {
-                $handler = $container->get($applicationClass);
+                // 优先取容器注册的 RequestHandlerInterface（WebConfiguration 的
+                // requestHandler bean 在构造时执行 AttributeProcessor 路由注册），
+                // 按 applicationClass(Slim\App) 直接取会跳过路由注册导致 404
+                $handlerClass = $container->has(RequestHandlerInterface::class)
+                    ? RequestHandlerInterface::class
+                    : $applicationClass;
+                $handler = $container->get($handlerClass);
                 if (!$handler instanceof RequestHandlerInterface) {
-                    throw new \UnexpectedValueException(sprintf('Container entry %s is not a %s', $applicationClass, RequestHandlerInterface::class));
+                    throw new \UnexpectedValueException(sprintf('Container entry %s is not a %s', $handlerClass, RequestHandlerInterface::class));
                 }
             } catch (\Throwable $e) {
                 // 显式允许时才回退，避免掩盖配置错误
