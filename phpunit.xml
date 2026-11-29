@@ -3,10 +3,27 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
          colors="true"
+         failOnEmptyTestSuite="true"
 >
+    <!--
+        testsuite 划分：
+
+        - unit：tests/ 下除 tests/integration 外的全部测试；
+        - integration：tests/integration 下的全部测试（部分用例在没有
+          DB / Redis / Swoole 环境时会自行 skip）。
+
+        `failOnEmptyTestSuite="true"` 是防「假绿」的关键：PHPUnit 在
+        指定 testsuite 匹配不到任何用例时，默认**不报错、退出码 0**，
+        于是 `composer test:unit` 看起来跑过了，实际一个用例都没跑。
+        开启该选项后，匹配不到用例会以非 0 退出码失败。
+    -->
     <testsuites>
-        <testsuite name="Test Suite">
+        <testsuite name="unit">
             <directory suffix="Test.php">./tests</directory>
+            <exclude>./tests/integration</exclude>
+        </testsuite>
+        <testsuite name="integration">
+            <directory suffix="Test.php">./tests/integration</directory>
         </testsuite>
     </testsuites>
     <source>
