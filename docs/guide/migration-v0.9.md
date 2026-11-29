@@ -96,6 +96,15 @@ Swoole 启动钩子不再触发；监听器改为在首次 `dispatch()` 时惰�
 
 ## 二、行为变更
 
+### Swoole 运行环境变量
+
+| v0.8 | v0.9 |
+|---|---|
+| `SERVER_PORT` | `SWOOLE_PORT` |
+| `SERVER_WORKER_NUM` | `SWOOLE_WORKER_NUM` |
+
+变量名改动后，若沿用旧变量名服务会**静默监听 8080** 而不是原端口——部署配置需同步改名。
+
 ### RPC 服务定位
 
 客户端在 method 字段里发送的是 `服务名.方法名`（不含命名空间），服务端据此还原服务定位；
@@ -155,6 +164,8 @@ codec 配置只接受 `tars`（v0.9 曾提供 `v08` / `legacy-v08` 别名，已�
 | `kuiper\jsonrpc\attribute\JsonRpcClient` | 由 `kuiper\rpc\attribute\RpcClient` 取代；注意 v0.8 的 `ComponentCollection` 按**精确类名**扫描，客户端接口必须用 tars-generator v0.9 重新生成（v0.7 生成的 `#[JsonRpcClient]` 在 v0.9 不可用） |
 | `kuiper\jsonrpc\core\BinaryString` | 由 `kuiper\serializer\BinaryString` 取代（取值方法从 `__toString()` 变为 `getData()`） |
 | `kuiper\jsonrpc\config\JsonRpcClientConfiguration`、`JsonRpcServerConfiguration` | 由 `kuiper\rpc\RpcClientConfiguration` / `RpcServerConfiguration` 取代（容器配置类名变化，`container.php` 需同步） |
+| `kuiper\di\attribute\Controller` | 由 `kuiper\web\attribute\Controller` 取代（控制器 use 语句需同步） |
+| `kuiper\web\AbstractController` | 由 `kuiper\web\controller\AbstractController` 取代（控制器 use 语句需同步） |
 
 ## 四、v0.8 升级者无需改动的部分
 
@@ -223,6 +234,12 @@ return function (Psr\Container\ContainerInterface $container) {
     return $container->get(\kuiper\runtime\MappedRequestHandler::class);
 };
 ```
+
+::: warning 根目录必须有 `.env`
+symfony/runtime 的 `bootEnv()` 会读取 `project_dir/.env`，文件缺失直接抛
+`PathException` 导致 500（只有 `.env.local` 不够）。新项目请至少提交一份
+只含非敏感默认值的 `.env`（或部署流程里 `cp .env.example .env`）。
+:::
 
 命令行入口对照：v0.8 的 `kuiper\di\attribute\Command` + `configure()/execute()` 写法，
 换成 v0.9 的 Symfony `#[AsCommand]` + `__invoke()`，由 `kuiper\console\ConsoleApplicationConfiguration`
