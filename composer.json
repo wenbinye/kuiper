@@ -6,6 +6,12 @@
         "framework"
     ],
     "license": "MIT",
+    "homepage": "https://github.com/wenbinye/kuiper",
+    "support": {
+        "issues": "https://github.com/wenbinye/kuiper/issues",
+        "source": "https://github.com/wenbinye/kuiper",
+        "docs": "https://github.com/wenbinye/kuiper/tree/v0.9/docs"
+    },
     "authors": [
         {
             "name": "Ye Wenbin",
