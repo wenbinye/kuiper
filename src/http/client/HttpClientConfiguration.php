@@ -41,12 +41,7 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
         $this->config->mergeWhenAbsent([
             'application' => [
                 'http_client' => [
-                    'default' => [
-                        'timeout' => (float) env('HTTP_CLIENT_TIMEOUT', '60.0'),
-                        'logging' => 'true' === env('HTTP_CLIENT_LOGGING'),
-                        'log_format' => env('HTTP_CLIENT_LOG_FORMAT'),
-                        'retry' => (int) env('HTTP_CLIENT_RETRY', '0'),
-                    ],
+                    'default' => $this->defaultOptions(),
                 ],
             ],
         ]);
@@ -54,6 +49,47 @@ class HttpClientConfiguration implements DefinitionConfiguration, ConfigAwareInt
         return $this->createHttpClientProxy() + [
             HttpClientFactoryInterface::class => autowire(HttpClientFactory::class),
         ];
+    }
+
+    /**
+     * 默认 HTTP 客户端选项.
+     *
+     * `timeout`（总超时）与 `connect_timeout`（建连超时）单位都是秒，与 Guzzle
+     * 语义一致，分别由 `HTTP_CLIENT_TIMEOUT` / `HTTP_CLIENT_CONNECT_TIMEOUT` 提供。
+     *
+     * `connect_timeout` 未配置时**不写入配置节**，由 {@see HttpClientFactory} 按
+     * `timeout` 推导（建连超时不会超过总超时）；这样只调整总超时的应用不必
+     * 再单独维护一个建连超时。
+     *
+     * @return array<string, mixed>
+     */
+    private function defaultOptions(): array
+    {
+        $options = [
+            'timeout' => $this->floatEnv('HTTP_CLIENT_TIMEOUT', HttpClientFactory::DEFAULT_TIMEOUT),
+            'logging' => 'true' === env('HTTP_CLIENT_LOGGING'),
+            'log_format' => env('HTTP_CLIENT_LOG_FORMAT'),
+            'retry' => (int) env('HTTP_CLIENT_RETRY', '0'),
+        ];
+        $connectTimeout = $this->floatEnv('HTTP_CLIENT_CONNECT_TIMEOUT', null);
+        if (null !== $connectTimeout) {
+            $options['connect_timeout'] = $connectTimeout;
+        }
+
+        return $options;
+    }
+
+    /**
+     * 读取浮点型环境变量；未设置或不是数值时返回 $default（null 表示不配置）.
+     */
+    private function floatEnv(string $name, ?float $default): ?float
+    {
+        $value = env($name);
+        if (!is_numeric($value)) {
+            return $default;
+        }
+
+        return (float) $value;
     }
 
     /**
