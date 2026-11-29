@@ -197,6 +197,13 @@ final class SnippetExecutor
             if (preg_match('/Argument #\d+ \(\$\w+\) must be of type [^,]+, null given/', $error)) {
                 return true;
             }
+
+            // 文件系统相关失败：CI 的目录结构与本地不同，
+            // 例如 `__DIR__.'/../cache'` 在 GitHub runner 上不可写。
+            // 这是运行环境差异，不是文档写错。
+            if (str_contains($error, '无法创建缓存目录') || str_contains($error, 'Permission denied')) {
+                return true;
+            }
         }
 
         return false;
@@ -284,7 +291,11 @@ final class SnippetExecutor
      */
     private function writeScript(string $code, string $autoloadPath): ?string
     {
-        $script = tempnam(sys_get_temp_dir(), 'doc_exec_');
+        // 脚本写在**项目根目录**下而非系统临时目录：文档示例里大量出现
+        // `__DIR__.'/vendor/autoload.php'`、`__DIR__.'/../cache'` 这类相对路径，
+        // 它们在真实的项目目录里才有意义。放在临时目录会让 `__DIR__` 指向
+        // 系统临时目录，从而产生「无法创建缓存目录」这类与文档无关的失败。
+        $script = tempnam(dirname($autoloadPath, 2), '.doc_exec_');
         if (false === $script) {
             return null;
         }

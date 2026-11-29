@@ -69,6 +69,10 @@ final class SnippetTypeInferrer
      */
     public array $inferredTypes = [];
 
+    public function __construct(private readonly SymbolIndex $symbolIndex)
+    {
+    }
+
     /**
      * 扫描代码块，产出方法调用清单.
      */
@@ -79,7 +83,7 @@ final class SnippetTypeInferrer
             return;
         }
 
-        $collector = new TypeInferenceCollector($this);
+        $collector = new TypeInferenceCollector($this, $this->symbolIndex);
         $traverser = new NodeTraverser();
         $traverser->addVisitor($collector);
         $traverser->traverse($ast);
@@ -145,8 +149,15 @@ final class TypeInferenceCollector extends NodeVisitorAbstract
      */
     private array $importedClasses = [];
 
-    public function __construct(private readonly SnippetTypeInferrer $inferrer)
-    {
+    /**
+     * @var array<string, string> 代码块内自己声明的类：短名 => 完全限定名
+     */
+    private array $declaredClasses = [];
+
+    public function __construct(
+        private readonly SnippetTypeInferrer $inferrer,
+        private readonly SymbolIndex $symbolIndex,
+    ) {
     }
 
     public function enterNode(Node $node): ?int
@@ -155,6 +166,13 @@ final class TypeInferenceCollector extends NodeVisitorAbstract
             foreach ($node->uses as $use) {
                 $this->importedClasses[$use->alias?->toString() ?? $use->name->getLast()] = $use->name->toString();
             }
+
+            return null;
+        }
+
+        if ($node instanceof Node\Stmt\ClassLike && $node->name instanceof Node\Identifier) {
+            // 代码块内自己声明的类会遮蔽框架里的同名类
+            $this->declaredClasses[$node->name->toString()] = $node->name->toString();
 
             return null;
         }
@@ -446,6 +464,14 @@ final class TypeInferenceCollector extends NodeVisitorAbstract
             return $this->importedClasses[$shortName];
         }
 
-        return null;
+        // 代码块内自己声明的类优先——它遮蔽框架里的同名类
+        if (isset($this->declaredClasses[$shortName])) {
+            return $this->declaredClasses[$shortName];
+        }
+
+        // 没有 use 导入时，按框架内唯一的同名类消歧——
+        // 文档示例大量使用不带 use 语句的短名。
+        return $this->symbolIndex->resolveAttribute($shortName)
+            ?? $this->symbolIndex->resolveClass($shortName);
     }
 }

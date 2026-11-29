@@ -77,6 +77,17 @@ final class SnippetSymbolCollector extends NodeVisitorAbstract
     private array $importedClasses = [];
 
     /**
+     * 代码块内自己声明的类：短名 => 完全限定名.
+     *
+     * 代码块里定义的类会**遮蔽**框架里的同名类——
+     * 例如文档示例自定义的 `TransactionManager` 与框架的
+     * `kuiper\db\TransactionManager` 同名但 API 完全不同。
+     *
+     * @var array<string, string>
+     */
+    private array $declaredClasses = [];
+
+    /**
      * 当前声明目标的标识（用于判定 attribute 是否重复）.
      */
     private string $currentTarget = '';
@@ -103,6 +114,10 @@ final class SnippetSymbolCollector extends NodeVisitorAbstract
         if ($node instanceof Node\Stmt\ClassLike) {
             // 进入新的类声明体，attribute 计数按新目标重置
             $this->currentTarget = 'class:'.$node->getLine();
+
+            if ($node->name instanceof Node\Identifier) {
+                $this->declaredClasses[$node->name->toString()] = $node->name->toString();
+            }
 
             return null;
         }
@@ -142,6 +157,7 @@ final class SnippetSymbolCollector extends NodeVisitorAbstract
         if ($node instanceof Node\Expr\New_ && $node->class instanceof Node\Name) {
             $resolved = $this->resolveClassName($node->class);
             if (null !== $resolved) {
+                $this->classes[$resolved] = true;
                 $this->instantiations[] = ['class' => $resolved, 'line' => $node->getLine()];
             }
 
@@ -151,6 +167,7 @@ final class SnippetSymbolCollector extends NodeVisitorAbstract
         if ($node instanceof Node\Expr\StaticCall && $node->class instanceof Node\Name) {
             $resolved = $this->resolveClassName($node->class);
             if (null !== $resolved && $node->name instanceof Node\Identifier) {
+                $this->classes[$resolved] = true;
                 $this->staticCalls[] = [
                     'class' => $resolved,
                     'method' => $node->name->toString(),
@@ -298,6 +315,11 @@ final class SnippetSymbolCollector extends NodeVisitorAbstract
 
         if (isset($this->importedClasses[$shortName])) {
             return $this->importedClasses[$shortName];
+        }
+
+        // 代码块内自己声明的类优先——它遮蔽框架里的同名类
+        if (isset($this->declaredClasses[$shortName])) {
+            return $this->declaredClasses[$shortName];
         }
 
         // 命名空间限定但非完全限定（如 App\service\UserService）：

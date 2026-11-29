@@ -199,7 +199,7 @@ final class DocumentationVerifier
     {
         $problems = [];
 
-        $inferrer = new SnippetTypeInferrer();
+        $inferrer = new SnippetTypeInferrer($this->symbolIndex);
         $inferrer->infer($block);
 
         foreach ($inferrer->methodCalls as $call) {
