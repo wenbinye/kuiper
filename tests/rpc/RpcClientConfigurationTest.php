@@ -13,9 +13,10 @@ use kuiper\rpc\codec\HttpJsonRpcCodec;
 use kuiper\rpc\codec\RequestCodecInterface;
 use kuiper\rpc\codec\ResponseCodecInterface;
 use kuiper\rpc\codec\TarsHttpJsonRpcCodec;
-use kuiper\rpc\middleware\MiddlewareInterface;
 use kuiper\rpc\message\RpcRequestInterface;
+use kuiper\rpc\middleware\MiddlewareInterface;
 use kuiper\rpc\RpcClientConfiguration;
+use kuiper\rpc\transporter\Endpoint;
 use kuiper\serializer\Serializer;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -300,7 +301,7 @@ class RpcClientConfigurationTest extends TestCase
         $this->configuration->setConfig(Config::create(['application' => ['rpc' => $rpcConfig]]));
         // 与容器构建一致：先走 getDefinitions() 填充 application.rpc 的默认值
         $this->configuration->getDefinitions();
-        $container = new class() implements ContainerInterface {
+        $container = new class implements ContainerInterface {
             public function get(string $id): mixed
             {
                 return \Psr\SimpleCache\CacheInterface::class === $id
@@ -421,7 +422,7 @@ class RpcClientConfigurationTest extends TestCase
         $this->configuration->setConfig(Config::create(['application' => ['rpc' => $rpcConfig]]));
         // 与容器构建一致：先走 getDefinitions() 填充 application.rpc 的默认值
         $this->configuration->getDefinitions();
-        $container = new class() implements ContainerInterface {
+        $container = new class implements ContainerInterface {
             public function get(string $id): mixed
             {
                 return new Serializer();
@@ -519,11 +520,11 @@ class RpcClientConfigurationTest extends TestCase
     /**
      * 走完整的配置解析，得到最终生效的服务地址.
      */
-    private function createEndpointFor(RpcClient $rpcClient, string $interfaceName = ''): \kuiper\rpc\transporter\Endpoint
+    private function createEndpointFor(RpcClient $rpcClient, string $interfaceName = ''): Endpoint
     {
         $this->configuration->setConfig(Config::create());
         $this->configuration->getDefinitions();
-        $container = new class() implements ContainerInterface {
+        $container = new class implements ContainerInterface {
             public function get(string $id): mixed
             {
                 return new Serializer();
@@ -539,13 +540,11 @@ class RpcClientConfigurationTest extends TestCase
         $factory = $this->invokeMethod($this->configuration, 'createExecutorFactory', [$container, $rpcClient, $interfaceName]);
         $requestFactory = (new \ReflectionProperty($factory, 'rpcRequestFactory'))->getValue($factory);
 
-        /** @var \kuiper\rpc\transporter\Endpoint $endpoint */
+        /** @var Endpoint $endpoint */
         $endpoint = (new \ReflectionProperty($requestFactory, 'endpoint'))->getValue($requestFactory);
 
         return $endpoint;
     }
-
-
 
     public function testPositionalArgumentsMatchV08Order(): void
     {
@@ -556,9 +555,6 @@ class RpcClientConfigurationTest extends TestCase
         $this->assertSame('1.0', $rpcClient->getVersion());
         $this->assertSame('winwin-ip', $rpcClient->getNamespace());
     }
-
-
-
 
     public function testLegacyJsonRpcClientEnvPrefixIsSupported(): void
     {
@@ -624,5 +620,57 @@ class RpcClientConfigurationTest extends TestCase
         $method = new \ReflectionMethod($object, $methodName);
 
         return $method->invokeArgs($object, $params);
+    }
+
+    // --- createHttpClientOptions（超时配置）测试 ---
+
+    public function testHttpClientOptionsWithoutTimeoutKeepsGuzzleDefault(): void
+    {
+        $options = $this->invokeMethod(
+            $this->configuration,
+            'createHttpClientOptions',
+            [[], new Endpoint('http', 'localhost', 8080, path: '/rpc')]
+        );
+
+        $this->assertArrayNotHasKey('timeout', $options);
+        $this->assertArrayNotHasKey('connect_timeout', $options);
+        $this->assertFalse($options['http_errors']);
+        $this->assertSame('http://localhost:8080/rpc', $options['base_uri']);
+    }
+
+    public function testHttpClientOptionsReadsTimeoutFromConfig(): void
+    {
+        $options = $this->invokeMethod(
+            $this->configuration,
+            'createHttpClientOptions',
+            [['timeout' => 5, 'connect_timeout' => 2.5], new Endpoint('http', 'localhost', 8080, path: '/rpc')]
+        );
+
+        $this->assertSame(5.0, $options['timeout']);
+        $this->assertSame(2.5, $options['connect_timeout']);
+    }
+
+    public function testHttpClientOptionsAcceptsNumericStringFromEnv(): void
+    {
+        // 环境变量读出来是字符串，同样要生效
+        $options = $this->invokeMethod(
+            $this->configuration,
+            'createHttpClientOptions',
+            [['timeout' => '3', 'connect_timeout' => '1.5'], new Endpoint('http', 'localhost', 8080, path: '/rpc')]
+        );
+
+        $this->assertSame(3.0, $options['timeout']);
+        $this->assertSame(1.5, $options['connect_timeout']);
+    }
+
+    public function testHttpClientOptionsIgnoresInvalidTimeout(): void
+    {
+        $options = $this->invokeMethod(
+            $this->configuration,
+            'createHttpClientOptions',
+            [['timeout' => 'not-a-number'], new Endpoint('http', 'localhost', 8080, path: '/rpc')]
+        );
+
+        $this->assertArrayNotHasKey('timeout', $options);
     }
 }

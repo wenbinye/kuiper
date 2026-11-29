@@ -151,9 +151,7 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
         $endpoint = $this->createEndpoint($config);
 
         // 创建 transporter
-        // http_errors 关闭：RPC 的错误在响应体里（v0.8 服务端用 4xx/5xx + error 结构返回），
-        // 不能让 Guzzle 提前抛 HTTP 异常，否则业务错误码会丢失
-        $httpClient = new Client(['base_uri' => (string) $endpoint, 'http_errors' => false]);
+        $httpClient = new Client($this->createHttpClientOptions($config, $endpoint));
         $transporter = new GuzzleHttpTransporter($httpClient);
 
         // 创建 handler：按报文格式选择 codec（TARS 或严格 JSON-RPC 2.0）
@@ -178,6 +176,38 @@ class RpcClientConfiguration implements DefinitionConfiguration, ConfigAwareInte
             $serializer,
             $reflectionFactory,
         );
+    }
+
+    /**
+     * 构造 Guzzle 客户端选项.
+     *
+     * `timeout` / `connect_timeout` 单位为秒（与 Guzzle 语义一致），可配在
+     * `application.rpc.default`、`application.rpc.services[]` 里，或用环境变量
+     * `RPC_{NS}_{SERVICE}__TIMEOUT` / `__CONNECT_TIMEOUT` 覆盖。
+     *
+     * 未配置时不设置这两个选项，即沿用 Guzzle 默认的"不超时"——调用方可能被
+     * 下游无响应一直挂住（重试中间件还会把挂起时间成倍放大），生产环境务必显式配置。
+     *
+     * @param array<mixed> $config
+     *
+     * @return array<string, mixed>
+     */
+    private function createHttpClientOptions(array $config, Endpoint $endpoint): array
+    {
+        $options = [
+            'base_uri' => (string) $endpoint,
+            // http_errors 关闭：RPC 的错误在响应体里（v0.8 服务端用 4xx/5xx + error 结构返回），
+            // 不能让 Guzzle 提前抛 HTTP 异常，否则业务错误码会丢失
+            'http_errors' => false,
+        ];
+        foreach (['timeout', 'connect_timeout'] as $key) {
+            $value = $config[$key] ?? null;
+            if (is_numeric($value)) {
+                $options[$key] = (float) $value;
+            }
+        }
+
+        return $options;
     }
 
     /**
