@@ -95,12 +95,17 @@ new Retry(
 ```
 
 - 仅对 `ConnectionException` / `RequestException` 重试
-- 指数退避：`waitMs * attempt`
-- 默认 `idempotentPatterns: ['*']`，即所有方法都重试
-- 空数组表示不重试任何方法
-- 支持通配符 `*`
+- 线性退避：第 n 次重试等待 `waitMs * n` 毫秒（无抖动；Swoole 协程下 `usleep` 会阻塞
+  整个 worker 的其它协程，建议仅在 CLI 场景使用）
+- **默认 `idempotentPatterns: ['*']`，即所有方法都重试**——对非幂等的写方法
+  （如 `create`、`update`）网络超时后会重复执行，务必显式收紧，例如只匹配查询方法：
 
-> 对非幂等方法（如 `create`）应谨慎配置。
+  ```php
+  new Retry(maxAttempts: 3, waitMs: 100, idempotentPatterns: ['get*', 'find*', 'query*', 'list*']);
+  ```
+
+- 空数组表示不重试任何方法（安全默认）
+- 支持通配符 `*`
 
 ### CircuitBreaker
 
@@ -119,14 +124,23 @@ new CircuitBreaker(
 - `OPEN`：失败次数达到阈值，直接拒绝
 - `HALF_OPEN`：恢复超时后允许有限探测
 
+**失败计数语义与已知限制**：
+
+- 失败计数是**累计**的：成功调用不会重置计数（仅 half-open 恢复为 closed 时清零），
+  长期偶发失败会累积到阈值导致误熔断
+- 只有**抛异常**（连接失败等传输层错误）才计为失败；响应里带 `error` 的业务失败
+  不计数，不会触发熔断
+- 熔断拒绝抛通用的 `\RuntimeException`，调用方只能靠消息文本区分
+- Swoole 协程环境下使用 `Swoole\Coroutine\Channel` 作为互斥锁，锁覆盖整个下游调用；
+  **若中间件实例在协程内创建，所有并发请求会被串行化**（实例在主协程创建则无锁）。
+  多 worker / 多实例之间熔断状态不共享。
+
 支持 `CircuitBreakerMetricsInterface` 导出：
 
 - `onSuccess`
 - `onFailure`
 - `onCallNotPermitted`
 - `onStateTransition`
-
-Swoole 协程环境下使用 `Swoole\Coroutine\Channel` 作为互斥锁；非 Swoole 环境无锁。
 
 ### NormalizeArguments
 
