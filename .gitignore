@@ -12,6 +12,10 @@ composer.lock
 mise.toml
 coverage/
 
+# 文档防线的执行层临时脚本（正常情况下会自动删除，
+# 进程被中断时可能残留）
+.doc_exec_*
+
 # VitePress 文档构建产物
 docs/.vitepress/cache/
 docs/.vitepress/dist/
