@@ -114,14 +114,19 @@ class CacheConfiguration implements DefinitionConfiguration, ConfigAwareInterfac
         if (!isset($redisConfig)) {
             $redisConfig = [];
         }
-        // OTel Redis 埋点启用时（redisTracer Bean 存在），把连接换成带 span 的 TracingRedis
+        // OTel Redis 埋点启用时，OtelConfiguration 会把 application.redis.class 写成
+        // TracingRedis::class，并把埋点器类名写进 application.redis.tracer；
+        // 这里只按配置装配——不做运行时探测（探测 RedisTracer Bean 会在 OTel
+        // 未启用时抛 InvalidDefinition：PHP-DI 的 has() 对可自动装配的类也返回 true）
+        $tracerClass = $redisConfig['tracer'] ?? null;
+        unset($redisConfig['tracer']);
         $redisTracer = null;
-        if ($container->has(RedisTracer::class)) {
-            $tracer = $container->get(RedisTracer::class);
-            if ($tracer instanceof RedisTracer) {
-                $redisTracer = $tracer;
-                $redisConfig['class'] = TracingRedis::class;
+        if (is_string($tracerClass) && '' !== $tracerClass) {
+            $tracer = $container->get($tracerClass);
+            if (!$tracer instanceof RedisTracer) {
+                throw new \RuntimeException(sprintf('Redis 埋点器 "%s" 不是 %s 的实例', $tracerClass, RedisTracer::class));
             }
+            $redisTracer = $tracer;
         }
         $connect = static function () use ($redisConfig, $redisTracer): \Redis {
             $connection = RedisFactory::createConnection(RedisFactory::buildDsn($redisConfig), $redisConfig);
