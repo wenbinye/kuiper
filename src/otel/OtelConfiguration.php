@@ -31,6 +31,7 @@ use kuiper\otel\middleware\TraceRpcClient;
 use kuiper\otel\middleware\TraceRpcServer;
 use kuiper\otel\middleware\TraceWebRequest;
 use kuiper\otel\redis\RedisTracer;
+use kuiper\otel\redis\TracingRedis;
 use OpenTelemetry\API\Trace\Propagation\TraceContextPropagator;
 
 /**
@@ -96,6 +97,9 @@ class OtelConfiguration implements DefinitionConfiguration, ConfigAwareInterface
             if ($options->isDbEnabled()) {
                 // 事件监听器通过 application.listeners 注册（EventConfiguration 负责装配）
                 $this->appendListener(TraceDbQuery::class);
+            }
+            if ($options->isRedisEnabled()) {
+                $this->enableRedisTracing();
             }
             // 请求生命周期事件：请求结束时冲刷 span 与指标
             $this->appendListener(FlushTelemetryOnRequest::class);
@@ -226,6 +230,26 @@ class OtelConfiguration implements DefinitionConfiguration, ConfigAwareInterface
     public function traceRpcServer(Telemetry $telemetry, TelemetryMetrics $metrics): TraceRpcServer
     {
         return new TraceRpcServer($telemetry, $metrics);
+    }
+
+    /**
+     * Redis 命令埋点：把 `application.redis` 配置节切到带 span 的连接类.
+     *
+     * 与中间件挂载同机制（配置驱动）：`CacheConfiguration` 只按配置装配，
+     * 不在运行时探测 `RedisTracer` Bean 是否存在——PHP-DI 的 `has()` 对
+     * 「可被自动装配解析的类」同样返回 true，探测后再 `get()` 会因为
+     * RedisTracer 的标量构造参数无法推断而抛 InvalidDefinition。
+     *
+     * 写入两个键：
+     * - `class`：连接类，`TracingRedis` 继承 `\Redis`，缓存驱动无需改动；
+     * - `tracer`：埋点器类名，由 `CacheConfiguration` 显式取回并注入连接。
+     *
+     * 只有启用埋点时才会写入这两个键——未启用时不会创建任何埋点对象（零开销）。
+     */
+    private function enableRedisTracing(): void
+    {
+        $this->config->set('application.redis.class', TracingRedis::class);
+        $this->config->set('application.redis.tracer', RedisTracer::class);
     }
 
     /**
