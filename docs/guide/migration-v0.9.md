@@ -259,13 +259,19 @@ v0.9 把组件级的可选依赖从 `require` 移到了 `suggest`，并用类级
 | 日志 | `monolog/monolog` | 日志组件不装配 |
 | OTel 链路与指标 | `open-telemetry/sdk`（+ `exporter-otlp`、`sem-conv` 按需） | OTel 组件不装配 |
 | db | `aura/sqlquery`（日期处理另需 `nesbot/carbon`） | db 组件不装配 |
-| serializer | `symfony/serializer` 或 `cuyz/valinor` | serializer 组件不装配 |
+| serializer | `cuyz/valinor` | serializer 组件不装配（v0.9 只实现了 Valinor 适配，`symfony/serializer` 不可用） |
 
 组件清单在应用的 `src/container.php` 的 `configuration` 数组里——不列某个配置类，
 那个组件就不会装配，与包装没装无关。
 
 > 升级已有应用时：若升级后某个功能"静默消失"，多半是对应组件的依赖没装
-> （例如原先由框架间接带来的 `guzzlehttp/guzzle`）。
+> （例如原先由框架间接带来的 `guzzlehttp/guzzle`）。两类典型症状：
+> - 缺 `monolog/monolog`：日志组件不装配，后续依赖 LoggerFactory 的配置类
+>   抛出隐晦的 TypeError（如 `Argument #2 ($loggerFactory) must be of type
+>   LoggerFactoryInterface`）；
+> - 控制器继承了 `winwin\support\controller\AbstractController`（ValidationTrait
+>   注入 NormalizerInterface）→ 必须装 `cuyz/valinor`，否则
+>   `NormalizerInterface cannot be resolved`。
 
 ### `.env` 加载：vlucas/phpdotenv 可以删除
 
