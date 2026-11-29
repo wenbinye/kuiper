@@ -58,13 +58,17 @@ return [
 | 配置 | 默认值 | 说明 |
 |------|--------|------|
 | `protocol` | `http` | 目前只支持 `http` |
-| `serialization` | `jsonrpc` | 序列化方式 |
+| `serialization` | `tars` | 序列化方式：`tars`（与 kuiper v0.8 服务协议一致）/ `jsonrpc`（严格 JSON-RPC 2.0） |
 | `host` | `localhost` | 服务地址 |
 | `port` | `8080` | 服务端口 |
 | `path` | `/rpc` | JSON-RPC 路径 |
 | `tls` | `false` | 是否使用 HTTPS |
-| `middlewares` | `[]` | 客户端中间件类名列表（如 OTel 埋点） |
+| `timeout` | 未设置（不超时） | 单次请求总超时（秒）；不配置时沿用 Guzzle 默认，生产环境务必显式配置 |
+| `connect_timeout` | 未设置（不超时） | 建立连接的超时（秒），建议 1–3 秒 |
+| `middlewares` | `[]` | 客户端中间件类名列表（数组第一个最外层） |
 | `service_discovery` | 见下 | 服务发现配置，默认关闭 |
+
+> 超时与重试的配合关系、最坏耗时估算见[客户端最佳实践](/modules/rpc/best-practices#3-超时必须显式配置)。
 
 `service_discovery` 支持：
 
@@ -95,6 +99,8 @@ return [
 | `port` | 覆盖默认 port |
 | `path` | 覆盖默认 path |
 | `tls` | 覆盖默认 tls |
+| `timeout` | 覆盖默认单次请求总超时（秒） |
+| `connect_timeout` | 覆盖默认建连超时（秒） |
 
 ### 环境变量覆盖
 
@@ -116,6 +122,8 @@ RPC_{NS}_{SERVICE}__{KEY}
 export RPC_DEMO_DEMOSERVICE__HOST=10.0.0.10
 export RPC_DEMO_DEMOSERVICE__PORT=8080
 export RPC_DEMO_DEMOSERVICE__TLS=true
+export RPC_DEMO_DEMOSERVICE__TIMEOUT=10
+export RPC_DEMO_DEMOSERVICE__CONNECT_TIMEOUT=2
 ```
 
 ## 3. 服务端配置
@@ -234,3 +242,8 @@ RPC 模块本身不配置缓存/连接池，但以下组件会用到：
 - 非 Swoole 环境需要 `kuiper\swoole\PoolConfiguration` 提供 `PoolFactoryInterface`
 
 参考 [连接池](/modules/rpc/connection-pool) 和 [服务发现](/modules/rpc/service-discovery)。
+
+## 7. 相关文档
+
+- [客户端最佳实践](/modules/rpc/best-practices)：配置层次、超时、中间件顺序与排查清单
+- [客户端](/modules/rpc/client)：接口定义与代理注入

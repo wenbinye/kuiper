@@ -208,12 +208,14 @@ curl -sS -X POST http://127.0.0.1:8080/rpc \
 - [连接池](/modules/rpc/connection-pool)：连接复用、健康检查
 - [Swoole 集成](/modules/rpc/swoole-integration)：Swoole 传输器与协程
 - [配置参考](/modules/rpc/configuration)：完整配置项与环境变量
+- [最佳实践](/modules/rpc/best-practices)：客户端配置、超时、中间件顺序、排查清单
 - [测试](/modules/rpc/testing)：单元测试、集成测试、FrankenPHP 端到端
 
 ## 当前限制
 
 - `RpcClientConfiguration` 目前只支持 `http` 协议；TCP 传输器需要手动构造。
-- `RpcClientConfiguration` 生成的代理默认不加载中间件；如需重试、熔断、服务发现，需要自定义 `RpcExecutorFactory` 定义。
+- 客户端中间件通过 `application.rpc.*.middlewares` 配置（类名由容器解析），第一个元素在最外层；服务发现开启时 `ServiceDiscovery` 自动置顶。
+- 客户端默认不设超时（沿用 Guzzle 默认），生产环境应显式配置 `timeout` / `connect_timeout`，否则下游无响应时调用方可能被无限挂住。
 - 服务端提供 HTTP 接入（`JsonRpcHttpRequestHandler` / `JsonRpcHttpApplication`）；TCP 服务端监听器需要自行集成。
 - `RpcServer` 当前只支持 JSON-RPC 序列化。
 

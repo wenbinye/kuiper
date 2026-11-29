@@ -63,6 +63,22 @@ $executorFactory = new RpcExecutorFactory(
 );
 ```
 
+数组**第一个是最外层**（先拿到请求、最后拿到响应）。用配置挂载时写法相同：
+
+```yaml
+application:
+  rpc:
+    default:
+      middlewares:
+        - kuiper\rpc\client\middleware\AccessLog
+        - kuiper\resilience\middleware\CircuitBreaker
+        - kuiper\resilience\middleware\Retry
+```
+
+推荐的链路顺序（ServiceDiscovery 开启时会自动置顶）、熔断与重试的取舍、
+以及"重试次数 × 超时 = 最坏耗时"的估算见
+[客户端最佳实践](/modules/rpc/best-practices#4-中间件选型与顺序)。
+
 ### AccessLog
 
 ```php

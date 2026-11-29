@@ -110,6 +110,9 @@ return [
 
 `RpcClientConfiguration` 已经依赖 `SerializerConfiguration` 和 `ReflectionConfiguration`，显式列出只是为了说明依赖关系。
 
+生产环境接入前请先读[客户端最佳实践](/modules/rpc/best-practices)：配置层次与优先级、
+超时设置（**默认不设超时，必须显式配置**）、中间件顺序都有明确建议。
+
 ## 3. 配置服务地址
 
 ```php
