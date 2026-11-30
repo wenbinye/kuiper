@@ -43,13 +43,15 @@ jobs:
 
       - name: Sync docs/
         run: |
-          # .github/ 是站点仓库特有的（部署 workflow），不能被 --delete 删掉
+          # .github/（部署 workflow）、.gitignore、.git/ 都是站点仓库特有的，
+          # 不能被 --delete 删掉（.git 删掉会导致 push 落到源仓库）
           rsync -a --delete \
             --exclude 'node_modules/' \
             --exclude '.vitepress/cache/' \
             --exclude '.vitepress/dist/' \
             --exclude '.github/' \
             --exclude '.gitignore' \
+            --exclude '.git/' \
             docs/ docs-site/
           cd docs-site
           if git diff --quiet && git diff --cached --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
