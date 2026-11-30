@@ -52,6 +52,27 @@ cd my-app
 php -S localhost:8000 -t public
 ```
 
+## 文档维护
+
+文档的**单一来源是 kuiper-v9 仓库的 `docs/`**（与代码同仓、同 PR，不会漂移）。
+
+- 改文档 → 在 kuiper-v9 的 `docs/` 下编辑并提交；
+- 推送 `v0.9` / `develop` / `main` 时，`Sync Docs` workflow 自动把 `docs/` 同步到
+  [kuiper-framework.github.io](https://github.com/kuiper-framework/kuiper-framework.github.io)，
+  该仓库的 `Deploy Docs` workflow 随即构建并部署 GitHub Pages；
+- 线上站点：https://kuiper-framework.github.io/
+
+约定：
+
+- 文档中的源码链接统一指向发布仓的包路径
+  `https://github.com/kuiper-framework/kuiper/blob/v0.9/<包>/src/…`
+  （发布仓是 monorepo 布局，`<包>` 如 `cache`、`http-client`、`rpc`）；
+- PHPDoc 里的泛型尖括号（`iterable<string, mixed>`）在正文里必须转义，
+  否则 VitePress 的 Vue 编译器会把它当成 HTML 标签导致构建失败——
+  API 文档由 `composer docs:api` 生成，生成器已统一转义；
+- `reviews/`、`ideas/`、`superpowers/` 是内部归档文档，不对外发布
+  （见 `.vitepress/config.ts` 的 `srcExclude`），也不参与死链检查。
+
 ## 文档导航
 
 - [快速入门](/guide/getting-started) - 10 分钟上手 Kuiper
