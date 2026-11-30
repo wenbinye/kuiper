@@ -479,4 +479,4 @@ class ComplexConfiguration
 - [容器配置](./container-config.md)：了解如何配置容器和配置类
 - [组件扫描](./component-scan.md)：学习组件扫描机制
 - [依赖注入模式](./injection-modes.md)：探索依赖注入的多种方式
-- [作用域管理](./scopes.md)：理解 Bean 的生命周期管理
+- 作用域管理：理解 Bean 的生命周期管理

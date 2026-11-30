@@ -676,5 +676,5 @@ config/
 
 - [容器配置](./container-config.md)：了解基础容器配置
 - [Bean 定义](./bean-definition.md)：学习 Bean 定义和管理
-- [作用域管理](./scopes.md)：理解组件生命周期
+- 作用域管理：理解组件生命周期
 - [测试指南](./testing.md)：学习如何测试 DI 配置

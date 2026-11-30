@@ -18,7 +18,7 @@
 ### 🔴 阶段 1: 立即行动（HIGH 优先级）
 
 #### 1.1 Config::appendTo() 类型验证修复
-**文件**: [src/helper/Config.php:308-318](src/helper/Config.php#L308-L318)
+**文件**: [src/helper/Config.php:308-318](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L308-L318)
 
 **问题**: 直接调用 `$val->append()` 未验证类型，可能导致运行时错误
 
@@ -42,7 +42,7 @@ public function appendTo(string $key, string $value): void
 ---
 
 #### 1.2 ComposerJson::read() JSON 异常处理
-**文件**: [src/helper/ComposerJson.php:11-36](src/helper/ComposerJson.php#L11-L36)
+**文件**: [src/helper/ComposerJson.php:11-36](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/ComposerJson.php#L11-L36)
 
 **问题**: `json_decode()` 使用 `JSON_THROW_ON_ERROR` 但未捕获异常
 
@@ -65,7 +65,7 @@ try {
 ---
 
 #### 1.3 Arrays 类类型安全问题
-**文件**: [src/helper/Arrays.php](src/helper/Arrays.php)
+**文件**: [src/helper/Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php)
 
 **问题**: 11 处 `@phpstan-ignore-next-line` 抑制注释隐藏类型安全问题
 
@@ -80,7 +80,7 @@ try {
 ### 🟡 阶段 2: 短期改进（MEDIUM 优先级）
 
 #### 2.1 Config::isIndexBasedArray() 性能优化
-**文件**: [src/helper/Config.php:297-306](src/helper/Config.php#L297-L306)
+**文件**: [src/helper/Config.php:297-306](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L297-L306)
 
 **问题**: O(n) 循环检查，大数组性能差
 
@@ -104,7 +104,7 @@ private function isIndexBasedArray(array $value): bool
 ---
 
 #### 2.2 Text::truncate() 多字节字符修复
-**文件**: [src/helper/Text.php:206-220](src/helper/Text.php#L206-L220)
+**文件**: [src/helper/Text.php:206-220](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L206-L220)
 
 **问题**: 使用 `strlen()` 导致中文等多字节字符被错误截断
 
@@ -124,7 +124,7 @@ return mb_substr($value, 0, $maxLength - $suffixLength, 'UTF-8').$suffix;
 ---
 
 #### 2.3 Text::camelCase() 性能优化
-**文件**: [src/helper/Text.php:32-42](src/helper/Text.php#L32-L42)
+**文件**: [src/helper/Text.php:32-42](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L32-L42)
 
 **问题**: 多次字符串操作，性能损耗大
 
@@ -139,7 +139,7 @@ return preg_replace_callback('/(?:^|_)(.)/u', fn($matches) => strtoupper($matche
 ---
 
 #### 2.4 EnumHelper 缓存机制
-**文件**: [src/helper/EnumHelper.php:18-23](src/helper/EnumHelper.php#L18-L23)
+**文件**: [src/helper/EnumHelper.php:18-23](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/EnumHelper.php#L18-L23)
 
 **问题**: 每次调用都创建 ReflectionEnum 实例
 
@@ -160,7 +160,7 @@ private static function getReflectionEnum(string $enumClass): \ReflectionEnum
 ### 🟢 阶段 3: 测试补充
 
 #### 3.1 ComposerJsonTest.php（新建）
-**文件**: [tests/helper/ComposerJsonTest.php](tests/helper/ComposerJsonTest.php)
+**文件**: [tests/helper/ComposerJsonTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/ComposerJsonTest.php)
 
 **测试用例**: 7 个
 - 正常读取
@@ -172,7 +172,7 @@ private static function getReflectionEnum(string $enumClass): \ReflectionEnum
 ---
 
 #### 3.2 TextTest.php（新建）
-**文件**: [tests/helper/TextTest.php](tests/helper/TextTest.php)
+**文件**: [tests/helper/TextTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/TextTest.php)
 
 **测试用例**: 24 个
 - camelCase/snakeCase: 5 个
@@ -186,7 +186,7 @@ private static function getReflectionEnum(string $enumClass): \ReflectionEnum
 ---
 
 #### 3.3 ArraysTest.php（新建）
-**文件**: [tests/helper/ArraysTest.php](tests/helper/ArraysTest.php)
+**文件**: [tests/helper/ArraysTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/ArraysTest.php)
 
 **测试用例**: 28 个
 - isEmpty/isNotEmpty: 4 个
@@ -204,7 +204,7 @@ private static function getReflectionEnum(string $enumClass): \ReflectionEnum
 ---
 
 #### 3.4 EnumHelperTest.php（新建）
-**文件**: [tests/helper/EnumHelperTest.php](tests/helper/EnumHelperTest.php)
+**文件**: [tests/helper/EnumHelperTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/EnumHelperTest.php)
 
 **测试用例**: 13 个
 - tryFrom: 5 个
@@ -257,24 +257,24 @@ private static function getReflectionEnum(string $enumClass): \ReflectionEnum
 ## 📁 交付物清单
 
 ### 代码修改（5 个文件）
-1. [src/helper/Config.php](src/helper/Config.php) - 2 个方法优化，7 个新测试
-2. [src/helper/ComposerJson.php](src/helper/ComposerJson.php) - 异常处理
-3. [src/helper/Arrays.php](src/helper/Arrays.php) - 9 个方法类型安全
-4. [src/helper/Text.php](src/helper/Text.php) - 2 个方法优化
-5. [src/helper/EnumHelper.php](src/helper/EnumHelper.php) - 缓存机制
+1. [src/helper/Config.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php) - 2 个方法优化，7 个新测试
+2. [src/helper/ComposerJson.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/ComposerJson.php) - 异常处理
+3. [src/helper/Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php) - 9 个方法类型安全
+4. [src/helper/Text.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php) - 2 个方法优化
+5. [src/helper/EnumHelper.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/EnumHelper.php) - 缓存机制
 
 ### 新建文件（5 个）
-1. [tests/helper/ComposerJsonTest.php](tests/helper/ComposerJsonTest.php) - 7 个测试
-2. [tests/helper/TextTest.php](tests/helper/TextTest.php) - 24 个测试
-3. [tests/helper/ArraysTest.php](tests/helper/ArraysTest.php) - 28 个测试
-4. [tests/helper/EnumHelperTest.php](tests/helper/EnumHelperTest.php) - 13 个测试
-5. [tests/benchmark/helper_performance.php](tests/benchmark/helper_performance.php) - 性能基准测试
+1. [tests/helper/ComposerJsonTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/ComposerJsonTest.php) - 7 个测试
+2. [tests/helper/TextTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/TextTest.php) - 24 个测试
+3. [tests/helper/ArraysTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/ArraysTest.php) - 28 个测试
+4. [tests/helper/EnumHelperTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/EnumHelperTest.php) - 13 个测试
+5. [tests/benchmark/helper_performance.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/benchmark/helper_performance.php) - 性能基准测试
 
 ### 文档（4 个）
-1. [docs/helper-module-code-review.md](docs/helper-module-code-review.md) - 完整审查报告（15 个问题）
-2. [docs/helper-module-immediate-fixes.md](docs/helper-module-immediate-fixes.md) - 立即行动总结
-3. [docs/helper-module-short-term-improvements.md](docs/helper-module-short-term-improvements.md) - 短期改进总结
-4. [docs/helper-module-complete-summary.md](docs/helper-module-complete-summary.md) - 本文档
+1. [docs/helper-module-code-review.md](./helper-module-code-review.md) - 完整审查报告（15 个问题）
+2. [docs/helper-module-immediate-fixes.md](./helper-module-immediate-fixes.md) - 立即行动总结
+3. [docs/helper-module-short-term-improvements.md](./helper-module-short-term-improvements.md) - 短期改进总结
+4. [docs/helper-module-complete-summary.md](./helper-module-complete-summary.md) - 本文档
 
 ---
 

@@ -10,7 +10,7 @@
 
 ### 1. Config::isIndexBasedArray() 性能优化 ✅
 
-**文件**: [src/helper/Config.php:297-306](src/helper/Config.php#L297-L306)
+**文件**: [src/helper/Config.php:297-306](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L297-L306)
 
 **问题描述**:
 - 原实现使用 `range()` + 循环，时间复杂度 O(n)
@@ -47,7 +47,7 @@ private function isIndexBasedArray(array $value): bool
 
 ### 2. Text::truncate() 多字节字符修复 ✅
 
-**文件**: [src/helper/Text.php:206-220](src/helper/Text.php#L206-L220)
+**文件**: [src/helper/Text.php:206-220](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L206-L220)
 
 **问题描述**:
 - 使用 `strlen()` 和 `substr()` 处理字符串
@@ -92,7 +92,7 @@ $this->assertEquals(5, mb_strlen($result, 'UTF-8'));
 
 ### 3. Text::camelCase() 性能优化 ✅
 
-**文件**: [src/helper/Text.php:32-42](src/helper/Text.php#L32-L42)
+**文件**: [src/helper/Text.php:32-42](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L32-L42)
 
 **问题描述**:
 - 原实现使用多次字符串操作：`str_replace()`, `explode()`, `implode()`, `array_map()`
@@ -128,7 +128,7 @@ public static function camelCase(string $str, ?string $delimiter = null): string
 
 ### 4. EnumHelper 缓存机制 ✅
 
-**文件**: [src/helper/EnumHelper.php:18-97](src/helper/EnumHelper.php#L18-L97)
+**文件**: [src/helper/EnumHelper.php:18-97](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/EnumHelper.php#L18-L97)
 
 **问题描述**:
 - `tryFromName()`, `hasName()` 等方法每次调用都创建 `ReflectionEnum` 实例
@@ -174,7 +174,7 @@ class EnumHelper
 
 ### 5. TextTest.php 测试文件创建 ✅
 
-**文件**: [tests/helper/TextTest.php](tests/helper/TextTest.php)
+**文件**: [tests/helper/TextTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/TextTest.php)
 
 **测试覆盖**:
 - **camelCase/snakeCase**: 5 个测试用例

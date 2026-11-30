@@ -27,7 +27,7 @@
 
 ### 2.1 文档 ↔ 代码一致性（含「代码存在但无文档」缺口）
 
-六个模块都没有 `docs/modules/<x>/` 文档，因此本节从两个方向核查：(a) 其它文档对本组 API 的描述是否准确；(b) 缺文档的影响面评估。
+六个模块都没有 `docs/modules/&lt;x&gt;/` 文档，因此本节从两个方向核查：(a) 其它文档对本组 API 的描述是否准确；(b) 缺文档的影响面评估。
 
 #### [major] `docs/concepts/configuration.md` 的数据库环境变量与 `DbConfiguration` 实际读取的不一致
 - 文档：docs/concepts/configuration.md:166-167（`'database' => env('DB_DATABASE')`、`'username' => env('DB_USERNAME')`）
@@ -173,7 +173,7 @@
 - 事实：全库 grep 确认 `DataIntegrityViolationException`/`NonTransientDataAccessException`/`TransientDataAccessException`/`ConfigurationException` 无任何使用点；`Connection`/`Statement` 向上抛裸 `\PDOException` 与 `\RuntimeException`。使用者无法按「Spring Data 式」异常契约写 catch
 - 建议：要么在 Statement/Connection 出口统一翻译（如 23000 → DataIntegrityViolationException），要么删掉未用类，避免误导
 
-#### [minor] `Criteria::orderBy` 接受 `array<mixed>`，非 `Sort` 元素被静默转成空串生成非法 SQL
+#### [minor] `Criteria::orderBy` 接受 `array&lt;mixed&gt;`，非 `Sort` 元素被静默转成空串生成非法 SQL
 - 位置：src/db/Criteria.php:443-447 — `array_map(fn ($sort) => $sort instanceof Sort ? (string) $sort : '', ...)`
 - 事实（已执行验证）：`$c->orderBy([Sort::descend('id'), 'name'])` 生成的 SQL 为 `ORDER BY id DESC,`（尾随逗号）→ 运行时 SQL 语法错误
 - 建议：非 Sort 元素直接抛 `InvalidArgumentException`（同模块 `Statement::table` 对未知 query 类型就是这么做的）
@@ -198,7 +198,7 @@
 
 #### [major] `HttpClientConfiguration::envOptions` 只读 `$_ENV`，与 `env()` 的取值链不一致
 - 位置：src/http/client/HttpClientConfiguration.php:83-95 — 直接 `foreach ($_ENV ...)`，不回落 `$_SERVER`/`getenv()`
-- 事实（已执行验证）：`putenv('HTTP_CLIENT_FOO__TIMEOUT=7')` 后 `env()` 能读到 `'7'`，`envOptions()` 返回 `[]`。CLI/容器里最常见的「进程环境变量」注入方式对 `HTTP_CLIENT_<FQCN>__<OPT>` 覆盖语法**完全失效**（仅 .env 文件值可见）——该覆盖语法本身也无任何文档说明（见 2.6）
+- 事实（已执行验证）：`putenv('HTTP_CLIENT_FOO__TIMEOUT=7')` 后 `env()` 能读到 `'7'`，`envOptions()` 返回 `[]`。CLI/容器里最常见的「进程环境变量」注入方式对 `HTTP_CLIENT_&lt;FQCN&gt;__&lt;OPT&gt;` 覆盖语法**完全失效**（仅 .env 文件值可见）——该覆盖语法本身也无任何文档说明（见 2.6）
 - 建议：改用 `kuiper\helper\env()` 同款取值链，或在文档明确「仅 .env 生效」
 
 #### [major] `AutoConfigurationLoader` 用 `getenv()` 而非框架统一的 `env()`
@@ -302,7 +302,7 @@
 **P0 — http**（声明式客户端是主要出站通道，零文档）
 建议 4 篇：
 1. `index.md` — `#[HttpClient]` 声明式客户端快速上手（接口 + `#[GetMapping]` + 返回类型自动反序列化）、`responseParser` 自定义
-2. `configuration.md` — `application.http_client.default.*`（timeout/**注意当前 timeout 的默认注入形态**/logging/log_format/retry/middleware）+ `HTTP_CLIENT_TIMEOUT/RETRY/LOGGING/LOG_FORMAT` + `HTTP_CLIENT_<FQCN>__<OPT>` 覆盖语法**及其只认 .env 不认进程环境变量的限制**（或修复后写明）+ 命名客户端与 `application.http_client.<name>` 配置
+2. `configuration.md` — `application.http_client.default.*`（timeout/**注意当前 timeout 的默认注入形态**/logging/log_format/retry/middleware）+ `HTTP_CLIENT_TIMEOUT/RETRY/LOGGING/LOG_FORMAT` + `HTTP_CLIENT_&lt;FQCN&gt;__&lt;OPT&gt;` 覆盖语法**及其只认 .env 不认进程环境变量的限制**（或修复后写明）+ 命名客户端与 `application.http_client.&lt;name&gt;` 配置
 3. `attributes.md` — `RequestMapping` 系列方法 attribute、`#[HttpHeader]`（类/方法/参数三级）、`#[QueryParam]`、路径占位符 `{param}`、`request/Request`（透传 Guzzle options）与 `request/File`（multipart）的语义
 4. `testing.md` — Guzzle MockHandler / `HttpClientFactoryInterface` 替身
 

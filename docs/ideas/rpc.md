@@ -796,12 +796,12 @@ classDiagram
     }
 
     class ServiceResolverInterface {
-        <<interface>>
+        &lt;&lt;interface&gt;&gt;
         +resolve(ServiceLocatorInterface): ?ServiceEndpoint
     }
 
     class LoadBalanceAlgorithm {
-        <<enum>>
+        &lt;&lt;enum&gt;&gt;
         ROUND_ROBIN
         RANDOM
         EQUALITY

@@ -89,7 +89,7 @@ interface IpServant
 - **必须显式传 `--protocol=jsonrpc`**：默认的 `tars` 协议模板生成的是 `#[TarsClient]` / `#[TarsParameter]`，
   kuiper v0.9 没有 `kuiper\tars` 命名空间，生成的代码无法使用
 - `out` 参数（TARS 多输出）生成为 PHP 引用参数 `?string &$message`，客户端代理会自动回填
-- `vector<byte>` 生成为 `kuiper\serializer\BinaryString` 字段，JSON 中以 base64 传输
+- `vector&lt;byte&gt;` 生成为 `kuiper\serializer\BinaryString` 字段，JSON 中以 base64 传输
 
 ## 2. 容器配置
 

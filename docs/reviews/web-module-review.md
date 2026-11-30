@@ -37,7 +37,7 @@
 
 ### 1. AttributeProcessor.php
 
-**文件路径**: [src/web/AttributeProcessor.php](src/web/AttributeProcessor.php)
+**文件路径**: [src/web/AttributeProcessor.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/AttributeProcessor.php)
 
 #### 🔴 CRITICAL: 空指针风险
 **位置**: 第 42 行
@@ -100,7 +100,7 @@ private function generateRouteName(string $prefix, string $methodName): string
 
 ### 2. ControllerInvocationStrategy.php
 
-**文件路径**: [src/web/ControllerInvocationStrategy.php](src/web/ControllerInvocationStrategy.php)
+**文件路径**: [src/web/ControllerInvocationStrategy.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/ControllerInvocationStrategy.php)
 
 #### 🟠 HIGH: 使用过时的函数调用
 **位置**: 第 50 行
@@ -137,7 +137,7 @@ throw new RuntimeException(
 
 ### 3. WebConfiguration.php
 
-**文件路径**: [src/web/WebConfiguration.php](src/web/WebConfiguration.php)
+**文件路径**: [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php)
 
 #### 🔴 CRITICAL: 不安全的路径获取
 **位置**: 第 272 行
@@ -193,7 +193,7 @@ if (class_exists(\Slim\Psr7\Factory\ServerRequestFactory::class)) {
 
 ### 4. ServerRequestHolder.php
 
-**文件路径**: [src/web/http/ServerRequestHolder.php](src/web/http/ServerRequestHolder.php)
+**文件路径**: [src/web/http/ServerRequestHolder.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/http/ServerRequestHolder.php)
 
 #### ✅ GOOD: 实现简洁
 **评价**: 代码非常简洁,职责单一,易于理解和维护
@@ -214,7 +214,7 @@ return Context::get(self::REQUEST_CONTEXT_KEY);
 
 ### 5. AccessLog.php
 
-**文件路径**: [src/web/middleware/AccessLog.php](src/web/middleware/AccessLog.php)
+**文件路径**: [src/web/middleware/AccessLog.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/AccessLog.php)
 
 #### 🔴 CRITICAL: 代码注入风险
 **位置**: 第 65 行
@@ -278,7 +278,7 @@ public function __construct(
 
 ### 6. CsrfToken.php (中间件)
 
-**文件路径**: [src/web/middleware/CsrfToken.php](src/web/middleware/CsrfToken.php)
+**文件路径**: [src/web/middleware/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/CsrfToken.php)
 
 #### ✅ GOOD: 代码简洁
 **评价**: 职责单一,逻辑清晰
@@ -304,7 +304,7 @@ $csrfToken = new SecurityContext($this->acl);
 
 ### 7. CsrfToken.php (安全类)
 
-**文件路径**: [src/web/security/CsrfToken.php](src/web/security/CsrfToken.php)
+**文件路径**: [src/web/security/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php)
 
 #### 🟠 HIGH: 缺少时序攻击保护
 **位置**: 第 69 行
@@ -353,7 +353,7 @@ private const DEFAULT_OPTIONS = [
 
 ### 8. PhpSession.php
 
-**文件路径**: [src/web/session/PhpSession.php](src/web/session/PhpSession.php)
+**文件路径**: [src/web/session/PhpSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php)
 
 #### 🟠 HIGH: 抑制重要错误
 **位置**: 第 35 行
@@ -528,19 +528,19 @@ public function setCookie(array $params): void
 ## 修复优先级矩阵
 
 ### 🔴 立即修复 (本周内)
-1. [AttributeProcessor.php:42](src/web/AttributeProcessor.php#L42) - 空指针风险
-2. [AccessLog.php:65](src/web/middleware/AccessLog.php#L65) - 代码注入风险
-3. [WebConfiguration.php:272](src/web/WebConfiguration.php#L272) - 不安全的路径获取
+1. [AttributeProcessor.php:42](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/AttributeProcessor.php#L42) - 空指针风险
+2. [AccessLog.php:65](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/AccessLog.php#L65) - 代码注入风险
+3. [WebConfiguration.php:272](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php#L272) - 不安全的路径获取
 
 ### 🟠 高优先级 (2周内)
-1. [ControllerInvocationStrategy.php:50](src/web/ControllerInvocationStrategy.php#L50) - 优化函数调用
-2. [PhpSession.php:35](src/web/session/PhpSession.php#L35) - 移除错误抑制
-3. [AttributeProcessor.php:40-65](src/web/AttributeProcessor.php#L40-L65) - 添加路由缓存
-4. [AccessLog.php:68](src/web/middleware/AccessLog.php#L68) - 优化采样率逻辑
-5. [WebConfiguration.php](src/web/WebConfiguration.php) - 拆分配置类
-6. [CsrfToken.php:69](src/web/security/CsrfToken.php#L69) - 改进时序攻击保护
-7. [PhpSession.php:69-80](src/web/session/PhpSession.php#L69-L80) - 优化会话检查
-8. [PhpSession.php:106](src/web/session/PhpSession.php#L106) - 安全的会话销毁
+1. [ControllerInvocationStrategy.php:50](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/ControllerInvocationStrategy.php#L50) - 优化函数调用
+2. [PhpSession.php:35](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php#L35) - 移除错误抑制
+3. [AttributeProcessor.php:40-65](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/AttributeProcessor.php#L40-L65) - 添加路由缓存
+4. [AccessLog.php:68](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/AccessLog.php#L68) - 优化采样率逻辑
+5. [WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php) - 拆分配置类
+6. [CsrfToken.php:69](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php#L69) - 改进时序攻击保护
+7. [PhpSession.php:69-80](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php#L69-L80) - 优化会话检查
+8. [PhpSession.php:106](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php#L106) - 安全的会话销毁
 
 ### 🟡 中优先级 (1个月内)
 1. 添加防御性编程检查

@@ -626,7 +626,7 @@ interface RuntimeInterface
 2. **尝试查找对应的 Runtime 类**
 3. **使用找到的 Runtime 处理该类型的应用**
 
-**自动发现算法**（[GenericRuntime.php:185-222](vendor/symfony/runtime/GenericRuntime.php#L185-L222)）：
+**自动发现算法**（GenericRuntime.php:185-222）：
 
 ```php
 private function getRuntime(string $type): ?self
@@ -726,7 +726,7 @@ vendor/runtime/psr-nyholm/
 
 **autoload 配置：**
 
-在 [vendor/runtime/psr-nyholm/composer.json](vendor/runtime/psr-nyholm/composer.json) 中：
+在 vendor/runtime/psr-nyholm/composer.json 中：
 
 ```json
 {

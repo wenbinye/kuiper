@@ -14,7 +14,7 @@
 ### 1. 核心组件
 
 #### ReflectionAttributeInterface
-**文件**: [src/reflection/ReflectionAttributeInterface.php](src/reflection/ReflectionAttributeInterface.php)
+**文件**: [src/reflection/ReflectionAttributeInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionAttributeInterface.php)
 
 定义了 Attribute 元数据的接口：
 
@@ -36,7 +36,7 @@ interface ReflectionAttributeInterface
 - `toArray()`/`fromArray()`: 序列化支持
 
 #### AttributeMetadata
-**文件**: [src/reflection/analysis/AttributeMetadata.php](src/reflection/analysis/AttributeMetadata.php)
+**文件**: [src/reflection/analysis/AttributeMetadata.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/AttributeMetadata.php)
 
 Attribute 元数据的实现类，支持：
 
@@ -51,7 +51,7 @@ Attribute 元数据的实现类，支持：
 - **延迟实例化**: 只在调用 `newInstance()` 时加载类
 
 #### ClassMetadata 更新
-**文件**: [src/reflection/analysis/ClassMetadata.php](src/reflection/analysis/ClassMetadata.php)
+**文件**: [src/reflection/analysis/ClassMetadata.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/ClassMetadata.php)
 
 添加了 Attribute 相关功能：
 
@@ -72,7 +72,7 @@ public function hasAttribute(string $attributeName): bool;
 ### 2. AST 解析
 
 #### ClassNodeVisitor 更新
-**文件**: [src/reflection/analysis/ClassNodeVisitor.php](src/reflection/analysis/ClassNodeVisitor.php)
+**文件**: [src/reflection/analysis/ClassNodeVisitor.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/ClassNodeVisitor.php)
 
 在静态分析阶段提取 Attribute 信息：
 
@@ -104,7 +104,7 @@ private function parseAttribute($attrNode): AttributeMetadata
 ### 3. 接口更新
 
 #### ReflectionClassInterface
-**文件**: [src/reflection/ReflectionClassInterface.php](src/reflection/ReflectionClassInterface.php)
+**文件**: [src/reflection/ReflectionClassInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionClassInterface.php)
 
 更新了 `getAttributes()` 方法签名以支持 flags 参数：
 
@@ -120,12 +120,12 @@ public function getAttributes(?string $name = null, int $flags = 0): array;
 
 | 文件 | 测试数量 | 说明 |
 |------|---------|------|
-| [tests/reflection/AttributeMetadataTest.php](tests/reflection/AttributeMetadataTest.php) | 7 | AttributeMetadata 序列化测试 |
-| [tests/reflection/ClassMetadataAttributeTest.php](tests/reflection/ClassMetadataAttributeTest.php) | 10 | ClassMetadata Attribute 方法测试 |
-| [tests/reflection/AttributeParsingTest.php](tests/reflection/AttributeParsingTest.php) | 13 | AST 解析集成测试 |
-| [tests/reflection/ReflectionAttributeInterfaceTest.php](tests/reflection/ReflectionAttributeInterfaceTest.php) | 3 | 接口契约测试 |
-| [tests/reflection/AttributeMetadataNewInstanceTest.php](tests/reflection/AttributeMetadataNewInstanceTest.php) | 7 | newInstance() 功能测试 |
-| [tests/reflection/ClassMetadataGetAttributesFlagsTest.php](tests/reflection/ClassMetadataGetAttributesFlagsTest.php) | 7 | flags 参数支持测试 |
+| [tests/reflection/AttributeMetadataTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/reflection/AttributeMetadataTest.php) | 7 | AttributeMetadata 序列化测试 |
+| [tests/reflection/ClassMetadataAttributeTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/reflection/ClassMetadataAttributeTest.php) | 10 | ClassMetadata Attribute 方法测试 |
+| [tests/reflection/AttributeParsingTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/reflection/AttributeParsingTest.php) | 13 | AST 解析集成测试 |
+| [tests/reflection/ReflectionAttributeInterfaceTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/reflection/ReflectionAttributeInterfaceTest.php) | 3 | 接口契约测试 |
+| [tests/reflection/AttributeMetadataNewInstanceTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/reflection/AttributeMetadataNewInstanceTest.php) | 7 | newInstance() 功能测试 |
+| [tests/reflection/ClassMetadataGetAttributesFlagsTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/reflection/ClassMetadataGetAttributesFlagsTest.php) | 7 | flags 参数支持测试 |
 
 **总计**: 47 个测试，114 个断言，全部通过 ✅
 
@@ -299,11 +299,11 @@ $this->assertEquals([], $metadata->getAttributes());
 
 | 文件 | 说明 |
 |------|------|
-| [src/reflection/ReflectionAttributeInterface.php](src/reflection/ReflectionAttributeInterface.php) | Attribute 接口 |
-| [src/reflection/analysis/AttributeMetadata.php](src/reflection/analysis/AttributeMetadata.php) | Attribute 元数据实现 |
-| [src/reflection/analysis/ClassMetadata.php](src/reflection/analysis/ClassMetadata.php) | 类元数据（添加 Attribute 支持） |
-| [src/reflection/ReflectionClassInterface.php](src/reflection/ReflectionClassInterface.php) | 类接口（更新 getAttributes 签名） |
-| [src/reflection/analysis/ClassNodeVisitor.php](src/reflection/analysis/ClassNodeVisitor.php) | AST 解析器（提取 Attribute） |
+| [src/reflection/ReflectionAttributeInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionAttributeInterface.php) | Attribute 接口 |
+| [src/reflection/analysis/AttributeMetadata.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/AttributeMetadata.php) | Attribute 元数据实现 |
+| [src/reflection/analysis/ClassMetadata.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/ClassMetadata.php) | 类元数据（添加 Attribute 支持） |
+| [src/reflection/ReflectionClassInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionClassInterface.php) | 类接口（更新 getAttributes 签名） |
+| [src/reflection/analysis/ClassNodeVisitor.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/ClassNodeVisitor.php) | AST 解析器（提取 Attribute） |
 
 ---
 

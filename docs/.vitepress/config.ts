@@ -4,6 +4,8 @@ import { withMermaid } from "vitepress-plugin-mermaid";
 export default withMermaid({
   // 站点配置
   title: 'Kuiper Framework',
+  // 内部归档文档（审核报告 / 想法 / 流程）不对外发布，排除后不参与构建与死链检查
+  srcExclude: ['reviews/**', 'ideas/**', 'superpowers/**'],
   description: '现代化的 PHP 微服务框架',
   lang: 'zh-CN',
   base: '/',

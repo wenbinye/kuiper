@@ -18,6 +18,14 @@
 self addBeanAwareInjection(kuiper\di\BeanAwareInjection $injection)
 ```
 
+#### hasDefinition()
+
+```php
+bool hasDefinition(string $name)
+```
+
+* 是否已经注册了指定名称的 Bean 定义.
+
 #### build()
 
 ```php
@@ -38,7 +46,7 @@ Psr\Container\ContainerInterface build()
 array getDefinitions()
 ```
 
-* Creates php-di definitions. * * @return array
+* Creates php-di definitions. * * @return array&lt;mixed&gt; * @return array&lt;mixed&gt;
 
 ## ControllerInterface
 
@@ -88,21 +96,25 @@ Psr\Http\Message\ResponseInterface getResponse()
 
 ### 方法
 
-#### createSession()
+#### send()
 
 ```php
-kuiper\rpc\transporter\SessionInterface createSession(Psr\Http\Message\RequestInterface $request)
+kuiper\rpc\transporter\message\TransportResponseInterface send(kuiper\rpc\transporter\message\TransportRequestInterface $request)
 ```
 
-* @throws CommunicationException * @throws InvalidRequestException
+#### sendDirect()
+
+```php
+kuiper\rpc\transporter\message\TransportResponseInterface sendDirect(mixed $connection, kuiper\rpc\transporter\message\TransportRequestInterface $request)
+```
+
+* Send request using an already-established connection. * * @param mixed $connection the connection taken from pool * @param TransportRequestInterface $request * * @return TransportResponseInterface
 
 #### close()
 
 ```php
 void close()
 ```
-
-* close resource.
 
 ## CacheItemPoolInterface
 
@@ -233,7 +245,7 @@ bool clear()
 iterable getMultiple(iterable $keys, mixed $default = NULL)
 ```
 
-* Obtains multiple cache items by their unique keys. * * @param iterable<string> $keys A list of keys that can be obtained in a single operation. * @param mixed $default Default value to return for keys that do not exist. * * @return iterable<string, mixed> A list of key => value pairs. Cache keys that do not exist or are stale will have $default as value. * * @throws \Psr\SimpleCache\InvalidArgumentException * MUST be thrown if $keys is neither an array nor a Traversable, * or if any of the $keys are not a legal value.
+* Obtains multiple cache items by their unique keys. * * @param iterable&lt;string&gt; $keys A list of keys that can be obtained in a single operation. * @param mixed $default Default value to return for keys that do not exist. * * @return iterable&lt;string, mixed&gt; A list of key =&gt; value pairs. Cache keys that do not exist or are stale will have $default as value. * * @throws \Psr\SimpleCache\InvalidArgumentException * MUST be thrown if $keys is neither an array nor a Traversable, * or if any of the $keys are not a legal value.
 
 #### setMultiple()
 
@@ -241,7 +253,7 @@ iterable getMultiple(iterable $keys, mixed $default = NULL)
 bool setMultiple(iterable $values, DateInterval|int|null $ttl = NULL)
 ```
 
-* Persists a set of key => value pairs in the cache, with an optional TTL. * * @param iterable $values A list of key => value pairs for a multiple-set operation. * @param null|int|\DateInterval $ttl Optional. The TTL value of this item. If no value is sent and * the driver supports TTL then the library may set a default value * for it or let the driver take care of that. * * @return bool True on success and false on failure. * * @throws \Psr\SimpleCache\InvalidArgumentException * MUST be thrown if $values is neither an array nor a Traversable, * or if any of the $values are not a legal value.
+* Persists a set of key =&gt; value pairs in the cache, with an optional TTL. * * @param iterable $values A list of key =&gt; value pairs for a multiple-set operation. * @param null|int|\DateInterval $ttl Optional. The TTL value of this item. If no value is sent and * the driver supports TTL then the library may set a default value * for it or let the driver take care of that. * * @return bool True on success and false on failure. * * @throws \Psr\SimpleCache\InvalidArgumentException * MUST be thrown if $values is neither an array nor a Traversable, * or if any of the $values are not a legal value.
 
 #### deleteMultiple()
 
@@ -249,7 +261,7 @@ bool setMultiple(iterable $values, DateInterval|int|null $ttl = NULL)
 bool deleteMultiple(iterable $keys)
 ```
 
-* Deletes multiple cache items in a single operation. * * @param iterable<string> $keys A list of string-based keys to be deleted. * * @return bool True if the items were successfully removed. False if there was an error. * * @throws \Psr\SimpleCache\InvalidArgumentException * MUST be thrown if $keys is neither an array nor a Traversable, * or if any of the $keys are not a legal value.
+* Deletes multiple cache items in a single operation. * * @param iterable&lt;string&gt; $keys A list of string-based keys to be deleted. * * @return bool True if the items were successfully removed. False if there was an error. * * @throws \Psr\SimpleCache\InvalidArgumentException * MUST be thrown if $keys is neither an array nor a Traversable, * or if any of the $keys are not a legal value.
 
 #### has()
 

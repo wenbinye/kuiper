@@ -293,6 +293,6 @@ WARNING: KUIPER_SERIALIZER_SECRET must be set in production.
 
 ## 参考文档
 
-- [SerializerConfiguration.php](src/serializer/config/SerializerConfiguration.php)
+- [SerializerConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/config/SerializerConfiguration.php)
 - [docs/serializer-security-fixes.md](serializer-security-fixes.md)
 - [OWASP Key Management](https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html)

@@ -143,10 +143,10 @@
 | `ObjectShapeType::isObjectShape()` | type-parsing.md:376；phpdoc-processing.md:474 | 不存在（运行验证） |
 - 建议：补齐这些 API（如果序列化模块依赖形状类型判定，`isArrayShape()/isMap()` 值得加），否则全部改文档；`isOptionalField` 直接改名对齐
 
-##### [blocker] `list<int>` 解析为 `MixedType`，`isList()` 调用 Fatal
+##### [blocker] `list&lt;int&gt;` 解析为 `MixedType`，`isList()` 调用 Fatal
 - 文档：docs/modules/reflection/type-parsing.md:317-319、phpdoc-processing.md:454-456
 - 代码：src/reflection/parser/PhpstanTypeParser.php:75-91 只处理泛型名 `'array'`；`'list'` 泛型落空返回 `MixedType`（:110）
-- 事实：已实际执行 `parse('list<int>')->getName()` = `'mixed'`；`isList()` → `Call to undefined method MixedType::isList()`。而 `list{string, int}`（形状形式）是可以解析的（tests/reflection/parser/PhpstanTypeParserShapeTest.php:64 覆盖）
+- 事实：已实际执行 `parse('list&lt;int&gt;')->getName()` = `'mixed'`；`isList()` → `Call to undefined method MixedType::isList()`。而 `list{string, int}`（形状形式）是可以解析的（tests/reflection/parser/PhpstanTypeParserShapeTest.php:64 覆盖）
 - 建议：`PhpstanTypeParser` 对 `'list'`/`'non-empty-list'` 泛型生成 `ShapedArrayType(KIND_LIST)` 或专门的 ListType；文档同步
 
 ##### [blocker] 无键名数组形状与 `object{...}` 形状解析直接抛异常
@@ -224,7 +224,7 @@
 - 事实：已实际执行 `parse('User')->getName()` = `'User'`（原样）
 - 建议：文档把该描述移到 ReflectionDocBlockFactory 小节
 
-##### [major] testing.md `@return array<int, User>` 断言与 FQCN 解析冲突
+##### [major] testing.md `@return array&lt;int, User&gt;` 断言与 FQCN 解析冲突
 - 文档：docs/modules/reflection/testing.md:378-397（`assertSame('User', $returnType->getValueType()->getName())`，同命名空间内定义了 `class User{}`）
 - 代码：src/reflection/ReflectionDocBlockFactory.php:264-266 命名空间回退解析 → 得到 `Tests\reflection\User`
 - 事实：静态推演 `getName()` 返回全限定名 `'Tests\reflection\User'`，断言失败（该例未被仓库测试覆盖，未实际执行 PHPUnit 验证，置信度：高）
@@ -275,15 +275,15 @@
 | reflection/index.md | :90-125 | 发现问题 | 重复 use 语法错误（php -l 实测 Fatal）；`getParameterType('id')` 不存在 |
 | reflection/index.md | :230-239 | 发现问题 | `registerFilter()` 不存在 |
 | reflection/index.md | :37-56, :166-201, :273-308 | 已执行验证通过 | parse/fromPhpType/isScalar/isComposite/isValid/equals、getCacheStats/clearCache 均实测一致（:81 注释 `string|int` 应为 `string|array`，nit） |
-| reflection/type-parsing.md | :300-320, :374-387 | 发现问题 | 无键名形状/`object{}` 抛 InvalidArgumentException；`list<int>`→MixedType；`isArrayShape/isOptionalField/isMap/isObjectShape/isNumeric/containsType` 不存在（已执行验证） |
+| reflection/type-parsing.md | :300-320, :374-387 | 发现问题 | 无键名形状/`object{}` 抛 InvalidArgumentException；`list&lt;int&gt;`→MixedType；`isArrayShape/isOptionalField/isMap/isObjectShape/isNumeric/containsType` 不存在（已执行验证） |
 | reflection/type-parsing.md | :146-167 | 发现问题 | `isValid('123')` 实际 true（文档 false）；`isNumeric()` 不存在；`sanitize('123')`=123 正确 |
 | reflection/type-parsing.md | :16-114, :231-297, :392-461 | 已执行验证通过 | 其余类型解析行为（可空/联合/getDimension/MapType 嵌套/getName 系列等）实测一致 |
 | reflection/type-parsing.md | :710-747 | 发现问题(静态) | `TypeConverter::convert('123','int')` 实际返回字符串 `'123'`（isValid 通过即原样返回），注释称 123 |
 | reflection/phpdoc-processing.md | :92-150, :196-236 | 发现问题 | `getParameterType()` 不存在（4 处）；`@param array{string name,...}` 解析抛异常（已执行验证）；带键名形状与 @inheritdoc 继承实测正确 |
-| reflection/phpdoc-processing.md | :242-357 | 已执行验证通过 | 属性 docblock：无类型属性 @var、`array<int,int>`、`DateTime|null`→`?DateTime`、`array<string,mixed>` 全部实测一致 |
+| reflection/phpdoc-processing.md | :242-357 | 已执行验证通过 | 属性 docblock：无类型属性 @var、`array&lt;int,int&gt;`、`DateTime|null`→`?DateTime`、`array&lt;string,mixed&gt;` 全部实测一致 |
 | reflection/phpdoc-processing.md | :306-311 | 发现问题 | 有原生类型的 `@var 'a'|'b'` 不生效，实测返回 `'string'` |
-| reflection/phpdoc-processing.md | :437-481 | 发现问题 | `list<int>`、`array{string name, ...}`（且注释「密封=true」双重错误，`...` 表示非密封）、`object{}`、`isObjectShape()` 全部失效 |
-| reflection/phpdoc-processing.md | :505-618 | 发现问题 | `getParameterType()`（2 处）；`@return array<int, User>`（User 未定义）实测抛 ClassNotFoundException——注意 `getReturnType()` 路径**没有**像 `getParameterTypes()` 那样捕获该异常（见 2.4） |
+| reflection/phpdoc-processing.md | :437-481 | 发现问题 | `list&lt;int&gt;`、`array{string name, ...}`（且注释「密封=true」双重错误，`...` 表示非密封）、`object{}`、`isObjectShape()` 全部失效 |
+| reflection/phpdoc-processing.md | :505-618 | 发现问题 | `getParameterType()`（2 处）；`@return array&lt;int, User&gt;`（User 未定义）实测抛 ClassNotFoundException——注意 `getReturnType()` 路径**没有**像 `getParameterTypes()` 那样捕获该异常（见 2.4） |
 | reflection/phpdoc-processing.md | :624-719 | 静态检查通过（未执行，原因：依赖未定义的 UserService fixture） | 生成器示例逻辑与 API 一致，但 `getParameterTypes()` 迭代正常 |
 | reflection/reflection-namespace.md | :17-39, :63-98, :180-222 | 发现问题 | `getMethods()` 不存在；`hasAttribute('Component')` 短名恒 false |
 | reflection/reflection-namespace.md | :126-176, :224-274 | 发现问题 | `kuiper\cache\RedisCache`/`FileCache` 不存在（已执行验证 class_exists=false） |
@@ -311,7 +311,7 @@
 - 文档承诺：docs/modules/di/bean-definition.md:90-111（虽然文档规则本身写错了，但正因为没有测试，规则错了三版都没人发现）
 - 建议：补「返回类型为接口 / 内建类型 / 无返回类型」三种回退的单测
 
-#### [minor] 无键名数组形状 / `list<int>` / `object{}` 解析无测试
+#### [minor] 无键名数组形状 / `list&lt;int&gt;` / `object{}` 解析无测试
 - 现有测试：tests/reflection/parser/PhpstanTypeParserShapeTest.php 只覆盖 `array{name: string}` 带键名形式与 `list{...}`
 - 影响：phpdoc-parser 2.x 兼容性回归（本次 blocker 级发现）无防线
 - 建议：补一条「解析失败时降级保留原生类型」的契约测试
@@ -339,7 +339,7 @@
 
 #### [major] `ReflectionDocBlockFactory::getReturnType()` 不捕获 ClassNotFoundException，与 getParameterTypes() 行为不对称
 - 代码：src/reflection/ReflectionDocBlockFactory.php:151-163（getReturnType 直接调用 parseTypeFromDocBlock，无 try/catch）对比 :121-137（getParameterTypes 捕获 ClassNotFoundException 降级）
-- 事实：已实际执行——`@return array<int, Missing>`（Missing 类不存在）时 `createMethodDocBlock()` 直接抛 `ClassNotFoundException`；同样类型的 `@param` 却能优雅降级
+- 事实：已实际执行——`@return array&lt;int, Missing&gt;`（Missing 类不存在）时 `createMethodDocBlock()` 直接抛 `ClassNotFoundException`；同样类型的 `@param` 却能优雅降级
 - 影响：任何引用了未安装可选包类的 `@return` 都会炸掉 docblock 创建，进而影响依赖它的序列化/验证流程
 - 建议：getReturnType 与参数路径采用同样的降级策略
 

@@ -247,10 +247,10 @@ Week 11-12: API 文档
 ## 📞 反馈和讨论
 
 有任何问题或建议，请：
-- 查看详细文档：[docs/helper-module-code-review.md](docs/helper-module-code-review.md)
-- 查看立即行动：[docs/helper-module-immediate-fixes.md](docs/helper-module-immediate-fixes.md)
-- 查看短期改进：[docs/helper-module-short-term-improvements.md](docs/helper-module-short-term-improvements.md)
-- 查看长期规划：[docs/helper-module-long-term-roadmap.md](docs/helper-module-long-term-roadmap.md)
+- 查看详细文档：[docs/helper-module-code-review.md](./helper-module-code-review.md)
+- 查看立即行动：[docs/helper-module-immediate-fixes.md](./helper-module-immediate-fixes.md)
+- 查看短期改进：[docs/helper-module-short-term-improvements.md](./helper-module-short-term-improvements.md)
+- 查看长期规划：[docs/helper-module-long-term-roadmap.md](./helper-module-long-term-roadmap.md)
 
 ---
 

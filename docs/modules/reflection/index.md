@@ -138,8 +138,8 @@ echo $returnType; // "?User"
 
 ### 复合类型 (Compound Types)
 
-- **ArrayType**: 数组类型 (`array`, `string[]`, `array<int>`)
-- **MapType**: 映射类型 (`array<string, int>`)
+- **ArrayType**: 数组类型 (`array`, `string[]`, `array&lt;int&gt;`)
+- **MapType**: 映射类型 (`array&lt;string, int&gt;`)
 - **ObjectType**: 对象类型 (`object`)
 
 ### 类类型 (Class Types)

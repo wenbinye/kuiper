@@ -126,7 +126,7 @@ class ApiDocGenerator
         $phpDoc = $reflection->getDocComment();
         if ($phpDoc) {
             $description = $this->parsePhpDocDescription($phpDoc);
-            $doc .= $description . "\n\n";
+            $doc .= $this->escapeText($description) . "\n\n";
         }
 
         // 命名空间
@@ -330,25 +330,25 @@ PHP,
             $parsed = $this->parsePhpDoc($phpDoc);
 
             if (!empty($parsed['description'])) {
-                $doc .= $parsed['description'] . "\n\n";
+                $doc .= $this->escapeText($parsed['description']) . "\n\n";
             }
 
             if (!empty($parsed['params'])) {
                 $doc .= "**参数**:\n\n";
                 foreach ($parsed['params'] as $param) {
-                    $doc .= "- `\${$param['name']}` ({$param['type']}): {$param['description']}\n";
+                    $doc .= "- `\${$param['name']}` ({$this->escapeText($param['type'])}): {$this->escapeText($param['description'])}\n";
                 }
                 $doc .= "\n";
             }
 
             if (!empty($parsed['return'])) {
-                $doc .= "**返回**: {$parsed['return']['type']} - {$parsed['return']['description']}\n\n";
+                $doc .= "**返回**: {$this->escapeText($parsed['return']['type'])} - {$this->escapeText($parsed['return']['description'])}\n\n";
             }
 
             if (!empty($parsed['throws'])) {
                 $doc .= "**异常**:\n\n";
                 foreach ($parsed['throws'] as $throw) {
-                    $doc .= "- `{$throw['type']}`: {$throw['description']}\n";
+                    $doc .= "- `{$throw['type']}`: {$this->escapeText($throw['description'])}\n";
                 }
                 $doc .= "\n";
             }
@@ -477,6 +477,17 @@ PHP,
     /**
      * 解析 PHPDoc 描述部分
      */
+    /**
+     * 转义 Markdown 正文中的尖括号与 & 符号.
+     *
+     * PHPDoc 里的泛型（如 iterable<string, mixed>）在 VitePress 中会被
+     * Vue 编译器当成 HTML 标签开始，必须转义后文档才能构建。
+     */
+    private function escapeText(string $text): string
+    {
+        return str_replace(['&', '<', '>'], ['&amp;', '&lt;', '&gt;'], $text);
+    }
+
     private function parsePhpDocDescription(string $phpDoc): string
     {
         $phpDoc = preg_replace('/^\s*\/\*\*|\s*\*\/|\s*\*\s?/m', '', $phpDoc);

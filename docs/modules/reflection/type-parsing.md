@@ -325,8 +325,8 @@ echo $listType->isList(); // true
 > 旧式的无键名写法 `array{string name}` 已被 phpstan/phpdoc-parser 2.x 移除，
 > 传入 `ReflectionType::parse()` 会抛 `InvalidArgumentException`。
 >
-> 泛型 `list<int>` 目前**不被支持**——`PhpstanTypeParser` 只处理泛型名 `array`，
-> `list<int>` 会被解析为 `mixed`。需要列表语义时请使用形状列表 `array{int, string}`。
+> 泛型 `list&lt;int&gt;` 目前**不被支持**——`PhpstanTypeParser` 只处理泛型名 `array`，
+> `list&lt;int&gt;` 会被解析为 `mixed`。需要列表语义时请使用形状列表 `array{int, string}`。
 
 ## 类类型
 

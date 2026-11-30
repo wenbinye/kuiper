@@ -336,7 +336,7 @@ $serializer = new Serializer(
 $serializer = new Serializer();
 ```
 
-详细的密钥配置指南请参阅: [docs/serializer-security-configuration.md](docs/serializer-security-configuration.md)
+详细的密钥配置指南请参阅: [docs/serializer-security-configuration.md](./serializer-security-configuration.md)
 
 ## 建议
 

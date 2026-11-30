@@ -586,4 +586,4 @@ public function __construct(UserRepositoryInterface $repository)
 - [容器配置](./container-config.md)：了解容器配置选项
 - [组件扫描](./component-scan.md)：学习组件自动发现
 - [Bean 定义](./bean-definition.md)：掌握 Bean 定义和管理
-- [作用域管理](./scopes.md)：理解组件生命周期
+- 作用域管理：理解组件生命周期

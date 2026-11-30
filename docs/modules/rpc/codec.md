@@ -113,7 +113,7 @@ $users = $client->findAllUser($total);   // $total 被写成 3
 - 客户端：代理用 `RpcExecutor::executeAll()` 取回全部结果，再解构回填到引用参数
 - out 参数**不出现在请求参数里**，客户端无需为其传值
 
-**二进制字段（vector<byte>）**：tars 中的 `vector<byte>` 生成为
+**二进制字段（vector&lt;byte&gt;）**：tars 中的 `vector&lt;byte&gt;` 生成为
 `\kuiper\serializer\BinaryString`，JSON 中以 base64 字符串传输：
 
 ```json

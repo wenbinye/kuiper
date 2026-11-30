@@ -40,7 +40,7 @@ filename: 001-cache.md
 ## 🔴 关键问题 (必须修复)
 
 ### 1. ArrayCache::get() - 假阳性问题
-**位置**: [ArrayCache.php:66-74](src/cache/ArrayCache.php#L66-L74)
+**位置**: [ArrayCache.php:66-74](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/ArrayCache.php#L66-L74)
 
 ```php
 public function get($key, $default = null): mixed
@@ -75,12 +75,12 @@ public function get($key, $default = null): mixed
 }
 ```
 
-**同样问题出现在**: [ArrayCache.php:152-157](src/cache/ArrayCache.php#L152-L157) 的 `has()` 方法
+**同样问题出现在**: [ArrayCache.php:152-157](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/ArrayCache.php#L152-L157) 的 `has()` 方法
 
 ---
 
 ### 2. ArrayCache - 竞态条件与线程安全问题
-**位置**: [ArrayCache.php:47-61](src/cache/ArrayCache.php#L47-L61)
+**位置**: [ArrayCache.php:47-61](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/ArrayCache.php#L47-L61)
 
 ```php
 protected function purge(): void
@@ -113,7 +113,7 @@ protected function purge(): void
 ---
 
 ### 3. SwooleTableCache - 反序列化安全风险
-**位置**: [SwooleTableCache.php:89-92](src/cache/SwooleTableCache.php#L89-L92)
+**位置**: [SwooleTableCache.php:89-92](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SwooleTableCache.php#L89-L92)
 
 ```php
 protected function unserialize(string $data): mixed
@@ -140,13 +140,13 @@ protected function unserialize(string $data): mixed
 ```
 
 **同样问题出现在**:
-- [RedisDriver.php:45](src/cache/stash/driver/RedisDriver.php#L45)
-- [Ephemeral.php:61](src/cache/stash/driver/Ephemeral.php#L61)
+- [RedisDriver.php:45](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/driver/RedisDriver.php#L45)
+- [Ephemeral.php:61](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/driver/Ephemeral.php#L61)
 
 ---
 
 ### 4. ChainedCache::get() - 逻辑缺陷
-**位置**: [ChainedCache.php:35-45](src/cache/ChainedCache.php#L35-L45)
+**位置**: [ChainedCache.php:35-45](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/ChainedCache.php#L35-L45)
 
 ```php
 public function get(string $key, mixed $default = null): mixed
@@ -186,7 +186,7 @@ public function get(string $key, mixed $default = null): mixed
 ---
 
 ### 5. CacheItemPool - 未实现延迟保存功能
-**位置**: [CacheItemPool.php:92-100](src/cache/stash/CacheItemPool.php#L92-L100)
+**位置**: [CacheItemPool.php:92-100](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/CacheItemPool.php#L92-L100)
 
 ```php
 public function saveDeferred(CacheItemInterface $item): bool
@@ -207,7 +207,7 @@ public function commit(): bool
 
 **影响**:
 - 无法享受批量写入的性能优势
-- `SimpleCache::setMultiple()` 的优化失效（见 [SimpleCache.php:93-110](src/cache/SimpleCache.php#L93-L110)）
+- `SimpleCache::setMultiple()` 的优化失效（见 [SimpleCache.php:93-110](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SimpleCache.php#L93-L110)）
 
 **建议**: 实现延迟保存队列，commit 时批量写入
 
@@ -216,7 +216,7 @@ public function commit(): bool
 ## 🟡 重要问题 (应该修复)
 
 ### 6. RedisDriver - 错误处理缺失
-**位置**: [RedisDriver.php:38-64](src/cache/stash/driver/RedisDriver.php#L38-L64)
+**位置**: [RedisDriver.php:38-64](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/driver/RedisDriver.php#L38-L64)
 
 ```php
 public function getData(string $key): array
@@ -261,7 +261,7 @@ public function getData(string $key): array
 ---
 
 ### 7. CacheItem - 过期时间处理不一致
-**位置**: [CacheItem.php:96-111](src/cache/stash/CacheItem.php#L96-L111)
+**位置**: [CacheItem.php:96-111](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/CacheItem.php#L96-L111)
 
 ```php
 public function expiresAfter(\DateInterval|int|null $time): static
@@ -306,7 +306,7 @@ public function expiresAfter(\DateInterval|int|null $time): static
 ---
 
 ### 8. RedisFactory - 错误抑制过度使用
-**位置**: [RedisFactory.php:167](src/cache/RedisFactory.php#L167)
+**位置**: [RedisFactory.php:167](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/RedisFactory.php#L167)
 
 ```php
 @$redis->{$connect}($host, $port, $params['timeout'], ...);
@@ -329,12 +329,12 @@ try {
 }
 ```
 
-同样的问题在 [RedisFactory.php:169-173](src/cache/RedisFactory.php#L169-L173) 使用自定义错误处理器
+同样的问题在 [RedisFactory.php:169-173](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/RedisFactory.php#L169-L173) 使用自定义错误处理器
 
 ---
 
 ### 9. Ephemeral - purge() 方法逻辑错误
-**位置**: [Ephemeral.php:108-124](src/cache/stash/driver/Ephemeral.php#L108-L124)
+**位置**: [Ephemeral.php:108-124](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/driver/Ephemeral.php#L108-L124)
 
 ```php
 public function purge(): bool
@@ -363,7 +363,7 @@ public function purge(): bool
 ---
 
 ### 10. Composite 驱动 - 同步操作可能失败
-**位置**: [Composite.php:53-73](src/cache/stash/driver/Composite.php#L53-L73)
+**位置**: [Composite.php:53-73](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/driver/Composite.php#L53-L73)
 
 ```php
 public function getData(string $key): array
@@ -418,7 +418,7 @@ public function getData(string $key): array
 ## 🟢 代码优化建议
 
 ### 11. ArrayCache - 类型提示不完整
-**位置**: [ArrayCache.php:28-40](src/cache/ArrayCache.php#L28-L40)
+**位置**: [ArrayCache.php:28-40](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/ArrayCache.php#L28-L40)
 
 ```php
 /**
@@ -457,7 +457,7 @@ public function __construct(
 ---
 
 ### 12. SimpleCache - 重复的参数验证
-**位置**: [SimpleCache.php:71-88](src/cache/SimpleCache.php#L71-L88) 和 [SimpleCache.php:115-124](src/cache/SimpleCache.php#L115-L124)
+**位置**: [SimpleCache.php:71-88](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SimpleCache.php#L71-L88) 和 [SimpleCache.php:115-124](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SimpleCache.php#L115-L124)
 
 ```php
 public function getMultiple($keys, $default = null): iterable
@@ -486,7 +486,7 @@ public function deleteMultiple($keys): bool
 ---
 
 ### 13. CacheItem - 魔术数字
-**位置**: [CacheItem.php:20](src/cache/stash/CacheItem.php#L20), [CacheItem.php:72](src/cache/stash/CacheItem.php#L72)
+**位置**: [CacheItem.php:20](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/CacheItem.php#L20), [CacheItem.php:72](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/CacheItem.php#L72)
 
 ```php
 public const DEFAULT_TTL = 300;  // ✅ 已定义常量
@@ -502,7 +502,7 @@ $expiration = time() + self::DEFAULT_TTL;  // ✅ 使用常量
 ---
 
 ### 14. RedisDriver - 复杂的键生成逻辑缺乏文档
-**位置**: [RedisDriver.php:97-130](src/cache/stash/driver/RedisDriver.php#L97-L130)
+**位置**: [RedisDriver.php:97-130](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/driver/RedisDriver.php#L97-L130)
 
 ```php
 protected function makeKeyString(string $key, bool $path = false): string
@@ -540,7 +540,7 @@ protected function makeKeyString(string $key, bool $path = false): string
 ## 💡 改进建议
 
 ### 16. 性能优化 - 批量操作支持
-**位置**: [ArrayCache.php:115-123](src/cache/ArrayCache.php#L115-L123)
+**位置**: [ArrayCache.php:115-123](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/ArrayCache.php#L115-L123)
 
 ```php
 public function getMultiple($keys, $default = null): iterable
@@ -558,7 +558,7 @@ public function getMultiple($keys, $default = null): iterable
 ---
 
 ### 17. 日志支持不完整
-**位置**: [CacheItemPool.php:24-26](src/cache/stash/CacheItemPool.php#L24-L26)
+**位置**: [CacheItemPool.php:24-26](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/CacheItemPool.php#L24-L26)
 
 ```php
 class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface
@@ -575,7 +575,7 @@ class CacheItemPool implements CacheItemPoolInterface, LoggerAwareInterface
 ---
 
 ### 18. RedisFactory - DSN 解析复杂
-**位置**: [RedisFactory.php:68-141](src/cache/RedisFactory.php#L68-L141)
+**位置**: [RedisFactory.php:68-141](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/RedisFactory.php#L68-L141)
 
 **问题**: 200+ 行的 DSN 解析逻辑，难以维护和测试
 

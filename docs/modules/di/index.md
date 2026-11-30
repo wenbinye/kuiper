@@ -210,4 +210,4 @@ Kuiper DI 模块遵循以下设计原则：
 2. 学习 [组件扫描](./component-scan.md) 掌握自动发现功能
 3. 研究 [Bean 定义](./bean-definition.md) 理解复杂依赖管理
 4. 探索 [依赖注入模式](./injection-modes.md) 选择合适的注入方式
-5. 了解 [作用域管理](./scopes.md) 优化组件生命周期
+5. 了解 作用域管理 优化组件生命周期

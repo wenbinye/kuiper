@@ -319,15 +319,15 @@ testStartsWithEmptyNeedle()       // ✅ 边界条件
 ## 📖 文档产出
 
 ### 新增文档
-1. **[helper-module-test-coverage-summary.md](docs/helper-module-test-coverage-summary.md)**
+1. **[helper-module-test-coverage-summary.md](./helper-module-test-coverage-summary.md)**
    - 完整的测试覆盖率分析报告
    - 所有测试用例的详细说明
    - 测试最佳实践总结
 
 ### 更新文档
-- **[helper-module-code-review.md](docs/helper-module-code-review.md)** - 代码审查报告
-- **[helper-module-complete-summary.md](docs/helper-module-complete-summary.md)** - 完整工作总结
-- **[helper-module-roadmap.md](docs/helper-module-roadmap.md)** - 发展路线图
+- **[helper-module-code-review.md](./helper-module-code-review.md)** - 代码审查报告
+- **[helper-module-complete-summary.md](./helper-module-complete-summary.md)** - 完整工作总结
+- **[helper-module-roadmap.md](./helper-module-roadmap.md)** - 发展路线图
 
 ---
 

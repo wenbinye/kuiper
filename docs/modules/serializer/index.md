@@ -346,11 +346,11 @@ class Order
 支持的类型语法：
 
 - 基础类型: `string`, `int`, `float`, `bool`, `array`
-- 数组类型: `string[]`, `int[]`, `array<int>`
+- 数组类型: `string[]`, `int[]`, `array&lt;int&gt;`
 - 多维数组: `int[][]`
-- Map 类型: `array<string, int>`
+- Map 类型: `array&lt;string, int&gt;`
 - 联合类型: `string|int`, `string|null`
-- 泛型风格: `array<int, User>`
+- 泛型风格: `array&lt;int, User&gt;`
 
 ### 元数据缓存
 

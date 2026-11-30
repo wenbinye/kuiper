@@ -92,4 +92,4 @@ class IndexController extends AbstractController
 
 Kuiper 提供多种服务启动方式选择。通常情况使用上面 `composer serve` 启动服务。当需要设置启动服务的参数时，可以通过 `./console start` 或者直接使用 `php src/index.php start` 启动。当系统安装 [fswatch](https://github.com/emcrisostomo/fswatch) 后，可以通过 `./resource/serve.sh` 脚本启动服务，可以实现修改 src 目录下文件自动重启服务。
 
-下一节: [RPC Tutorial](rpc-tutorial.md)
+下一节: [RPC 客户端文档](/modules/rpc/client)

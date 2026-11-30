@@ -23,7 +23,7 @@
 
 ## 1. 安全性问题 (Security)
 
-### 🔴 CRITICAL - [StaticClassAnalyzer.php:140](src/reflection/analysis/StaticClassAnalyzer.php#L140) - 潜在的路径遍历漏洞
+### 🔴 CRITICAL - [StaticClassAnalyzer.php:140](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/StaticClassAnalyzer.php#L140) - 潜在的路径遍历漏洞
 
 **位置**: `src/reflection/analysis/StaticClassAnalyzer.php:140`
 
@@ -73,7 +73,7 @@ public function analyzeFile(string $filePath): array
 
 ---
 
-### 🔴 HIGH - [ArrayTypeFilter.php:82](src/reflection/filter/ArrayTypeFilter.php#L82) - 类型转换可能导致信息泄露
+### 🔴 HIGH - [ArrayTypeFilter.php:82](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/filter/ArrayTypeFilter.php#L82) - 类型转换可能导致信息泄露
 
 **位置**: `src/reflection/filter/ArrayTypeFilter.php:82`
 
@@ -133,7 +133,7 @@ private function sanitizeArray(mixed $value, ReflectionTypeInterface $valueType,
 
 ---
 
-### 🟡 MEDIUM - [PhpstanTypeParser.php:106](src/reflection/parser/PhpstanTypeParser.php#L106) - 异常处理过于宽泛
+### 🟡 MEDIUM - [PhpstanTypeParser.php:106](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/parser/PhpstanTypeParser.php#L106) - 异常处理过于宽泛
 
 **位置**: `src/reflection/parser/PhpstanTypeParser.php:106`
 
@@ -189,7 +189,7 @@ private function sanitizeArray(mixed $value, ReflectionTypeInterface $valueType,
 
 ## 2. 性能问题 (Performance)
 
-### 🟡 MEDIUM - [LRUCache.php:139](src/reflection/cache/LRUCache.php#L139) - 缓存驱逐效率低
+### 🟡 MEDIUM - [LRUCache.php:139](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/cache/LRUCache.php#L139) - 缓存驱逐效率低
 
 **位置**: `src/reflection/cache/LRUCache.php:139`
 
@@ -263,7 +263,7 @@ class LRUCache {
 
 ---
 
-### 🟢 LOW - [ReflectionType.php:240](src/reflection/ReflectionType.php#L240) - equals() 方法使用 instanceof
+### 🟢 LOW - [ReflectionType.php:240](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionType.php#L240) - equals() 方法使用 instanceof
 
 **位置**: `src/reflection/ReflectionType.php:240`
 
@@ -297,7 +297,7 @@ public function equals(ReflectionTypeInterface $other): bool
 
 ## 3. 架构和设计问题 (Architecture)
 
-### 🟢 INFO - [DefaultTypeFilterRegistry.php:119](src/reflection/DefaultTypeFilterRegistry.php#L119) - 缺少过滤器实例缓存
+### 🟢 INFO - [DefaultTypeFilterRegistry.php:119](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/DefaultTypeFilterRegistry.php#L119) - 缺少过滤器实例缓存
 
 **位置**: `src/reflection/DefaultTypeFilterRegistry.php:119`
 
@@ -363,7 +363,7 @@ private function isStatelessFilter(string $filterClass): bool
 
 ---
 
-### 🟢 INFO - [CompositeType.php:79](src/reflection/type/CompositeType.php#L79) - 缺少类型去重
+### 🟢 INFO - [CompositeType.php:79](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/type/CompositeType.php#L79) - 缺少类型去重
 
 **位置**: `src/reflection/type/CompositeType.php:79`
 
@@ -491,8 +491,8 @@ class StringTypeTest extends TestCase
 ### 🟢 INFO - 魔术数字和硬编码常量
 
 **位置**:
-- [ArrayTypeFilter.php:22](src/reflection/filter/ArrayTypeFilter.php#L22) - `MAX_RECURSION_DEPTH = 100`
-- [StaticClassAnalyzer.php:22](src/reflection/analysis/StaticClassAnalyzer.php#L22) - `AST_CACHE_VERSION = 'v1'`
+- [ArrayTypeFilter.php:22](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/filter/ArrayTypeFilter.php#L22) - `MAX_RECURSION_DEPTH = 100`
+- [StaticClassAnalyzer.php:22](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/StaticClassAnalyzer.php#L22) - `AST_CACHE_VERSION = 'v1'`
 
 **建议**:
 将魔术数字移到配置文件或类常量中,并添加配置选项:

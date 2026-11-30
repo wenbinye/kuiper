@@ -120,7 +120,7 @@ codec 配置只接受 `tars`（v0.9 曾提供 `v08` / `legacy-v08` 别名，已�
 |---|---|
 | `result` | 单返回值直接输出；多返回值输出数组；启用 out 参数时按参数名返回 `{"": ret, "out1": ...}` |
 | out 参数（PHP 引用参数） | 服务端回填并随 `result` 返回，客户端代理用 `list()` 回填给调用方；out 参数不出现在请求参数中 |
-| `vector<byte>` | 生成为 `kuiper\serializer\BinaryString`，JSON 中被 base64 编码 |
+| `vector&lt;byte&gt;` | 生成为 `kuiper\serializer\BinaryString`，JSON 中被 base64 编码 |
 | `error.code` | 使用业务异常 `getCode()`，缺失时回退 `-32603`；严格 JSON-RPC 2.0 请用 `HttpJsonRpcCodec` |
 
 `RpcExecutorInterface` 新增 `executeAll(): array`，返回 `[返回值, ...out 参数]`。
@@ -193,7 +193,7 @@ v0.9 的 TARS 报文与 v0.8 服务协议逐字节对齐，以下结论均经真
 
 **兼容的部分**
 
-- 报文：v0.8 客户端固定发 `{"id": <int>, "jsonrpc": "2.0", "method": "Svc.m", "params": [...], "@extended": "1.0"}`，
+- 报文：v0.8 客户端固定发 `{"id": &lt;int&gt;, "jsonrpc": "2.0", "method": "Svc.m", "params": [...], "@extended": "1.0"}`，
   v0.9 服务端见 `@extended` 即回显并返回完整 `[返回值, ...out 参数]`；
 - 业务错误码：`error.code` 两端都使用业务异常的 `getCode()`，升级不改变调用方看到的错误码；
 - HTTP 状态码：两端客户端都不依赖状态码（v0.9 恒返回 200，错误在响应体里）。

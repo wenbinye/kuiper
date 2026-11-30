@@ -48,7 +48,7 @@ Proxy.method(DTO参数)
 | `Order` | `denormalize($value, Order::class)` |
 | `int` / `string` / `bool` / `float` | 返回原始值 |
 | `Order[]` | 遍历数组，元素是类则反序列化 |
-| `array<string, Order>` (MapType) | 同上 |
+| `array&lt;string, Order&gt;` (MapType) | 同上 |
 | `Order\|null` (composite) | 逐类型尝试 |
 
 ### 修改的文件

@@ -117,7 +117,7 @@ return [
 ### RPC 客户端
 
 `application.rpc.default.middlewares` 对所有 RPC 客户端生效，
-`application.rpc.services.<name>.middlewares` 可按服务覆盖：
+`application.rpc.services.&lt;name&gt;.middlewares` 可按服务覆盖：
 
 ```php
 'application' => [

@@ -183,7 +183,7 @@ Round 1 的修复工作显著提升了代码质量,本次审查验证了修复�
 
 #### 1. AccessLog.php - 采样率随机性
 
-**文件**: [src/web/middleware/AccessLog.php](src/web/middleware/AccessLog.php#L99)
+**文件**: [src/web/middleware/AccessLog.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/AccessLog.php#L99)
 
 **问题**: 使用 `mt_rand` 而非加密安全的随机数生成器
 
@@ -201,7 +201,7 @@ return (mt_rand(0, PHP_INT_MAX) / PHP_INT_MAX) <= $this->sampleRate;
 
 #### 2. CsrfToken.php - Token 长度
 
-**文件**: [src/web/security/CsrfToken.php](src/web/security/CsrfToken.php#L113)
+**文件**: [src/web/security/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php#L113)
 
 **观察**: Token 生成使用 URL 安全的 base64 编码
 
@@ -217,7 +217,7 @@ return strtr(rtrim(base64_encode($randBytes), '='), ['+' => '-', '/' => '_']);
 
 #### 3. PhpSession.php - 会话 Cookie 删除
 
-**文件**: [src/web/session/PhpSession.php](src/web/session/PhpSession.php#L120)
+**文件**: [src/web/session/PhpSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php#L120)
 
 **观察**: 删除 cookie 时使用硬编码的过期时间
 
@@ -239,7 +239,7 @@ setcookie(session_name(), '', time() - self::COOKIE_EXPIRE_OFFSET, ...);
 
 #### 4. AttributeProcessor.php - 路由缓存粒度
 
-**文件**: [src/web/AttributeProcessor.php](src/web/AttributeProcessor.php#L29)
+**文件**: [src/web/AttributeProcessor.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/AttributeProcessor.php#L29)
 
 **观察**: 使用布尔标志控制缓存
 
@@ -286,7 +286,7 @@ public function process(): void {
 
 #### 1. 会话固定攻击防护 ✅
 
-**文件**: [src/web/session/PhpSession.php](src/web/session/PhpSession.php#L112)
+**文件**: [src/web/session/PhpSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php#L112)
 
 **当前实现**:
 ```php
@@ -304,7 +304,7 @@ public function regenerateId(bool $deleteOldSession = true): void
 
 #### 2. CSRF Token 重放攻击 ✅
 
-**文件**: [src/web/security/CsrfToken.php](src/web/security/CsrfToken.php#L74)
+**文件**: [src/web/security/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php#L74)
 
 **当前实现**:
 ```php

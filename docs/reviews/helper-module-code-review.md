@@ -39,7 +39,7 @@ Helper Component 整体代码质量良好，遵循 PSR-12 编码标准，充分�
 
 ### 1. Config::appendTo() 缺少类型验证 ⚠️
 
-**文件**: [src/helper/Config.php:308-316](src/helper/Config.php#L308-L316)
+**文件**: [src/helper/Config.php:308-316](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L308-L316)
 **严重程度**: HIGH
 **类别**: 安全/类型安全
 
@@ -93,7 +93,7 @@ public function appendTo(string $key, string $value): void
 
 ### 2. ComposerJson::read() JSON 异常未处理 ⚠️
 
-**文件**: [src/helper/ComposerJson.php:17](src/helper/ComposerJson.php#L17)
+**文件**: [src/helper/ComposerJson.php:17](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/ComposerJson.php#L17)
 **严重程度**: HIGH
 **类别**: 安全/异常处理
 
@@ -171,7 +171,7 @@ public static function read(?string $file = null): Config
 
 ### 3. Arrays 类中 @phpstan-ignore-next-line 滥用 ⚠️
 
-**文件**: [src/helper/Arrays.php](src/helper/Arrays.php)
+**文件**: [src/helper/Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php)
 **严重程度**: HIGH
 **类别**: 类型安全/代码质量
 
@@ -266,7 +266,7 @@ public static function pull(iterable $arr, string|int $name): array
 
 ### 4. Config::replacePlaceholder() 无限循环风险
 
-**文件**: [src/helper/Config.php:277-283](src/helper/Config.php#L277-L283)
+**文件**: [src/helper/Config.php:277-283](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L277-L283)
 **严重程度**: MEDIUM
 **类别**: 性能/可靠性
 
@@ -343,7 +343,7 @@ private function replacePlaceholderRecursive(Config $properties, callable $repla
 
 ### 5. Config::isIndexBasedArray() 性能低下
 
-**文件**: [src/helper/Config.php:297-306](src/helper/Config.php#L297-L306)
+**文件**: [src/helper/Config.php:297-306](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L297-L306)
 **严重程度**: MEDIUM
 **类别**: 性能
 
@@ -411,7 +411,7 @@ private function isIndexBasedArray(array $value): bool
 
 ### 6. Arrays::flatten() 递归性能问题
 
-**文件**: [src/helper/Arrays.php:175-198](src/helper/Arrays.php#L175-L198)
+**文件**: [src/helper/Arrays.php:175-198](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php#L175-L198)
 **严重程度**: MEDIUM
 **类别**: 性能
 
@@ -518,7 +518,7 @@ private static function isNestedArray(array $arr): bool
 
 ### 7. Text::truncate() 多字节字符处理错误
 
-**文件**: [src/helper/Text.php:206-213](src/helper/Text.php#L206-L213)
+**文件**: [src/helper/Text.php:206-213](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L206-L213)
 **严重程度**: MEDIUM
 **类别**: 性能/国际化
 
@@ -578,7 +578,7 @@ public static function truncate(string $value, int $maxLength, string $suffix = 
 
 ### 8. Text::camelCase() 性能可优化
 
-**文件**: [src/helper/Text.php:32-38](src/helper/Text.php#L32-L38)
+**文件**: [src/helper/Text.php:32-38](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L32-L38)
 **严重程度**: MEDIUM
 **类别**: 性能
 
@@ -635,7 +635,7 @@ public static function camelCase(string $str, ?string $delimiter = null): string
 
 ### 9. EnumHelper 性能优化建议
 
-**文件**: [src/helper/EnumHelper.php:79-89](src/helper/EnumHelper.php#L79-L89)
+**文件**: [src/helper/EnumHelper.php:79-89](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/EnumHelper.php#L79-L89)
 **严重程度**: MEDIUM
 **类别**: 性能
 
@@ -715,7 +715,7 @@ class EnumHelper
 
 ### 10. Config 类继承 ArrayIterator 职责混乱
 
-**文件**: [src/helper/Config.php:26](src/helper/Config.php#L26)
+**文件**: [src/helper/Config.php:26](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L26)
 **严重程度**: LOW
 **类别**: 架构/设计
 
@@ -788,7 +788,7 @@ final class Config implements ConfigInterface, \IteratorAggregate
 
 ### 11. Arrays 全静态方法设计
 
-**文件**: [src/helper/Arrays.php](src/helper/Arrays.php)
+**文件**: [src/helper/Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php)
 **严重程度**: LOW
 **类别**: 架构/设计
 
@@ -866,7 +866,7 @@ final class Arrays implements ArrayHelperInterface
 
 ### 12. Text 类 deprecated 方法处理
 
-**文件**: [src/helper/Text.php:79, 106](src/helper/Text.php#L79) [src/helper/Text.php#L106](src/helper/Text.php#L106)
+**文件**: [src/helper/Text.php:79, 106](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L79) [src/helper/Text.php#L106](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L106)
 **严重程度**: LOW
 **类别**: 可维护性
 
@@ -938,7 +938,7 @@ public static function endsWith(string $haystack, string $needle, bool $ignoreCa
 
 ### 13. Config::parseKey() 方法复杂度过高
 
-**文件**: [src/helper/Config.php:106-134](src/helper/Config.php#L106-L134)
+**文件**: [src/helper/Config.php:106-134](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L106-L134)
 **严重程度**: LOW
 **类别**: 可维护性
 
@@ -1088,11 +1088,11 @@ private function parsePropertyAccess(string $key): array
 
 | 文件 | 代码行数 | 测试覆盖 | 状态 |
 |------|---------|---------|------|
-| [Config.php](src/helper/Config.php) | 318 | ✅ 完整 (~95%) | [ConfigTest.php](tests/helper/ConfigTest.php) (349行) |
-| [Arrays.php](src/helper/Arrays.php) | 401 | ❌ 0% | 需创建 ArraysTest.php |
-| [Text.php](src/helper/Text.php) | 214 | ❌ 0% | 需创建 TextTest.php |
-| [EnumHelper.php](src/helper/EnumHelper.php) | 92 | ❌ 0% | 需创建 EnumHelperTest.php |
-| [ComposerJson.php](src/helper/ComposerJson.php) | 42 | ❌ 0% | 需创建 ComposerJsonTest.php |
+| [Config.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php) | 318 | ✅ 完整 (~95%) | [ConfigTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/ConfigTest.php) (349行) |
+| [Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php) | 401 | ❌ 0% | 需创建 ArraysTest.php |
+| [Text.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php) | 214 | ❌ 0% | 需创建 TextTest.php |
+| [EnumHelper.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/EnumHelper.php) | 92 | ❌ 0% | 需创建 EnumHelperTest.php |
+| [ComposerJson.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/ComposerJson.php) | 42 | ❌ 0% | 需创建 ComposerJsonTest.php |
 
 **总体覆盖率**: ~19% (仅 Config 类)
 

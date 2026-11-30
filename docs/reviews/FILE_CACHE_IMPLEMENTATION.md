@@ -8,7 +8,7 @@
 
 ### 1. 新增文件
 
-#### [src/cache/stash/driver/FileDriver.php](src/cache/stash/driver/FileDriver.php)
+#### [src/cache/stash/driver/FileDriver.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/driver/FileDriver.php)
 - 实现了基于文件的缓存驱动
 - 支持 Swoole 协程环境的文件操作
 - 使用 JSON 格式存储缓存数据
@@ -21,7 +21,7 @@
 - ✅ 版本控制: 缓存数据包含版本号,便于未来升级
 - ✅ 自动过期: 读取时检查过期时间,自动清理过期数据
 
-#### [tests/cache/FileDriverTest.php](tests/cache/FileDriverTest.php)
+#### [tests/cache/FileDriverTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/cache/FileDriverTest.php)
 - 14 个单元测试,全面覆盖 FileDriver 功能
 - 测试场景:
   - 基本读写操作
@@ -36,11 +36,11 @@
 
 **测试结果**: ✅ 14/14 通过
 
-#### [tests/reflection/file_cache_demo.php](tests/reflection/file_cache_demo.php)
+#### [tests/reflection/file_cache_demo.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/reflection/file_cache_demo.php)
 - 演示脚本,展示文件缓存的各种使用场景
 - 可独立运行验证功能
 
-#### [tests/reflection/ReflectionNamespaceCacheTest.php](tests/reflection/ReflectionNamespaceCacheTest.php)
+#### [tests/reflection/ReflectionNamespaceCacheTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/reflection/ReflectionNamespaceCacheTest.php)
 - 13 个集成测试,验证 ReflectionNamespace 与文件缓存的集成
 - 测试场景:
   - 文件缓存基本功能
@@ -53,7 +53,7 @@
 
 ### 2. 修改文件
 
-#### [src/reflection/ReflectionNamespace.php](src/reflection/ReflectionNamespace.php)
+#### [src/reflection/ReflectionNamespace.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionNamespace.php)
 **改动**:
 1. 添加静态文件缓存池属性:
 ```php
@@ -78,7 +78,7 @@ private static ?CacheItemPoolInterface $fileCache = null;
 - 文件变更时自动失效缓存
 - 支持过期时间(TTL)
 
-#### [src/cache/CacheConfiguration.php](src/cache/CacheConfiguration.php)
+#### [src/cache/CacheConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/CacheConfiguration.php)
 **改动**:
 1. 添加 FileDriver 导入:
 ```php

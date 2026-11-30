@@ -63,8 +63,8 @@ flowchart TD
 sequenceDiagram
     participant 用户
     participant 系统
-    用户->>系统: 发送请求
-    系统-->>用户: 返回响应
+    用户-&gt;&gt;系统: 发送请求
+    系统--&gt;&gt;用户: 返回响应
 ```
 
 ## 类图示例

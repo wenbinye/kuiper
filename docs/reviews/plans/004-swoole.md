@@ -18,7 +18,7 @@
 
 ### 1.1 资源泄漏 - 连接池管理缺陷
 
-**文件**: [src/swoole/pool/SimplePool.php](src/swoole/pool/SimplePool.php)
+**文件**: [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/SimplePool.php)
 
 **位置**: 第 151-171 行 (`createConnection()` 方法)
 
@@ -188,7 +188,7 @@ public function test_connection_id_uniqueness(): void
 
 ### 1.2 并发安全 - SingleConnectionPool 竞态条件
 
-**文件**: [src/swoole/pool/SingleConnectionPool.php](src/swoole/pool/SingleConnectionPool.php)
+**文件**: [src/swoole/pool/SingleConnectionPool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/SingleConnectionPool.php)
 
 **位置**: 第 33, 50-69 行
 
@@ -338,7 +338,7 @@ public function test_connection_id_uniqueness_across_coroutines(): void
 
 ### 1.3 异常处理 - 异常吞没问题
 
-**文件**: [src/swoole/pool/Connection.php](src/swoole/pool/Connection.php)
+**文件**: [src/swoole/pool/Connection.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/Connection.php)
 
 **位置**: 第 45-59 行 (`close()` 方法)
 
@@ -573,7 +573,7 @@ tests/swoole/
 
 ### 2.2 配置验证缺失
 
-**文件**: [src/swoole/pool/PoolConfig.php](src/swoole/pool/PoolConfig.php)
+**文件**: [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/PoolConfig.php)
 
 **严重程度**: 🟠 HIGH
 
@@ -624,7 +624,7 @@ class PoolConfig
 
 ### 2.3 性能问题 - SwooleTableCache::clear()
 
-**文件**: [src/cache/SwooleTableCache.php](src/cache/SwooleTableCache.php)
+**文件**: [src/cache/SwooleTableCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SwooleTableCache.php)
 
 **位置**: 第 107-116 行
 
@@ -1119,7 +1119,7 @@ class PrometheusMetricsExporter
 
 ### 5.1 对象注入风险
 
-**文件**: [src/cache/SwooleTableCache.php](src/cache/SwooleTableCache.php)
+**文件**: [src/cache/SwooleTableCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SwooleTableCache.php)
 
 **位置**: 第 89-92 行
 
