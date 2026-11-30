@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace kuiper\runtime\event;
 
+use kuiper\otel\TelemetryFlushable;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -22,7 +23,7 @@ use Psr\Http\Message\ServerRequestInterface;
  * 常驻进程里这是"请求边界"的位置——PHP 没有常驻定时线程，OpenTelemetry 的
  * span 与指标在这里冲刷最合适（见 `kuiper\otel\event\FlushTelemetryOnRequest`）。
  */
-final class RequestFinished
+final class RequestFinished implements TelemetryFlushable
 {
     /**
      * @param ServerRequestInterface $request   请求
