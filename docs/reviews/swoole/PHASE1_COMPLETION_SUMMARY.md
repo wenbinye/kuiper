@@ -6,7 +6,7 @@
 
 ### 1. 🔴 资源泄漏 - 连接池管理缺陷 ✅
 
-**文件**: [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/SimplePool.php)
+**文件**: [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/SimplePool.php)
 
 #### 修复内容
 
@@ -68,7 +68,7 @@ private function getNextConnectionId(): int
 
 ### 2. 🔴 并发安全 - SingleConnectionPool 竞态条件 ✅
 
-**文件**: [src/swoole/pool/SingleConnectionPool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/SingleConnectionPool.php)
+**文件**: [src/swoole/pool/SingleConnectionPool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/SingleConnectionPool.php)
 
 #### 修复内容
 
@@ -127,7 +127,7 @@ try {
 
 ### 3. 🔴 异常处理 - 异常吞没问题 ✅
 
-**文件**: [src/swoole/pool/Connection.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/Connection.php)
+**文件**: [src/swoole/pool/Connection.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/Connection.php)
 
 #### 修复内容
 
@@ -179,10 +179,10 @@ if (!$closed && !empty($errors)) {
 ## 📁 新增文件
 
 ### 异常类
-- [src/swoole/exception/PoolException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/exception/PoolException.php) - 基础异常类
-- [src/swoole/exception/ConnectionException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/exception/ConnectionException.php) - 连接异常
-- [src/swoole/exception/PoolClosedException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/exception/PoolClosedException.php) - 连接池关闭异常
-- [src/swoole/exception/PoolTimeoutException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/exception/PoolTimeoutException.php) - 连接池超时异常
+- [src/swoole/exception/PoolException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/exception/PoolException.php) - 基础异常类
+- [src/swoole/exception/ConnectionException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/exception/ConnectionException.php) - 连接异常
+- [src/swoole/exception/PoolClosedException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/exception/PoolClosedException.php) - 连接池关闭异常
+- [src/swoole/exception/PoolTimeoutException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/exception/PoolTimeoutException.php) - 连接池超时异常
 
 ### 测试文件
 - [tests/swoole/pool/SimplePoolTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/swoole/pool/SimplePoolTest.php) - SimplePool 单元测试

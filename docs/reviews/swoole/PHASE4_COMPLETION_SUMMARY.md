@@ -9,9 +9,9 @@
 ## 1. 🟢 连接预热机制 ✅
 
 **文件**:
-- [src/swoole/pool/ConnectionWarmupInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/ConnectionWarmupInterface.php) - 新建接口
-- [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/PoolConfig.php) - 添加预热配置
-- [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/SimplePool.php) - 集成预热功能
+- [src/swoole/pool/ConnectionWarmupInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/ConnectionWarmupInterface.php) - 新建接口
+- [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/PoolConfig.php) - 添加预热配置
+- [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/SimplePool.php) - 集成预热功能
 
 ### 实现内容
 
@@ -86,7 +86,7 @@ $pool = new SimplePool('db', $factory, $config, $dispatcher);
 ## 2. 🟢 监控指标导出 ✅
 
 **文件**:
-- [src/swoole/pool/PrometheusMetricsExporter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/PrometheusMetricsExporter.php) - 新建导出器
+- [src/swoole/pool/PrometheusMetricsExporter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/PrometheusMetricsExporter.php) - 新建导出器
 
 ### 实现内容
 
@@ -244,12 +244,12 @@ rate(connection_pool_created_total{pool="db"}[5m])
 ## 📁 新增/修改文件
 
 ### 新增文件 (2 个)
-1. [src/swoole/pool/ConnectionWarmupInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/ConnectionWarmupInterface.php) - 预热接口
-2. [src/swoole/pool/PrometheusMetricsExporter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/PrometheusMetricsExporter.php) - Prometheus 导出器
+1. [src/swoole/pool/ConnectionWarmupInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/ConnectionWarmupInterface.php) - 预热接口
+2. [src/swoole/pool/PrometheusMetricsExporter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/PrometheusMetricsExporter.php) - Prometheus 导出器
 
 ### 修改文件 (2 个)
-1. [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/PoolConfig.php) - 添加 warmup 配置
-2. [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/SimplePool.php) - 集成预热功能
+1. [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/PoolConfig.php) - 添加 warmup 配置
+2. [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/SimplePool.php) - 集成预热功能
 
 ---
 

@@ -10,7 +10,7 @@
 
 ### 1. Config::appendTo() 类型验证修复 ✅
 
-**文件**: [src/helper/Config.php:308-318](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L308-L318)
+**文件**: [src/helper/Config.php:308-318](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Config.php#L308-L318)
 
 **问题描述**:
 - `appendTo()` 方法直接调用 `$val->append()` 未验证类型
@@ -42,7 +42,7 @@ public function appendTo(string $key, string $value): void
 
 ### 2. ComposerJson::read() JSON 异常处理修复 ✅
 
-**文件**: [src/helper/ComposerJson.php:11-36](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/ComposerJson.php#L11-L36)
+**文件**: [src/helper/ComposerJson.php:11-36](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/ComposerJson.php#L11-L36)
 
 **问题描述**:
 - `json_decode()` 使用 `JSON_THROW_ON_ERROR` 但未捕获 `JsonException`
@@ -87,7 +87,7 @@ public static function read(?string $file = null): Config
 
 ### 3. Arrays 类类型安全问题修复 ✅
 
-**文件**: [src/helper/Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php)
+**文件**: [src/helper/Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Arrays.php)
 
 **问题描述**:
 - 11 处 `@phpstan-ignore-next-line` 抑制注释隐藏类型安全问题

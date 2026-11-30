@@ -41,12 +41,12 @@
 
 ### 3.2 关键文件
 
-- [src/serializer/ClassMetadataFactory.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/ClassMetadataFactory.php) - 需要修改
-- [src/serializer/ClassMetadata.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/ClassMetadata.php) - 需要添加序列化支持
-- [src/serializer/Field.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/Field.php) - 已支持 `__serialize()`/`__unserialize()`
-- [src/cache/ArrayCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/ArrayCache.php) - PSR-16 内存缓存（已有）
-- [src/cache/ChainedCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/ChainedCache.php) - PSR-16 链式缓存（已有）
-- [src/cache/SimpleCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SimpleCache.php) - PSR-6 转 PSR-16 适配器（已有）
+- [src/serializer/ClassMetadataFactory.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/ClassMetadataFactory.php) - 需要修改
+- [src/serializer/ClassMetadata.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/ClassMetadata.php) - 需要添加序列化支持
+- [src/serializer/Field.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/Field.php) - 已支持 `__serialize()`/`__unserialize()`
+- [src/cache/ArrayCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/cache/src/ArrayCache.php) - PSR-16 内存缓存（已有）
+- [src/cache/ChainedCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/cache/src/ChainedCache.php) - PSR-16 链式缓存（已有）
+- [src/cache/SimpleCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/cache/src/SimpleCache.php) - PSR-6 转 PSR-16 适配器（已有）
 
 ### 3.3 实现步骤
 
@@ -269,9 +269,9 @@ SERIALIZER_METADATA_CACHE_REDIS_TTL=7200
 
 ### 4.2 关键文件
 
-- [src/serializer/adapter/ValinorSerializerAdapter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/adapter/ValinorSerializerAdapter.php) - 新建
-- [src/serializer/UnifiedSerializerInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/UnifiedSerializerInterface.php) - 新建
-- [src/serializer/SerializerConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/SerializerConfiguration.php) - 修改
+- [src/serializer/adapter/ValinorSerializerAdapter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/adapter/ValinorSerializerAdapter.php) - 新建
+- [src/serializer/UnifiedSerializerInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/UnifiedSerializerInterface.php) - 新建
+- [src/serializer/SerializerConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/SerializerConfiguration.php) - 修改
 
 ### 4.3 实现步骤
 
@@ -479,10 +479,10 @@ VALINOR_CACHE_DIR=cache/valinor
 
 ### 5.2 关键文件
 
-- [src/serializer/compiler/TypeValidationCodeGenerator.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/compiler/TypeValidationCodeGenerator.php) - 新建
-- [src/serializer/compiler/CompiledTypeValidator.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/compiler/CompiledTypeValidator.php) - 新建
-- [src/serializer/compiler/CompilerCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/compiler/CompilerCache.php) - 新建
-- [src/serializer/Serializer.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/Serializer.php) - 需要修改
+- [src/serializer/compiler/TypeValidationCodeGenerator.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/compiler/TypeValidationCodeGenerator.php) - 新建
+- [src/serializer/compiler/CompiledTypeValidator.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/compiler/CompiledTypeValidator.php) - 新建
+- [src/serializer/compiler/CompilerCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/compiler/CompilerCache.php) - 新建
+- [src/serializer/Serializer.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/Serializer.php) - 需要修改
 
 ### 5.3 实现步骤
 
@@ -687,9 +687,9 @@ SERIALIZER_COMPILATION_ENABLED=true
 
 ### 6.2 关键文件
 
-- [src/reflection/type/ShapedArrayType.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/type/ShapedArrayType.php) - 新建
-- [src/reflection/PhpstanTypeParser.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/PhpstanTypeParser.php) - 需要修改
-- [src/serializer/Serializer.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/serializer/Serializer.php) - 需要修改
+- [src/reflection/type/ShapedArrayType.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/type/ShapedArrayType.php) - 新建
+- [src/reflection/PhpstanTypeParser.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/PhpstanTypeParser.php) - 需要修改
+- [src/serializer/Serializer.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/serializer/src/Serializer.php) - 需要修改
 
 ### 6.3 实现步骤
 

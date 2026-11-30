@@ -8,7 +8,7 @@
 
 ## 1. 🟠 配置验证缺失 ✅
 
-**文件**: [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/PoolConfig.php)
+**文件**: [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/PoolConfig.php)
 
 ### 修复内容
 
@@ -70,7 +70,7 @@ $config = new PoolConfig([
 
 ## 2. 🟠 性能问题 - SwooleTableCache::clear() ✅
 
-**文件**: [src/cache/SwooleTableCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SwooleTableCache.php)
+**文件**: [src/cache/SwooleTableCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/cache/src/SwooleTableCache.php)
 
 ### 修复内容
 
@@ -125,9 +125,9 @@ public function clear(): bool
 ## 3. 🟠 连接健康检查缺失 ✅
 
 **文件**:
-- [src/swoole/pool/ConnectionHealthCheckInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/ConnectionHealthCheckInterface.php) - 接口定义
-- [src/swoole/pool/TcpConnectionHealthCheck.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/TcpConnectionHealthCheck.php) - TCP 健康检查实现
-- [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/SimplePool.php) - 集成健康检查
+- [src/swoole/pool/ConnectionHealthCheckInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/ConnectionHealthCheckInterface.php) - 接口定义
+- [src/swoole/pool/TcpConnectionHealthCheck.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/TcpConnectionHealthCheck.php) - TCP 健康检查实现
+- [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/SimplePool.php) - 集成健康检查
 
 ### 修复内容
 
@@ -284,16 +284,16 @@ $conn = $pool->take(); // 如果连接不健康,会自动替换
 ## 📁 新增/修改文件
 
 ### 新增文件 (6 个)
-1. [src/swoole/pool/ConnectionHealthCheckInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/ConnectionHealthCheckInterface.php)
-2. [src/swoole/pool/TcpConnectionHealthCheck.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/TcpConnectionHealthCheck.php)
+1. [src/swoole/pool/ConnectionHealthCheckInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/ConnectionHealthCheckInterface.php)
+2. [src/swoole/pool/TcpConnectionHealthCheck.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/TcpConnectionHealthCheck.php)
 3. [tests/swoole/pool/PoolConfigTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/swoole/pool/PoolConfigTest.php)
 4. [tests/swoole/pool/TcpConnectionHealthCheckTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/swoole/pool/TcpConnectionHealthCheckTest.php)
 5. [tests/cache/SwooleTableCacheTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/cache/SwooleTableCacheTest.php)
 
 ### 修改文件 (2 个)
-1. [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/PoolConfig.php) - 添加验证和健康检查支持
-2. [src/cache/SwooleTableCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/SwooleTableCache.php) - 性能优化
-3. [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/swoole/pool/SimplePool.php) - 集成健康检查
+1. [src/swoole/pool/PoolConfig.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/PoolConfig.php) - 添加验证和健康检查支持
+2. [src/cache/SwooleTableCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/cache/src/SwooleTableCache.php) - 性能优化
+3. [src/swoole/pool/SimplePool.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/swoole/src/pool/SimplePool.php) - 集成健康检查
 
 ---
 

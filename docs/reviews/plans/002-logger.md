@@ -29,7 +29,7 @@
 
 ### 1. 潜在的路径遍历安全风险
 
-**文件**: [LoggerConfiguration.php:117](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerConfiguration.php#L117)
+**文件**: [LoggerConfiguration.php:117](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerConfiguration.php#L117)
 
 **严重度**: HIGH
 **类别**: Security (Path Traversal)
@@ -73,7 +73,7 @@ private function validateLogPath(string $basePath, string $logFile): string
 
 ### 2. 缺少日志文件写入权限检查
 
-**文件**: [LoggerFactory.php:192-218](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerFactory.php#L192-L218)
+**文件**: [LoggerFactory.php:192-218](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerFactory.php#L192-L218)
 
 **严重度**: HIGH
 **类别**: Reliability
@@ -116,7 +116,7 @@ private function createFileHandler(string $logFile, int $logLevel, ?int $maxFile
 
 ### 3. 配置验证不完整
 
-**文件**: [LoggerFactory.php:170-179](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerFactory.php#L170-L179)
+**文件**: [LoggerFactory.php:170-179](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerFactory.php#L170-L179)
 
 **严重度**: HIGH
 **类别**: Reliability
@@ -177,7 +177,7 @@ private function createLoggers(array $loggers): void
 
 ### 4. 线程安全性问题
 
-**文件**: [Logger.php:42](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/Logger.php#L42)
+**文件**: [Logger.php:42](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/Logger.php#L42)
 
 **严重度**: MEDIUM
 **类别**: Concurrency
@@ -218,7 +218,7 @@ public static function nullLogger(): LoggerInterface
 
 ### 5. 日志级别验证不一致
 
-**文件**: [LoggerFactory.php:186](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerFactory.php#L186)
+**文件**: [LoggerFactory.php:186](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerFactory.php#L186)
 
 **严重度**: MEDIUM
 **类别**: Bug
@@ -258,7 +258,7 @@ $logLevel = $this->parseLogLevel($settings['level'] ?? 'error');
 
 ### 6. 正则表达式性能问题
 
-**文件**: [JsonUnescapeUnicode.php:14](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/processor/JsonUnescapeUnicode.php#L14)
+**文件**: [JsonUnescapeUnicode.php:14](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/processor/JsonUnescapeUnicode.php#L14)
 
 **严重度**: MEDIUM
 **类别**: Performance
@@ -287,7 +287,7 @@ $result = preg_replace_callback('/\\\\u[0-9a-f]{4}/i', ...)
 
 ### 7. 缺少异常上下文信息
 
-**文件**: [LoggerFactory.php:176,263](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerFactory.php#L263)
+**文件**: [LoggerFactory.php:176,263](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerFactory.php#L263)
 
 **严重度**: MEDIUM
 **类别**: Maintainability
@@ -317,7 +317,7 @@ throw new \InvalidArgumentException(
 
 ### 8. 代码重复
 
-**文件**: [LoggerConfiguration.php:89-141](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerConfiguration.php#L89-L141)
+**文件**: [LoggerConfiguration.php:89-141](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerConfiguration.php#L89-L141)
 
 **严重度**: LOW
 **类别**: Code Quality
@@ -332,7 +332,7 @@ throw new \InvalidArgumentException(
 
 ### 9. 魔法数字
 
-**文件**: [LoggerConfiguration.php:73](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerConfiguration.php#L73)
+**文件**: [LoggerConfiguration.php:73](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerConfiguration.php#L73)
 
 **严重度**: LOW
 **类别**: Code Quality
@@ -380,7 +380,7 @@ private function parseBoolEnv(?string $value): bool
 
 ### 1. 性能优化设计 ⭐
 
-**文件**: [Logger.php:55-60](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/Logger.php#L55-L60)
+**文件**: [Logger.php:55-60](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/Logger.php#L55-L60)
 
 日志级别过滤避免了低级别日志的构造开销:
 
@@ -399,7 +399,7 @@ public function log($level, string|\Stringable $message, array $context = []): v
 
 ### 2. 灵活的配置继承机制 ⭐
 
-**文件**: [LoggerFactory.php:89-101](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerFactory.php#L89-L101)
+**文件**: [LoggerFactory.php:89-101](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerFactory.php#L89-L101)
 
 支持基于命名空间的层次化配置:
 
@@ -431,7 +431,7 @@ private function getLogConfig(string $className, array $logConfig): ?string
 
 ### 3. 协程安全设计 ⭐
 
-**文件**: [LoggerFactory.php:184-185](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerFactory.php#L184-L185)
+**文件**: [LoggerFactory.php:184-185](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerFactory.php#L184-L185)
 
 禁用 Monolog 的循环检测以避免协程重入问题:
 
@@ -445,7 +445,7 @@ $logger->useLoggingLoopDetection(false);
 
 ### 4. 依赖注入集成 ⭐
 
-**文件**: [LoggerConfiguration.php:47-55](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/LoggerConfiguration.php#L47-L55)
+**文件**: [LoggerConfiguration.php:47-55](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/LoggerConfiguration.php#L47-L55)
 
 自动注入 `LoggerAwareInterface`:
 
@@ -641,11 +641,11 @@ class LoggerTest extends TestCase
 
 ### 优秀实践
 
-1. **早期级别过滤** ([Logger.php:57](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/Logger.php#L57)):
+1. **早期级别过滤** ([Logger.php:57](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/Logger.php#L57)):
    - 避免不必要的日志构造
    - 估计性能提升: 10-100x (取决于日志上下文复杂度)
 
-2. **静态级别映射** ([Logger.php:26-35](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/logger/Logger.php#L26-L35)):
+2. **静态级别映射** ([Logger.php:26-35](https://github.com/kuiper-framework/kuiper/blob/v0.9/logger/src/Logger.php#L26-L35)):
    - O(1) 级别查找
    - 避免字符串比较
 

@@ -26,7 +26,7 @@
 ## 严重问题 (CRITICAL) - ✅ 已全部修复
 
 ### ~~1. 会话固定攻击风险~~ ✅ 已修复
-**文件**: [src/web/security/Auth.php:62](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/Auth.php#L62)
+**文件**: [src/web/security/Auth.php:62](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/Auth.php#L62)
 **CVSS 评分**: 7.5 (HIGH)
 **状态**: ✅ 已实施
 
@@ -44,7 +44,7 @@ public function login(UserIdentity $identity): void
 ```
 
 ### ~~2. Session ID 验证不足~~ ✅ 已修复
-**文件**: [src/web/session/CacheStoreSession.php:215-225](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L215-L225)
+**文件**: [src/web/session/CacheStoreSession.php:215-225](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L215-L225)
 **CVSS 评分**: 6.5 (MEDIUM)
 **状态**: ✅ 已实施
 
@@ -66,7 +66,7 @@ protected function validateSessionId(string $sid): bool
 ```
 
 ### ~~3. 反序列化安全风险~~ ✅ 已修复
-**文件**: [src/web/session/CacheStoreSession.php:252-304](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L252-L304)
+**文件**: [src/web/session/CacheStoreSession.php:252-304](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L252-L304)
 **CVSS 评分**: 7.0 (HIGH)
 **状态**: ✅ 已实施
 
@@ -83,7 +83,7 @@ protected function validateSessionId(string $sid): bool
 ## 高优先级问题 (HIGH) - ✅ 大部分已修复
 
 ### 1. ~~CSRF Token 重复使用~~ ⚠️ 需改进
-**文件**: [src/web/middleware/CsrfToken.php:30](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/CsrfToken.php#L30)
+**文件**: [src/web/middleware/CsrfToken.php:30](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/CsrfToken.php#L30)
 **CVSS 评分**: 5.3 (MEDIUM)
 **状态**: ⚠️ 默认为 false，但参数存在
 
@@ -94,7 +94,7 @@ protected function validateSessionId(string $sid): bool
 - 考虑将参数移至配置文件，避免硬编码
 
 ### 2. ~~CSRF Token 轮换~~ ✅ 已修复
-**文件**: [src/web/security/CsrfToken.php:73-82](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php#L73-L82)
+**文件**: [src/web/security/CsrfToken.php:73-82](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/CsrfToken.php#L73-L82)
 **状态**: ✅ 已实施
 
 **已实施修复**: Token 验证后立即重新生成，支持多标签页场景。
@@ -108,7 +108,7 @@ if ($valid && $destroyIfValid) {
 ```
 
 ### 3. ~~权限评估缺少输入验证~~ ✅ 已修复
-**文件**: [src/web/middleware/PreAuthorize.php:38-52](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/PreAuthorize.php#L38-L52)
+**文件**: [src/web/middleware/PreAuthorize.php:38-52](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/PreAuthorize.php#L38-L52)
 **状态**: ✅ 已实施
 
 **已实施修复**: 添加了 `fixAuthorities()` 方法进行类型验证和转换。
@@ -129,7 +129,7 @@ private static function fixAuthorities(array $authorities): array
 ```
 
 ### 4. ~~IP 地址伪造风险~~ ✅ 已修复
-**文件**: [src/web/middleware/RemoteAddress.php:36-65](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/RemoteAddress.php#L36-L65)
+**文件**: [src/web/middleware/RemoteAddress.php:36-65](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/RemoteAddress.php#L36-L65)
 **CVSS 评分**: 5.9 (MEDIUM)
 **状态**: ✅ 已实施
 
@@ -139,7 +139,7 @@ private static function fixAuthorities(array $authorities): array
 - 过滤私有 IP 和保留 IP 地址
 
 ### 5. ~~Session ID 使用弱随机数~~ ✅ 已修复
-**文件**: [src/web/session/CacheSessionHandler.php:56-68](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheSessionHandler.php#L56-L68)
+**文件**: [src/web/session/CacheSessionHandler.php:56-68](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheSessionHandler.php#L56-L68)
 **状态**: ✅ 已实施
 
 **已实施修复**: 使用 `random_bytes()` 替代 `uniqid()`。
@@ -166,7 +166,7 @@ public function create_sid(): string
 ## 中优先级问题 (MEDIUM) - 部分已修复
 
 ### 1. ~~SameSite Cookie 保护~~ ✅ 已修复
-**文件**: [src/web/session/CacheStoreSession.php:440-447](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L440-L447)
+**文件**: [src/web/session/CacheStoreSession.php:440-447](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L440-L447)
 **状态**: ✅ 已实施
 
 **已实施修复**: 在 `setCookie` 方法中添加 SameSite 属性，默认使用 `Lax`。
@@ -183,7 +183,7 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 ```
 
 ### 2. ~~错误处理可能泄露敏感信息~~ ✅ 已修复
-**文件**: [src/web/handler/ErrorHandler.php:119-131](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/handler/ErrorHandler.php#L119-L131)
+**文件**: [src/web/handler/ErrorHandler.php:119-131](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/handler/ErrorHandler.php#L119-L131)
 **状态**: ✅ 已实施
 
 **已实施修复**:
@@ -192,7 +192,7 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 - 堆栈显示策略可配置
 
 ### 3. 缺少请求体大小限制
-**文件**: [src/web/middleware/AccessLog.php:48](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/AccessLog.php#L48)
+**文件**: [src/web/middleware/AccessLog.php:48](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/AccessLog.php#L48)
 **状态**: ⚠️ 未修复
 
 **问题**: 记录请求体可能导致日志过大。
@@ -211,7 +211,7 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 - 可配置的限制策略
 
 ### 5. ~~Session 数据加密~~ ✅ 已修复
-**文件**: [src/web/session/CacheStoreSession.php:336-408](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L336-L408)
+**文件**: [src/web/session/CacheStoreSession.php:336-408](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L336-L408)
 **状态**: ✅ 已实施
 
 **已实施修复**:
@@ -225,12 +225,12 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 ## 低优先级问题 (LOW) - 改进建议
 
 ### 1. 静态可变状态
-**文件**: [src/web/security/SecurityContext.php:122-125](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/SecurityContext.php#L122-L125)
+**文件**: [src/web/security/SecurityContext.php:122-125](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/SecurityContext.php#L122-L125)
 
 **建议**: 使用配置文件或 DI 容器配置。
 
 ### 2. 缺少类型声明
-**文件**: [src/web/session/SessionInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/SessionInterface.php)
+**文件**: [src/web/session/SessionInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/SessionInterface.php)
 
 **建议**: 为所有方法添加明确的返回类型。
 
@@ -258,12 +258,12 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 ### 改进建议
 
 #### 1. 会话读取优化
-**文件**: [src/web/session/CacheStoreSession.php:251-255](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L251-L255)
+**文件**: [src/web/session/CacheStoreSession.php:251-255](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L251-L255)
 
 **建议**: 添加脏标记,避免每次请求都序列化。
 
 #### 2. 日志采样优化
-**文件**: [src/web/middleware/AccessLog.php:93-101](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/AccessLog.php#L93-L101)
+**文件**: [src/web/middleware/AccessLog.php:93-101](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/AccessLog.php#L93-L101)
 
 **建议**: 使用 `random_int()` 替代 `mt_rand()`。
 
@@ -280,7 +280,7 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 ### 改进建议
 
 #### 1. 单一职责违反
-**文件**: [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php)
+**文件**: [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php)
 
 **问题**: 配置类职责过多(600+ 行)。
 
@@ -291,7 +291,7 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 - `MiddlewareConfiguration`
 
 #### 2. 魔法数字
-**文件**: [src/web/session/PhpSession.php:124](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php#L124)
+**文件**: [src/web/session/PhpSession.php:124](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/PhpSession.php#L124)
 
 **建议**: 定义常量替代魔法数字。
 
@@ -308,7 +308,7 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 ### 改进建议
 
 #### 1. 圈复杂度过高
-**文件**: [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php)
+**文件**: [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php)
 
 **方法**: `psr7Factory()`
 **圈复杂度**: 8 (建议 <5)
@@ -316,7 +316,7 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 **建议**: 提取方法降低复杂度。
 
 #### 2. 代码重复
-**文件**: [src/web/middleware/AccessLog.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/AccessLog.php) 和 [src/web/logging/TextFormatter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/logging/TextFormatter.php)
+**文件**: [src/web/middleware/AccessLog.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/AccessLog.php) 和 [src/web/logging/TextFormatter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/logging/TextFormatter.php)
 
 **建议**: 提取公共逻辑到基类。
 
@@ -331,9 +331,9 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 4. ✅ 添加 SameSite cookie 保护
 
 **关键文件**:
-- [src/web/security/Auth.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/Auth.php)
-- [src/web/session/CacheStoreSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php)
-- [src/web/session/CacheSessionHandler.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheSessionHandler.php)
+- [src/web/security/Auth.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/Auth.php)
+- [src/web/session/CacheStoreSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php)
+- [src/web/session/CacheSessionHandler.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheSessionHandler.php)
 
 ### 短期修复 (1 个月)
 1. ✅ 实现速率限制中间件
@@ -342,9 +342,9 @@ if (!empty($sameSite) && 'none' !== strtolower($sameSite)) {
 4. ✅ 配置可信代理列表
 
 **关键文件**:
-- [src/web/middleware/](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/)
-- [src/web/handler/ErrorHandler.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/handler/ErrorHandler.php)
-- [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php)
+- [src/web/middleware/](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/)
+- [src/web/handler/ErrorHandler.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/handler/ErrorHandler.php)
+- [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php)
 
 ### 中期改进 (2-3 个月)
 1. ✅ 实现会话数据加密
@@ -465,11 +465,11 @@ ab -n 1000 -c 10 http://localhost:8080/
 
 修复实施时最关键的文件:
 
-1. **[src/web/security/Auth.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/Auth.php)** - 会话固定攻击修复
-2. **[src/web/session/CacheStoreSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php)** - 反序列化安全、SameSite cookie
-3. **[src/web/session/CacheSessionHandler.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheSessionHandler.php)** - 随机数生成
-4. **[src/web/middleware/RemoteAddress.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/RemoteAddress.php)** - 可信代理验证
-5. **[src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php)** - 中间件配置、配置验证
+1. **[src/web/security/Auth.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/Auth.php)** - 会话固定攻击修复
+2. **[src/web/session/CacheStoreSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php)** - 反序列化安全、SameSite cookie
+3. **[src/web/session/CacheSessionHandler.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheSessionHandler.php)** - 随机数生成
+4. **[src/web/middleware/RemoteAddress.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/RemoteAddress.php)** - 可信代理验证
+5. **[src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php)** - 中间件配置、配置验证
 
 ---
 
@@ -486,19 +486,19 @@ ab -n 1000 -c 10 http://localhost:8080/
 
 #### 1. 会话固定攻击防护 (CRITICAL)
 **状态**: ✅ 已修复
-**文件**: [src/web/security/Auth.php:62](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/Auth.php#L62)
+**文件**: [src/web/security/Auth.php:62](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/Auth.php#L62)
 **实施**: 登录后调用 `$this->session->regenerateId(true)`
 
 #### 2. Session ID 验证增强 (CRITICAL)
 **状态**: ✅ 已修复
-**文件**: [src/web/session/CacheStoreSession.php:215-225](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L215-L225)
+**文件**: [src/web/session/CacheStoreSession.php:215-225](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L215-L225)
 **实施**:
 - 验证长度 32-128 字符
 - 验证字符集 `/^[0-9a-zA-Z\-_,]+$/`
 
 #### 3. 反序列化安全加固 (CRITICAL)
 **状态**: ✅ 已修复
-**文件**: [src/web/session/CacheStoreSession.php:252-304](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L252-L304)
+**文件**: [src/web/session/CacheStoreSession.php:252-304](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L252-L304)
 **实施**:
 - 不安全模式限制 allowed_classes 为基础类型
 - 安全模式使用 JSON + HMAC-SHA256 签名
@@ -506,27 +506,27 @@ ab -n 1000 -c 10 http://localhost:8080/
 
 #### 4. Session ID 使用安全随机数 (HIGH)
 **状态**: ✅ 已修复
-**文件**: [src/web/session/CacheSessionHandler.php:56-68](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheSessionHandler.php#L56-L68)
+**文件**: [src/web/session/CacheSessionHandler.php:56-68](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheSessionHandler.php#L56-L68)
 **实施**: 使用 `random_bytes()` 生成高熵值 ID
 
 #### 5. SameSite Cookie 保护 (MEDIUM)
 **状态**: ✅ 已修复
-**文件**: [src/web/session/CacheStoreSession.php:440-447](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L440-L447)
+**文件**: [src/web/session/CacheStoreSession.php:440-447](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L440-L447)
 **实施**: 默认使用 `SameSite=Lax`，可配置
 
 #### 6. CSRF Token 轮换 (HIGH)
 **状态**: ✅ 已修复
-**文件**: [src/web/security/CsrfToken.php:73-82](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php#L73-L82)
+**文件**: [src/web/security/CsrfToken.php:73-82](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/CsrfToken.php#L73-L82)
 **实施**: 验证后立即重新生成 token
 
 #### 7. 可信代理验证 (HIGH)
 **状态**: ✅ 已修复
-**文件**: [src/web/middleware/RemoteAddress.php:36-65](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/RemoteAddress.php#L36-L65)
+**文件**: [src/web/middleware/RemoteAddress.php:36-65](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/RemoteAddress.php#L36-L65)
 **实施**: 通过 `RemoteAddress::setTrustedProxies()` 配置可信代理列表
 
 #### 8. 会话数据加密 (MEDIUM)
 **状态**: ✅ 已修复
-**文件**: [src/web/session/CacheStoreSession.php:336-408](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L336-L408)
+**文件**: [src/web/session/CacheStoreSession.php:336-408](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L336-L408)
 **实施**:
 - HMAC-SHA256 签名（完整性）
 - AES-256-GCM 加密（机密性）
@@ -535,10 +535,10 @@ ab -n 1000 -c 10 http://localhost:8080/
 #### 9. UserIdentity JSON 序列化支持
 **状态**: ✅ 已实施
 **文件**:
-- [src/web/security/UserIdentityNormalizerInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/UserIdentityNormalizerInterface.php)
-- [src/web/security/UserIdentityNormalizer.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/UserIdentityNormalizer.php)
-- [src/web/security/GenericUserIdentity.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/GenericUserIdentity.php)
-- [src/web/security/Auth.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/Auth.php)
+- [src/web/security/UserIdentityNormalizerInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/UserIdentityNormalizerInterface.php)
+- [src/web/security/UserIdentityNormalizer.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/UserIdentityNormalizer.php)
+- [src/web/security/GenericUserIdentity.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/GenericUserIdentity.php)
+- [src/web/security/Auth.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/Auth.php)
 
 **实施**:
 - 创建序列化接口和实现
@@ -548,7 +548,7 @@ ab -n 1000 -c 10 http://localhost:8080/
 
 #### 10. 错误处理环境感知 (MEDIUM)
 **状态**: ✅ 已修复
-**文件**: [src/web/handler/ErrorHandler.php:119-131](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/handler/ErrorHandler.php#L119-L131)
+**文件**: [src/web/handler/ErrorHandler.php:119-131](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/handler/ErrorHandler.php#L119-L131)
 **实施**:
 - 环境判断移至 WebConfiguration
 - 生产环境安全警告

@@ -14,9 +14,9 @@
 ### 阶段 1: 安全审查 (CRITICAL + HIGH)
 
 **目标文件**:
-- [Config.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php) - 318 行
-- [Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php) - 401 行
-- [ComposerJson.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/ComposerJson.php) - 42 行
+- [Config.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Config.php) - 318 行
+- [Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Arrays.php) - 401 行
+- [ComposerJson.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/ComposerJson.php) - 42 行
 
 **关键问题列表**:
 
@@ -65,11 +65,11 @@ vendor/bin/phpstan analyse src/helper --level=8
 ### 阶段 2: 性能审查 (MEDIUM)
 
 **目标文件**:
-- [Config.php:297-306](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L297-L306) - `isIndexBasedArray()`
-- [Arrays.php:175-198](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php#L175-L198) - `flatten()`
-- [Text.php:32-38](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L32-L38) - `camelCase()`
-- [Text.php:208](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php#L208) - `truncate()`
-- [EnumHelper.php:79-89](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/EnumHelper.php#L79-L89) - `tryFromName()`
+- [Config.php:297-306](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Config.php#L297-L306) - `isIndexBasedArray()`
+- [Arrays.php:175-198](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Arrays.php#L175-L198) - `flatten()`
+- [Text.php:32-38](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Text.php#L32-L38) - `camelCase()`
+- [Text.php:208](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Text.php#L208) - `truncate()`
+- [EnumHelper.php:79-89](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/EnumHelper.php#L79-L89) - `tryFromName()`
 
 **关键问题列表**:
 
@@ -185,7 +185,7 @@ grep -B2 -A5 "@deprecated" src/helper/Text.php
 4. **错误处理一致性**: 异常 vs 返回 null/false
 
 **高复杂度方法**:
-- [Config.php:106-134](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php#L106-L134) - `parseKey()` 圈复杂度 > 10
+- [Config.php:106-134](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Config.php#L106-L134) - `parseKey()` 圈复杂度 > 10
   - 包含多层嵌套 if-else
   - 建议：拆分为多个小方法
 
@@ -217,11 +217,11 @@ grep -c "public function\|public static function" src/helper/Arrays.php
 
 | 文件 | 代码行数 | 测试覆盖 | 状态 |
 |------|---------|---------|------|
-| [Config.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php) | 318 | ✅ 完整 | [ConfigTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/ConfigTest.php) (349行) |
-| [Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php) | 401 | ❌ 缺失 | 需创建 ArraysTest.php |
-| [Text.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php) | 214 | ❌ 缺失 | 需创建 TextTest.php |
-| [EnumHelper.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/EnumHelper.php) | 92 | ❌ 缺失 | 需创建 EnumHelperTest.php |
-| [ComposerJson.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/ComposerJson.php) | 42 | ❌ 缺失 | 需创建 ComposerJsonTest.php |
+| [Config.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Config.php) | 318 | ✅ 完整 | [ConfigTest.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/tests/helper/ConfigTest.php) (349行) |
+| [Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Arrays.php) | 401 | ❌ 缺失 | 需创建 ArraysTest.php |
+| [Text.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Text.php) | 214 | ❌ 缺失 | 需创建 TextTest.php |
+| [EnumHelper.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/EnumHelper.php) | 92 | ❌ 缺失 | 需创建 EnumHelperTest.php |
+| [ComposerJson.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/ComposerJson.php) | 42 | ❌ 缺失 | 需创建 ComposerJsonTest.php |
 
 **测试覆盖分析命令**:
 ```bash
@@ -492,21 +492,21 @@ vendor/bin/phploc src/helper
 
 在实施此审查计划时，以下 5 个文件最为关键：
 
-1. **[src/helper/Config.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Config.php)** - 配置管理核心类
+1. **[src/helper/Config.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Config.php)** - 配置管理核心类
    - 最复杂的类（318 行）
    - 包含安全、性能、架构问题
    - 测试覆盖完整
 
-2. **[src/helper/Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Arrays.php)** - 数组工具类
+2. **[src/helper/Arrays.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Arrays.php)** - 数组工具类
    - 最大文件（401 行）
    - 大量类型安全问题
    - 完全缺失测试
 
-3. **[src/helper/Text.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/Text.php)** - 文本处理类
+3. **[src/helper/Text.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/Text.php)** - 文本处理类
    - 多字节字符处理问题
    - 包含 deprecated 方法
 
-4. **[src/helper/EnumHelper.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/helper/EnumHelper.php)** - 枚举辅助类
+4. **[src/helper/EnumHelper.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/helper/src/EnumHelper.php)** - 枚举辅助类
    - 需要缓存优化
    - 测试缺失
 

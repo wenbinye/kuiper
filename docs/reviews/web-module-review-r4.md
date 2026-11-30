@@ -64,7 +64,7 @@ Kuiper Web 模块整体展现了**高质量的代码实现**，采用现代 PHP 
 
 ### 1.2 配置系统 ⭐⭐⭐⭐☆
 
-**文件**: [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php)
+**文件**: [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php)
 
 **优点**:
 - 使用 PHP 8 Attribute 进行声明式配置
@@ -75,7 +75,7 @@ Kuiper Web 模块整体展现了**高质量的代码实现**，采用现代 PHP 
 
 #### 🔴 MEDIUM - 密钥验证不够严格
 
-**位置**: [WebConfiguration.php:125-137](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php#L125-L137)
+**位置**: [WebConfiguration.php:125-137](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php#L125-L137)
 
 ```php
 // 当前代码
@@ -105,7 +105,7 @@ if (isset($sessionConfig['encryption_key'])) {
 ### 1.3 中间件系统 ⭐⭐⭐⭐⭐
 
 **优点**:
-- 优先级排序机制（[WebConfiguration.php:222-227](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php#L222-L227)）
+- 优先级排序机制（[WebConfiguration.php:222-227](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php#L222-L227)）
 - 基于 PSR-15 标准
 - 自动中间件注册（健康检查、错误处理、访问日志）
 
@@ -133,7 +133,7 @@ RateLimitStorageInterface (CacheRateLimitStorage)
 ```
 
 **优点**:
-- 清晰的接口抽象（[RateLimiterInterface](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/ratelimit/RateLimiterInterface.php)）
+- 清晰的接口抽象（[RateLimiterInterface](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/ratelimit/RateLimiterInterface.php)）
 - 灵活的键解析策略（IP、USER、PATH）
 - 存储层抽象，易于扩展
 
@@ -143,30 +143,30 @@ RateLimitStorageInterface (CacheRateLimitStorage)
 
 ### 2.1 会话管理 ⭐⭐⭐⭐☆
 
-**文件**: [src/web/session/CacheStoreSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php)
+**文件**: [src/web/session/CacheStoreSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php)
 
 #### ✅ 优点
 
 1. **会话固定攻击防护**
-   - 登录时自动重新生成会话 ID（[Auth.php:62](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/Auth.php#L62)）
+   - 登录时自动重新生成会话 ID（[Auth.php:62](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/Auth.php#L62)）
    - `regenerateId(true)` 销毁旧会话
 
 2. **数据加密和签名**
-   - AES-256-GCM 加密（[第 356-376 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L356-L376)）
-   - HMAC-SHA256 签名（[第 338-351 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L338-L351)）
+   - AES-256-GCM 加密（[第 356-376 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L356-L376)）
+   - HMAC-SHA256 签名（[第 338-351 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L338-L351)）
    - 使用 `hash_equals()` 防止时序攻击
 
 3. **会话 ID 验证**
    - 长度检查（32-128 字节）
-   - 字符集白名单（[第 217-227 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L217-L227)）
+   - 字符集白名单（[第 217-227 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L217-L227)）
 
 4. **Cookie 安全**
-   - SameSite=Lax 默认策略（[第 464-465 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L464-L465)）
+   - SameSite=Lax 默认策略（[第 464-465 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L464-L465)）
    - HttpOnly 和 Secure 标志支持
 
 #### 🔴 CRITICAL - 反序列化攻击风险
 
-**位置**: [CacheStoreSession.php:260-267](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L260-L267)
+**位置**: [CacheStoreSession.php:260-267](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L260-L267)
 
 **问题代码**:
 ```php
@@ -222,7 +222,7 @@ if (null === $this->signingKey && null === $this->encryptionKey) {
 
 #### ⚠️ HIGH - SameSite 策略不一致
 
-**位置**: [CacheStoreSession.php:459-466](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L459-L466)
+**位置**: [CacheStoreSession.php:459-466](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L459-L466)
 
 **问题**:
 ```php
@@ -261,15 +261,15 @@ if (!empty($sameSite)) {
 
 ### 2.2 CSRF 保护 ⭐⭐⭐⭐⭐
 
-**文件**: [src/web/middleware/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/CsrfToken.php)
+**文件**: [src/web/middleware/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/CsrfToken.php)
 
 #### ✅ 优点
 
 1. **时序攻击防护**
-   - 使用 `hash_equals()` 比较 Token（[CsrfToken.php:72](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php#L72)）
+   - 使用 `hash_equals()` 比较 Token（[CsrfToken.php:72](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/CsrfToken.php#L72)）
 
 2. **安全随机数生成**
-   - 使用 `openssl_random_pseudo_bytes()`（[第 103-116 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php#L103-L116)）
+   - 使用 `openssl_random_pseudo_bytes()`（[第 103-116 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/CsrfToken.php#L103-L116)）
 
 3. **一次性 Token**
    - 默认验证后立即销毁（防止重放攻击）
@@ -303,12 +303,12 @@ public function __construct(bool $repeatOk = false) {
 
 ### 2.3 速率限制 ⭐⭐⭐☆☆
 
-**文件**: [src/web/middleware/RateLimit.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/RateLimit.php)
+**文件**: [src/web/middleware/RateLimit.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/RateLimit.php)
 
 #### ✅ 优点
 
 1. **滑动窗口算法**
-   - 基于时间窗口的精确计数（[SlidingWindowRateLimiter.php:29-42](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/ratelimit/SlidingWindowRateLimiter.php#L29-L42)）
+   - 基于时间窗口的精确计数（[SlidingWindowRateLimiter.php:29-42](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/ratelimit/SlidingWindowRateLimiter.php#L29-L42)）
 
 2. **HTTP 标准头**
    - `X-RateLimit-Limit`
@@ -317,7 +317,7 @@ public function __construct(bool $repeatOk = false) {
 
 #### 🔴 HIGH - IP 欺骗风险
 
-**位置**: [src/web/ratelimit/KeyResolver.php:59-74](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/ratelimit/KeyResolver.php#L59-L74)
+**位置**: [src/web/ratelimit/KeyResolver.php:59-74](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/ratelimit/KeyResolver.php#L59-L74)
 
 **问题代码**:
 ```php
@@ -437,25 +437,25 @@ public function testConcurrentRequests(): void
 
 ### 2.4 XSS 防护 ⭐⭐⭐⭐☆
 
-**文件**: [src/web/view/ViewHelpers.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php)
+**文件**: [src/web/view/ViewHelpers.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php)
 
 #### ✅ 优点
 
 1. **自动转义**
-   - `e()` 方法使用 `htmlspecialchars()`（[第 28-39 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php#L28-L39)）
+   - `e()` 方法使用 `htmlspecialchars()`（[第 28-39 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php#L28-L39)）
    - 支持 HTML5 和 UTF-8
 
 2. **上下文感知转义**
    - `e()`: HTML 转义
-   - `js()`: JavaScript 转义（[第 60-67 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php#L60-L67)）
-   - `url()`: URL 转义（[第 74-81 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php#L74-L81)）
+   - `js()`: JavaScript 转义（[第 60-67 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php#L60-L67)）
+   - `url()`: URL 转义（[第 74-81 行](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php#L74-L81)）
 
 3. **自动转义模式**
-   - [PhpView.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/PhpView.php) 支持 `$autoEscape` 选项
+   - [PhpView.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/PhpView.php) 支持 `$autoEscape` 选项
 
 #### ⚠️ MEDIUM - JavaScript 转义不完整
 
-**位置**: [ViewHelpers.php:60-67](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php#L60-L67)
+**位置**: [ViewHelpers.php:60-67](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php#L60-L67)
 
 **问题代码**:
 ```php
@@ -692,7 +692,7 @@ interface RateLimiterInterface
 ### 4.3 错误处理 ⭐⭐⭐⭐☆
 
 **优点**:
-- 自定义异常类（[HttpRateLimitExceededException](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/exception/HttpRateLimitExceededException.php)）
+- 自定义异常类（[HttpRateLimitExceededException](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/exception/HttpRateLimitExceededException.php)）
 - 清晰的错误消息
 - 适当的异常传播
 
@@ -916,19 +916,19 @@ return [
 ### 🔴 CRITICAL - 立即修复
 
 1. **移除不安全的反序列化**
-   - 文件: [CacheStoreSession.php:260-267](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L260-L267)
+   - 文件: [CacheStoreSession.php:260-267](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L260-L267)
    - 修复: 使用 JSON 替代 `unserialize()`
    - 工作量: 1 小时
 
 ### 🔴 HIGH - 高优先级
 
 2. **添加可信代理配置**
-   - 文件: [KeyResolver.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/ratelimit/KeyResolver.php)
+   - 文件: [KeyResolver.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/ratelimit/KeyResolver.php)
    - 修复: 验证代理可信度
    - 工作量: 2-3 小时
 
 3. **完善 SameSite 验证**
-   - 文件: [CacheStoreSession.php:459-466](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php#L459-L466)
+   - 文件: [CacheStoreSession.php:459-466](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php#L459-L466)
    - 修复: SameSite=None 需要 Secure
    - 工作量: 1 小时
 
@@ -940,7 +940,7 @@ return [
 ### ⚠️ MEDIUM - 中优先级
 
 5. **改进 JavaScript 转义**
-   - 文件: [ViewHelpers.php:60-67](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php#L60-L67)
+   - 文件: [ViewHelpers.php:60-67](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php#L60-L67)
    - 修复: 使用 JSON 编码
    - 工作量: 1 小时
 
@@ -1168,7 +1168,7 @@ private function validateConfig(): void
 ### ⚠️ 发现的问题
 
 #### 问题 2.1: Magic Number
-**位置**: [RedirectException.php:20](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/exception/RedirectException.php#L20)
+**位置**: [RedirectException.php:20](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/exception/RedirectException.php#L20)
 
 ```php
 if ($code > 310 || $code < 300) {
@@ -1193,7 +1193,7 @@ if ($code > self::MAX_REDIRECT_CODE || $code < self::MIN_REDIRECT_CODE) {
 **严重程度**: 🟢 [nit]
 
 #### 问题 2.2: 缺少返回类型声明的空方法
-**位置**: [AbstractController.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/controller/AbstractController.php)
+**位置**: [AbstractController.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/controller/AbstractController.php)
 
 ```php
 public function initialize(): void
@@ -1211,7 +1211,7 @@ public function initialize(): void
 ### 🎉 优秀的安全实践
 
 #### 3.1 CSRF 保护
-**位置**: [CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/CsrfToken.php)
+**位置**: [CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/CsrfToken.php)
 
 ✅ **实现亮点**:
 ```php
@@ -1226,7 +1226,7 @@ public const ALLOWED_METHODS = ['PUT', 'POST', 'DELETE', 'PATCH'];
 ✅ **安全评分**: ⭐⭐⭐⭐⭐
 
 #### 3.2 XSS 防护
-**位置**: [ViewHelpers.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php)
+**位置**: [ViewHelpers.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php)
 
 ✅ **实现亮点**:
 ```php
@@ -1247,7 +1247,7 @@ public static function e(\Stringable|string|int|float|bool|null $value): string
 ✅ **安全评分**: ⭐⭐⭐⭐⭐
 
 #### 3.3 会话安全
-**位置**: [PhpSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php)
+**位置**: [PhpSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/PhpSession.php)
 
 ✅ **实现亮点**:
 ```php
@@ -1263,7 +1263,7 @@ public function regenerateId(bool $deleteOldSession = true): void
 ✅ **安全评分**: ⭐⭐⭐⭐☆
 
 #### 3.4 访问控制
-**位置**: [PreAuthorize.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/PreAuthorize.php)
+**位置**: [PreAuthorize.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/PreAuthorize.php)
 
 ✅ **实现亮点**:
 - 支持 `requiredAuthorities` (AND 逻辑)
@@ -1365,7 +1365,7 @@ class SecurityHeaders extends AbstractMiddlewareFactory
 #### 问题 3.4: CSRF Token 存储可加强
 **严重程度**: 🟢 [suggestion]
 
-**位置**: [CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/CsrfToken.php)
+**位置**: [CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/CsrfToken.php)
 
 **当前实现**: Token 存储在会话中
 **建议**: 考虑:
@@ -1376,7 +1376,7 @@ class SecurityHeaders extends AbstractMiddlewareFactory
 #### 问题 3.5: JavaScript 转义不够完整
 **严重程度**: 🟢 [nit]
 
-**位置**: [ViewHelpers.php:60](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php#L60)
+**位置**: [ViewHelpers.php:60](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php#L60)
 
 ```php
 public static function js(\Stringable|string|int|float|bool|null $value): string
@@ -1407,11 +1407,11 @@ public static function js(\Stringable|string|int|float|bool|null $value): string
 ### 🎉 优点
 
 #### 4.1 路由缓存
-- [AttributeProcessor.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/AttributeProcessor.php) 实现了路由处理缓存
+- [AttributeProcessor.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/AttributeProcessor.php) 实现了路由处理缓存
 - 防止重复处理路由
 
 #### 4.2 访问日志采样
-**位置**: [WebConfiguration.php:234-244](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php#L234-L244)
+**位置**: [WebConfiguration.php:234-244](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php#L234-L244)
 
 ```php
 #[Bean]
@@ -1430,7 +1430,7 @@ public function accessLog(
 ✅ 避免高并发时的性能问题
 
 #### 4.3 请求体大小限制
-**位置**: [WebConfiguration.php:263-265](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php#L263-L265)
+**位置**: [WebConfiguration.php:263-265](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php#L263-L265)
 
 ```php
 new TextFormatter(
@@ -1472,7 +1472,7 @@ src/web/
 ```
 
 #### 5.2 配置验证
-**位置**: [WebConfiguration.php:95-138](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php#L95-L138)
+**位置**: [WebConfiguration.php:95-138](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php#L95-L138)
 
 ```php
 private function validateConfig(): void
@@ -1492,7 +1492,7 @@ private function validateConfig(): void
 ✅ 提供清晰的错误消息
 
 #### 5.3 环境感知的堆栈跟踪策略
-**位置**: [WebConfiguration.php:348-372](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php#L348-L372)
+**位置**: [WebConfiguration.php:348-372](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php#L348-L372)
 
 ```php
 private function determineIncludeStacktraceStrategy(?string $configuredStrategy): string
@@ -1590,7 +1590,7 @@ private function determineIncludeStacktraceStrategy(?string $configuredStrategy)
 ### 🎉 优点
 
 #### 8.1 多 PSR-7 工厂支持
-**位置**: [WebConfiguration.php:483-589](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php#L483-L589)
+**位置**: [WebConfiguration.php:483-589](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php#L483-L589)
 
 ✅ 支持:
 - Slim PSR-7
@@ -1727,35 +1727,35 @@ Kuiper Web 模块是一个**设计优秀、实现规范、安全可靠**的 PHP 
 ## 附录 A: 关键文件清单
 
 ### 核心配置文件
-- [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/WebConfiguration.php) - Web 模块主配置
+- [src/web/WebConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/WebConfiguration.php) - Web 模块主配置
 
 ### 控制器
-- [src/web/controller/AbstractController.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/controller/AbstractController.php)
-- [src/web/controller/ControllerTrait.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/controller/ControllerTrait.php)
+- [src/web/controller/AbstractController.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/controller/AbstractController.php)
+- [src/web/controller/ControllerTrait.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/controller/ControllerTrait.php)
 
 ### 中间件
-- [src/web/middleware/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/CsrfToken.php)
-- [src/web/middleware/PreAuthorize.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/PreAuthorize.php)
-- [src/web/middleware/LoginOnly.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/LoginOnly.php)
-- [src/web/middleware/Session.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/Session.php)
-- [src/web/middleware/AccessLog.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/middleware/AccessLog.php)
+- [src/web/middleware/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/CsrfToken.php)
+- [src/web/middleware/PreAuthorize.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/PreAuthorize.php)
+- [src/web/middleware/LoginOnly.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/LoginOnly.php)
+- [src/web/middleware/Session.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/Session.php)
+- [src/web/middleware/AccessLog.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/middleware/AccessLog.php)
 
 ### 安全
-- [src/web/security/SecurityContext.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/SecurityContext.php)
-- [src/web/security/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/security/CsrfToken.php)
+- [src/web/security/SecurityContext.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/SecurityContext.php)
+- [src/web/security/CsrfToken.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/security/CsrfToken.php)
 
 ### 会话
-- [src/web/session/PhpSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/PhpSession.php)
-- [src/web/session/CacheStoreSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/session/CacheStoreSession.php)
+- [src/web/session/PhpSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/PhpSession.php)
+- [src/web/session/CacheStoreSession.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/session/CacheStoreSession.php)
 
 ### 视图
-- [src/web/view/PhpView.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/PhpView.php)
-- [src/web/view/TwigView.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/TwigView.php)
-- [src/web/view/ViewHelpers.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/view/ViewHelpers.php)
+- [src/web/view/PhpView.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/PhpView.php)
+- [src/web/view/TwigView.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/TwigView.php)
+- [src/web/view/ViewHelpers.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/view/ViewHelpers.php)
 
 ### 异常
-- [src/web/exception/RedirectException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/exception/RedirectException.php)
-- [src/web/exception/HttpCsrfTokenException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/web/exception/HttpCsrfTokenException.php)
+- [src/web/exception/RedirectException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/exception/RedirectException.php)
+- [src/web/exception/HttpCsrfTokenException.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/web/src/exception/HttpCsrfTokenException.php)
 
 ---
 

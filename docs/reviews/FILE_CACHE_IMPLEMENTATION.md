@@ -8,7 +8,7 @@
 
 ### 1. 新增文件
 
-#### [src/cache/stash/driver/FileDriver.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/stash/driver/FileDriver.php)
+#### [src/cache/stash/driver/FileDriver.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/cache/src/stash/driver/FileDriver.php)
 - 实现了基于文件的缓存驱动
 - 支持 Swoole 协程环境的文件操作
 - 使用 JSON 格式存储缓存数据
@@ -53,7 +53,7 @@
 
 ### 2. 修改文件
 
-#### [src/reflection/ReflectionNamespace.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionNamespace.php)
+#### [src/reflection/ReflectionNamespace.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionNamespace.php)
 **改动**:
 1. 添加静态文件缓存池属性:
 ```php
@@ -78,7 +78,7 @@ private static ?CacheItemPoolInterface $fileCache = null;
 - 文件变更时自动失效缓存
 - 支持过期时间(TTL)
 
-#### [src/cache/CacheConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/cache/CacheConfiguration.php)
+#### [src/cache/CacheConfiguration.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/cache/src/CacheConfiguration.php)
 **改动**:
 1. 添加 FileDriver 导入:
 ```php

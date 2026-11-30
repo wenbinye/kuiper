@@ -1,0 +1,66 @@
+name: Sync Docs
+
+# 文档的单一来源是本仓库的 docs/；本 workflow 把它同步到
+# kuiper-framework/kuiper-framework.github.io（线上站点的仓库），
+# 后者的 deploy workflow 会在收到推送后构建并部署 GitHub Pages。
+#
+# 需要 secret DOCS_SYNC_KEY：kuiper-framework.github.io 的 deploy key（可写）。
+
+on:
+  push:
+    branches: [v0.9, develop, main]
+    paths:
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source (kuiper-v9)
+        uses: actions/checkout@v4
+
+      - name: Setup SSH deploy key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DOCS_SYNC_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+
+      - name: Checkout target (kuiper-framework.github.io)
+        uses: actions/checkout@v4
+        with:
+          repository: kuiper-framework/kuiper-framework.github.io
+          ref: main
+          path: docs-site
+          ssh-key: ${{ secrets.DOCS_SYNC_KEY }}
+
+      - name: Sync docs/
+        run: |
+          rsync -a --delete \
+            --exclude 'node_modules/' \
+            --exclude '.vitepress/cache/' \
+            --exclude '.vitepress/dist/' \
+            docs/ docs-site/
+          cd docs-site
+          if git diff --quiet && git diff --cached --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "文档无变更，跳过"
+            echo "CHANGED=false" >> "$GITHUB_ENV"
+          else
+            git add -A
+            git -c user.name="kuiper-v9 docs sync" -c user.email="actions@users.noreply.github.com" \
+              commit -m "docs: sync from kuiper-v9@${GITHUB_SHA::8}"
+            echo "CHANGED=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Push
+        if: env.CHANGED == 'true'
+        run: git -C docs-site push origin main

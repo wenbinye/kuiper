@@ -15,7 +15,7 @@
 ### 🔴 高优先级修复 (HIGH) - 4/4 完成
 
 #### 1. ✅ 安全漏洞: ReflectionNamespace 任意代码执行风险
-**文件**: [src/reflection/ReflectionNamespace.php:105](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionNamespace.php#L105)
+**文件**: [src/reflection/ReflectionNamespace.php:105](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionNamespace.php#L105)
 
 **修复内容**:
 - ✅ 添加 `isValidClassFile()` 方法验证文件内容
@@ -30,7 +30,7 @@
 ---
 
 #### 2. ✅ 安全问题: ArrayTypeFilter 递归深度限制 (DoS 防护)
-**文件**: [src/reflection/filter/ArrayTypeFilter.php:42](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/filter/ArrayTypeFilter.php#L42)
+**文件**: [src/reflection/filter/ArrayTypeFilter.php:42](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/filter/ArrayTypeFilter.php#L42)
 
 **修复内容**:
 - ✅ 添加 `MAX_RECURSION_DEPTH = 100` 常量
@@ -43,7 +43,7 @@
 ---
 
 #### 3. ✅ 安全问题: ReflectionDocBlockFactory 正则 ReDoS 风险
-**文件**: [src/reflection/ReflectionDocBlockFactory.php:26](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionDocBlockFactory.php#L26)
+**文件**: [src/reflection/ReflectionDocBlockFactory.php:26](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionDocBlockFactory.php#L26)
 
 **修复内容**:
 - ✅ 将正则从 `/@param\s+(.*?)\s+\$/` 改为 `/@param\s+([^\n]+?)\s+\$/`
@@ -54,7 +54,7 @@
 ---
 
 #### 4. ✅ 错误处理: PhpstanTypeParser 日志支持
-**文件**: [src/reflection/PhpstanTypeParser.php:31](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/PhpstanTypeParser.php#L31)
+**文件**: [src/reflection/PhpstanTypeParser.php:31](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/PhpstanTypeParser.php#L31)
 
 **修复内容**:
 - ✅ 添加 `LoggerInterface` 依赖
@@ -70,7 +70,7 @@
 ### 🟡 中优先级修复 (MEDIUM) - 5/5 完成
 
 #### 5. ✅ Bug 修复: ReflectionType null 检查逻辑
-**文件**: [src/reflection/ReflectionType.php:123](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionType.php#L123)
+**文件**: [src/reflection/ReflectionType.php:123](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionType.php#L123)
 
 **修复内容**:
 - ✅ 将 `!isset($value)` 改为 `null === $value`
@@ -81,7 +81,7 @@
 ---
 
 #### 6. ✅ Bug 修复: ArrayTypeFilter 类型转换安全性
-**文件**: [src/reflection/filter/ArrayTypeFilter.php:64](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/filter/ArrayTypeFilter.php#L64)
+**文件**: [src/reflection/filter/ArrayTypeFilter.php:64](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/filter/ArrayTypeFilter.php#L64)
 
 **修复内容**:
 - ✅ 在 `sanitize()` 中添加类型检查
@@ -93,7 +93,7 @@
 ---
 
 #### 7. ✅ Bug 修复: ReflectionNamespace 缓存键哈希冲突
-**文件**: [src/reflection/ReflectionNamespace.php:73](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionNamespace.php#L73)
+**文件**: [src/reflection/ReflectionNamespace.php:73](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionNamespace.php#L73)
 
 **修复内容**:
 - ✅ 将哈希算法从 `xxh3` 升级到 `sha256`
@@ -104,7 +104,7 @@
 ---
 
 #### 8. ✅ 架构重构: ReflectionType 过滤器注册机制
-**文件**: [src/reflection/ReflectionType.php:23](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionType.php#L23)
+**文件**: [src/reflection/ReflectionType.php:23](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionType.php#L23)
 
 **修复内容**:
 - ✅ 创建 `TypeFilterRegistryInterface` 接口
@@ -134,7 +134,7 @@ $type->isValid($value); // 使用 MyCustomFilter
 ---
 
 #### 9. ✅ 缓存优化: ReflectionDocBlockFactory LRU 缓存
-**文件**: [src/reflection/ReflectionDocBlockFactory.php:31](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionDocBlockFactory.php#L31)
+**文件**: [src/reflection/ReflectionDocBlockFactory.php:31](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionDocBlockFactory.php#L31)
 
 **修复内容**:
 - ✅ 实现 `LRUCache` 类,支持 LRU 淘汰策略
@@ -169,7 +169,7 @@ ReflectionDocBlockFactory::clearCache();
 ### 🟢 低优先级修复 (LOW) - 4/5 完成
 
 #### 10. ✅ 输入验证: ReflectionType 空字符串检查
-**文件**: [src/reflection/ReflectionType.php:85](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionType.php#L85)
+**文件**: [src/reflection/ReflectionType.php:85](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionType.php#L85)
 
 **修复内容**:
 - ✅ 添加 `trim()` 处理空白字符
@@ -180,7 +180,7 @@ ReflectionDocBlockFactory::clearCache();
 ---
 
 #### 11. ✅ 功能增强: ReflectionTypeInterface equals() 方法
-**文件**: [src/reflection/ReflectionTypeInterface.php:60](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionTypeInterface.php#L60)
+**文件**: [src/reflection/ReflectionTypeInterface.php:60](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionTypeInterface.php#L60)
 
 **新增功能**:
 - ✅ 添加 `equals()` 接口方法
@@ -200,7 +200,7 @@ testEqualsMultiDimensionalArrayTypes() // 多维数组相等性
 ---
 
 #### 12. ✅ 代码质量: ArrayType 魔法数字消除
-**文件**: [src/reflection/type/ArrayType.php:23](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/type/ArrayType.php#L23)
+**文件**: [src/reflection/type/ArrayType.php:23](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/type/ArrayType.php#L23)
 
 **修复内容**:
 - ✅ 添加 `DEFAULT_DIMENSION = 1` 常量
@@ -539,7 +539,7 @@ testEqualsMultiDimensionalArrayTypes() // 多维数组相等性
 ### ✅ 已修复问题 (7 个)
 
 #### 1. 🔴 CRITICAL - 路径遍历漏洞修复
-**文件**: [src/reflection/analysis/StaticClassAnalyzer.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/analysis/StaticClassAnalyzer.php)
+**文件**: [src/reflection/analysis/StaticClassAnalyzer.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/analysis/StaticClassAnalyzer.php)
 
 **问题描述**: 潜在的路径遍历攻击风险 (CWE-22, CVSS 7.5)
 
@@ -552,7 +552,7 @@ testEqualsMultiDimensionalArrayTypes() // 多维数组相等性
 ---
 
 #### 2. 🔴 HIGH - 不安全类型转换修复
-**文件**: [src/reflection/filter/ArrayTypeFilter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/filter/ArrayTypeFilter.php)
+**文件**: [src/reflection/filter/ArrayTypeFilter.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/filter/ArrayTypeFilter.php)
 
 **问题描述**: 对象转数组可能泄露私有属性 (CWE-704, CVSS 5.3)
 
@@ -564,7 +564,7 @@ testEqualsMultiDimensionalArrayTypes() // 多维数组相等性
 ---
 
 #### 3. 🟡 MEDIUM - 异常处理优化
-**文件**: [src/reflection/parser/PhpstanTypeParser.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/parser/PhpstanTypeParser.php)
+**文件**: [src/reflection/parser/PhpstanTypeParser.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/parser/PhpstanTypeParser.php)
 
 **问题描述**: 捕获所有异常可能隐藏严重错误 (CWE-396)
 
@@ -576,7 +576,7 @@ testEqualsMultiDimensionalArrayTypes() // 多维数组相等性
 ---
 
 #### 4. 🟡 MEDIUM - 缓存驱逐性能优化
-**文件**: [src/reflection/cache/LRUCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/cache/LRUCache.php)
+**文件**: [src/reflection/cache/LRUCache.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/cache/LRUCache.php)
 
 **问题描述**: 使用全排序 O(n log n) 导致性能不佳
 
@@ -591,7 +591,7 @@ testEqualsMultiDimensionalArrayTypes() // 多维数组相等性
 ---
 
 #### 5. 🟢 LOW - equals() 方法优化
-**文件**: [src/reflection/ReflectionType.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionType.php)
+**文件**: [src/reflection/ReflectionType.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionType.php)
 
 **问题描述**: `instanceof self` 对子类可能失败
 
@@ -602,7 +602,7 @@ testEqualsMultiDimensionalArrayTypes() // 多维数组相等性
 ---
 
 #### 6. 🟢 INFO - 过滤器实例缓存
-**文件**: [src/reflection/DefaultTypeFilterRegistry.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/DefaultTypeFilterRegistry.php)
+**文件**: [src/reflection/DefaultTypeFilterRegistry.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/DefaultTypeFilterRegistry.php)
 
 **问题描述**: 每次创建新实例浪费资源
 
@@ -616,7 +616,7 @@ testEqualsMultiDimensionalArrayTypes() // 多维数组相等性
 ---
 
 #### 7. 🟢 INFO - CompositeType 类型去重
-**文件**: [src/reflection/type/CompositeType.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/type/CompositeType.php)
+**文件**: [src/reflection/type/CompositeType.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/type/CompositeType.php)
 
 **问题描述**: 可以创建重复类型如 `CompositeType([StringType, StringType])`
 

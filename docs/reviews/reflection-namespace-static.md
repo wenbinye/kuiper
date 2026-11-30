@@ -349,7 +349,7 @@ foreach ($iterator as $file) {
 ---
 
 ### 2. 性能问题: ReflectionDocBlockFactory 缺少缓存上限
-**文件**: [src/reflection/ReflectionDocBlockFactory.php:31](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionDocBlockFactory.php#L31)
+**文件**: [src/reflection/ReflectionDocBlockFactory.php:31](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionDocBlockFactory.php#L31)
 
 **严重性**: HIGH
 **类别**: Performance (内存泄漏风险)
@@ -415,7 +415,7 @@ class ReflectionDocBlockFactory implements ReflectionDocBlockFactoryInterface
 ---
 
 ### 3. 架构设计: ReflectionType 与过滤器硬编码耦合
-**文件**: [src/reflection/ReflectionType.php:23](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionType.php#L23)
+**文件**: [src/reflection/ReflectionType.php:23](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionType.php#L23)
 
 **严重性**: HIGH
 **类别**: Maintainability (违反开闭原则)
@@ -521,7 +521,7 @@ $registry->register(MyCustomType::class, MyCustomFilter::class);
 ---
 
 ### 4. 错误处理: PhpstanTypeParser 静默降级掩盖错误
-**文件**: [src/reflection/PhpstanTypeParser.php:86](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/PhpstanTypeParser.php#L86)
+**文件**: [src/reflection/PhpstanTypeParser.php:86](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/PhpstanTypeParser.php#L86)
 
 **严重性**: HIGH
 **类别**: Bug (数据完整性风险)
@@ -620,7 +620,7 @@ $parser = new PhpstanTypeParser(
 ## 🟡 中优先级问题 (MEDIUM)
 
 ### 5. 不一致的 null 检查逻辑
-**文件**: [src/reflection/ReflectionType.php:123](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionType.php#L123)
+**文件**: [src/reflection/ReflectionType.php:123](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionType.php#L123)
 
 **严重性**: MEDIUM
 **类别**: Bug (逻辑错误)
@@ -668,7 +668,7 @@ public function isValid(mixed $value): bool
 ---
 
 ### 6. ArrayTypeFilter 递归验证缺少深度限制
-**文件**: [src/reflection/filter/ArrayTypeFilter.php:42](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/filter/ArrayTypeFilter.php#L42)
+**文件**: [src/reflection/filter/ArrayTypeFilter.php:42](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/filter/ArrayTypeFilter.php#L42)
 
 **严重性**: MEDIUM
 **类别**: Security (DoS 风险)
@@ -741,7 +741,7 @@ class ArrayTypeFilter implements TypeFilterInterface
 ---
 
 ### 7. ReflectionNamespace 缓存键哈希冲突风险
-**文件**: [src/reflection/ReflectionNamespace.php:73](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionNamespace.php#L73)
+**文件**: [src/reflection/ReflectionNamespace.php:73](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionNamespace.php#L73)
 
 **严重性**: MEDIUM
 **类别**: Bug (哈希碰撞)
@@ -786,7 +786,7 @@ public function getClasses(array $namespaces): array
 ---
 
 ### 8. ReflectionDocBlockFactory 正则表达式 ReDoS 风险
-**文件**: [src/reflection/ReflectionDocBlockFactory.php:26](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionDocBlockFactory.php#L26)
+**文件**: [src/reflection/ReflectionDocBlockFactory.php:26](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionDocBlockFactory.php#L26)
 
 **严重性**: MEDIUM
 **类别**: Security (ReDoS 攻击)
@@ -821,7 +821,7 @@ private const METHOD_PARAM_REGEX = '/@param\s+([^\n]+?)\s+\$([a-zA-Z_\x7f-\xff][
 ---
 
 ### 9. 缺少类型安全的混合数组处理
-**文件**: [src/reflection/filter/ArrayTypeFilter.php:64](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/filter/ArrayTypeFilter.php#L64)
+**文件**: [src/reflection/filter/ArrayTypeFilter.php:64](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/filter/ArrayTypeFilter.php#L64)
 
 **严重性**: MEDIUM
 **类别**: Bug (数据丢失)
@@ -865,7 +865,7 @@ public function sanitize(mixed $value): array
 ---
 
 ### 10. 缺少 ReflectionTypeInterface 的 equals() 方法
-**文件**: [src/reflection/ReflectionTypeInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionTypeInterface.php)
+**文件**: [src/reflection/ReflectionTypeInterface.php](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionTypeInterface.php)
 
 **严重性**: MEDIUM
 **类别**: Maintainability (缺少类型相等性判断)
@@ -982,7 +982,7 @@ class TypeValidationBenchmark extends TestCase
 ---
 
 ### 12. ReflectionNamespace 缺少文件系统缓存
-**文件**: [src/reflection/ReflectionNamespace.php:70](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionNamespace.php#L70)
+**文件**: [src/reflection/ReflectionNamespace.php:70](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionNamespace.php#L70)
 
 **严重性**: MEDIUM
 **类别**: Performance (启动性能)
@@ -1094,7 +1094,7 @@ public function withAllowsNull(bool $allowsNull): ReflectionTypeInterface
 
 ### 14. 缺少输入验证
 
-**文件**: [src/reflection/ReflectionType.php:85](https://github.com/kuiper-framework/kuiper/blob/v0.9/src/reflection/ReflectionType.php#L85)
+**文件**: [src/reflection/ReflectionType.php:85](https://github.com/kuiper-framework/kuiper/blob/v0.9/reflection/src/ReflectionType.php#L85)
 
 **严重性**: LOW
 **类别**: Bug (鲁棒性)
