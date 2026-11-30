@@ -11,6 +11,7 @@ on:
     branches: [v0.9, develop, main]
     paths:
       - 'docs/**'
+      - '.github/workflows/docs-sync.yml'
   workflow_dispatch:
 
 permissions:
@@ -35,20 +36,20 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan github.com >> ~/.ssh/known_hosts
 
-      - name: Checkout target (kuiper-framework.github.io)
-        uses: actions/checkout@v4
-        with:
-          repository: kuiper-framework/kuiper-framework.github.io
-          ref: main
-          path: docs-site
-          ssh-key: ${{ secrets.DOCS_SYNC_KEY }}
+      - name: Clone target (kuiper-framework.github.io)
+        run: |
+          git clone --depth 1 --branch main \
+            git@github.com:kuiper-framework/kuiper-framework.github.io.git docs-site
 
       - name: Sync docs/
         run: |
+          # .github/ 是站点仓库特有的（部署 workflow），不能被 --delete 删掉
           rsync -a --delete \
             --exclude 'node_modules/' \
             --exclude '.vitepress/cache/' \
             --exclude '.vitepress/dist/' \
+            --exclude '.github/' \
+            --exclude '.gitignore' \
             docs/ docs-site/
           cd docs-site
           if git diff --quiet && git diff --cached --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
@@ -63,4 +64,6 @@ jobs:
 
       - name: Push
         if: env.CHANGED == 'true'
-        run: git -C docs-site push origin main
+        run: |
+          git -C docs-site remote -v
+          git -C docs-site push origin HEAD:main
