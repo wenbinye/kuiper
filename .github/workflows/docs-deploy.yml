@@ -32,11 +32,15 @@ jobs:
           node-version: '18'
           cache: npm
 
+      # package.json 在 docs/ 下：此前在仓库根跑 npm ci（根目录没有 package.json），
+      # 该 workflow 从未成功执行过
       - name: Install dependencies
         run: npm ci
+        working-directory: docs
 
       - name: Build with VitePress
-        run: npm run docs:build
+        run: npm run build
+        working-directory: docs
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
